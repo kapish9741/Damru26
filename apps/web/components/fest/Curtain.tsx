@@ -44,10 +44,10 @@ void main() {
         // Natural fabric pleating / vertical folds
         float compression = 1.0 + uProgress * 1.5 * edgeDist;
         float pleatFreq = 14.0 * compression;
-        float pleatWave = sin(pos.x * pleatFreq + uSide * uTime * 1.0);
+        float pleatWave = sin(pos.x * pleatFreq + uSide * uTime * 1.4);
 
         // Smooth traveling wave that naturally eases into gentle idle cloth motion
-        float waveSpeed = uTime * (1.6 + uVelocity * 1.8);
+        float waveSpeed = uTime * (2.4 + uVelocity * 1.6);
         float wave = sin(edgeDist * 6.0 - waveSpeed + pos.y * 2.2);
 
         // Combined displacement: continuously scales with uDeformStrength and uVelocity
@@ -56,8 +56,8 @@ void main() {
         pos.z += totalZ;
 
         // Gentle lateral gather & idle sway along X
-        float idleSway = sin(uTime * 1.8 + pos.y * 2.5) * 0.008 * hangFactor * uDeformStrength;
-        float gatherX = sin(pos.x * 6.0 + uTime * 1.5) * 0.012 * uVelocity * hangFactor * uDeformStrength;
+        float idleSway = sin(uTime * 2.5 + pos.y * 2.5) * 0.008 * hangFactor * uDeformStrength;
+        float gatherX = sin(pos.x * 6.0 + uTime * 1.8) * 0.012 * uVelocity * hangFactor * uDeformStrength;
         pos.x += gatherX + idleSway;
 
         vFold = totalZ * 8.0;
@@ -95,7 +95,7 @@ void main() {
     );
 
     if (uDeformStrength > 0.001) {
-        float ripple = sin(uv.y * 16.0 + uTime * 1.8) * 0.0032 * uDeformStrength;
+        float ripple = sin(uv.y * 16.0 + uTime * 2.5) * 0.0032 * uDeformStrength;
         uv.x += ripple;
     }
 
