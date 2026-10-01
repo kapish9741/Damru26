@@ -70,7 +70,7 @@ export default function Puppet({
           transformStyle: "preserve-3d",
           willChange: "transform",
           filter:
-            "drop-shadow(0 24px 26px rgba(0,0,0,0.75)) drop-shadow(0 10px 14px rgba(0,0,0,0.5)) drop-shadow(0 2px 4px rgba(0,0,0,0.35))",
+            "drop-shadow(0 12px 16px rgba(0,0,0,0.28)) drop-shadow(0 3px 6px rgba(0,0,0,0.18))",
         }}
       >
         <img
@@ -89,13 +89,13 @@ export default function Puppet({
         style={{
           width: isFemale ? "85%" : "65%",
           background:
-            "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.85) 0%, rgba(20,5,5,0.5) 45%, transparent 75%)",
-          filter: "blur(5px)",
+            "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.45) 0%, rgba(20,5,5,0.2) 45%, transparent 75%)",
+          filter: "blur(4px)",
           transform: "rotateX(72deg)",
         }}
         animate={{
-          opacity: [0.85, 0.5, 0.85],
-          scale: [1, 0.88, 1],
+          opacity: [0.55, 0.35, 0.55],
+          scale: [1, 0.9, 1],
         }}
         transition={{
           repeat: Infinity,
