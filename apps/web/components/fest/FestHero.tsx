@@ -2,14 +2,14 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import LoaderCurtain from "./LoaderCurtain";
+import Curtain from "./Curtain";
 import Puppet from "./Puppet";
 import Countdown from "./Countdown";
 
 export default function FestHero() {
   return (
     <div className="relative w-full h-[100dvh] min-h-[640px] overflow-hidden bg-[#140505] select-none">
-      <LoaderCurtain />
+      <Curtain />
 
       <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
         <img
