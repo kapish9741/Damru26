@@ -276,11 +276,11 @@ export default function Puppet({
         aria-hidden="true"
       >
         <defs>
-          {/* Responsive string styling: normal strings on desktop/full-screen, visible strings on mobile/shorter screens */}
+          {/* Responsive string styling: normal strings on desktop/full-screen, light & subtle strings on mobile */}
           <style>{`
             .puppet-string-${id} {
               stroke: url(#puppet-thread-mobile-${id});
-              stroke-width: 0.65px;
+              stroke-width: 0.55px;
             }
             @media (min-width: 768px) {
               .puppet-string-${id} {
@@ -298,12 +298,12 @@ export default function Puppet({
             <stop offset="100%" stopColor="#fffdf8" stopOpacity="0.65" />
           </linearGradient>
 
-          {/* Shorter / Mobile Screens Gradient: Clearly visible authentic ivory strings passing behind logo & timer */}
+          {/* Shorter / Mobile Screens Gradient: Lighter with very low opacity while remaining visible */}
           <linearGradient id={`puppet-thread-mobile-${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fffdf8" stopOpacity="0.22" />
-            <stop offset="35%" stopColor="#fffaf0" stopOpacity="0.28" />
-            <stop offset="70%" stopColor="#fff8e7" stopOpacity="0.38" />
-            <stop offset="100%" stopColor="#fffdf8" stopOpacity="0.52" />
+            <stop offset="0%" stopColor="#fffdf8" stopOpacity="0.09" />
+            <stop offset="35%" stopColor="#fffaf0" stopOpacity="0.12" />
+            <stop offset="70%" stopColor="#fff8e7" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#fffdf8" stopOpacity="0.22" />
           </linearGradient>
         </defs>
 
