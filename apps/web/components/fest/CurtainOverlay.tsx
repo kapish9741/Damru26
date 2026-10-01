@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 export default function CurtainOverlay() {
   return (
     <motion.div
-      className="fixed inset-0 w-full h-[100dvh] pointer-events-none select-none z-50 overflow-hidden"
+      className="hidden md:block fixed inset-0 w-full h-[100dvh] pointer-events-none select-none z-50 overflow-hidden"
       aria-hidden="true"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

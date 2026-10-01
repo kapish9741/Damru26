@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 
 interface PuppetProps {
@@ -12,6 +12,12 @@ interface PuppetProps {
   mirrored?: boolean;
 }
 
+interface StringConfig {
+  topXRatio: number;
+  botXRatio: number;
+  botYRatio: number;
+}
+
 export default function Puppet({
   id,
   src,
@@ -20,51 +26,324 @@ export default function Puppet({
   delay = 0,
   mirrored = false,
 }: PuppetProps) {
-  const duration = 3.6 + id * 0.4;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const puppetRef = useRef<HTMLDivElement>(null);
+  const shadowRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+
+  // References to the 4 SVG string paths
+  const pathRef0 = useRef<SVGPathElement>(null);
+  const pathRef1 = useRef<SVGPathElement>(null);
+  const pathRef2 = useRef<SVGPathElement>(null);
+  const pathRef3 = useRef<SVGPathElement>(null);
+
   const isFemale = id === 2 || id === 3;
 
+  /*
+   * EXACTLY 4 strings per puppet:
+   * 1. Left Wrist
+   * 2. Left Shoulder
+   * 3. Right Shoulder
+   * 4. Right Wrist
+   *
+   * Anatomically mapped to the authentic carved joints of each puppet image:
+   * - Puppet 1 (Drummer unmirrored): raised left stick hand, left shoulder, right shoulder, right drum hand
+   * - Puppet 2 (Dancer unmirrored): raised left odhni hand, left shoulder, right shoulder, right dance hand
+   * - Puppet 3 (Dancer mirrored asset): right dance hand, left shoulder, right shoulder, raised right odhni hand
+   * - Puppet 4 (Drummer mirrored): right drum hand, left shoulder, right shoulder, raised right stick hand
+   */
+  const stringConfigs: StringConfig[] = React.useMemo(() => {
+    if (id === 1) {
+      return [
+        { topXRatio: 0.14, botXRatio: 0.12, botYRatio: 0.29 }, // Left Wrist (beater)
+        { topXRatio: 0.37, botXRatio: 0.35, botYRatio: 0.33 }, // Left Shoulder
+        { topXRatio: 0.69, botXRatio: 0.72, botYRatio: 0.33 }, // Right Shoulder
+        { topXRatio: 0.78, botXRatio: 0.76, botYRatio: 0.51 }, // Right Wrist (drum)
+      ];
+    } else if (id === 2) {
+      return [
+        { topXRatio: 0.22, botXRatio: 0.23, botYRatio: 0.19 }, // Left Wrist (veil)
+        { topXRatio: 0.38, botXRatio: 0.36, botYRatio: 0.33 }, // Left Shoulder
+        { topXRatio: 0.6, botXRatio: 0.62, botYRatio: 0.35 }, // Right Shoulder
+        { topXRatio: 0.85, botXRatio: 0.87, botYRatio: 0.42 }, // Right Wrist (extended)
+      ];
+    } else if (id === 3) {
+      return [
+        { topXRatio: 0.15, botXRatio: 0.13, botYRatio: 0.42 }, // Left Wrist (extended)
+        { topXRatio: 0.4, botXRatio: 0.38, botYRatio: 0.35 }, // Left Shoulder
+        { topXRatio: 0.62, botXRatio: 0.64, botYRatio: 0.33 }, // Right Shoulder
+        { topXRatio: 0.78, botXRatio: 0.77, botYRatio: 0.19 }, // Right Wrist (veil)
+      ];
+    } else {
+      // id === 4 (Male Drummer mirrored)
+      return [
+        { topXRatio: 0.22, botXRatio: 0.24, botYRatio: 0.51 }, // Left Wrist (drum)
+        { topXRatio: 0.31, botXRatio: 0.28, botYRatio: 0.33 }, // Left Shoulder
+        { topXRatio: 0.63, botXRatio: 0.65, botYRatio: 0.33 }, // Right Shoulder
+        { topXRatio: 0.86, botXRatio: 0.88, botYRatio: 0.29 }, // Right Wrist (beater)
+      ];
+    }
+  }, [id]);
+
+  useEffect(() => {
+    let rafId: number;
+    let isRunning = true;
+
+    // Metrics tracking: exact dimensions & distance to top edge of viewport
+    let viewportTopOffset = 300;
+    let puppetWidth = 240;
+    let puppetHeight = 450;
+
+    const measureMetrics = () => {
+      if (!containerRef.current || !imageRef.current) return;
+      const containerRect = containerRef.current.getBoundingClientRect();
+      viewportTopOffset = Math.max(0, containerRect.top);
+      puppetWidth = containerRect.width || 240;
+      puppetHeight = imageRef.current.offsetHeight || puppetWidth * (isFemale ? 1.33 : 1.86);
+
+      if (svgRef.current) {
+        svgRef.current.style.top = `-${viewportTopOffset}px`;
+        svgRef.current.style.height = `${viewportTopOffset + puppetHeight}px`;
+      }
+    };
+
+    measureMetrics();
+    window.addEventListener("resize", measureMetrics);
+    window.addEventListener("orientationchange", measureMetrics);
+
+    // If image loads slightly after mount, recalculate exact height & top offset
+    const imgEl = imageRef.current;
+    if (imgEl && !imgEl.complete) {
+      imgEl.addEventListener("load", measureMetrics);
+    }
+
+    // Dynamic spring physics state for each of the 4 marionette strings
+    const stringPhysics = stringConfigs.map((cfg) => {
+      const initX = cfg.botXRatio * puppetWidth;
+      const initY = viewportTopOffset + cfg.botYRatio * puppetHeight;
+      return {
+        midX: (cfg.topXRatio * puppetWidth + initX) / 2,
+        midY: initY * 0.5,
+        vx: 0,
+        vy: 0,
+      };
+    });
+
+    const pathElements = [pathRef0.current, pathRef1.current, pathRef2.current, pathRef3.current];
+
+    // Unique natural frequency & harmonic phase for organic, un-synchronized kathputli sway
+    const freq = id === 1 ? 0.82 : id === 2 ? 0.94 : id === 3 ? 0.92 : 0.84;
+    const phaseOffset = id === 1 ? 0 : id === 2 ? 1.4 : id === 3 ? 3.5 : 2.7;
+    const swayAmp = id === 1 || id === 4 ? 5.2 : 4.4;
+    const rotAmp = id === 1 || id === 4 ? 1.25 : 1.1;
+
+    const animate = (time: number) => {
+      if (!isRunning) return;
+
+      const t = time * 0.001; // seconds
+
+      // Accessibility: respect reduced motion preferences
+      const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const motionMult = isReduced ? 0.08 : 1;
+
+      // 1. Organic Kathputli Sway Calculation (Compound pendulum motion)
+      // Primary slow sway + subtle secondary harmonic
+      const swayX =
+        (Math.sin(t * freq + phaseOffset) * swayAmp +
+          Math.sin(t * freq * 1.6 + phaseOffset * 0.7) * (swayAmp * 0.28)) *
+        motionMult;
+
+      // Bob Y: rises slightly at sway extremes, drops slightly in center (pendulum physics)
+      const bobY =
+        (Math.cos((t * freq + phaseOffset) * 2) * 2.0 +
+          Math.sin(t * freq * 0.8 + phaseOffset) * 1.1) *
+        motionMult;
+
+      // Pendulum Tilt (Rotate Z): natural lean corresponding to sway velocity & position
+      const rotZ =
+        (Math.sin(t * freq + phaseOffset) * rotAmp +
+          Math.sin(t * freq * 1.5 + phaseOffset) * (rotAmp * 0.25)) *
+        (mirrored ? -1 : 1) *
+        motionMult;
+
+      // 3D Depth Twist (Rotate Y): kathputli gently turning in the air
+      const rotY =
+        Math.sin(t * freq * 0.65 + phaseOffset) * 3.4 * (mirrored ? -1 : 1) * motionMult;
+
+      // Update puppet transform directly via ref (60 FPS, 0 React re-renders)
+      if (puppetRef.current) {
+        puppetRef.current.style.transform = `translate3d(${swayX.toFixed(2)}px, ${bobY.toFixed(
+          2
+        )}px, 0) rotateZ(${rotZ.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      }
+
+      // Synchronize 3D stage contact shadow
+      if (shadowRef.current) {
+        const shadowScale = 1 - bobY / 35;
+        const shadowOpacity = 0.45 - bobY / 45;
+        shadowRef.current.style.transform = `translate3d(${(swayX * 0.35).toFixed(
+          2
+        )}px, 0, 0) rotateX(72deg) scale(${shadowScale.toFixed(3)})`;
+        shadowRef.current.style.opacity = Math.max(0.2, Math.min(0.6, shadowOpacity)).toFixed(3);
+      }
+
+      // 2. String Coordinates and Spring / Damping Physics
+      const rad = (rotZ * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+
+      // Pivot is top-center of the puppet: (puppetWidth / 2, 0)
+      const pivotX = puppetWidth / 2;
+      const pivotY = 0;
+
+      for (let i = 0; i < 4; i++) {
+        const cfg = stringConfigs[i];
+        const phys = stringPhysics[i];
+        const pathEl = pathElements[i];
+        if (!pathEl || !cfg || !phys) continue;
+
+        // Static Top Anchor at the very top edge of the viewport (y = 0)
+        const topX = cfg.topXRatio * puppetWidth;
+
+        // Bottom Anchor on puppet: local joint point
+        const localX = cfg.botXRatio * puppetWidth;
+        const localY = cfg.botYRatio * puppetHeight;
+
+        // Rotate anchor around top-center pivot and translate with puppet sway
+        const dx = localX - pivotX;
+        const dy = localY - pivotY;
+        const botActualX = pivotX + swayX + dx * cos - dy * sin;
+        const botActualY = viewportTopOffset + bobY + dx * sin + dy * cos;
+
+        // Target midpoint with natural catenary sag (slackening/tautening with motion)
+        const targetMidX = (topX + botActualX) / 2;
+        const targetMidY = botActualY * 0.5 + 1.8;
+
+        // Lightweight spring-damping physics (from prompt: mid += velocity; velocity += force; velocity *= damping)
+        const springK = 0.048;
+        const damping = 0.88;
+
+        const forceX = (targetMidX - phys.midX) * springK;
+        phys.vx = (phys.vx + forceX) * damping;
+        phys.midX += phys.vx;
+
+        const forceY = (targetMidY - phys.midY) * springK;
+        phys.vy = (phys.vy + forceY) * damping;
+        phys.midY += phys.vy;
+
+        // Curved quadratic Bézier thread extending from top edge of viewport to puppet joint
+        const d = `M ${topX.toFixed(1)} 0 Q ${phys.midX.toFixed(1)} ${phys.midY.toFixed(
+          1
+        )} ${botActualX.toFixed(1)} ${botActualY.toFixed(1)}`;
+        pathEl.setAttribute("d", d);
+      }
+
+      rafId = requestAnimationFrame(animate);
+    };
+
+    rafId = requestAnimationFrame(animate);
+
+    return () => {
+      isRunning = false;
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", measureMetrics);
+      window.removeEventListener("orientationchange", measureMetrics);
+      if (imgEl) {
+        imgEl.removeEventListener("load", measureMetrics);
+      }
+    };
+  }, [id, isFemale, mirrored, stringConfigs]);
+
   return (
-    <div
-      className={`relative select-none pointer-events-none flex flex-col items-center ${className}`}
+    <motion.div
+      ref={containerRef}
+      className={`relative select-none pointer-events-none flex flex-col items-center w-full ${className}`}
       style={{ perspective: "1000px" }}
+      initial={{ opacity: 0, y: 35, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.8, delay: 2.1 + delay * 0.15, ease: "easeOut" }}
     >
-      {/* 3D Puppet Body */}
-      <motion.div
-        initial={{ opacity: 0, y: 35, scale: 0.95 }}
-        animate={{
-          opacity: 1,
-          y: [0, -10, 0],
-          scale: [1, 1.02, 1],
-          rotateZ: mirrored ? [0, 1.5, 0, -1.5, 0] : [0, -1.5, 0, 1.5, 0],
-          rotateY: mirrored ? [0, -5, 0, 5, 0] : [0, 5, 0, -5, 0],
-        }}
-        transition={{
-          opacity: { duration: 0.8, delay: 2.1 + delay * 0.15 },
-          y: {
-            repeat: Infinity,
-            duration,
-            ease: "easeInOut",
-            delay: delay * 0.2,
-          },
-          scale: {
-            repeat: Infinity,
-            duration,
-            ease: "easeInOut",
-            delay: delay * 0.2,
-          },
-          rotateZ: {
-            repeat: Infinity,
-            duration: duration * 1.15,
-            ease: "easeInOut",
-            delay: delay * 0.3,
-          },
-          rotateY: {
-            repeat: Infinity,
-            duration: duration * 1.25,
-            ease: "easeInOut",
-            delay: delay * 0.25,
-          },
-        }}
+      {/* 
+        Marionette Strings SVG:
+        - Layered visually BEHIND the puppet artwork (-z-10)
+        - Extends all the way up to the TOP EDGE of the viewport (top: -viewportTopOffset, y = 0)
+        - Extremely thin, subtle, translucent ivory threads
+      */}
+      <svg
+        ref={svgRef}
+        className="absolute left-0 w-full pointer-events-none overflow-visible -z-10"
+        aria-hidden="true"
+      >
+        <defs>
+          {/* Responsive string styling: normal strings on desktop/full-screen, ultra-translucent on mobile/shorter screens */}
+          <style>{`
+            .puppet-string-${id} {
+              stroke: url(#puppet-thread-mobile-${id});
+              stroke-width: 0.5px;
+            }
+            @media (min-width: 768px) {
+              .puppet-string-${id} {
+                stroke: url(#puppet-thread-desktop-${id});
+                stroke-width: 0.75px;
+              }
+            }
+          `}</style>
+
+          {/* Full Screen Desktop Gradient: Normal, authentic ivory theatrical strings */}
+          <linearGradient id={`puppet-thread-desktop-${id}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fffdf8" stopOpacity="0.25" />
+            <stop offset="35%" stopColor="#fffaf0" stopOpacity="0.38" />
+            <stop offset="70%" stopColor="#fff8e7" stopOpacity="0.52" />
+            <stop offset="100%" stopColor="#fffdf8" stopOpacity="0.65" />
+          </linearGradient>
+
+          {/* Shorter / Mobile Screens Gradient: Ultra-translucent in middle (20%-60%) near logo & countdown */}
+          <linearGradient id={`puppet-thread-mobile-${id}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fffdf8" stopOpacity="0.09" />
+            <stop offset="20%" stopColor="#fffaf0" stopOpacity="0.04" />
+            <stop offset="38%" stopColor="#fff8e7" stopOpacity="0.02" />
+            <stop offset="58%" stopColor="#fff8e7" stopOpacity="0.035" />
+            <stop offset="78%" stopColor="#fffaf0" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#fffdf8" stopOpacity="0.28" />
+          </linearGradient>
+        </defs>
+
+        {/* 
+          Marionette Strings:
+          - Mobile (< 768px): 2 clean shoulder strings per puppet (8 total across stage), ultra-translucent near logo/countdown.
+          - Full Screen Desktop (>= 768px): 4 normal theatrical strings per puppet (Left Wrist, Left Shoulder, Right Shoulder, Right Wrist).
+        */}
+        <path
+          ref={pathRef0}
+          className={`hidden md:inline puppet-string-${id}`}
+          vectorEffect="non-scaling-stroke"
+          fill="none"
+        />
+        <path
+          ref={pathRef1}
+          className={`puppet-string-${id}`}
+          vectorEffect="non-scaling-stroke"
+          fill="none"
+        />
+        <path
+          ref={pathRef2}
+          className={`puppet-string-${id}`}
+          vectorEffect="non-scaling-stroke"
+          fill="none"
+        />
+        <path
+          ref={pathRef3}
+          className={`hidden md:inline puppet-string-${id}`}
+          vectorEffect="non-scaling-stroke"
+          fill="none"
+        />
+      </svg>
+
+      {/* 3D Puppet Body - in front of strings (z-10) */}
+      <div
+        ref={puppetRef}
+        className="relative z-10 w-full"
         style={{
           transformOrigin: "top center",
           transformStyle: "preserve-3d",
@@ -74,18 +353,19 @@ export default function Puppet({
         }}
       >
         <img
+          ref={imageRef}
           src={src}
           alt={alt}
-          className={`w-full h-auto object-contain filter contrast-[1.08] brightness-[1.03] ${
-            mirrored ? "-scale-x-100" : ""
-          }`}
+          className={`w-full h-auto object-contain filter contrast-[1.08] brightness-[1.03] ${mirrored ? "-scale-x-100" : ""
+            }`}
           draggable={false}
         />
-      </motion.div>
+      </div>
 
       {/* 3D Ground Contact Shadow on the wooden stage floor */}
-      <motion.div
-        className="h-4 rounded-[100%] pointer-events-none -mt-4"
+      <div
+        ref={shadowRef}
+        className="h-4 rounded-[100%] pointer-events-none -mt-4 z-0"
         style={{
           width: isFemale ? "85%" : "65%",
           background:
@@ -93,17 +373,7 @@ export default function Puppet({
           filter: "blur(4px)",
           transform: "rotateX(72deg)",
         }}
-        animate={{
-          opacity: [0.55, 0.35, 0.55],
-          scale: [1, 0.9, 1],
-        }}
-        transition={{
-          repeat: Infinity,
-          duration,
-          ease: "easeInOut",
-          delay: delay * 0.2,
-        }}
       />
-    </div>
+    </motion.div>
   );
 }

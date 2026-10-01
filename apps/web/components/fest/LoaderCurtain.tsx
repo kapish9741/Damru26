@@ -17,14 +17,14 @@ export default function LoaderCurtain({
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-[100] w-screen h-[100dvh] pointer-events-none select-none overflow-hidden"
+        className="hidden md:block fixed inset-0 z-[100] w-screen h-[100dvh] pointer-events-none select-none overflow-hidden"
         aria-hidden="true"
       >
-        {/* Left Curtain Panel (0 to 50vw) — stops at the exact static frame position (-93.8%) and seamlessly cross-fades into static curtain */}
+        {/* Left Curtain Panel (0 to 50vw) — slides completely off-screen and cross-fades */}
         <motion.div
           className="absolute left-0 top-0 w-[calc(50vw+0.5px)] h-full overflow-hidden"
           initial={{ x: "0%", opacity: 1 }}
-          animate={{ x: "-93.8%", opacity: 0 }}
+          animate={{ x: "-100%", opacity: 0 }}
           transition={{
             x: {
               delay: 2.0,
@@ -48,11 +48,11 @@ export default function LoaderCurtain({
           />
         </motion.div>
 
-        {/* Right Curtain Panel (50vw to 100vw) — stops at the exact static frame position (+93.8%) and seamlessly cross-fades into static curtain */}
+        {/* Right Curtain Panel (50vw to 100vw) — slides completely off-screen and cross-fades */}
         <motion.div
           className="absolute left-[50vw] top-0 w-[50vw] h-full overflow-hidden"
           initial={{ x: "0%", opacity: 1 }}
-          animate={{ x: "93.8%", opacity: 0 }}
+          animate={{ x: "100%", opacity: 0 }}
           transition={{
             x: {
               delay: 2.0,
