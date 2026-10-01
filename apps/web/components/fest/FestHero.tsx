@@ -5,13 +5,11 @@ import { motion } from "framer-motion";
 import LoaderCurtain from "./LoaderCurtain";
 import Puppet from "./Puppet";
 import Countdown from "./Countdown";
-import CurtainOverlay from "./CurtainOverlay";
 
 export default function FestHero() {
   return (
     <div className="relative w-full h-[100dvh] min-h-[640px] overflow-hidden bg-[#140505] select-none">
       <LoaderCurtain />
-      <CurtainOverlay />
 
       <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
         <img
