@@ -8,7 +8,7 @@ interface CurtainProps {
   onAnimationFinished?: () => void;
 }
 
-// Vertex shader with continuous smooth wave physics and zero-jitter transitions
+// Vertex shader with constant-phase wave equations (zero phase-shift jitter)
 const vertexShader = `
 precision mediump float;
 
@@ -20,7 +20,7 @@ uniform mat4 uPMatrix;
 
 uniform float uTime;
 uniform float uProgress;         // 0.0 (closed) -> 1.0 (open)
-uniform float uVelocity;         // smoothed movement velocity (0.0 to 1.0)
+uniform float uVelocity;         // smoothly decayed movement velocity
 uniform float uSide;             // -1.0 for Left Curtain, +1.0 for Right Curtain
 uniform float uDeformStrength;   // 0.0 closed -> smoothly blends to idle at rest
 
@@ -44,20 +44,19 @@ void main() {
         // Natural fabric pleating / vertical folds
         float compression = 1.0 + uProgress * 1.5 * edgeDist;
         float pleatFreq = 14.0 * compression;
-        float pleatWave = sin(pos.x * pleatFreq + uSide * uTime * 1.4);
+        float pleatWave = sin(pos.x * pleatFreq + uSide * uTime * 1.2);
 
-        // Smooth traveling wave that naturally eases into gentle idle cloth motion
-        float waveSpeed = uTime * (2.4 + uVelocity * 1.6);
-        float wave = sin(edgeDist * 6.0 - waveSpeed + pos.y * 2.2);
+        // Constant-frequency wave eliminates any phase modulation jitter
+        float wave = sin(edgeDist * 6.0 - uTime * 2.2 + pos.y * 2.2);
 
-        // Combined displacement: continuously scales with uDeformStrength and uVelocity
-        float dynamicAmp = 0.5 + uVelocity * 0.5;
-        float totalZ = (pleatWave * 0.035 + wave * 0.045 * dynamicAmp) * hangFactor * uDeformStrength;
+        // Wave amplitude smoothly scales with velocity
+        float waveAmp = 0.03 + uVelocity * 0.02;
+        float totalZ = (pleatWave * 0.035 + wave * waveAmp) * hangFactor * uDeformStrength;
         pos.z += totalZ;
 
-        // Gentle lateral gather & idle sway along X
-        float idleSway = sin(uTime * 2.5 + pos.y * 2.5) * 0.008 * hangFactor * uDeformStrength;
-        float gatherX = sin(pos.x * 6.0 + uTime * 1.8) * 0.012 * uVelocity * hangFactor * uDeformStrength;
+        // Smooth idle sway + lateral gather
+        float idleSway = sin(uTime * 2.2 + pos.y * 2.2) * 0.008 * hangFactor * uDeformStrength;
+        float gatherX = sin(pos.x * 6.0 + uTime * 1.8) * 0.01 * uVelocity * hangFactor * uDeformStrength;
         pos.x += gatherX + idleSway;
 
         vFold = totalZ * 8.0;
@@ -95,7 +94,7 @@ void main() {
     );
 
     if (uDeformStrength > 0.001) {
-        float ripple = sin(uv.y * 16.0 + uTime * 2.5) * 0.0032 * uDeformStrength;
+        float ripple = sin(uv.y * 16.0 + uTime * 2.2) * 0.003 * uDeformStrength;
         uv.x += ripple;
     }
 
@@ -215,15 +214,14 @@ export default function Curtain({ onAnimationFinished }: CurtainProps) {
       let lastX = 0;
       let smoothedVelocity = 0;
       let smoothedDeform = 0;
-      let animationSettled = false;
 
       curtains.onRender(() => {
         const now = performance.now();
         const elapsed = now - startTime;
 
         if (leftPlaneRef.current && leftElRef.current) {
-          // While moving, update WebGL plane coordinates from DOM element
-          if (!animationSettled) {
+          // Continuously track DOM element while animation is active
+          if (elapsed < 3800) {
             leftPlaneRef.current.updatePosition();
             if (rightPlaneRef.current) {
               rightPlaneRef.current.updatePosition();
@@ -238,32 +236,22 @@ export default function Curtain({ onAnimationFinished }: CurtainProps) {
           const rawVelocity = Math.min(1.0, Math.abs(currentX - lastX) * 0.15);
           lastX = currentX;
 
-          // Continuous exponential smoothing for velocity
-          smoothedVelocity += (rawVelocity - smoothedVelocity) * 0.12;
+          // Continuous exponential smoothing for velocity without abrupt zeroing
+          smoothedVelocity += (rawVelocity - smoothedVelocity) * 0.08;
 
           let targetDeform = 0;
           let timeVal = 0;
 
           if (elapsed < 1800 && rawProgress < 0.005) {
-            // State 1: Completely still while closed
             targetDeform = 0;
             timeVal = 0;
           } else {
             timeVal = (elapsed - 1800) * 0.001;
-
-            if (rawProgress >= 0.995) {
-              // Settled at final position: gentle idle cloth breathing
-              targetDeform = 0.65;
-              smoothedVelocity = 0;
-              animationSettled = true;
-            } else {
-              // Active opening movement
-              targetDeform = 0.65 + smoothedVelocity * 0.35;
-            }
+            targetDeform = 0.65;
           }
 
           // Smoothly lerp deformation strength to eliminate any sudden snap or step
-          smoothedDeform += (targetDeform - smoothedDeform) * 0.08;
+          smoothedDeform += (targetDeform - smoothedDeform) * 0.06;
 
           // Update left plane uniforms
           if (leftPlaneRef.current.uniforms) {
