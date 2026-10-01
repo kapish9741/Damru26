@@ -20,43 +20,90 @@ export default function Puppet({
   delay = 0,
   mirrored = false,
 }: PuppetProps) {
+  const duration = 3.6 + id * 0.4;
+  const isFemale = id === 2 || id === 3;
+
   return (
-    <motion.div
-      className={`select-none pointer-events-none drop-shadow-[0_12px_20px_rgba(0,0,0,0.6)] ${className}`}
-      initial={{ opacity: 0, y: 30 }}
-      animate={{
-        opacity: 1,
-        y: [0, -8, 0],
-        rotate: mirrored ? [0, 1.2, 0, -1.2, 0] : [0, -1.2, 0, 1.2, 0],
-      }}
-      transition={{
-        opacity: { duration: 0.8, delay: 2.2 + delay * 0.15 },
-        y: {
+    <div
+      className={`relative select-none pointer-events-none flex flex-col items-center ${className}`}
+      style={{ perspective: "1000px" }}
+    >
+      {/* 3D Puppet Body */}
+      <motion.div
+        initial={{ opacity: 0, y: 35, scale: 0.95 }}
+        animate={{
+          opacity: 1,
+          y: [0, -10, 0],
+          scale: [1, 1.02, 1],
+          rotateZ: mirrored ? [0, 1.5, 0, -1.5, 0] : [0, -1.5, 0, 1.5, 0],
+          rotateY: mirrored ? [0, -5, 0, 5, 0] : [0, 5, 0, -5, 0],
+        }}
+        transition={{
+          opacity: { duration: 0.8, delay: 2.1 + delay * 0.15 },
+          y: {
+            repeat: Infinity,
+            duration,
+            ease: "easeInOut",
+            delay: delay * 0.2,
+          },
+          scale: {
+            repeat: Infinity,
+            duration,
+            ease: "easeInOut",
+            delay: delay * 0.2,
+          },
+          rotateZ: {
+            repeat: Infinity,
+            duration: duration * 1.15,
+            ease: "easeInOut",
+            delay: delay * 0.3,
+          },
+          rotateY: {
+            repeat: Infinity,
+            duration: duration * 1.25,
+            ease: "easeInOut",
+            delay: delay * 0.25,
+          },
+        }}
+        style={{
+          transformOrigin: "top center",
+          transformStyle: "preserve-3d",
+          willChange: "transform",
+          filter:
+            "drop-shadow(0 24px 26px rgba(0,0,0,0.75)) drop-shadow(0 10px 14px rgba(0,0,0,0.5)) drop-shadow(0 2px 4px rgba(0,0,0,0.35))",
+        }}
+      >
+        <img
+          src={src}
+          alt={alt}
+          className={`w-full h-auto object-contain filter contrast-[1.08] brightness-[1.03] ${
+            mirrored ? "-scale-x-100" : ""
+          }`}
+          draggable={false}
+        />
+      </motion.div>
+
+      {/* 3D Ground Contact Shadow on the wooden stage floor */}
+      <motion.div
+        className="h-4 rounded-[100%] pointer-events-none -mt-4"
+        style={{
+          width: isFemale ? "85%" : "65%",
+          background:
+            "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.85) 0%, rgba(20,5,5,0.5) 45%, transparent 75%)",
+          filter: "blur(5px)",
+          transform: "rotateX(72deg)",
+        }}
+        animate={{
+          opacity: [0.85, 0.5, 0.85],
+          scale: [1, 0.88, 1],
+        }}
+        transition={{
           repeat: Infinity,
-          duration: 3.5 + id * 0.5,
+          duration,
           ease: "easeInOut",
           delay: delay * 0.2,
-        },
-        rotate: {
-          repeat: Infinity,
-          duration: 4.2 + id * 0.6,
-          ease: "easeInOut",
-          delay: delay * 0.3,
-        },
-      }}
-      style={{
-        transformOrigin: "top center",
-        willChange: "transform",
-      }}
-    >
-      <img
-        src={src}
-        alt={alt}
-        className={`w-full h-auto object-contain filter contrast-[1.05] brightness-[1.02] ${
-          mirrored ? "-scale-x-100" : ""
-        }`}
-        draggable={false}
+        }}
       />
-    </motion.div>
+    </div>
   );
 }
