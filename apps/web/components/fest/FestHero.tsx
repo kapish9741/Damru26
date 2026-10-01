@@ -1,17 +1,38 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import LoaderCurtain from "./LoaderCurtain";
 import Puppet from "./Puppet";
 import Countdown from "./Countdown";
 import CurtainOverlay from "./CurtainOverlay";
+import PuppetPrologue from "./PuppetPrologue";
 
 export default function FestHero() {
+  const [showPrologue, setShowPrologue] = useState(false);
+  const [isRevealing, setIsRevealing] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+    // Always show prologue for testing purposes right now
+    setShowPrologue(true);
+    setIsRevealing(false);
+  }, []);
+
+  const handlePrologueFinish = () => {
+    setShowPrologue(false);
+    setIsRevealing(true);
+  };
+
+  if (!isMounted) return null; // Avoid hydration mismatch
+
   return (
     <div className="relative w-full h-[100dvh] min-h-[640px] overflow-hidden bg-[#140505] select-none">
-      <LoaderCurtain />
-      <CurtainOverlay />
+      {showPrologue && <PuppetPrologue onFinish={handlePrologueFinish} />}
+      
+      <LoaderCurtain startReveal={isRevealing} />
+      <CurtainOverlay startReveal={isRevealing} />
 
       <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
         <img
@@ -26,8 +47,8 @@ export default function FestHero() {
       <div className="absolute inset-0 z-40 pointer-events-none select-none">
         <motion.div
           initial={{ opacity: 0, y: -30, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 1.1, delay: 2.1, ease: "easeOut" }}
+          animate={isRevealing ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: -30, scale: 0.97 }}
+          transition={{ duration: 1.1, delay: 0.1, ease: "easeOut" }}
           className="absolute top-[18%] left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 sm:gap-4 pointer-events-auto z-30"
         >
           <img
@@ -45,7 +66,7 @@ export default function FestHero() {
           style={{ bottom: "11%", left: "5%", width: "clamp(160px, 16.5vw, 280px)" }}
         >
           <div className="w-full">
-            <Puppet id={1} src="/assets/puppet-1.png" alt="Rajasthani Puppet Drummer" delay={0} />
+            <Puppet id={1} src="/assets/puppet-1.png" alt="Rajasthani Puppet Drummer" delay={0} isRevealing={isRevealing} />
           </div>
         </div>
 
@@ -55,7 +76,7 @@ export default function FestHero() {
           style={{ bottom: "10.5%", left: "17.5%", width: "clamp(195px, 20.5vw, 350px)" }}
         >
           <div className="w-full">
-            <Puppet id={2} src="/assets/puppet-2.png" alt="Rajasthani Puppet Dancer" delay={1} />
+            <Puppet id={2} src="/assets/puppet-2.png" alt="Rajasthani Puppet Dancer" delay={1} isRevealing={isRevealing} />
           </div>
         </div>
 
@@ -65,7 +86,7 @@ export default function FestHero() {
           style={{ bottom: "10.5%", right: "17.5%", width: "clamp(195px, 20.5vw, 350px)" }}
         >
           <div className="w-full">
-            <Puppet id={3} src="/assets/puppet-4.png" alt="Rajasthani Puppet Dancer" delay={2} />
+            <Puppet id={3} src="/assets/puppet-4.png" alt="Rajasthani Puppet Dancer" delay={2} isRevealing={isRevealing} />
           </div>
         </div>
 
@@ -75,7 +96,7 @@ export default function FestHero() {
           style={{ bottom: "11%", right: "5%", width: "clamp(160px, 16.5vw, 280px)" }}
         >
           <div className="w-full">
-            <Puppet id={4} src="/assets/puppet-3.png" alt="Rajasthani Puppet Drummer" delay={3} mirrored={true} />
+            <Puppet id={4} src="/assets/puppet-3.png" alt="Rajasthani Puppet Drummer" delay={3} mirrored={true} isRevealing={isRevealing} />
           </div>
         </div>
       </div>

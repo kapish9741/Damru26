@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useEffect } from "react";
+import { motion, useAnimation } from "framer-motion";
 
 interface PuppetProps {
   id: number;
@@ -10,6 +10,7 @@ interface PuppetProps {
   className?: string;
   delay?: number;
   mirrored?: boolean;
+  isRevealing?: boolean;
 }
 
 export default function Puppet({
@@ -19,9 +20,30 @@ export default function Puppet({
   className = "",
   delay = 0,
   mirrored = false,
+  isRevealing = false,
 }: PuppetProps) {
   const duration = 3.6 + id * 0.4;
   const isFemale = id === 2 || id === 3;
+  const controls = useAnimation();
+
+  useEffect(() => {
+    if (isRevealing) {
+      controls.start({
+        opacity: 1,
+        y: [0, -10, 0],
+        scale: [1, 1.02, 1],
+        rotateZ: mirrored ? [0, 1.5, 0, -1.5, 0] : [0, -1.5, 0, 1.5, 0],
+        rotateY: mirrored ? [0, -5, 0, 5, 0] : [0, 5, 0, -5, 0],
+        transition: {
+          opacity: { duration: 0.8, delay: 0.1 + delay * 0.15 },
+          y: { repeat: Infinity, duration, ease: "easeInOut", delay: delay * 0.2 },
+          scale: { repeat: Infinity, duration, ease: "easeInOut", delay: delay * 0.2 },
+          rotateZ: { repeat: Infinity, duration: duration * 1.15, ease: "easeInOut", delay: delay * 0.3 },
+          rotateY: { repeat: Infinity, duration: duration * 1.25, ease: "easeInOut", delay: delay * 0.25 },
+        }
+      });
+    }
+  }, [isRevealing, controls, duration, delay, mirrored]);
 
   return (
     <div
@@ -31,40 +53,7 @@ export default function Puppet({
       {/* 3D Puppet Body */}
       <motion.div
         initial={{ opacity: 0, y: 35, scale: 0.95 }}
-        animate={{
-          opacity: 1,
-          y: [0, -10, 0],
-          scale: [1, 1.02, 1],
-          rotateZ: mirrored ? [0, 1.5, 0, -1.5, 0] : [0, -1.5, 0, 1.5, 0],
-          rotateY: mirrored ? [0, -5, 0, 5, 0] : [0, 5, 0, -5, 0],
-        }}
-        transition={{
-          opacity: { duration: 0.8, delay: 2.1 + delay * 0.15 },
-          y: {
-            repeat: Infinity,
-            duration,
-            ease: "easeInOut",
-            delay: delay * 0.2,
-          },
-          scale: {
-            repeat: Infinity,
-            duration,
-            ease: "easeInOut",
-            delay: delay * 0.2,
-          },
-          rotateZ: {
-            repeat: Infinity,
-            duration: duration * 1.15,
-            ease: "easeInOut",
-            delay: delay * 0.3,
-          },
-          rotateY: {
-            repeat: Infinity,
-            duration: duration * 1.25,
-            ease: "easeInOut",
-            delay: delay * 0.25,
-          },
-        }}
+        animate={controls}
         style={{
           transformOrigin: "top center",
           transformStyle: "preserve-3d",
@@ -93,16 +82,17 @@ export default function Puppet({
           filter: "blur(5px)",
           transform: "rotateX(72deg)",
         }}
-        animate={{
+        initial={{ opacity: 0 }}
+        animate={isRevealing ? {
           opacity: [0.85, 0.5, 0.85],
           scale: [1, 0.88, 1],
-        }}
-        transition={{
+        } : { opacity: 0 }}
+        transition={isRevealing ? {
           repeat: Infinity,
           duration,
           ease: "easeInOut",
           delay: delay * 0.2,
-        }}
+        } : {}}
       />
     </div>
   );

@@ -5,10 +5,12 @@ import { motion, AnimatePresence } from "framer-motion";
 
 interface LoaderCurtainProps {
   onAnimationFinished?: () => void;
+  startReveal?: boolean;
 }
 
 export default function LoaderCurtain({
   onAnimationFinished,
+  startReveal = false,
 }: LoaderCurtainProps) {
   const [isRemoved, setIsRemoved] = useState(false);
 
@@ -24,15 +26,15 @@ export default function LoaderCurtain({
         <motion.div
           className="absolute left-0 top-0 w-[calc(50vw+0.5px)] h-full overflow-hidden"
           initial={{ x: "0%", opacity: 1 }}
-          animate={{ x: "-93.8%", opacity: 0 }}
+          animate={startReveal ? { x: "-93.8%", opacity: 0 } : { x: "0%", opacity: 1 }}
           transition={{
             x: {
-              delay: 2.0,
+              delay: 0.1,
               duration: 1.4,
               ease: [0.77, 0, 0.175, 1],
             },
             opacity: {
-              delay: 3.1,
+              delay: 1.2,
               duration: 0.5,
               ease: "easeInOut",
             },
@@ -52,22 +54,24 @@ export default function LoaderCurtain({
         <motion.div
           className="absolute left-[50vw] top-0 w-[50vw] h-full overflow-hidden"
           initial={{ x: "0%", opacity: 1 }}
-          animate={{ x: "93.8%", opacity: 0 }}
+          animate={startReveal ? { x: "93.8%", opacity: 0 } : { x: "0%", opacity: 1 }}
           transition={{
             x: {
-              delay: 2.0,
+              delay: 0.1,
               duration: 1.4,
               ease: [0.77, 0, 0.175, 1],
             },
             opacity: {
-              delay: 3.1,
+              delay: 1.2,
               duration: 0.5,
               ease: "easeInOut",
             },
           }}
           onAnimationComplete={() => {
-            setIsRemoved(true);
-            onAnimationFinished?.();
+            if (startReveal) {
+              setIsRemoved(true);
+              onAnimationFinished?.();
+            }
           }}
           style={{ willChange: "transform, opacity" }}
         >
