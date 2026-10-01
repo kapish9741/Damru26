@@ -23,7 +23,7 @@ export default function LoaderCurtain({
         transition={{
           delay: 2.0,
           duration: 1.8,
-          ease: [0.76, 0, 0.24, 1], // Smooth theatrical curtain hoist easing
+          ease: [0.76, 0, 0.24, 1],
         }}
         onAnimationComplete={() => {
           setIsRemoved(true);
@@ -32,7 +32,7 @@ export default function LoaderCurtain({
         style={{ willChange: "transform" }}
       >
         <img
-          src="/assets/loader.png"
+          src="/assets/loader3.png"
           alt="Royal Theatrical Curtain"
           className="w-full h-full object-cover object-top filter drop-shadow-[0_25px_35px_rgba(0,0,0,0.85)]"
           draggable={false}

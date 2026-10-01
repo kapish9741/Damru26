@@ -20,7 +20,6 @@ export default function Puppet({
   delay = 0,
   mirrored = false,
 }: PuppetProps) {
-  // Marionette swaying & string floating animation
   return (
     <motion.div
       className={`select-none pointer-events-none drop-shadow-[0_12px_20px_rgba(0,0,0,0.6)] ${className}`}
