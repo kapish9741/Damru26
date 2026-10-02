@@ -309,8 +309,8 @@ export default function Puppet({
 
         {/* 
           Marionette Strings:
-          - Mobile (< 768px): 2 clean shoulder strings per puppet (8 total across stage), ultra-translucent near logo/countdown.
-          - Full Screen Desktop (>= 768px): 4 normal theatrical strings per puppet (Left Wrist, Left Shoulder, Right Shoulder, Right Wrist).
+          - Mobile (< 768px): 2 clean strings per puppet, lighter subtle opacity.
+          - Desktop (>= 768px): Exactly 2 strings per puppet from wrists (pathRef0 & pathRef3). Shoulder strings (pathRef1 & pathRef2) removed.
         */}
         <path
           ref={pathRef0}
@@ -320,13 +320,13 @@ export default function Puppet({
         />
         <path
           ref={pathRef1}
-          className={`puppet-string-${id}`}
+          className={`md:hidden puppet-string-${id}`}
           vectorEffect="non-scaling-stroke"
           fill="none"
         />
         <path
           ref={pathRef2}
-          className={`puppet-string-${id}`}
+          className={`md:hidden puppet-string-${id}`}
           vectorEffect="non-scaling-stroke"
           fill="none"
         />
