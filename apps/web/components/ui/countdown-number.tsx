@@ -62,47 +62,47 @@ export default function AnimatedNumberCountdown({
   }, [endDate, startDate]);
 
   return (
-    <div className={`flex items-center justify-center gap-3 sm:gap-5 lg:gap-8 ${className}`}>
+    <div className={`flex items-center justify-center gap-2 sm:gap-4 md:gap-6 lg:gap-8 ${className}`}>
       <div className="flex flex-col items-center">
         <MotionNumberFlow
           value={timeLeft.days}
-          className="text-[clamp(2.5rem,4.8vw,4.8rem)] font-semibold tracking-tighter leading-none"
+          className="text-[clamp(1.85rem,5.2vw,4.8rem)] font-semibold tracking-tighter leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
-        <span className="text-[0.65rem] sm:text-xs text-gray-500 uppercase tracking-widest mt-1">Days</span>
+        <span className="text-[0.66rem] sm:text-xs text-gray-500 uppercase tracking-wider sm:tracking-widest mt-1">Days</span>
       </div>
 
-      <div className="text-[clamp(1.4rem,2.8vw,2.8rem)] font-bold leading-none opacity-70">:</div>
+      <div className="text-[clamp(1.2rem,2.8vw,2.8rem)] font-bold leading-none opacity-70">:</div>
 
       <div className="flex flex-col items-center">
         <MotionNumberFlow
           value={timeLeft.hours}
-          className="text-[clamp(2.5rem,4.8vw,4.8rem)] font-semibold tracking-tighter leading-none"
+          className="text-[clamp(1.85rem,5.2vw,4.8rem)] font-semibold tracking-tighter leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
-        <span className="text-[0.65rem] sm:text-xs text-gray-500 uppercase tracking-widest mt-1">Hours</span>
+        <span className="text-[0.66rem] sm:text-xs text-gray-500 uppercase tracking-wider sm:tracking-widest mt-1">Hours</span>
       </div>
 
-      <div className="text-[clamp(1.4rem,2.8vw,2.8rem)] font-bold leading-none opacity-70">:</div>
+      <div className="text-[clamp(1.2rem,2.8vw,2.8rem)] font-bold leading-none opacity-70">:</div>
 
       <div className="flex flex-col items-center">
         <MotionNumberFlow
           value={timeLeft.minutes}
-          className="text-[clamp(2.5rem,4.8vw,4.8rem)] font-semibold tracking-tighter leading-none"
+          className="text-[clamp(1.85rem,5.2vw,4.8rem)] font-semibold tracking-tighter leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
-        <span className="text-[0.65rem] sm:text-xs text-gray-500 uppercase tracking-widest mt-1">Minutes</span>
+        <span className="text-[0.66rem] sm:text-xs text-gray-500 uppercase tracking-wider sm:tracking-widest mt-1">Minutes</span>
       </div>
 
-      <div className="text-[clamp(1.4rem,2.8vw,2.8rem)] font-bold leading-none opacity-70">:</div>
+      <div className="text-[clamp(1.2rem,2.8vw,2.8rem)] font-bold leading-none opacity-70">:</div>
 
       <div className="flex flex-col items-center">
         <MotionNumberFlow
           value={timeLeft.seconds}
-          className="text-[clamp(2.5rem,4.8vw,4.8rem)] font-semibold tracking-tighter leading-none"
+          className="text-[clamp(1.85rem,5.2vw,4.8rem)] font-semibold tracking-tighter leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
-        <span className="text-[0.65rem] sm:text-xs text-gray-500 uppercase tracking-widest mt-1">Seconds</span>
+        <span className="text-[0.66rem] sm:text-xs text-gray-500 uppercase tracking-wider sm:tracking-widest mt-1">Seconds</span>
       </div>
     </div>
   );

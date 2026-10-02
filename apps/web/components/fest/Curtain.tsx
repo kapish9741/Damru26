@@ -301,7 +301,7 @@ export default function Curtain({ onAnimationFinished }: CurtainProps) {
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-[100] w-screen h-[100dvh] pointer-events-none select-none overflow-hidden"
+      className="hidden md:block fixed inset-0 z-[100] w-screen h-[100dvh] pointer-events-none select-none overflow-hidden"
       aria-hidden="true"
     >
       {/* Left Curtain Panel (0 to 50vw) — smoothly moves to left edge and remains permanently frozen */}
