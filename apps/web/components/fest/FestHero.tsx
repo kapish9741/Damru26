@@ -2,16 +2,14 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import LoaderCurtain from "./LoaderCurtain";
+import Curtain from "./Curtain";
 import Puppet from "./Puppet";
 import Countdown from "./Countdown";
-import CurtainOverlay from "./CurtainOverlay";
 
 export default function FestHero() {
   return (
     <div className="relative w-full h-[100dvh] min-h-[580px] overflow-hidden bg-[#140505] select-none">
-      <LoaderCurtain />
-      <CurtainOverlay />
+      <Curtain />
 
       {/* Royal Rajasthani Palace Stage Background */}
       <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
@@ -56,7 +54,7 @@ export default function FestHero() {
         </div>
 
         {/* Puppet 2: Left Inner Female Dancer */}
-        {/* Slightly increased scale: bottom: 13.5%, left: 21.5%, width: clamp(106px, 28vw, 138px) */}
+        {/* Brought up directly onto the wooden stage floor: bottom: 13.5%, left: 21.5% */}
         <div
           className="absolute flex flex-col items-end z-20 bottom-[13.5%] left-[21.5%] w-[clamp(106px,28vw,138px)] md:bottom-[10.5%] md:left-[17.5%] md:w-[clamp(195px,20.5vw,350px)] transition-all duration-300"
         >
@@ -66,7 +64,7 @@ export default function FestHero() {
         </div>
 
         {/* Puppet 3: Right Inner Female Dancer */}
-        {/* Slightly increased scale: bottom: 13.5%, right: 21.5%, width: clamp(106px, 28vw, 138px) */}
+        {/* Brought up directly onto the wooden stage floor: bottom: 13.5%, right: 21.5% */}
         <div
           className="absolute flex flex-col items-end z-20 bottom-[13.5%] right-[21.5%] w-[clamp(106px,28vw,138px)] md:bottom-[10.5%] md:right-[17.5%] md:w-[clamp(195px,20.5vw,350px)] transition-all duration-300"
         >
