@@ -23,7 +23,7 @@
   - Fluid spring animations built with [Framer Motion](https://www.framer.com/motion/).
 
 - ⏳ **Live Royal Countdown**:
-  - Live timer ticking down to **November 20, 2026, 10:00 AM IST**.
+  - Live timer ticking down to **November 27, 2026, 10:00 AM IST** (27th of November 2026).
   - Powered by [@number-flow/react](https://number-flow.barvian.me/) for seamless digit morphing animations.
 
 - 👑 **Authentic Visual Identity**:
@@ -131,7 +131,7 @@ From the repository root:
   Defined in [FestHero.tsx](file:///Users/KeapeR/Desktop/vscode/damru26/apps/web/components/fest/FestHero.tsx) and [Countdown.tsx](file:///Users/KeapeR/Desktop/vscode/damru26/apps/web/components/fest/Countdown.tsx):
 
   ```tsx
-  <Countdown targetDate={new Date("2026-11-20T10:00:00")} />
+  <Countdown targetDate={new Date("2026-11-27T10:00:00")} />
   ```
 
 - **Curtain Shaders & Dynamics**:

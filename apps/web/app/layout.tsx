@@ -16,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -29,7 +29,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased bg-[#140505] text-[#fcedcf] min-h-screen overflow-x-hidden selection:bg-[#d4af37] selection:text-[#360202]">
+      <body
+        suppressHydrationWarning
+        className="antialiased bg-[#140505] text-[#fcedcf] min-h-screen overflow-x-hidden selection:bg-[#d4af37] selection:text-[#360202]"
+      >
         {children}
       </body>
     </html>
