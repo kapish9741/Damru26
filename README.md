@@ -1,159 +1,147 @@
-# Damru26
+# 🪘 Damru '26 — The Royal Cultural Extravaganza
 
-This Turborepo starter is maintained by the Turborepo core team.
+> **"पधारो सा"** — An interactive, high-performance web experience celebrating the royal heritage, vibrant puppet theatre (_Kathputli_), folk music, and rich traditions of Rajasthan for **Damru '26**.
 
-## Using this example
+[![Turborepo](https://img.shields.io/badge/monorepo-Turborepo-ef4444?style=flat&logo=turborepo)](https://turbo.build)
+[![Next.js](https://img.shields.io/badge/Next.js-16.3-black?style=flat&logo=next.js)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19.2-61dafb?style=flat&logo=react)](https://react.dev)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?style=flat&logo=tailwindcss)](https://tailwindcss.com)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7.0-blue?style=flat&logo=typescript)](https://www.typescriptlang.org)
+[![pnpm](https://img.shields.io/badge/pnpm-11.25-orange?style=flat&logo=pnpm)](https://pnpm.io)
 
-Run the following command:
+---
 
-```sh
-npx create-turbo@latest
+## ✨ Features & Highlights
+
+- 🎭 **WebGL Velvet Curtain Simulation**:
+  - Custom GLSL vertex and fragment shaders integrated via [Curtains.js](https://www.curtainsjs.com/).
+  - Realistic fabric pleating, cloth folding, wave displacement with constant-phase wave equations to eliminate jitter, and velvet luster highlighting.
+  - Synchronized opening choreography transitioning into subtle idle fabric breathing.
+
+- 🪆 **3D Rajasthani Puppet Theatre (_Kathputli_)**:
+  - Male drummers and female dancers brought to life with 3D perspective transforms, rhythmic sways, and ground contact shadows cast onto the royal palace stage floor.
+  - Fluid spring animations built with [Framer Motion](https://www.framer.com/motion/).
+
+- ⏳ **Live Royal Countdown**:
+  - Live timer ticking down to **November 20, 2026, 10:00 AM IST**.
+  - Powered by [@number-flow/react](https://number-flow.barvian.me/) for seamless digit morphing animations.
+
+- 👑 **Authentic Visual Identity**:
+  - Inspired by Rajasthani palace architecture, deep royal crimson (`#140505`, `#5a0808`), and shimmering gold hues (`#d4af37`, `#f5d77f`).
+  - Traditional Devanagari typography with Google Font **Yatra One**.
+  - Fully responsive across mobile, tablet, and desktop viewports.
+
+---
+
+## 🏗️ Repository Architecture
+
+This project is organized as a high-efficiency monorepo powered by **Turborepo** and **pnpm workspaces**:
+
+```text
+damru26/
+├── apps/
+│   ├── web/                    # Main Damru '26 Next.js 16 application
+│   │   ├── app/                # Next.js App Router (layout, globals, font imports)
+│   │   ├── components/
+│   │   │   ├── fest/           # FestHero, Curtain (WebGL), Puppet, Countdown
+│   │   │   └── ui/             # Reusable UI primitives (countdown number flow, badges)
+│   │   └── public/assets/      # High-res stage assets, puppets, textures, and logos
+│   └── docs/                   # Documentation application
+├── packages/
+│   ├── ui/                     # Shared React component library (@repo/ui)
+│   ├── eslint-config/          # Shared ESLint configuration (@repo/eslint-config)
+│   └── typescript-config/      # Shared tsconfig bases (@repo/typescript-config)
+├── turbo.json                  # Turborepo task pipeline configuration
+├── pnpm-workspace.yaml         # Workspace package definitions
+└── package.json                # Monorepo root configuration
 ```
 
-## What's inside?
+---
 
-This Turborepo includes the following packages/apps:
+## 🛠️ Tech Stack
 
-### Apps and Packages
+- **Framework**: [Next.js 16](https://nextjs.org/) (App Router)
+- **UI Library**: [React 19](https://react.dev/)
+- **Graphics & Shaders**: [Curtains.js 8](https://www.curtainsjs.com/) + Custom WebGL GLSL shaders
+- **Animation**: [Framer Motion 13](https://www.framer.com/motion/) & [@number-flow/react](https://number-flow.barvian.me/)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) + PostCSS
+- **Monorepo Manager**: [Turborepo](https://turbo.build/repo)
+- **Package Manager**: [pnpm](https://pnpm.io/) (`>= 11.25.0`)
+- **Language**: [TypeScript](https://www.typescriptlang.org/) (`>= 7.0.2`)
+- **Runtime**: [Node.js](https://nodejs.org/) (`>= 22.0.0`)
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+---
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+## 🚀 Getting Started
 
-### Utilities
+### Prerequisites
 
-This Turborepo has some additional tools already setup for you:
+Ensure you have installed:
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+- **Node.js** `>= 22.0.0`
+- **pnpm** `>= 11.25.0` (Install via `corepack enable` or `npm install -g pnpm`)
 
-### Build
+### 1. Clone & Install Dependencies
 
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```bash
+git clone https://github.com/kapish9741/Damru26.git
+cd Damru26
+pnpm install
 ```
 
-Without global `turbo`, use your package manager:
+### 2. Start the Development Server
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
+Run all applications concurrently:
+
+```bash
+pnpm dev
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+To run only the main `web` application:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
+```bash
+pnpm --filter web dev
 ```
 
-Without global `turbo`:
+The site will be accessible at:
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+- **Web App**: [http://localhost:3000](http://localhost:3000)
+- **Docs**: [http://localhost:3001](http://localhost:3001)
 
-### Develop
+---
 
-To develop all apps and packages, run the following command:
+## 📜 Available Scripts
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+From the repository root:
 
-```sh
-cd my-turborepo
-turbo dev
-```
+| Command                   | Action                                                           |
+| ------------------------- | ---------------------------------------------------------------- |
+| `pnpm dev`                | Starts dev servers across all workspaces with hot reloading      |
+| `pnpm build`              | Compiles production builds for all apps & packages via Turborepo |
+| `pnpm lint`               | Runs ESLint across all projects                                  |
+| `pnpm check-types`        | Type-checks all TypeScript files without emitting                |
+| `pnpm format`             | Formats source files using Prettier                              |
+| `pnpm --filter web <cmd>` | Executes script only on `apps/web`                               |
 
-Without global `turbo`, use your package manager:
+---
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
+## ⚙️ Configuration & Customization
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+- **Target Countdown Date**:
+  Defined in [FestHero.tsx](file:///Users/KeapeR/Desktop/vscode/damru26/apps/web/components/fest/FestHero.tsx) and [Countdown.tsx](file:///Users/KeapeR/Desktop/vscode/damru26/apps/web/components/fest/Countdown.tsx):
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+  ```tsx
+  <Countdown targetDate={new Date("2026-11-20T10:00:00")} />
+  ```
 
-```sh
-turbo dev --filter=web
-```
+- **Curtain Shaders & Dynamics**:
+  WebGL vertex & fragment shaders, cloth wave frequencies, velocity smoothing, and pleating parameters are located in [Curtain.tsx](file:///Users/KeapeR/Desktop/vscode/damru26/apps/web/components/fest/Curtain.tsx).
 
-Without global `turbo`:
+- **Theme & Colors**:
+  Color tokens (`--color-royal-gold`, `--color-royal-maroon`, etc.) and typography definitions are set in [globals.css](file:///Users/KeapeR/Desktop/vscode/damru26/apps/web/app/globals.css).
 
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+---
 
-### Remote Caching
+## 📄 License
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+Private repository for Damru '26. All rights reserved.
