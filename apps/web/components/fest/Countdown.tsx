@@ -21,7 +21,7 @@ export default function Countdown({
       className={`flex flex-col items-center justify-center text-center z-20 ${className}`}
     >
       {/* Traditional Rajasthani Tagline */}
-      <div className="mb-1.5 sm:mb-2 md:mb-3 flex items-center justify-center gap-1.5 sm:gap-2 px-2 max-w-[94vw]">
+      <div className="mt-1.5 sm:mt-2 md:mt-2.5 mb-1.5 sm:mb-2 md:mb-3 flex items-center justify-center gap-1.5 sm:gap-2 px-2 max-w-[94vw]">
         <span className="h-px w-3 sm:w-6 md:w-12 bg-gradient-to-r from-transparent to-[#d4af37]" />
         <span className="font-yatra text-[10px] sm:text-xs md:text-base lg:text-lg text-[#f5d77f] tracking-wider sm:tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] whitespace-nowrap">
           पधारो सा • THE ROYAL CELEBRATION BEGINS IN

@@ -73,7 +73,7 @@ export default function Puppet({
         { topXRatio: 0.15, botXRatio: 0.13, botYRatio: 0.42 }, // Left Wrist (extended)
         { topXRatio: 0.4, botXRatio: 0.38, botYRatio: 0.35 }, // Left Shoulder
         { topXRatio: 0.62, botXRatio: 0.64, botYRatio: 0.33 }, // Right Shoulder
-        { topXRatio: 0.78, botXRatio: 0.77, botYRatio: 0.19 }, // Right Wrist (veil)
+        { topXRatio: 0.72, botXRatio: 0.72, botYRatio: 0.12 }, // Right Wrist (veil)
       ];
     } else {
       // id === 4 (Male Drummer mirrored)
@@ -81,7 +81,7 @@ export default function Puppet({
         { topXRatio: 0.22, botXRatio: 0.24, botYRatio: 0.51 }, // Left Wrist (drum)
         { topXRatio: 0.31, botXRatio: 0.28, botYRatio: 0.33 }, // Left Shoulder
         { topXRatio: 0.63, botXRatio: 0.65, botYRatio: 0.33 }, // Right Shoulder
-        { topXRatio: 0.86, botXRatio: 0.88, botYRatio: 0.29 }, // Right Wrist (beater)
+        { topXRatio: 0.88, botXRatio: 0.88, botYRatio: 0.37 }, // Right Wrist (beater)
       ];
     }
   }, [id]);
