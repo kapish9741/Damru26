@@ -32,9 +32,9 @@ export default function FestHero() {
           className="absolute top-[31.5%] sm:top-[26%] md:top-[17%] left-0 right-0 mx-auto flex flex-col items-center gap-1.5 sm:gap-2.5 md:gap-4 pointer-events-auto z-40 w-full px-2 sm:px-4 max-w-2xl"
         >
           <img
-            src="/assets/damrunew.png"
+            src="/assets/Group 224.svg"
             alt="Damru '26 Fest Logo"
-            className="w-[50vw] min-w-[165px] max-w-[215px] sm:w-60 md:w-72 lg:w-80 xl:w-96 md:max-w-[65vw] h-auto object-contain filter drop-shadow-[0_0_16px_rgba(255,255,255,0.28)] drop-shadow-[0_8px_20px_rgba(0,0,0,0.7)] hover:scale-105 transition-transform duration-500 cursor-pointer"
+            className="w-[50vw] min-w-[165px] max-w-[215px] sm:w-60 md:w-72 lg:w-80 xl:w-96 md:max-w-[65vw] aspect-[2156/1135] object-contain filter drop-shadow-[0_0_16px_rgba(255,255,255,0.28)] drop-shadow-[0_8px_20px_rgba(0,0,0,0.7)] hover:scale-105 transition-transform duration-500 cursor-pointer"
             draggable={false}
           />
           <Countdown targetDate={new Date("2026-11-27T10:00:00")} />
