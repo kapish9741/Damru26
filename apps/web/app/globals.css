@@ -55,18 +55,38 @@ body {
 
 /* Responsive Hero Logo and Countdown positioning */
 .hero-logo-countdown {
-  top: 26.5%;
+  top: 24%;
 }
 
 @media (min-width: 640px) {
   .hero-logo-countdown {
-    top: 18%;
+    top: 11.5%;
   }
   .puppet-outer-drummer {
     width: clamp(160px, 16.5vw, 280px);
   }
   .puppet-inner-dancer {
     width: clamp(195px, 20.5vw, 350px);
+  }
+}
+
+@keyframes cloudDriftRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.animate-cloud-drift-right {
+  animation: cloudDriftRight 60s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cloud-drift-right {
+    animation: none !important;
   }
 }
 
