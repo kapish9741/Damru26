@@ -280,12 +280,12 @@ export default function Puppet({
           <style>{`
             .puppet-string-${id} {
               stroke: url(#puppet-thread-mobile-${id});
-              stroke-width: 0.38px;
+              stroke-width: 0.34px;
             }
             @media (min-width: 768px) {
               .puppet-string-${id} {
                 stroke: url(#puppet-thread-desktop-${id});
-                stroke-width: 0.48px;
+                stroke-width: 0.42px;
               }
             }
           `}</style>

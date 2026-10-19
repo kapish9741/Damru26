@@ -6,6 +6,7 @@ import Puppet from "./Puppet";
 import Countdown from "./Countdown";
 import CloudsLayerWeb from "./CloudsLayerWeb";
 import RiverLayer from "./RiverLayer";
+import Campfire from "./Campfire";
 
 export default function FestHero() {
   return (
@@ -56,12 +57,14 @@ export default function FestHero() {
         </motion.div>
       </div>
 
+      {/* Royal Festive Campfire on Central Stage Land (z-25: sits naturally on the earthen floor) */}
+      <Campfire />
+
       {/* Puppets Composition Layer (z-30: strings hang behind central logo/countdown) */}
       <div className="absolute inset-0 z-30 pointer-events-none select-none">
         {/* Puppet 1: Left Outer Male Drummer */}
-        {/* Slightly increased scale: bottom: 16.5%, left: 1.5%, width: clamp(98px, 25.5vw, 126px) */}
         <div
-          className="absolute flex flex-col items-end z-10 bottom-[16.5%] left-[1.5%] w-[clamp(98px,25.5vw,126px)] md:bottom-[11%] md:left-[5%] md:w-[clamp(160px,16.5vw,280px)] transition-all duration-300"
+          className="absolute flex flex-col items-end z-10 bottom-[15%] left-[1.5%] w-[clamp(84px,21.5vw,108px)] md:bottom-[9.5%] md:left-[5%] md:w-[clamp(136px,14vw,238px)] transition-all duration-300"
         >
           <div className="w-full">
             <Puppet id={1} src="/assets/puppet-1.png" alt="Rajasthani Puppet Drummer" delay={0} />
@@ -69,9 +72,8 @@ export default function FestHero() {
         </div>
 
         {/* Puppet 2: Left Inner Female Dancer */}
-        {/* Brought up directly onto the wooden stage floor: bottom: 13.5%, left: 21.5% */}
         <div
-          className="absolute flex flex-col items-end z-20 bottom-[13.5%] left-[21.5%] w-[clamp(106px,28vw,138px)] md:bottom-[10.5%] md:left-[17.5%] md:w-[clamp(195px,20.5vw,350px)] transition-all duration-300"
+          className="absolute flex flex-col items-end z-20 bottom-[12%] left-[21.5%] w-[clamp(90px,23.5vw,118px)] md:bottom-[9%] md:left-[17.5%] md:w-[clamp(165px,17.5vw,298px)] transition-all duration-300"
         >
           <div className="w-full">
             <Puppet id={2} src="/assets/puppet-2.png" alt="Rajasthani Puppet Dancer" delay={1} />
@@ -79,9 +81,8 @@ export default function FestHero() {
         </div>
 
         {/* Puppet 3: Right Inner Female Dancer */}
-        {/* Brought up directly onto the wooden stage floor: bottom: 13.5%, right: 21.5% */}
         <div
-          className="absolute flex flex-col items-end z-20 bottom-[13.5%] right-[21.5%] w-[clamp(106px,28vw,138px)] md:bottom-[10.5%] md:right-[17.5%] md:w-[clamp(195px,20.5vw,350px)] transition-all duration-300"
+          className="absolute flex flex-col items-end z-20 bottom-[12%] right-[21.5%] w-[clamp(90px,23.5vw,118px)] md:bottom-[9%] md:right-[17.5%] md:w-[clamp(165px,17.5vw,298px)] transition-all duration-300"
         >
           <div className="w-full">
             <Puppet id={3} src="/assets/puppet-4.png" alt="Rajasthani Puppet Dancer" delay={2} />
@@ -89,9 +90,8 @@ export default function FestHero() {
         </div>
 
         {/* Puppet 4: Right Outer Male Drummer */}
-        {/* Slightly increased scale: bottom: 16.5%, right: 1.5%, width: clamp(98px, 25.5vw, 126px) */}
         <div
-          className="absolute flex flex-col items-end z-10 bottom-[16.5%] right-[1.5%] w-[clamp(98px,25.5vw,126px)] md:bottom-[11%] md:right-[5%] md:w-[clamp(160px,16.5vw,280px)] transition-all duration-300"
+          className="absolute flex flex-col items-end z-10 bottom-[15%] right-[1.5%] w-[clamp(84px,21.5vw,108px)] md:bottom-[9.5%] md:right-[5%] md:w-[clamp(136px,14vw,238px)] transition-all duration-300"
         >
           <div className="w-full">
             <Puppet id={4} src="/assets/puppet-3.png" alt="Rajasthani Puppet Drummer" delay={3} mirrored={true} />

@@ -33,7 +33,7 @@ export default function Countdown({
       <div className="text-[#fdf2d0] drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] max-w-[94vw]">
         <AnimatedNumberCountdown
           endDate={targetDate}
-          className="font-yatra text-2xl sm:text-4xl md:text-5xl [&_.text-gray-500]:text-[#e6ca65] [&_.text-gray-500]:font-sans [&_.text-gray-500]:uppercase [&_.text-gray-500]:tracking-wider [&_.text-gray-500]:text-[10px] sm:[&_.text-gray-500]:text-xs md:[&_.text-gray-500]:text-sm [&_.text-2xl]:text-[#d4af37]"
+          className="font-yatra text-2xl sm:text-4xl md:text-5xl [&_.text-gray-500]:text-[#f5d77f] [&_.text-gray-500]:font-sans [&_.text-gray-500]:font-bold [&_.text-gray-500]:uppercase [&_.text-gray-500]:tracking-wider [&_.text-gray-500]:text-[10px] sm:[&_.text-gray-500]:text-xs md:[&_.text-gray-500]:text-sm [&_.text-2xl]:text-[#d4af37]"
         />
       </div>
 

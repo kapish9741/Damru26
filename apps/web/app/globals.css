@@ -132,10 +132,57 @@ body {
   animation: riverGlimmer 5s ease-in-out infinite;
 }
 
+/* Realistic, Minimal Campfire Flame Animation (Smooth horizontal waver, zero vertical jumping) */
+@keyframes flameSmooth {
+  0% {
+    transform: skewX(0deg);
+    filter: brightness(1);
+  }
+  25% {
+    transform: skewX(1.3deg);
+    filter: brightness(1.04);
+  }
+  50% {
+    transform: skewX(-0.9deg);
+    filter: brightness(0.97);
+  }
+  75% {
+    transform: skewX(0.8deg);
+    filter: brightness(1.03);
+  }
+  100% {
+    transform: skewX(0deg);
+    filter: brightness(1);
+  }
+}
+
+@keyframes emberPulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.03);
+  }
+}
+
+.animate-flame-smooth {
+  animation: flameSmooth 3.2s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+.animate-ember-pulse {
+  animation: emberPulse 3.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-river-flow,
   .animate-river-flow-slow,
-  .animate-river-glimmer {
+  .animate-river-glimmer,
+  .animate-flame-smooth,
+  .animate-ember-pulse {
     animation: none !important;
   }
 }
