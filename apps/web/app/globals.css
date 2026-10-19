@@ -90,4 +90,54 @@ body {
   }
 }
 
+/* Subtle River Water Surface Flow Animations (Pure translation, zero zoom/scale) */
+@keyframes riverFlowRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes riverFlowLeft {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes riverGlimmer {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+
+.animate-river-flow {
+  animation: riverFlowRight 22s linear infinite;
+  will-change: transform;
+}
+
+.animate-river-flow-slow {
+  animation: riverFlowLeft 30s linear infinite;
+  will-change: transform;
+}
+
+.animate-river-glimmer {
+  animation: riverGlimmer 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-river-flow,
+  .animate-river-flow-slow,
+  .animate-river-glimmer {
+    animation: none !important;
+  }
+}
+
 

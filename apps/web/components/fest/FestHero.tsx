@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import Puppet from "./Puppet";
 import Countdown from "./Countdown";
 import CloudsLayerWeb from "./CloudsLayerWeb";
+import RiverLayer from "./RiverLayer";
 
 export default function FestHero() {
   return (
@@ -24,7 +25,10 @@ export default function FestHero() {
       {/* Moving Sunset Clouds (z-[5]) with smooth fade towards the background end */}
       <CloudsLayerWeb />
 
-      {/* Architectural Foreground Occluder Plate (z-[8]: Pillars, Eaves, Tree, Palace, Curtain in front of clouds) */}
+      {/* Subtle River Water Surface Flow (z-[7]: sits behind architectural plate z-[8]) */}
+      <RiverLayer />
+
+      {/* Architectural Foreground Occluder Plate (z-[8]: Pillars, Eaves, Tree, Palace, Stage Floor, Bushes in front of clouds and river) */}
       <div className="absolute inset-0 w-full h-full z-[8] pointer-events-none select-none overflow-hidden">
         <img
           src="/assets/new_fg_plate.png"
