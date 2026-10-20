@@ -1,0 +1,40 @@
+/*
+ * Zero-height wrapper on the Events -> Gallery seam. The paper hangs partly over the skyline and partly over
+ * the purple board, above the gallery's own stacking context so the hanging title strings come out from
+ * under it.
+ *
+ * --paper-h (visible paper height) is shared with the title placement in PastGallery.module.css.
+ */
+.seam {
+  --paper-h: max(44px, min(4.8vw, 10svh));
+  position: relative;
+  z-index: 12;
+  height: 0;
+  pointer-events: none;
+}
+
+/*
+ * /tornpaper.webp is 2672 x 304: the paper in the top 224 rows, soft shadow in the rest. The seam is on row
+ * 50, i.e. 16.45% down, where the paper's top and bottom edges overlap.
+ */
+.strip {
+  --h: calc(var(--paper-h) * 304 / 224);
+  position: absolute;
+  /* 108% wide and centred: the sheet's tapered ends fall outside the viewport */
+  left: -4%;
+  width: 108%;
+  height: var(--h);
+  top: calc(var(--h) * -0.1645);
+  transform-origin: 50% 16.45%;
+  will-change: transform;
+}
+
+.slice {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background-image: url("/tornpaper.webp");
+  background-repeat: no-repeat;
+  transform-origin: 50% 16.45%;
+  will-change: transform;
+}

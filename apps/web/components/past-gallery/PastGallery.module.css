@@ -35,26 +35,112 @@
   list-style: none;
 }
 
-/* ---------- title ---------- */
+/* ---------- title: letters hung on strings, marionette style ---------- */
 .title {
   position: absolute;
   z-index: 11;
   left: 50%;
-  top: calc(88 * var(--u));
+  /*
+   * Anchored to the top of the section (where the paper hangs) rather than the canvas, so the strings keep the
+   * same length whatever the viewport shape: lowest paper lobe + string gap + half the lettering.
+   */
+  --paper-h: max(44px, min(4.8vw, 10svh));
+  top: calc(470.5 * var(--u) - 50cqh + var(--paper-h) * 0.705 + 16 * var(--u) + 44 * var(--u));
   translate: -50% -50%;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
   margin: 0;
   font-family: "Rye", var(--font-yatra), "Yatra One", cursive, serif;
   font-weight: 400;
-  font-size: calc(80 * var(--u));
+  font-size: calc(72 * var(--u));
   line-height: 1;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: #f2b84b;
-  text-shadow:
-    calc(5 * var(--u)) calc(5 * var(--u)) 0 #e0306e,
-    0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(10, 2, 24, 0.55);
   pointer-events: none;
+}
+
+.filterDefs {
+  position: absolute;
+  pointer-events: none;
+}
+
+.word {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.03em;
+}
+
+/* One letter + its string. The pendulum pivots at the top of the string, far above the glyph, so the whole thread sways. */
+.hl {
+  --len: 100cqh;
+  position: relative;
+  display: inline-block;
+  translate: 0 calc(var(--dy, 0) * var(--u));
+  transform-origin: 50% calc(var(--len) * -1);
+  animation: hangSway var(--sp, 6s) ease-in-out var(--sd, 0s) infinite;
+}
+
+.hl[data-cap] {
+  font-size: 1.24em;
+}
+
+.hlString {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 0.19em);
+  width: max(1px, calc(1.6 * var(--u)));
+  height: var(--len);
+  translate: -50% 0;
+  background: linear-gradient(to bottom, rgba(255, 246, 225, 0), rgba(255, 246, 225, 0.5) 38%, rgba(255, 246, 225, 0.72));
+  pointer-events: none;
+}
+
+/* little brass eyelet where the thread meets the letter */
+.hlString::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.02em;
+  width: 0.09em;
+  height: 0.09em;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1b8, #c8892a 70%);
+  box-shadow: 0 0 0 0.02em rgba(60, 20, 10, 0.5);
+}
+
+.hlGlyph {
+  display: block;
+  transform-origin: 50% 0.19em;
+  color: #fdb446;
+  text-shadow:
+    0.05em 0.062em 0 #e8306e,
+    0 0.13em 0.16em rgba(10, 2, 24, 0.45);
+  filter: url(#pgDistress);
+  animation: hangJig calc(var(--sp, 6s) * 0.62) ease-in-out var(--sd, 0s) infinite;
+  rotate: var(--t, 0deg);
+}
+
+@keyframes hangSway {
+  0%,
+  100% {
+    rotate: -0.45deg;
+  }
+  50% {
+    rotate: 0.45deg;
+  }
+}
+
+@keyframes hangJig {
+  0%,
+  100% {
+    rotate: calc(var(--t, 0deg) - var(--a, 1.5deg));
+  }
+  50% {
+    rotate: calc(var(--t, 0deg) + var(--a, 1.5deg));
+  }
 }
 
 /* ---------- cards ---------- */
@@ -232,10 +318,9 @@
     left: auto;
     top: auto;
     translate: none;
-    margin-inline: 1rem;
-    font-size: clamp(2rem, 11vw, 3.4rem);
-    text-align: center;
-    text-shadow: 0.07em 0.07em 0 #e0306e;
+    margin: 1.6rem 1rem 0;
+    font-size: clamp(1.7rem, 9.4vw, 3rem);
+    justify-content: center;
   }
   .sparkle {
     display: none;
@@ -290,7 +375,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sparkle {
+  .sparkle,
+  .hl,
+  .hlGlyph {
     animation: none;
   }
   .tilt,

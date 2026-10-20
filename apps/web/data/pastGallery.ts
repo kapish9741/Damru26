@@ -133,7 +133,7 @@ export const POSTCARDS: PostcardData[] = [
     ink: "pink",
     rotate: -1,
     z: 10,
-    layout: { x: 915, y: 380, w: 285 },
+    layout: { x: 922, y: 380, w: 285 },
   },
   {
     id: "2024",
@@ -145,7 +145,7 @@ export const POSTCARDS: PostcardData[] = [
     labelAt: "right",
     rotate: 0,
     z: 6,
-    layout: { x: 1325, y: 365, w: 600 },
+    layout: { x: 1348, y: 365, w: 600 },
   },
   {
     id: "lanterns",
@@ -163,7 +163,7 @@ export const POSTCARDS: PostcardData[] = [
     ink: "pink",
     rotate: 1,
     z: 2,
-    layout: { x: 545, y: 725, w: 425 },
+    layout: { x: 516, y: 725, w: 425 },
   },
   {
     id: "elephant",
@@ -172,7 +172,7 @@ export const POSTCARDS: PostcardData[] = [
     ink: "blue",
     rotate: 1,
     z: 4,
-    layout: { x: 895, y: 765, w: 315 },
+    layout: { x: 854, y: 759, w: 332 },
   },
   {
     id: "phones",
@@ -181,7 +181,7 @@ export const POSTCARDS: PostcardData[] = [
     ink: "pink",
     rotate: 4,
     z: 8,
-    layout: { x: 1210, y: 750, w: 355 },
+    layout: { x: 1214, y: 744, w: 368 },
   },
   {
     id: "2025",
@@ -192,7 +192,7 @@ export const POSTCARDS: PostcardData[] = [
     ink: "amber",
     rotate: -3,
     z: 5,
-    layout: { x: 1497, y: 735, w: 255 },
+    layout: { x: 1534, y: 731, w: 258 },
   },
 ];
 
