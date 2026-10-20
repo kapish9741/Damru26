@@ -276,34 +276,34 @@ export default function Puppet({
         aria-hidden="true"
       >
         <defs>
-          {/* Responsive string styling: normal strings on desktop/full-screen, light & subtle strings on mobile */}
+          {/* Responsive string styling: refined, delicate strings on desktop and mobile */}
           <style>{`
             .puppet-string-${id} {
               stroke: url(#puppet-thread-mobile-${id});
-              stroke-width: 0.34px;
+              stroke-width: 0.24px;
             }
             @media (min-width: 768px) {
               .puppet-string-${id} {
                 stroke: url(#puppet-thread-desktop-${id});
-                stroke-width: 0.42px;
+                stroke-width: 0.28px;
               }
             }
           `}</style>
 
-          {/* Full Screen Desktop Gradient: Delicate, authentic ivory theatrical strings */}
+          {/* Full Screen Desktop Gradient: Ultra-delicate, subtle ivory theatrical strings */}
           <linearGradient id={`puppet-thread-desktop-${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fffdf8" stopOpacity="0.18" />
-            <stop offset="35%" stopColor="#fffaf0" stopOpacity="0.28" />
-            <stop offset="70%" stopColor="#fff8e7" stopOpacity="0.40" />
-            <stop offset="100%" stopColor="#fffdf8" stopOpacity="0.52" />
+            <stop offset="0%" stopColor="#fffdf8" stopOpacity="0.12" />
+            <stop offset="35%" stopColor="#fffaf0" stopOpacity="0.18" />
+            <stop offset="70%" stopColor="#fff8e7" stopOpacity="0.26" />
+            <stop offset="100%" stopColor="#fffdf8" stopOpacity="0.34" />
           </linearGradient>
 
-          {/* Shorter / Mobile Screens Gradient: Lighter with very low opacity while remaining visible */}
+          {/* Shorter / Mobile Screens Gradient: Very faint & subtle thread */}
           <linearGradient id={`puppet-thread-mobile-${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fffdf8" stopOpacity="0.09" />
-            <stop offset="35%" stopColor="#fffaf0" stopOpacity="0.12" />
-            <stop offset="70%" stopColor="#fff8e7" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#fffdf8" stopOpacity="0.22" />
+            <stop offset="0%" stopColor="#fffdf8" stopOpacity="0.06" />
+            <stop offset="35%" stopColor="#fffaf0" stopOpacity="0.08" />
+            <stop offset="70%" stopColor="#fff8e7" stopOpacity="0.11" />
+            <stop offset="100%" stopColor="#fffdf8" stopOpacity="0.15" />
           </linearGradient>
         </defs>
 

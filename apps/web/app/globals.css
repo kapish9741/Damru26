@@ -1,8 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Yatra+One&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Yatra+One&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-yatra: 'Yatra One', cursive, system-ui, sans-serif;
+  --font-cinzel: 'Cinzel', serif;
   --color-royal-gold: #d4af37;
   --color-royal-gold-light: #f5d77f;
   --color-royal-gold-dark: #8c7322;
@@ -15,6 +16,7 @@
   --background: #140505;
   --foreground: #fcedcf;
   --font-yatra: 'Yatra One', cursive, system-ui, sans-serif;
+  --font-cinzel: 'Cinzel', serif;
 }
 
 html,
@@ -28,6 +30,18 @@ body {
 
 .font-yatra {
   font-family: var(--font-yatra), 'Yatra One', cursive, system-ui, sans-serif;
+}
+
+.font-cinzel {
+  font-family: var(--font-cinzel), 'Cinzel', serif;
+}
+
+.navbar {
+  font-family: "Cinzel", serif;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  color: #c8b37e;
 }
 
 /* Custom scrollbar matching royal theme */
@@ -90,46 +104,28 @@ body {
   }
 }
 
-/* Subtle River Water Surface Flow Animations (Pure translation, zero zoom/scale) */
+/* Subtle River Water Surface Flow Animations (Pure translation by exact tile width 640px, zero seams or bars) */
 @keyframes riverFlowRight {
   0% {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-640px, 0, 0);
   }
   100% {
-    transform: translate3d(0%, 0, 0);
-  }
-}
-
-@keyframes riverFlowLeft {
-  0% {
-    transform: translate3d(0%, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes riverGlimmer {
-  0%, 100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 0.65;
+    transform: translate3d(0px, 0, 0);
   }
 }
 
 .animate-river-flow {
-  animation: riverFlowRight 22s linear infinite;
+  animation: riverFlowRight 14s linear infinite;
   will-change: transform;
 }
 
 .animate-river-flow-slow {
-  animation: riverFlowLeft 30s linear infinite;
+  animation: riverFlowRight 20s linear infinite;
   will-change: transform;
 }
 
 .animate-river-glimmer {
-  animation: riverGlimmer 5s ease-in-out infinite;
+  animation: riverGlimmer 4.5s ease-in-out infinite;
 }
 
 /* Realistic, Minimal Campfire Flame Animation (Smooth horizontal waver, zero vertical jumping) */
