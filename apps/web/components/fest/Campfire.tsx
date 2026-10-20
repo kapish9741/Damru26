@@ -1,9 +1,111 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 
+// Vertical fades that hand the artwork over between the stationary base and the two animated flame layers.
+// Base keeps the rocks, logs and embers fixed; the flame layers own everything above them.
+const BASE_MASK =
+  "linear-gradient(to bottom, transparent 0%, transparent 42%, #000 62%)";
+const FLAME_LOW_MASK =
+  "linear-gradient(to bottom, transparent 0%, #000 10%, #000 50%, transparent 68%)";
+const FLAME_HIGH_MASK =
+  "linear-gradient(to bottom, #000 0%, #000 22%, transparent 55%)";
+
+// Layered sines with unrelated periods: smooth, never visibly looping, range roughly -1..1.
+const wave = (t: number, p: number) =>
+  (Math.sin(t + p) + 0.6 * Math.sin(t * 2.3 + p * 1.7 + 1) + 0.4 * Math.sin(t * 3.7 + p * 0.6 + 2)) / 2;
+
+// Two independent noise fields (A and B). B is cross-faded over A so the flame tongues genuinely re-form
+// instead of just sliding around. "low" layers shimmer the body, "high" layers whip the tips.
+const FIELD_A = { seed: 7, freq: 1, phase: 0 };
+const FIELD_B = { seed: 23, freq: 1.3, phase: 2.1 };
+const LAYERS = [
+  { id: "campfire-flame-low-a", field: FIELD_A, strength: 0.06, mask: FLAME_LOW_MASK },
+  { id: "campfire-flame-low-b", field: FIELD_B, strength: 0.06, mask: FLAME_LOW_MASK },
+  { id: "campfire-flame-high-a", field: FIELD_A, strength: 0.14, mask: FLAME_HIGH_MASK },
+  { id: "campfire-flame-high-b", field: FIELD_B, strength: 0.14, mask: FLAME_HIGH_MASK },
+];
+
 export default function Campfire() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const swayRef = useRef<HTMLDivElement>(null);
+  const noiseRefs = useRef<(SVGFETurbulenceElement | null)[]>([]);
+  const driftRefs = useRef<(SVGFEOffsetElement | null)[]>([]);
+  const mapRefs = useRef<(SVGFEDisplacementMapElement | null)[]>([]);
+  const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const sway = swayRef.current;
+    if (!root || !sway) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      mapRefs.current.forEach((el) => el?.setAttribute("scale", "0"));
+      layerRefs.current.forEach((el, i) => {
+        if (el && LAYERS[i]?.field === FIELD_B) el.style.opacity = "0";
+      });
+      return;
+    }
+
+    let width = root.offsetWidth || 230;
+    let height = root.offsetHeight || 153;
+    const observer = new ResizeObserver(() => {
+      width = root.offsetWidth || width;
+      height = root.offsetHeight || height;
+    });
+    observer.observe(root);
+
+    let frame = 0;
+    const start = performance.now();
+
+    const tick = (now: number) => {
+      const t = (now - start) / 1000;
+      const k = 230 / width;
+
+      LAYERS.forEach((layer, i) => {
+        const field = layer.field;
+        const ph = field.phase;
+
+        // Tall, narrow tongues whose width and height keep changing, drifting upward like rising heat
+        const fx = (0.032 + 0.008 * wave(t * 0.9, 0.3 + ph)) * field.freq * k;
+        const fy = (0.014 + 0.005 * wave(t * 0.8, 1.9 + ph)) * k;
+        const dx = 0.1 * width * wave(t * 1.3, 4.2 + ph);
+        const dy = -0.12 * height * (0.55 + 0.45 * wave(t * 1.7, 2.6 + ph));
+
+        noiseRefs.current[i]?.setAttribute("baseFrequency", `${fx.toFixed(5)} ${fy.toFixed(5)}`);
+        driftRefs.current[i]?.setAttribute("dx", dx.toFixed(2));
+        driftRefs.current[i]?.setAttribute("dy", dy.toFixed(2));
+        mapRefs.current[i]?.setAttribute(
+          "scale",
+          (width * layer.strength * (1 + 0.3 * wave(t * 1.5, 0.7 + ph))).toFixed(2),
+        );
+      });
+
+      // Field B fades in and out over the always-opaque field A, morphing the flame shape
+      const morph = Math.min(1, Math.max(0, 0.5 + 0.7 * wave(t * 0.85, 1.4))).toFixed(3);
+      layerRefs.current.forEach((el, i) => {
+        if (el && LAYERS[i]?.field === FIELD_B) el.style.opacity = morph;
+      });
+
+      // Whole-flame body language: lean, rise and fall, and uneven light flicker
+      const lean = 2 * wave(t * 1.3, 5.5);
+      const rise = 1 + 0.03 * wave(t * 2.1, 2.2);
+      const glow = 1.03 + 0.07 * wave(t * 3.4, 0.9);
+      sway.style.transform = `skewX(${lean.toFixed(3)}deg) scaleY(${rise.toFixed(4)})`;
+      sway.style.filter = `brightness(${glow.toFixed(3)})`;
+
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, []);
+
   return (
     <div className="absolute bottom-[2%] md:bottom-[1.2%] left-1/2 -translate-x-1/2 z-25 pointer-events-none select-none flex flex-col items-center">
       {/* Soft Ambient Ground Warm Glow */}
@@ -11,27 +113,94 @@ export default function Campfire() {
 
       {/* Campfire Container */}
       <motion.div
+        ref={rootRef}
         initial={{ opacity: 0, scale: 0.9, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.25, ease: "easeOut" }}
         className="relative w-[clamp(100px,26vw,135px)] md:w-[clamp(150px,14.5vw,230px)]"
       >
-        {/* Solid Rocks, Embers, and Logs on the land (100% stationary) */}
+        {/* Turbulence-driven flame distortion filters, one per animated layer */}
+        <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+          <defs>
+            {LAYERS.map((layer, i) => (
+              <filter
+                key={layer.id}
+                id={layer.id}
+                x="-20%"
+                y="-20%"
+                width="140%"
+                height="140%"
+                colorInterpolationFilters="sRGB"
+              >
+                <feTurbulence
+                  ref={(el) => {
+                    noiseRefs.current[i] = el;
+                  }}
+                  type="fractalNoise"
+                  baseFrequency="0.03 0.014"
+                  numOctaves={3}
+                  seed={layer.field.seed}
+                  result="noise"
+                />
+                <feOffset
+                  ref={(el) => {
+                    driftRefs.current[i] = el;
+                  }}
+                  in="noise"
+                  dx="0"
+                  dy="0"
+                  result="drift"
+                />
+                <feDisplacementMap
+                  ref={(el) => {
+                    mapRefs.current[i] = el;
+                  }}
+                  in="SourceGraphic"
+                  in2="drift"
+                  scale={0}
+                  xChannelSelector="R"
+                  yChannelSelector="G"
+                />
+              </filter>
+            ))}
+          </defs>
+        </svg>
+
+        {/* Solid Rocks, Embers, and Logs on the land (stationary; flames above are handed to the animated layers) */}
         <img
           src="/assets/campfire_base.png"
           alt="Royal Festive Campfire"
           className="w-full h-auto object-contain filter drop-shadow-[0_0_18px_rgba(255,120,20,0.4)] drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)]"
+          style={{ maskImage: BASE_MASK, WebkitMaskImage: BASE_MASK }}
           draggable={false}
         />
 
-        {/* Minimal realistic flame waver - smooth organic horizontal sway only, zero jumping */}
-        <div className="absolute inset-0 w-full h-full animate-flame-smooth origin-[50%_72%] pointer-events-none">
-          <img
-            src="/assets/campfire_flames.png"
-            alt=""
-            className="w-full h-auto object-contain filter brightness-[1.03]"
-            draggable={false}
-          />
+        {/* Living flames: lean + breathing, anchored at the logs */}
+        <div
+          ref={swayRef}
+          className="absolute inset-0 w-full h-full origin-[50%_72%] pointer-events-none will-change-transform"
+        >
+          {LAYERS.map((layer, i) => (
+            <div
+              key={layer.id}
+              ref={(el) => {
+                layerRefs.current[i] = el;
+              }}
+              className="absolute inset-0 w-full h-full"
+              style={{
+                filter: `url(#${layer.id})`,
+                maskImage: layer.mask,
+                WebkitMaskImage: layer.mask,
+              }}
+            >
+              <img
+                src="/assets/campfire_flames.png"
+                alt=""
+                className="w-full h-auto object-contain"
+                draggable={false}
+              />
+            </div>
+          ))}
         </div>
       </motion.div>
     </div>
