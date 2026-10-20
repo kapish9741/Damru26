@@ -44,6 +44,9 @@ export default function Navbar() {
                 onClick={(e) => {
                   e.preventDefault();
                   setActiveItem(item.label);
+                  document
+                    .querySelector(item.href)
+                    ?.scrollIntoView({ behavior: "smooth" });
                 }}
                 className={`relative px-0.5 py-0.5 sm:px-1 sm:py-0.5 font-semibold transition-all duration-200 cursor-pointer ${
                   isActive

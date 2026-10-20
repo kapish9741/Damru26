@@ -11,7 +11,7 @@ import Navbar from "./Navbar";
 
 export default function FestHero() {
   return (
-    <div className="relative w-full h-[100dvh] min-h-[580px] overflow-hidden bg-[#140505] select-none filter saturate-[0.9] brightness-[1.04]">
+    <div id="home" className="relative w-full h-[100dvh] min-h-[580px] overflow-hidden bg-[#140505] select-none filter saturate-[0.9] brightness-[1.04]">
 
       {/* Royal Rajasthani Palace Stage Background */}
       <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">

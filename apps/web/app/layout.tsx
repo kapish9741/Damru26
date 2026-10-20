@@ -31,7 +31,7 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className="antialiased bg-[#140505] text-[#fcedcf] min-h-screen overflow-x-hidden selection:bg-[#d4af37] selection:text-[#360202]"
+        className="antialiased bg-[#140505] text-[#fcedcf] min-h-screen overflow-x-clip selection:bg-[#d4af37] selection:text-[#360202]"
       >
         {children}
       </body>

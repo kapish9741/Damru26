@@ -62,6 +62,7 @@ export default function AnimatedNumberCountdown({
   }, [endDate, startDate]);
 
   return (
+    
     <div className={`flex items-center justify-center gap-2 sm:gap-4 md:gap-6 lg:gap-8 ${className}`}>
       <div className="flex flex-col items-center">
         <MotionNumberFlow
