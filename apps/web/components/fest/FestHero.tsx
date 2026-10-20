@@ -11,7 +11,7 @@ import Navbar from "./Navbar";
 
 export default function FestHero() {
   return (
-    <div className="relative w-full h-[100dvh] min-h-[580px] overflow-hidden bg-[#140505] select-none filter saturate-[0.82] brightness-[1.06]">
+    <div className="relative w-full h-[100dvh] min-h-[580px] overflow-hidden bg-[#140505] select-none filter saturate-[0.9] brightness-[1.04]">
 
       {/* Royal Rajasthani Palace Stage Background */}
       <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
@@ -21,7 +21,7 @@ export default function FestHero() {
           className="w-full h-full object-cover object-center filter brightness-[0.92] contrast-[1.05]"
           draggable={false}
         />
-        <div className="absolute inset-0 bg-radial from-transparent via-[#250202]/18 to-[#120101]/55 pointer-events-none" />
+        <div className="absolute inset-0 bg-radial from-transparent via-[#250202]/25 to-[#120101]/70 pointer-events-none" />
       </div>
 
       {/* Moving Sunset Clouds (z-[5]) with smooth fade towards the background end */}
