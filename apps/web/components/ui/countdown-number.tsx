@@ -62,6 +62,7 @@ export default function AnimatedNumberCountdown({
   }, [endDate, startDate]);
 
   return (
+    
     <div className={`flex items-center justify-center gap-2 sm:gap-4 md:gap-6 lg:gap-8 ${className}`}>
       <div className="flex flex-col items-center">
         <MotionNumberFlow
@@ -69,7 +70,7 @@ export default function AnimatedNumberCountdown({
           className="text-[clamp(1.85rem,5.2vw,4.8rem)] font-semibold tracking-tighter leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
-        <span className="text-[0.66rem] sm:text-xs text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Days</span>
+        <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Days</span>
       </div>
 
       <div className="text-[clamp(1.2rem,2.8vw,2.8rem)] font-bold leading-none opacity-70">:</div>
@@ -80,7 +81,7 @@ export default function AnimatedNumberCountdown({
           className="text-[clamp(1.85rem,5.2vw,4.8rem)] font-semibold tracking-tighter leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
-        <span className="text-[0.66rem] sm:text-xs text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Hours</span>
+        <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Hours</span>
       </div>
 
       <div className="text-[clamp(1.2rem,2.8vw,2.8rem)] font-bold leading-none opacity-70">:</div>
@@ -91,7 +92,7 @@ export default function AnimatedNumberCountdown({
           className="text-[clamp(1.85rem,5.2vw,4.8rem)] font-semibold tracking-tighter leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
-        <span className="text-[0.66rem] sm:text-xs text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Minutes</span>
+        <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Minutes</span>
       </div>
 
       <div className="text-[clamp(1.2rem,2.8vw,2.8rem)] font-bold leading-none opacity-70">:</div>
@@ -102,7 +103,7 @@ export default function AnimatedNumberCountdown({
           className="text-[clamp(1.85rem,5.2vw,4.8rem)] font-semibold tracking-tighter leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
-        <span className="text-[0.66rem] sm:text-xs text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Seconds</span>
+        <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Seconds</span>
       </div>
     </div>
   );

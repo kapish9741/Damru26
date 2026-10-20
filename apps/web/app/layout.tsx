@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description:
     "Experience the royal heritage, vibrant puppet theatre, music, and traditions of Rajasthan at Damru '26.",
   icons: {
-    icon: "/assets/damrunew.png",
+    icon: "/assets/favicon.png",
   },
 };
 
@@ -31,7 +31,7 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className="antialiased bg-[#140505] text-[#fcedcf] min-h-screen overflow-x-hidden selection:bg-[#d4af37] selection:text-[#360202]"
+        className="antialiased bg-[#140505] text-[#fcedcf] min-h-screen overflow-x-clip selection:bg-[#d4af37] selection:text-[#360202]"
       >
         {children}
       </body>

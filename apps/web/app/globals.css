@@ -1,8 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Yatra+One&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Yatra+One&family=Rozha+One&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-yatra: 'Yatra One', cursive, system-ui, sans-serif;
+  --font-cinzel: 'Cinzel', serif;
+  --font-rozha: 'Rozha One', serif;
   --color-royal-gold: #d4af37;
   --color-royal-gold-light: #f5d77f;
   --color-royal-gold-dark: #8c7322;
@@ -15,19 +17,41 @@
   --background: #140505;
   --foreground: #fcedcf;
   --font-yatra: 'Yatra One', cursive, system-ui, sans-serif;
+  --font-cinzel: 'Cinzel', serif;
 }
 
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
+  /* clip (not hidden) on body so position: sticky keeps working in the events section */
+  overflow-x: clip;
   background-color: #140505;
   color: #fcedcf;
   font-family: system-ui, -apple-system, sans-serif;
 }
 
+html {
+  overflow-x: hidden;
+}
+
 .font-yatra {
   font-family: var(--font-yatra), 'Yatra One', cursive, system-ui, sans-serif;
+}
+
+.font-rozha {
+  font-family: var(--font-rozha), 'Rozha One', serif;
+}
+
+.font-cinzel {
+  font-family: var(--font-cinzel), 'Cinzel', serif;
+}
+
+.navbar {
+  font-family: "Cinzel", serif;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  color: #c8b37e;
 }
 
 /* Custom scrollbar matching royal theme */
@@ -55,12 +79,12 @@ body {
 
 /* Responsive Hero Logo and Countdown positioning */
 .hero-logo-countdown {
-  top: 26.5%;
+  top: 24%;
 }
 
 @media (min-width: 640px) {
   .hero-logo-countdown {
-    top: 18%;
+    top: 11.5%;
   }
   .puppet-outer-drummer {
     width: clamp(160px, 16.5vw, 280px);
@@ -70,4 +94,229 @@ body {
   }
 }
 
+@keyframes cloudDriftRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
 
+.animate-cloud-drift-right {
+  animation: cloudDriftRight 60s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cloud-drift-right {
+    animation: none !important;
+  }
+}
+
+/* Subtle River Water Surface Flow Animations (Pure translation by exact tile width 640px, zero seams or bars) */
+@keyframes riverFlowRight {
+  0% {
+    transform: translate3d(-640px, 0, 0);
+  }
+  100% {
+    transform: translate3d(0px, 0, 0);
+  }
+}
+
+.animate-river-flow {
+  animation: riverFlowRight 14s linear infinite;
+  will-change: transform;
+}
+
+.animate-river-flow-slow {
+  animation: riverFlowRight 20s linear infinite;
+  will-change: transform;
+}
+
+.animate-river-glimmer {
+  animation: riverGlimmer 4.5s ease-in-out infinite;
+}
+
+/* Realistic, Minimal Campfire Flame Animation (Smooth horizontal waver, zero vertical jumping) */
+@keyframes flameSmooth {
+  0% {
+    transform: skewX(0deg);
+    filter: brightness(1);
+  }
+  25% {
+    transform: skewX(1.3deg);
+    filter: brightness(1.04);
+  }
+  50% {
+    transform: skewX(-0.9deg);
+    filter: brightness(0.97);
+  }
+  75% {
+    transform: skewX(0.8deg);
+    filter: brightness(1.03);
+  }
+  100% {
+    transform: skewX(0deg);
+    filter: brightness(1);
+  }
+}
+
+@keyframes emberPulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.03);
+  }
+}
+
+.animate-flame-smooth {
+  animation: flameSmooth 3.2s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+.animate-ember-pulse {
+  animation: emberPulse 3.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-river-flow,
+  .animate-river-flow-slow,
+  .animate-river-glimmer,
+  .animate-flame-smooth,
+  .animate-ember-pulse,
+  .animate-twinkle,
+  .animate-cloud-drift-right,
+  .animate-sun-spin,
+  .animate-cloud-line,
+  .animate-kite-hover,
+  .animate-flutter,
+  .animate-petal-fall,
+  .animate-petal-sway,
+  .animate-ember-rise,
+  .animate-glint,
+  .animate-sheen,
+  .animate-kite-travel,
+  .animate-kite-bob,
+  .animate-flock-travel,
+  .animate-wing,
+  .animate-sway,
+  .animate-kite-hover,
+  .animate-flutter,
+  .animate-petal-fall,
+  .animate-petal-sway,
+  .animate-ember-rise,
+  .animate-glint {
+    animation: none !important;
+  }
+}
+
+
+
+/* Events section: jali (stone lattice) pattern and twinkling stars */
+.jali {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 2l4 8 8 4-8 4-4 8-4-8-8-4 8-4z' fill='none' stroke='%23d4af37' stroke-width='1' stroke-opacity='.45'/%3E%3Ccircle cx='14' cy='14' r='1.4' fill='%23d4af37' fill-opacity='.5'/%3E%3C/svg%3E");
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+.animate-twinkle {
+  animation: twinkle 3.4s ease-in-out infinite;
+}
+
+/* Events backdrop: kites, pigeons and the hanging-card sway */
+@keyframes kiteTravel {
+  from { transform: translate3d(-12vw, 0, 0); }
+  to { transform: translate3d(110vw, 0, 0); }
+}
+@keyframes kiteBob {
+  0%, 100% { transform: translateY(0) rotate(-9deg); }
+  50% { transform: translateY(-26px) rotate(8deg); }
+}
+@keyframes flockTravel {
+  from { transform: translate3d(112vw, 0, 0); }
+  to { transform: translate3d(-22vw, 0, 0); }
+}
+@keyframes wing {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.3); }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-0.7deg); }
+  50% { transform: rotate(0.7deg); }
+}
+
+.animate-kite-travel { animation: kiteTravel linear infinite; will-change: transform; }
+.animate-kite-bob { animation: kiteBob ease-in-out infinite; transform-origin: top center; }
+.animate-flock-travel { animation: flockTravel linear infinite; will-change: transform; }
+.animate-wing { animation: wing 0.5s ease-in-out infinite alternate; }
+.animate-sway { animation: sway 7s ease-in-out infinite; transform-origin: 50% 0; }
+
+/* Stained-glass windows, flying kite and pennant, drifting petals and embers */
+@keyframes kiteHover {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 14deg)); }
+  50% { transform: translateY(-12px) rotate(calc(var(--tilt, 14deg) * 0.35)); }
+}
+@keyframes flutter {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg) skewX(-1.5deg); }
+  50% { transform: translateY(-5px) rotate(1.5deg) skewX(1.5deg); }
+}
+@keyframes petalFall {
+  from { transform: translate3d(0, -8vh, 0) rotate(0deg); }
+  to { transform: translate3d(0, 108vh, 0) rotate(480deg); }
+}
+@keyframes petalSway {
+  0%, 100% { transform: translateX(-26px); }
+  50% { transform: translateX(26px); }
+}
+@keyframes emberRise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: 0.95; }
+  100% { transform: translate3d(var(--dx, 20px), -55vh, 0); opacity: 0; }
+}
+@keyframes glint {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.45; }
+}
+
+.animate-kite-hover { animation: kiteHover 6s ease-in-out infinite; transform-origin: 50% 80%; }
+.animate-flutter { animation: flutter 4.5s ease-in-out infinite; }
+.animate-petal-fall { animation: petalFall linear infinite; will-change: transform; }
+.animate-petal-sway { animation: petalSway ease-in-out infinite; }
+.animate-ember-rise { animation: emberRise ease-out infinite; }
+.animate-glint { animation: glint 5s ease-in-out infinite; opacity: 0; }
+
+@keyframes sunSpin { to { transform: rotate(360deg); } }
+.animate-sun-spin { animation: sunSpin 220s linear infinite; }
+
+@keyframes sheen {
+  from { transform: translateX(-160px); }
+  to { transform: translateX(520px); }
+}
+.animate-sheen { animation: sheen 9s ease-in-out infinite; }
+
+/* Events: postage-stamp board */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.tape {
+  clip-path: polygon(0 0, 5% 14%, 0 28%, 5% 42%, 0 56%, 5% 70%, 0 84%, 3% 100%, 100% 100%, 95% 86%, 100% 72%, 95% 58%, 100% 44%, 95% 30%, 100% 16%, 97% 0);
+  background-image: repeating-linear-gradient(115deg, rgba(255,255,255,0.18) 0 6px, transparent 6px 12px);
+}
+
+@keyframes cloudLine {
+  from { transform: translateX(-14px); }
+  to { transform: translateX(14px); }
+}
+.animate-cloud-line { animation: cloudLine 9s ease-in-out infinite alternate; }
