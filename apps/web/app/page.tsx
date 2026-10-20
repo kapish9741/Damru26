@@ -1,6 +1,7 @@
 import FestHero from "@/components/fest/FestHero";
 import EventsSection from "@/components/fest/EventsSection";
 import PostcardGallery from "@/components/past-gallery/PostcardGallery";
+import CastleEntrance from "@/components/castle-entrance/CastleEntrance";
 
 export default function Home() {
   return (
@@ -8,6 +9,7 @@ export default function Home() {
       <FestHero />
       <EventsSection />
       <PostcardGallery />
+      <CastleEntrance />
     </main>
   );
 }
