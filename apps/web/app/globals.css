@@ -198,6 +198,7 @@ html {
   .animate-petal-sway,
   .animate-ember-rise,
   .animate-glint,
+  .animate-firefly,
   .animate-sheen,
   .animate-kite-travel,
   .animate-kite-bob,
@@ -361,4 +362,18 @@ html.lenis body {
 }
 .lenis.lenis-smooth iframe {
   pointer-events: none;
+}
+
+/* Fireflies drifting through the hero -> events blend */
+@keyframes firefly {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  12%  { opacity: 0.95; }
+  35%  { transform: translate3d(26px, -18px, 0); opacity: 0.35; }
+  55%  { transform: translate3d(-18px, -34px, 0); opacity: 1; }
+  80%  { transform: translate3d(30px, -22px, 0); opacity: 0.4; }
+  100% { transform: translate3d(0, 0, 0); opacity: 0; }
+}
+.animate-firefly { animation: firefly ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-firefly { animation: none; opacity: 0.6; }
 }

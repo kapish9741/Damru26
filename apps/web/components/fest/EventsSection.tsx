@@ -4,6 +4,24 @@ import React from "react";
 import EventsBook from "./EventsBook";
 import SkyLife from "./SkyLife";
 
+/** Fades the hero-edge blend: feathers in over the hero's last 6rem, then eases out into the plum sky. */
+const BLEND_MASK =
+  "linear-gradient(to bottom, transparent 0, #000 6rem, rgba(0,0,0,0.78) 30%, rgba(0,0,0,0.45) 54%, rgba(0,0,0,0.16) 80%, transparent 100%)";
+
+// Fixed values so server and client render identically (no Math.random).
+const FIREFLIES = [
+  { x: 8, y: 9, s: 3, dur: 9, delay: -1 },
+  { x: 17, y: 14, s: 4, dur: 12, delay: -6 },
+  { x: 27, y: 8, s: 3, dur: 10, delay: -3 },
+  { x: 38, y: 16, s: 3, dur: 13, delay: -8 },
+  { x: 47, y: 11, s: 4, dur: 11, delay: -2 },
+  { x: 58, y: 15, s: 3, dur: 9, delay: -5 },
+  { x: 67, y: 9, s: 4, dur: 12, delay: -9 },
+  { x: 77, y: 13, s: 3, dur: 10, delay: -4 },
+  { x: 86, y: 8, s: 3, dur: 13, delay: -7 },
+  { x: 94, y: 15, s: 4, dur: 11, delay: -10 },
+];
+
 // Fixed positions so server and client render identically (no Math.random).
 const SPARKLES = [
   { x: 6, y: 9, s: 14, d: 0 },
@@ -112,11 +130,45 @@ export default function EventsSection() {
 
       {/* 2. Content */}
       <div className="relative z-10">
-        {/* Soft fade so the hero's dark floor eases into the night sky */}
+        {/*
+          Blend with the hero above: it starts as the hero's own bottom-edge colours (sampled across the width, so it
+          matches exactly at the join), feathers 4rem up over the hero so no edge shows, then melts into the plum sky.
+        */}
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 z-30 h-44 bg-gradient-to-b from-[#140505] via-[#140505]/60 to-transparent"
+          className="pointer-events-none absolute inset-x-0 -top-24 z-30 h-[calc(clamp(220px,34vh,380px)+6rem)]"
           aria-hidden="true"
-        />
+        >
+          {/* edge colours, plus the campfire's light spilling down from the hero */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 34% 62% at 50% 6rem, rgba(255,140,60,0.32), rgba(255,100,40,0.12) 55%, transparent 80%), linear-gradient(to right, #000002 0%, #210001 10%, #3e0009 22%, #3c0108 35%, #57080c 50%, #480207 65%, #3f0106 78%, #380007 90%, #060002 100%)",
+              WebkitMaskImage: BLEND_MASK,
+              maskImage: BLEND_MASK,
+            }}
+          />
+          {/* the same printed grain as the earth above, so the smooth part never reads as flat */}
+          <div
+            className="paper-grain absolute inset-0 opacity-[0.4] mix-blend-soft-light"
+            style={{ WebkitMaskImage: BLEND_MASK, maskImage: BLEND_MASK }}
+          />
+          {/* fireflies drift across the join */}
+          {FIREFLIES.map((f, i) => (
+            <span
+              key={i}
+              className="animate-firefly absolute rounded-full bg-[#ffd27a] shadow-[0_0_8px_3px_rgba(255,190,90,0.7)]"
+              style={{
+                left: `${f.x}%`,
+                top: `${f.y}rem`,
+                width: f.s,
+                height: f.s,
+                animationDuration: `${f.dur}s`,
+                animationDelay: `${f.delay}s`,
+              }}
+            />
+          ))}
+        </div>
 
         {/* Title: moon, hatched clouds and the retro lettering */}
         <div className="relative mx-auto max-w-[1100px] px-5 pb-[8vh] pt-[19vh] sm:pt-[21vh]">
