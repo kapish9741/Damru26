@@ -69,7 +69,7 @@ export default function CastleEntrance() {
           trigger: root,
           start: "top top",
           end: "bottom bottom",
-          scrub: 1,
+          scrub: 0.6,
           invalidateOnRefresh: true,
         },
       });
@@ -90,13 +90,11 @@ export default function CastleEntrance() {
         // the light inside warms up gradually, so the first crack between the leaves is a glimmer, not a bright line
         .fromTo(interior, { opacity: 0.35 }, { opacity: 1, duration: 0.32, ease: "power2.out" }, 0.1)
         // the hall behind drifts toward the camera a little slower than the gates (parallax)
-        .fromTo(interior, { scale: 1 }, { scale: 1.12, duration: 0.4, ease: "power1.out" }, 0.1)
         // 50-94%: the camera moves through the doorway; the stonework slides past and off the edges of the screen
-        .to(world, { scale: 9, duration: 0.44, ease: "power2.in" }, 0.5)
-        .to(interior, { scale: 1.7, duration: 0.44, ease: "power2.in" }, 0.5)
+        .to(world, { scale: 5, duration: 0.44, ease: "power2.in" }, 0.5)
         // by now the facade is wider than the screen; the doors dissolve a little ahead of it and the stonework last
         .to([left, right], { autoAlpha: 0, duration: 0.1 }, 0.72)
-        .to(facade, { autoAlpha: 0, duration: 0.12, ease: "power1.in" }, 0.86);
+        .to(facade, { autoAlpha: 0, duration: 0.14, ease: "power1.in" }, 0.8);
 
       return () => {
         tl.scrollTrigger?.kill();
@@ -121,6 +119,7 @@ export default function CastleEntrance() {
     <section ref={rootRef} className="castle-entrance" aria-label="Entrance to the palace">
       <div className="castle-entrance__sticky">
         <div className="castle-entrance__scene" aria-hidden="true">
+          <div ref={worldRef} className="castle-entrance__world">
           <div ref={interiorRef} className="castle-entrance__interior">
             <div className="castle-entrance__hall" />
             {ARCHES.map((a) => (
@@ -128,7 +127,6 @@ export default function CastleEntrance() {
             ))}
             <div className="castle-entrance__glow" />
           </div>
-          <div ref={worldRef} className="castle-entrance__world">
             {/* eslint-disable @next/next/no-img-element */}
             <img
               ref={facadeRef}

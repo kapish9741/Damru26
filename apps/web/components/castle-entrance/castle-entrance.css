@@ -64,6 +64,8 @@
   position: absolute;
   inset: 0;
   transform-origin: 49.9% 65.3%;
+  /* set back in depth: under the perspective it shrinks slightly, which gives the hall parallax against the gates */
+  translate: 0 0 calc(var(--ce-u) * -320);
   pointer-events: none;
 }
 

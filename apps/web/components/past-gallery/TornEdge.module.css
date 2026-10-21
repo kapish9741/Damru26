@@ -26,7 +26,6 @@
   height: var(--h);
   top: calc(var(--h) * -0.1645);
   transform-origin: 50% 16.45%;
-  will-change: transform;
 }
 
 .slice {
@@ -36,5 +35,4 @@
   background-image: url("/tornpaper.webp");
   background-repeat: no-repeat;
   transform-origin: 50% 16.45%;
-  will-change: transform;
 }
