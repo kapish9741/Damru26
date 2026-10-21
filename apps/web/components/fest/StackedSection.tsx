@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from "react";
 
 /**
  * Stacked page scroll. A `pin`ned page (only one-screen pages: the hero and Events) stays put once you reach it,
- * and the next page, on a higher layer, slides up over it while it dims a little. As soon as the next page covers
+ * and the next page, on a higher layer, slides up over it while it turns translucent. As soon as the next page covers
  * the screen, the pinned page is hidden, so nothing shows through later pages' transparent edges. Pages that are
  * not pinned (the gallery and the castle, which run their own scroll animations) scroll exactly as before; they only
  * sit on a higher layer. Flow layout is unchanged, so nothing moves on the page.
@@ -19,12 +19,10 @@ export default function StackedSection({
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const shadeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    const shade = shadeRef.current;
-    if (!pin || !el || !shade) return;
+    if (!pin || !el) return;
 
     let frame = 0;
     const update = () => {
@@ -35,7 +33,8 @@ export default function StackedSection({
       const vh = window.innerHeight;
       const top = next.getBoundingClientRect().top;
       const covered = Math.min(1, Math.max(0, 1 - top / vh));
-      shade.style.opacity = (covered * 0.55).toFixed(3);
+      // the page behind fades to translucent as it is covered, then is hidden once fully covered
+      el.style.opacity = covered > 0 ? (1 - covered * 0.75).toFixed(3) : "";
       el.style.visibility = top <= 0 ? "hidden" : "";
     };
     const onScroll = () => {
@@ -62,14 +61,6 @@ export default function StackedSection({
       }}
     >
       {children}
-      {pin && (
-        <div
-          ref={shadeRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[999] bg-[#0b0306]"
-          style={{ opacity: 0 }}
-        />
-      )}
     </div>
   );
 }

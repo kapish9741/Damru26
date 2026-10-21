@@ -2,7 +2,8 @@
 .board {
   /* one continuous textured surface behind the gallery and the marquee */
   position: relative;
-  background: #1a0638 url("/pastgallery/background2.svg") center / cover no-repeat;
+  /* the night-sky art fills the gallery's first screen (clouds and skyline in view); its navy continues below */
+  background: #000b40 url("/assets/past_gallery_bg.webp") center top / max(100%, calc(100svh * 1738 / 905)) 100svh no-repeat;
 }
 
 .section {
