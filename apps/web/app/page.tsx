@@ -1,6 +1,8 @@
 import FestHero from "@/components/fest/FestHero";
 import EventsSection from "@/components/fest/EventsSection";
 import PostcardGallery from "@/components/past-gallery/PostcardGallery";
+import TornEdge from "@/components/past-gallery/TornEdge";
+import SponsorsSection from "@/components/sponsors/SponsorsSection";
 
 export default function Home() {
   return (
@@ -8,6 +10,8 @@ export default function Home() {
       <FestHero />
       <EventsSection />
       <PostcardGallery />
+      <TornEdge />
+      <SponsorsSection />
     </main>
   );
 }
