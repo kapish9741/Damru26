@@ -1,0 +1,421 @@
+/* ---------- sponsors: the illustration is the backdrop, only the dunes and the air move ---------- */
+.section {
+  --scene: url("/new_updated_sponsors.png");
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: #cfe3ee;
+}
+
+/* The art, drawn once, unchanged. */
+.scene {
+  position: absolute;
+  inset: 0;
+  background: var(--scene) center bottom / cover no-repeat;
+}
+
+/*
+ * Dune band: the same art, clipped to its lower 40% so the sky and castle never move. The clip sits on this
+ * wrapper, so the band's top edge falls in the cream haze, where the seam is invisible.
+ */
+.dunes {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(60% 0 0 0);
+  z-index: 1;
+}
+
+/*
+ * The dune art slides and floats. It is scaled slightly larger than the frame and only moves by a fraction of
+ * its own width, so no edge is ever uncovered.
+ */
+/* ---------- sky: minimal clouds drifting across ---------- */
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cloud {
+  position: absolute;
+  left: 0;
+  top: var(--top);
+  width: var(--w);
+  animation: cloudDrift var(--dur) linear var(--delay) infinite;
+  will-change: transform;
+}
+
+.cloud svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.cloud path {
+  fill: rgba(255, 255, 255, 0.9);
+}
+
+@keyframes cloudDrift {
+  from {
+    transform: translate3d(-30vw, 0, 0);
+  }
+  to {
+    transform: translate3d(120vw, 0, 0);
+  }
+}
+
+.sand {
+  position: absolute;
+  inset: 0;
+  background: var(--scene) center bottom / cover no-repeat;
+  transform: translate3d(-0.6%, 0, 0) scale(1.02);
+  animation: duneFloat 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes duneFloat {
+  0% {
+    transform: translate3d(-0.6%, 2px, 0) scale(1.02);
+  }
+  50% {
+    transform: translate3d(0.2%, -4px, 0) scale(1.025);
+  }
+  100% {
+    transform: translate3d(0.6%, 1px, 0) scale(1.02);
+  }
+}
+
+/* ---------- air: grains, dust and streaks drifting on the wind ---------- */
+/* Sand blown low across the dunes, fast and streaky like a Jaisalmer breeze. */
+.stream {
+  position: absolute;
+  left: 0;
+  top: var(--top);
+  width: var(--w);
+  height: var(--h);
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(240, 200, 140, 0.6) 40%, rgba(255, 236, 200, 0.8) 60%, transparent);
+  animation: streamRush var(--dur) linear var(--delay) infinite;
+  will-change: transform;
+}
+
+@keyframes streamRush {
+  0% {
+    transform: translate3d(-30vw, 0, 0);
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(120vw, 0, 0);
+    opacity: 0;
+  }
+}
+
+.air {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.grain,
+.puff,
+.streak {
+  position: absolute;
+  left: 0;
+  top: var(--top);
+  will-change: transform;
+}
+
+.grain {
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--tone);
+  opacity: 0.75;
+  animation: grainDrift var(--dur) linear var(--delay) infinite;
+}
+
+@keyframes grainDrift {
+  0% {
+    transform: translate3d(-4vw, 0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(50vw, calc(var(--rise) * 0.5), 0);
+  }
+  90% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(104vw, var(--rise), 0);
+    opacity: 0;
+  }
+}
+
+.puff {
+  width: var(--size);
+  height: calc(var(--size) * 0.32);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(246, 218, 168, 0.6), transparent 70%);
+  animation: puffDrift var(--dur) linear var(--delay) infinite;
+}
+
+@keyframes puffDrift {
+  0% {
+    transform: translate3d(-30vw, 0, 0);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(120vw, -12px, 0);
+    opacity: 0;
+  }
+}
+
+.streak {
+  width: var(--width);
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 240, 0.9), transparent);
+  animation: streakDrift var(--dur) ease-in-out var(--delay) infinite;
+}
+
+@keyframes streakDrift {
+  0% {
+    transform: translate3d(-40vw, 0, 0);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(115vw, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* ---------- content ---------- */
+.content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: clamp(20px, 4svh, 56px) 16px clamp(20px, 4svh, 44px);
+  text-align: center;
+  color: #5a0808;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-yatra), "Yatra One", cursive, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(2.5rem, min(6.5vw, 11svh), 5.2rem);
+  line-height: 1.05;
+  color: #5a0808;
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.6);
+}
+
+.intro {
+  max-width: 52ch;
+  margin: clamp(6px, 1.2svh, 12px) 0 0;
+  font-size: clamp(0.9rem, 1.5vw, 1.05rem);
+  line-height: 1.6;
+  color: #6b2a1f;
+}
+
+/* ---------- bottom boundary: festival bunting ---------- */
+.bunting {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 76px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.buntingLine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 44px;
+  overflow: visible;
+}
+
+.buntingLine path {
+  fill: none;
+  stroke: #5a0808;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.flag {
+  position: absolute;
+  width: 22px;
+  height: 30px;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  animation: flagSwing 3.4s ease-in-out infinite;
+}
+
+@keyframes flagSwing {
+  0%,
+  100% {
+    rotate: -9deg;
+  }
+  50% {
+    rotate: 9deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sand,
+  .grain,
+  .puff,
+  .streak,
+  .stream,
+  .cloud,
+  .flag {
+    animation: none !important;
+  }
+
+  .grain,
+  .puff,
+  .streak {
+    display: none;
+  }
+
+}
+
+/* the sponsors: a grid of white logo boxes, five across */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, clamp(120px, 12vw, 180px)));
+  justify-content: center;
+  gap: clamp(12px, 2.4svh, 22px) clamp(12px, 1.6vw, 22px);
+  width: min(100%, 1000px);
+  margin: clamp(24px, 5svh, 56px) auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* a wobbly die-cut sticker: a cream body with an amber edge, both wobbled by the sticker-wobble filter */
+.logoBox {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1.9 / 1;
+  animation: stickerBob var(--dur, 5s) ease-in-out var(--delay, 0s) infinite alternate;
+  transition: scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* a light float: the sticker rises a few pixels and rocks a little, like a sticker lifting in a breeze */
+@keyframes stickerBob {
+  from {
+    translate: 0 0;
+    rotate: -0.6deg;
+  }
+  to {
+    translate: 0 -4px;
+    rotate: 0.6deg;
+  }
+}
+
+.logoBox::before,
+.logoBox::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  filter: url(#sticker-wobble);
+}
+
+.logoBox::before {
+  inset: -4px;
+  background: #d9a866;
+}
+
+.logoBox::after {
+  inset: 0;
+  background: #fffdf8;
+}
+
+.logoFrame {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(var(--scale, 1));
+}
+
+.logoName {
+  font-family: var(--font-yatra), "Yatra One", cursive, system-ui, sans-serif;
+  font-size: clamp(0.8rem, 1vw, 1rem);
+  color: #2a2a2a;
+  text-align: center;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .logoBox:hover {
+    scale: 1.05;
+  }
+}
+
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logoBox {
+    animation: none;
+    transition: none;
+  }
+}
