@@ -87,8 +87,8 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Tech: Code,
 };
 
-// Bookmark ribbons: one rose-red, with cream lettering for contrast
-const RIBBON = { bg: "#B34950", top: "#c45a61", edge: "#8f353b", ink: "#fff1e6" };
+// Chapter bookmark tabs: warm peach page paper (#FECE9A) with deep burgundy ink (#7A1838)
+const RIBBON = { bg: "#FECE9A", top: "#FEDDB5", edge: "#EDB681", ink: "#7A1838" };
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
@@ -175,46 +175,48 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
   const chapter = chapterOf(event);
   return (
     <div className="flex h-full flex-col" style={{ color: INK }}>
-      <div className="pr-[16%] font-cinzel text-[max(9.5px,0.8cqw)] font-bold uppercase tracking-[0.26em]" style={{ color: INK_SOFT }}>
-        Chapter {chapter?.numeral} · {event.category}
-        <span className="ml-[0.8cqw] opacity-60">
+      <div className="flex items-center justify-between font-cinzel text-[max(11px,0.92cqw)] font-bold uppercase tracking-[0.24em]" style={{ color: INK_SOFT }}>
+        <span>
+          Chapter {chapter?.numeral} · {event.category}
+        </span>
+        <span className="opacity-60">
           {two(page)}/{two(total)}
         </span>
       </div>
 
-      <h3 className="mt-[1.3cqw] pr-[12%] font-rozha text-[max(24px,2.7cqw)] leading-[1.02]">{event.title}</h3>
-      <Flourish className="mt-[0.9cqw] w-[46%]" />
+      <h3 className="mt-[1.3cqw] w-full text-center font-rozha text-[max(27px,3cqw)] leading-[1.05]">{event.title}</h3>
+      <Flourish className="mx-auto mt-[0.8cqw] w-[46%]" />
 
-      <p className="mt-[1.3cqw] font-serif text-[max(13px,1.24cqw)] italic leading-[1.5]" style={{ color: BODY }}>
-        <span className="float-left mr-[0.5cqw] mt-[0.2cqw] font-rozha text-[3.6em] not-italic leading-[0.8]" style={{ color: INK }}>
+      <p className="mt-[1.3cqw] font-serif text-[max(14.5px,1.36cqw)] italic leading-[1.55]" style={{ color: BODY }}>
+        <span className="float-left mr-[0.5cqw] mt-[0.2cqw] font-rozha text-[3.8em] not-italic leading-[0.8]" style={{ color: INK }}>
           {event.blurb.charAt(0)}
         </span>
         {event.blurb.slice(1)}
       </p>
 
-      <dl className="my-auto grid gap-[0.75cqw] border-y border-[#5c083b]/25 py-[1.2cqw]">
+      <dl className="my-auto grid gap-[0.85cqw] border-y border-[#5c083b]/25 py-[1.2cqw]">
         {[
           { Icon: CalendarDays, label: "Date", value: `Day ${event.day} · ${dateOf(event)}` },
           { Icon: Clock, label: "Time", value: event.time },
           { Icon: MapPin, label: "Venue", value: event.venue },
         ].map(({ Icon, label, value }) => (
           <div key={label} className="flex items-center gap-[0.8cqw]">
-            <Icon className="h-[max(14px,1.15cqw)] w-[max(14px,1.15cqw)] shrink-0" style={{ color: INK_SOFT }} strokeWidth={1.7} />
-            <dt className="w-[5.6cqw] min-w-[56px] font-cinzel text-[max(9px,0.74cqw)] font-bold uppercase tracking-[0.22em]" style={{ color: INK_SOFT }}>
+            <Icon className="h-[max(16px,1.3cqw)] w-[max(16px,1.3cqw)] shrink-0" style={{ color: INK_SOFT }} strokeWidth={1.7} />
+            <dt className="w-[6.2cqw] min-w-[62px] font-cinzel text-[max(11px,0.92cqw)] font-bold uppercase tracking-[0.22em]" style={{ color: INK_SOFT }}>
               {label}
             </dt>
-            <dd className="font-cinzel text-[max(12px,1.05cqw)] font-semibold tracking-[0.03em]">{value}</dd>
+            <dd className="font-cinzel text-[max(14px,1.22cqw)] font-semibold tracking-[0.03em]">{value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="flex items-center justify-between">
+      <div className="mb-[2.2cqw] flex items-center justify-between">
         <a
           href="#register"
           tabIndex={interactive ? 0 : -1}
-          className="inline-flex w-fit items-center gap-[0.6cqw] bg-[#5c083b] px-[1.6cqw] py-[0.75cqw] font-cinzel text-[max(11px,0.92cqw)] font-bold tracking-[0.22em] text-[#f4aeae] shadow-[0_0.4cqw_0.9cqw_rgba(70,10,20,0.35)] transition-colors hover:bg-[#71104b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5c083b]"
+          className="inline-flex w-fit items-center gap-[0.6cqw] bg-[#5c083b] px-[1.8cqw] py-[0.8cqw] font-cinzel text-[max(12px,1.02cqw)] font-bold tracking-[0.2em] text-[#f4aeae] shadow-[0_0.4cqw_0.9cqw_rgba(70,10,20,0.35)] transition-colors hover:bg-[#71104b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5c083b]"
         >
-          REGISTER <ArrowUpRight className="h-[1.1em] w-[1.1em]" />
+          REGISTER NOW <ArrowUpRight className="h-[1.1em] w-[1.1em]" />
         </a>
         <WaxSeal day={event.day} />
       </div>
@@ -296,7 +298,7 @@ function SinglePage({ event, page, total, interactive }: { event: FestEvent; pag
         tabIndex={interactive ? 0 : -1}
         className="mt-[2.6cqw] inline-flex w-fit shrink-0 items-center gap-[1.5cqw] bg-[#5c083b] px-[4cqw] py-[1.8cqw] font-cinzel text-[max(11px,3cqw)] font-bold tracking-[0.2em] text-[#f4aeae] shadow-[0_1cqw_2cqw_rgba(70,10,20,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5c083b]"
       >
-        REGISTER <ArrowUpRight className="h-[1.1em] w-[1.1em]" />
+        REGISTER NOW <ArrowUpRight className="h-[1.1em] w-[1.1em]" />
       </a>
     </div>
   );
@@ -321,7 +323,7 @@ function Bookmarks({
       style={
         compact
           ? { right: "calc(100% - 3.6%)", top: "9%", bottom: "24%", width: "11.5%", gap: "3%" }
-          : { right: "96%", top: "11%", bottom: "26%", width: "max(10.5%, 94px)", gap: "2.4%" }
+          : { right: "96%", top: "11%", bottom: "26%", width: "max(12.5%, 118px)", gap: "2.4%" }
       }
     >
       {CHAPTERS.map((ch) => {
@@ -337,25 +339,72 @@ function Bookmarks({
             onClick={() => onPick(ch.start)}
             className="group relative min-h-0 flex-1 cursor-pointer text-left outline-none"
           >
+            {/* moving layer: slides out on hover / when active, and casts the ribbon's shadow */}
             <span
-              className={`absolute inset-y-0 right-0 flex items-center gap-[0.55em] ${compact ? "pl-[26%] pr-[30%]" : "pl-[17%] pr-[21%]"} transition-[transform,filter] duration-300 ease-out group-hover:-translate-x-[6%] group-focus-visible:-translate-x-[6%] group-focus-visible:ring-2 group-focus-visible:ring-[#fff1e6] ${on ? "-translate-x-[10%]" : ""}`}
+              className={`absolute inset-y-0 right-0 transition-[transform,filter] duration-300 ease-out group-hover:-translate-x-[6%] group-focus-visible:-translate-x-[6%] ${on ? "-translate-x-[10%]" : ""}`}
               style={{
                 left: on ? "-8%" : "0",
-                background: `linear-gradient(180deg, ${RIBBON.top} 0%, ${RIBBON.bg} 45%, ${RIBBON.edge} 100%)`,
-                color: RIBBON.ink,
-                clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%, 13% 50%)",
-                boxShadow: "inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -1px 0 rgba(60,10,15,0.35)",
                 filter: on
-                  ? "drop-shadow(0 3px 5px rgba(40,6,12,0.55)) brightness(1.1) saturate(1.05)"
-                  : "drop-shadow(0 2px 3px rgba(40,6,12,0.45)) brightness(0.9)",
+                  ? "drop-shadow(0 3px 5px rgba(40,6,12,0.55)) drop-shadow(0 0 6px rgba(242,207,134,0.35)) brightness(1.08)"
+                  : "drop-shadow(0 2px 3px rgba(40,6,12,0.45)) brightness(0.93)",
               }}
             >
-              <Icon className={compact ? "h-[46%] w-auto shrink-0" : "h-[max(11px,0.95cqw)] w-[max(11px,0.95cqw)] shrink-0"} strokeWidth={1.9} />
-              {!compact && (
-                <span className="whitespace-nowrap font-cinzel text-[max(8px,0.74cqw)] font-bold uppercase tracking-[0.08em] [text-shadow:0_1px_1px_rgba(70,12,20,0.5)]">
-                  {ch.category}
+              {/* the page paper bookmark, cut to its swallow-tail shape */}
+              <span
+                className="absolute inset-0 overflow-hidden"
+                style={{
+                  clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%, 13% 50%)",
+                  background: `linear-gradient(180deg, ${RIBBON.top} 0%, ${RIBBON.bg} 44%, ${RIBBON.edge} 100%)`,
+                }}
+              >
+                {/* authentic page paper grain / pulp texture */}
+                <span
+                  className="pointer-events-none absolute inset-0 opacity-[0.22] mix-blend-multiply"
+                  style={{
+                    backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)' opacity='0.55'/%3E%3C/svg%3E")`,
+                    backgroundSize: "80px 80px",
+                  }}
+                />
+                {/* fine laid paper cross-fiber texture */}
+                <span
+                  className="pointer-events-none absolute inset-0 opacity-[0.07] mix-blend-multiply"
+                  style={{
+                    backgroundImage:
+                      "repeating-linear-gradient(0deg, rgba(122,24,56,0.6) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(122,24,56,0.4) 0 1px, transparent 1px 4px)",
+                  }}
+                />
+                {/* soft aged paper edge lighting and subtle bevel */}
+                <span
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    boxShadow: "inset 0 1px 1px rgba(255,255,255,0.6), inset 0 -1px 2px rgba(122,24,56,0.18), inset 2px 0 3px rgba(122,24,56,0.12)",
+                  }}
+                />
+                {/* vintage printed page rule lines along the edges */}
+                <span className="pointer-events-none absolute left-[8%] right-0 top-[12%] border-t border-[#7A1838]/25" />
+                <span className="pointer-events-none absolute bottom-[12%] left-[8%] right-0 border-b border-[#7A1838]/25" />
+                {/* shade where the bookmark slips under the book cover */}
+                <span className="pointer-events-none absolute inset-y-0 right-0 w-[30%] bg-gradient-to-r from-transparent to-[#3a0b12]/35" />
+                {/* active tab accent */}
+                {on && <span className="pointer-events-none absolute inset-0 shadow-[inset_0_2px_0_#7A1838,inset_0_-2px_0_#9a2b4a]" />}
+              </span>
+
+              {/* icon medallion and label */}
+              <span
+                className={`relative flex h-full items-center ${compact ? "gap-[0.5em] pl-[24%] pr-[30%]" : "gap-[0.45em] pl-[10%] pr-[16%]"} group-focus-visible:ring-2 group-focus-visible:ring-[#7A1838]`}
+                style={{ color: RIBBON.ink }}
+              >
+                <span
+                  className={`flex shrink-0 items-center justify-center rounded-full border border-[#520d23]/30 bg-[#7A1838] text-[#FECE9A] shadow-[inset_0_1px_1px_rgba(255,255,255,0.25),0_1px_2px_rgba(50,10,20,0.35)] ${compact ? "aspect-square h-[62%]" : "h-[max(16px,1.35cqw)] w-[max(16px,1.35cqw)]"}`}
+                >
+                  <Icon className="h-[60%] w-[60%]" strokeWidth={2} />
                 </span>
-              )}
+                {!compact && (
+                  <span className="whitespace-nowrap font-cinzel text-[max(11.5px,0.96cqw)] font-bold uppercase tracking-[0.06em] [text-shadow:0_1px_0_rgba(255,255,255,0.5)]">
+                    {ch.category}
+                  </span>
+                )}
+              </span>
             </span>
           </button>
         );
@@ -605,7 +654,7 @@ export default function EventsBook() {
 
       {/* ---------------- open spread (lg and up) ---------------- */}
       <div className="hidden lg:block">
-        <div className="relative mx-auto w-[min(78vw,1120px,calc((100svh-250px)*1.5))] translate-x-[3%]">
+        <div className="relative mx-auto w-[min(78vw,1120px,calc(100cqh*1.5))] translate-x-[3%]">
           <div
             ref={mode === "spread" ? frameRef : undefined}
             className="relative w-full [container-type:inline-size]"
@@ -637,13 +686,13 @@ export default function EventsBook() {
               dir="prev"
               onClick={() => go(index - 1)}
               disabled={index === 0}
-              style={{ left: pct(LEAF_L.x0, BOOK_W), top: "50%", width: "max(30px, 3.4%)", aspectRatio: "1" }}
+              style={{ left: pct(LEAF_L.x0, BOOK_W), top: "50%", width: "max(38px, 4.2%)", aspectRatio: "1" }}
             />
             <PageArrow
               dir="next"
               onClick={() => go(index + 1)}
               disabled={index === total - 1}
-              style={{ left: pct(LEAF_R.x1, BOOK_W), top: "50%", width: "max(30px, 3.4%)", aspectRatio: "1" }}
+              style={{ left: pct(LEAF_R.x1, BOOK_W), top: "50%", width: "max(38px, 4.2%)", aspectRatio: "1" }}
             />
 
             {mode === "spread" && FlipBook && (
@@ -689,7 +738,7 @@ export default function EventsBook() {
 
       {/* ---------------- single page (below lg) ---------------- */}
       <div className="lg:hidden">
-        <div className="relative mx-auto w-[min(80vw,440px)] translate-x-[4%]">
+        <div className="relative mx-auto w-[min(80vw,440px,calc(100cqh*0.75))] translate-x-[4%]">
           <div
             ref={mode === "single" ? frameRef : undefined}
             className="relative w-full [container-type:inline-size]"
@@ -714,13 +763,13 @@ export default function EventsBook() {
               dir="prev"
               onClick={() => go(index - 1)}
               disabled={index === 0}
-              style={{ left: "1.5%", top: "85.5%", width: "max(28px, 9%)", aspectRatio: "1" }}
+              style={{ left: "1.5%", top: "85.5%", width: "max(36px, 11%)", aspectRatio: "1" }}
             />
             <PageArrow
               dir="next"
               onClick={() => go(index + 1)}
               disabled={index === total - 1}
-              style={{ left: pct(LEAF_S.x1, PAGE_W), top: "85.5%", width: "max(28px, 9%)", aspectRatio: "1" }}
+              style={{ left: pct(LEAF_S.x1, PAGE_W), top: "85.5%", width: "max(36px, 11%)", aspectRatio: "1" }}
             />
 
             {mode === "single" && FlipBook && (

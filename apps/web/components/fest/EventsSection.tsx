@@ -67,7 +67,7 @@ function LineCloud({ className }: { className?: string }) {
  */
 export default function EventsSection() {
   return (
-    <section id="events" className="relative isolate w-full overflow-x-clip">
+    <section id="events" className="relative isolate flex h-[100svh] min-h-[620px] w-full flex-col overflow-x-clip">
       {/* 1. Backdrop, stretched across the whole section */}
       <div
         className="absolute inset-0 z-0 overflow-hidden [container-type:size]"
@@ -110,8 +110,8 @@ export default function EventsSection() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#24082e]/40 via-transparent to-transparent" />
       </div>
 
-      {/* 2. Content */}
-      <div className="relative z-10">
+      {/* 2. Content: exactly one screen, the book in front of the skyline */}
+      <div className="relative z-30 flex min-h-0 flex-1 flex-col">
         {/* Soft fade so the hero's dark floor eases into the night sky */}
         <div
           className="pointer-events-none absolute inset-x-0 top-0 z-30 h-44 bg-gradient-to-b from-[#140505] via-[#140505]/60 to-transparent"
@@ -119,31 +119,31 @@ export default function EventsSection() {
         />
 
         {/* Title: moon, hatched clouds and the retro lettering */}
-        <div className="relative mx-auto max-w-[1100px] px-5 pb-[8vh] pt-[19vh] sm:pt-[21vh]">
-          <div className="relative flex flex-col items-center justify-center gap-4 md:flex-row md:gap-10">
+        <div className="relative z-40 mx-auto w-full max-w-[1100px] shrink-0 px-5 pb-[1vh] pt-[max(16px,3.2vh)]">
+          <div className="relative flex flex-col items-center justify-center gap-[1.5vh] md:flex-row md:gap-10">
             <div className="relative shrink-0">
-              <Moon className="h-[104px] w-[104px] md:h-[150px] md:w-[150px]" />
+              <Moon className="h-[clamp(64px,10vh,104px)] w-[clamp(64px,10vh,104px)] md:h-[clamp(84px,13vh,150px)] md:w-[clamp(84px,13vh,150px)]" />
               <LineCloud className="animate-cloud-line absolute -bottom-3 -left-14 w-[190px] md:-left-20 md:w-[260px]" />
             </div>
-            <h2 className="font-rozha text-[64px] leading-none tracking-[0.02em] text-[#fde9cf] [text-shadow:4px_4px_0_#e0457b,7px_7px_0_rgba(58,8,56,0.55)] md:text-[104px]">
+            <h2 className="font-rozha text-[clamp(44px,7vh,64px)] leading-none tracking-[0.02em] text-[#fde9cf] [text-shadow:4px_4px_0_#e0457b,7px_7px_0_rgba(58,8,56,0.55)] md:text-[clamp(64px,10vh,104px)]">
               EVENTS
             </h2>
             <LineCloud className="animate-cloud-line absolute -right-6 top-0 hidden w-[240px] md:block" />
           </div>
-          <p className="mx-auto mt-6 max-w-md text-center font-cinzel text-[13px] font-semibold tracking-[0.16em] text-[#fde9cf] [text-shadow:0_2px_10px_rgba(58,8,56,0.8)]">
+          <p className="mx-auto mt-[1.8vh] max-w-md text-center font-cinzel text-[13px] font-semibold tracking-[0.16em] text-[#fde9cf] [text-shadow:0_2px_10px_rgba(58,8,56,0.8)]">
             Turn the pages of the festival. Pick a bookmark to jump to a chapter.
           </p>
         </div>
 
         {/* The events book: one event per spread, bookmarks for each category */}
-        <div className="mx-auto max-w-[1400px] px-4 pb-[clamp(16px,3vh,40px)] sm:px-6">
+        <div className="mx-auto flex min-h-0 w-full max-w-[1400px] flex-1 items-center justify-center px-4 pb-[3.5vh] pt-[0.5vh] [container-type:size] sm:px-6">
           <EventsBook />
         </div>
       </div>
 
-      {/* 3. Pink City, fixed at the bottom of the events section */}
+      {/* 3. Pink City along the bottom of the section, behind the book (it takes no height of its own) */}
       <div
-        className="pointer-events-none relative z-20 -mt-6 flex w-full justify-center overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex w-full justify-center overflow-hidden"
         aria-hidden="true"
       >
         <img

@@ -16,11 +16,11 @@ export default function Postcard({ card, index }: { card: PostcardData; index: n
       style={{ ...boxVars(card.layout), "--z": card.z } as CSSVars}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 56, scale: 0.93 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: reduce ? 0.3 : 0.85, delay: 0.1 + index * 0.09, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.05, margin: "0px 0px 20% 0px" }}
+      transition={{ duration: reduce ? 0.2 : 0.5, delay: index * 0.035, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className={styles.tilt} style={{ "--rot": card.rotate, "--ink": INK_COLOR[card.ink] } as CSSVars}>
-        <PostcardArt card={card} />
+        <PostcardArt card={card} eager />
         <PostcardLabel card={card} />
       </div>
     </motion.li>
