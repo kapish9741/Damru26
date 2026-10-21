@@ -136,7 +136,7 @@ export default function EventsSection() {
         </div>
 
         {/* The events book: one event per spread, bookmarks for each category */}
-        <div className="mx-auto max-w-[1400px] px-4 pb-[clamp(140px,22vw,300px)] sm:px-6">
+        <div className="mx-auto max-w-[1400px] px-4 pb-[clamp(16px,3vh,40px)] sm:px-6">
           <EventsBook />
         </div>
       </div>

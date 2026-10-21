@@ -592,7 +592,7 @@ export default function EventsBook() {
 
   return (
     <div
-      className="relative mx-auto w-full select-none rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#fde3c4]/50"
+      className="relative mx-auto w-full select-none outline-none [-webkit-tap-highlight-color:transparent]"
       tabIndex={0}
       role="region"
       aria-roledescription="book"
@@ -763,34 +763,6 @@ export default function EventsBook() {
             )}
           </div>
         </div>
-      </div>
-
-      {/* ---------------- controls ---------------- */}
-      <div className="mx-auto mt-[clamp(14px,2.2vw,26px)] flex w-fit items-center gap-4 rounded-full border border-[#fde3c4]/25 bg-[#2a0a2e]/55 px-2 py-1.5 font-cinzel text-[#fde3c4] shadow-[0_8px_24px_rgba(20,4,24,0.35)] backdrop-blur-sm">
-        <button
-          type="button"
-          onClick={() => go(index - 1)}
-          disabled={index === 0}
-          aria-label="Previous event"
-          className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-[#fde3c4]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fde3c4] disabled:opacity-30"
-        >
-          <ChevronLeft size={18} />
-        </button>
-        <div className="min-w-[150px] text-center text-[12px] font-semibold tracking-[0.2em]">
-          <span className="text-[15px] text-[#fff1da]">{two(index + 1)}</span>
-          <span className="opacity-60"> / {two(total)}</span>
-          <span className="mx-2 opacity-50">·</span>
-          <span className="uppercase">{current.category}</span>
-        </div>
-        <button
-          type="button"
-          onClick={() => go(index + 1)}
-          disabled={index === total - 1}
-          aria-label="Next event"
-          className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-[#fde3c4]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fde3c4] disabled:opacity-30"
-        >
-          <ChevronRight size={18} />
-        </button>
       </div>
     </div>
   );
