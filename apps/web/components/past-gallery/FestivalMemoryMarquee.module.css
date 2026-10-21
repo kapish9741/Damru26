@@ -43,12 +43,12 @@
   mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
 }
 
-/* Photos are visible only inside the gap between the two ribbons. */
+/* Photos are visible only inside the gap between the two ribbons (corridor-wide: the gap opens out towards the end). */
 .corridor {
   position: absolute;
   inset: 0;
-  -webkit-mask: url("/marquee/corridor-fit.webp") 0 0 / 100% 100% no-repeat;
-  mask: url("/marquee/corridor-fit.webp") 0 0 / 100% 100% no-repeat;
+  -webkit-mask: url("/marquee/corridor-wide.webp") 0 0 / 100% 100% no-repeat;
+  mask: url("/marquee/corridor-wide.webp") 0 0 / 100% 100% no-repeat;
   /* sand-gold fill: shows through the gaps between photos, matching the ribbon */
   /* translucent sand-gold with a painted grain: the purple board shows through slightly, so the gaps blend in */
   background: url("/marquee/sand-grain.webp") 0 0 / 256px 256px repeat, rgba(248, 189, 55, 0.74);
@@ -107,6 +107,16 @@
 @media (prefers-reduced-motion: reduce) {
   .track { animation: none; }
 }
+/* The photographs, drawn along the ribbon's curve (see FestivalMemoryMarquee.tsx); the corridor mask clips them. */
+.flow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
 /* Women, pot and ribbons: stationary, above the photos. */
 .art {
   position: absolute;

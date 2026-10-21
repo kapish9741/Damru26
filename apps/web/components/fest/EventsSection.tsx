@@ -1,12 +1,8 @@
 "use client";
 
 import React from "react";
-import EventCard from "./EventCard";
+import EventsBook from "./EventsBook";
 import SkyLife from "./SkyLife";
-import { EVENTS } from "@/lib/events";
-
-/** Set to true to show the event stamps again. When false they stay in layout but are invisible. */
-const SHOW_CARDS = false;
 
 // Fixed positions so server and client render identically (no Math.random).
 const SPARKLES = [
@@ -66,7 +62,7 @@ function LineCloud({ className }: { className?: string }) {
 /**
  * Layering (all inside one tall <section>, so the pinned layers release at its end):
  *   1. sticky backdrop (purple night, moving scenery, Hawa Mahal)  z-0, pinned to the top
- *   2. content: heading and the board of stamps, scrolling over it  z-10
+ *   2. content: heading and the events book, scrolling over it     z-10
  *   3. sticky skyline (Pink City)                                   z-20, pinned to the bottom edge
  */
 export default function EventsSection() {
@@ -135,31 +131,19 @@ export default function EventsSection() {
             <LineCloud className="animate-cloud-line absolute -right-6 top-0 hidden w-[240px] md:block" />
           </div>
           <p className="mx-auto mt-6 max-w-md text-center font-cinzel text-[13px] font-semibold tracking-[0.16em] text-[#fde9cf] [text-shadow:0_2px_10px_rgba(58,8,56,0.8)]">
-            Nine postcards from the Pink City. Pick your stamp.
+            Turn the pages of the festival. Pick a bookmark to jump to a chapter.
           </p>
         </div>
 
-        {/* The board. Stamps are tilted and staggered like they were pinned by hand. */}
-        <div className="mx-auto max-w-[1180px] px-6 pb-28">
-          <div
-            className={`grid grid-cols-1 gap-x-10 gap-y-20 sm:grid-cols-2 lg:grid-cols-3 ${SHOW_CARDS ? "" : "invisible"}`}
-            aria-hidden={!SHOW_CARDS}
-          >
-            {EVENTS.map((event, i) => (
-              <div
-                key={event.id}
-                className="lg:[&:nth-child(3n+2)]:translate-y-14 lg:[&:nth-child(3n+3)]:translate-y-4"
-              >
-                <EventCard event={event} index={i} />
-              </div>
-            ))}
-          </div>
+        {/* The events book: one event per spread, bookmarks for each category */}
+        <div className="mx-auto max-w-[1400px] px-4 pb-[clamp(140px,22vw,300px)] sm:px-6">
+          <EventsBook />
         </div>
       </div>
 
       {/* 3. Pink City, pinned to the bottom of the viewport above the stamps.
-          It rises into view as the section enters, holds while the events
-          scroll behind it, then scrolls away with the end of the section. */}
+          It rises into view as the section enters, holds while the book
+          scrolls behind it, then scrolls away with the end of the section. */}
       <div
         className="pointer-events-none sticky bottom-0 z-20 flex w-full justify-center overflow-hidden"
         aria-hidden="true"
@@ -171,6 +155,7 @@ export default function EventsSection() {
           className="block h-auto w-[max(100%,820px)] max-w-none shrink-0 select-none [filter:contrast(1.08)_saturate(1.12)_drop-shadow(0_-2px_0_rgba(120,30,90,0.35))]"
         />
       </div>
+
     </section>
   );
 }
