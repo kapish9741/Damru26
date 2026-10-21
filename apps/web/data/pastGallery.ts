@@ -52,7 +52,7 @@ export const FRAMES: Record<FrameId, FrameAsset> = {
   jodhpur: frame("jodhpur", 1500, 989, { left: 6.35, top: 14.3, width: 87.17, height: 65.74 }),
   palace: frame("palace", 1482, 1045, { left: 10.39, top: 18.66, width: 81.11, height: 55.89 }),
   camel: frame("camel", 1219, 1235, { left: 8.7, top: 18.14, width: 78.51, height: 58.95 }),
-  elephant: frame("elephant", 1232, 1232, { left: 8.2, top: 13.31, width: 83.77, height: 64.94 }),
+  elephant: frame("elephant", 1232, 1232, { left: 6.0, top: 13.31, width: 83.77, height: 64.94 }),
   "udaipur-lake": frame("udaipur-lake", 1500, 816, { left: 6.47, top: 19.82, width: 85.75, height: 51.54 }),
   chhatri: frame("chhatri", 1500, 719, { left: 6.42, top: 20.21, width: 87.04, height: 48.53 }),
   "fort-sun": frame("fort-sun", 1500, 570, { left: 6.43, top: 24.54, width: 87.03, height: 50.26 }),
@@ -124,7 +124,7 @@ export const POSTCARDS: PostcardData[] = [
     ink: "blue",
     rotate: -4,
     z: 7,
-    layout: { x: 531, y: 368, w: 470 },
+    layout: { x: 550, y: 368, w: 470 },
   },
   {
     id: "2023",
@@ -149,7 +149,7 @@ export const POSTCARDS: PostcardData[] = [
     labelAt: "right",
     rotate: 0,
     z: 6,
-    layout: { x: 1348, y: 365, w: 600 },
+    layout: { x: 1350, y: 365, w: 600 },
   },
   {
     id: "lanterns",
@@ -159,7 +159,7 @@ export const POSTCARDS: PostcardData[] = [
     ink: "blue",
     rotate: -1,
     z: 3,
-    layout: { x: 195, y: 765, w: 315 },
+    layout: { x: 162, y: 765, w: 315 },
   },
   {
     id: "palace",
@@ -169,7 +169,7 @@ export const POSTCARDS: PostcardData[] = [
     ink: "pink",
     rotate: 1,
     z: 2,
-    layout: { x: 516, y: 725, w: 425 },
+    layout: { x: 500, y: 700, w: 400 },
   },
   {
     id: "elephant",
@@ -201,7 +201,7 @@ export const POSTCARDS: PostcardData[] = [
     ink: "amber",
     rotate: -3,
     z: 5,
-    layout: { x: 1534, y: 731, w: 258 },
+    layout: { x: 1530, y: 742, w: 258 },
   },
 ];
 
