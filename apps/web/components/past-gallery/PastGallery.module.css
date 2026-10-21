@@ -173,6 +173,8 @@
   position: relative;
   display: block;
   width: 100%;
+  /* each card is drawn slightly smaller about its own centre, so neighbouring stamps never touch */
+  scale: 0.92;
   padding: 0;
   border: 0;
   background: none;
