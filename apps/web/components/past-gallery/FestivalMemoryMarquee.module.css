@@ -49,13 +49,16 @@
   inset: 0;
   -webkit-mask: url("/marquee/corridor-fit.webp") 0 0 / 100% 100% no-repeat;
   mask: url("/marquee/corridor-fit.webp") 0 0 / 100% 100% no-repeat;
+  /* sand-gold fill: shows through the gaps between photos, matching the ribbon */
+  /* translucent sand-gold with a painted grain: the purple board shows through slightly, so the gaps blend in */
+  background: url("/marquee/sand-grain.webp") 0 0 / 256px 256px repeat, rgba(248, 189, 55, 0.74);
 }
 
 .track {
   position: absolute;
   left: 0;
   /* top reaches the upper ribbon's inner edge (about y 120 at the right); bottom stays at y 558 */
-  /* covers the full corridor of potladies3 (y 96 to 567); the mask does the curved clipping */
+  /* covers the full corridor of the artwork (y 96 to 567); the mask does the curved clipping */
   top: 90px;
   height: 490px;
   display: flex;
@@ -65,8 +68,24 @@
 }
 
 .tile {
+  position: relative;
   flex: 0 0 420px;
   height: 100%;
+  /* each 420px slot holds a 410px photo and a 10px sand gap, so the loop length is unchanged */
+  box-sizing: border-box;
+  padding-right: 10px;
+}
+
+/* the sand gap is shaded like a raised strip: light across its middle, darker at both edges */
+.tile::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(120, 60, 0, 0.35), rgba(255, 240, 190, 0.45) 50%, rgba(120, 60, 0, 0.3));
 }
 
 .photo {

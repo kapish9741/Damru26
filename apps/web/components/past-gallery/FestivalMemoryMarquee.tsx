@@ -67,6 +67,7 @@ export default function FestivalMemoryMarquee() {
       style={{ "--design-h": DESIGN_H } as CSSVars}
     >
       <div className={styles.stage}>
+
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={styles.bg} src="/marqueenew/background.webp" alt="" aria-hidden="true" width={DESIGN_W} height={DESIGN_H} decoding="async" draggable={false} />
 
