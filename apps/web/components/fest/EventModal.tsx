@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Calendar, Clock, MapPin, X } from "lucide-react";
 import type { FestEvent } from "@/lib/events";
+import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import {
   ARROW_HIT,
   STAMP_FACES,
@@ -45,6 +46,7 @@ export default function EventModal({
     const prevPadding = body.style.paddingRight;
     const scrollbar = window.innerWidth - documentElement.clientWidth;
     documentElement.style.overflow = "hidden";
+    setSmoothScrollPaused(true);
     if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
 
     closeRef.current?.focus({ preventScroll: true });
@@ -75,6 +77,7 @@ export default function EventModal({
     return () => {
       window.removeEventListener("keydown", onKey);
       documentElement.style.overflow = prevOverflow;
+      setSmoothScrollPaused(false);
       body.style.paddingRight = prevPadding;
     };
   }, [onClose]);
@@ -108,6 +111,7 @@ export default function EventModal({
       />
 
       <div
+        data-lenis-prevent
         className="absolute inset-0 overflow-y-auto overscroll-contain"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();

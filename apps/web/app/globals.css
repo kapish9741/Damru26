@@ -191,7 +191,6 @@ html {
   .animate-ember-pulse,
   .animate-twinkle,
   .animate-cloud-drift-right,
-  .animate-sun-spin,
   .animate-cloud-line,
   .animate-kite-hover,
   .animate-flutter,
@@ -272,8 +271,8 @@ html {
   50% { transform: translateY(-5px) rotate(1.5deg) skewX(1.5deg); }
 }
 @keyframes petalFall {
-  from { transform: translate3d(0, -8vh, 0) rotate(0deg); }
-  to { transform: translate3d(0, 108vh, 0) rotate(480deg); }
+  from { transform: translate3d(0, -8cqh, 0) rotate(0deg); }
+  to { transform: translate3d(0, 108cqh, 0) rotate(480deg); }
 }
 @keyframes petalSway {
   0%, 100% { transform: translateX(-26px); }
@@ -296,8 +295,6 @@ html {
 .animate-ember-rise { animation: emberRise ease-out infinite; }
 .animate-glint { animation: glint 5s ease-in-out infinite; opacity: 0; }
 
-@keyframes sunSpin { to { transform: rotate(360deg); } }
-.animate-sun-spin { animation: sunSpin 220s linear infinite; }
 
 @keyframes sheen {
   from { transform: translateX(-160px); }
@@ -346,4 +343,22 @@ html {
   .page-arrow__glow {
     animation: none;
   }
+}
+
+/* Lenis smooth scroll (base styles) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
 }

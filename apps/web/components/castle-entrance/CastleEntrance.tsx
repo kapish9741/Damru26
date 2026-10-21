@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
+import { scrollToTarget } from "@/lib/smooth-scroll";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./castle-entrance.css";
@@ -112,7 +113,7 @@ export default function CastleEntrance() {
   const enter = () => {
     const st = triggerRef.current;
     if (!st) return;
-    window.scrollTo({ top: st.end, behavior: "smooth" });
+    scrollToTarget(st.end, { duration: 2 });
   };
 
   return (

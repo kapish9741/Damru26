@@ -61,16 +61,16 @@ function LineCloud({ className }: { className?: string }) {
 
 /**
  * Layering (all inside one tall <section>, so the pinned layers release at its end):
- *   1. sticky backdrop (purple night, moving scenery, Hawa Mahal)  z-0, pinned to the top
- *   2. content: heading and the events book, scrolling over it     z-10
- *   3. sticky skyline (Pink City)                                   z-20, pinned to the bottom edge
+ *   1. backdrop (sunset sky, moving scenery, Hawa Mahal) spanning the whole section  z-0
+ *   2. content: heading and the events book  z-10
+ *   3. skyline (Pink City) as the last block, fixed at the bottom of the section  z-20
  */
 export default function EventsSection() {
   return (
     <section id="events" className="relative isolate w-full overflow-x-clip">
-      {/* 1. Pinned backdrop */}
+      {/* 1. Backdrop, stretched across the whole section */}
       <div
-        className="sticky top-0 z-0 h-screen w-full overflow-hidden"
+        className="absolute inset-0 z-0 overflow-hidden [container-type:size]"
         style={{
           background:
             "radial-gradient(ellipse 60% 45% at 18% 14%, rgba(214,96,170,0.35), transparent 70%), radial-gradient(ellipse 55% 45% at 88% 42%, rgba(60,10,70,0.5), transparent 70%), linear-gradient(to bottom, #2e0c3e 0%, #5a1a62 20%, #9a3a80 40%, #e0568a 60%, #f48a8c 72%, #f8b894 82%, #fbd2a6 100%)",
@@ -81,7 +81,7 @@ export default function EventsSection() {
           <span
             key={i}
             className="animate-twinkle absolute leading-none text-[#fde3c4]"
-            style={{ left: `${s.x}%`, top: `${s.y * 2.2}%`, fontSize: s.s, animationDelay: `${s.d}s` }}
+            style={{ left: `${s.x}%`, top: `${s.y * 3.4}%`, fontSize: s.s, animationDelay: `${s.d}s` }}
           >
             ✦
           </span>
@@ -110,8 +110,8 @@ export default function EventsSection() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#24082e]/40 via-transparent to-transparent" />
       </div>
 
-      {/* 2. Content, pulled up over the backdrop */}
-      <div className="relative z-10 -mt-[100vh]">
+      {/* 2. Content */}
+      <div className="relative z-10">
         {/* Soft fade so the hero's dark floor eases into the night sky */}
         <div
           className="pointer-events-none absolute inset-x-0 top-0 z-30 h-44 bg-gradient-to-b from-[#140505] via-[#140505]/60 to-transparent"
@@ -141,11 +141,9 @@ export default function EventsSection() {
         </div>
       </div>
 
-      {/* 3. Pink City, pinned to the bottom of the viewport above the stamps.
-          It rises into view as the section enters, holds while the book
-          scrolls behind it, then scrolls away with the end of the section. */}
+      {/* 3. Pink City, fixed at the bottom of the events section */}
       <div
-        className="pointer-events-none sticky bottom-0 z-20 flex w-full justify-center overflow-hidden"
+        className="pointer-events-none relative z-20 -mt-6 flex w-full justify-center overflow-hidden"
         aria-hidden="true"
       >
         <img

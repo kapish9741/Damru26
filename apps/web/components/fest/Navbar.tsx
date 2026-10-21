@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { scrollToTarget } from "@/lib/smooth-scroll";
 
 const NAV_ITEMS = [
   { label: "Home", href: "#home" },
@@ -44,9 +45,7 @@ export default function Navbar() {
                 onClick={(e) => {
                   e.preventDefault();
                   setActiveItem(item.label);
-                  document
-                    .querySelector(item.href)
-                    ?.scrollIntoView({ behavior: "smooth" });
+                  scrollToTarget(item.href);
                 }}
                 className={`relative px-0.5 py-0.5 sm:px-1 sm:py-0.5 font-semibold transition-all duration-200 cursor-pointer ${
                   isActive

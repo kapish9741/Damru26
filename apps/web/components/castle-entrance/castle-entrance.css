@@ -9,9 +9,27 @@
   --ce-sw: calc(var(--ce-u) * 1672);
   --ce-sh: calc(var(--ce-u) * 941);
   --ce-travel: 300vh;
+  /*
+   * Seam with the section above: the castle's top edge is cut into a row of pointed, cusped arches that rise into
+   * the previous section (the castle overlaps it by --ce-seam-h), so there is no ruled line between the two.
+   * The tile is a 120 x 84 arch; each notch between arches lets the previous section show through.
+   */
+  --ce-seam-h: clamp(48px, 6.3vw, 112px);
+  --ce-seam-w: calc(var(--ce-seam-h) * 120 / 84);
+  --ce-seam-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 84' preserveAspectRatio='none'%3E%3Cpath d='M0 84V40C0 30 10 24 20 20C40 14 52 10 60 0C68 10 80 14 100 20C110 24 120 30 120 40V84Z'/%3E%3C/svg%3E");
   position: relative;
+  z-index: 3;
   width: 100%;
   height: calc(100svh + var(--ce-travel));
+  margin-top: calc(var(--ce-seam-h) * -1);
+  -webkit-mask-image: var(--ce-seam-tile), linear-gradient(#000, #000);
+  mask-image: var(--ce-seam-tile), linear-gradient(#000, #000);
+  -webkit-mask-size: var(--ce-seam-w) var(--ce-seam-h), 100% calc(100% - var(--ce-seam-h));
+  mask-size: var(--ce-seam-w) var(--ce-seam-h), 100% calc(100% - var(--ce-seam-h));
+  -webkit-mask-position: center top, 0 var(--ce-seam-h);
+  mask-position: center top, 0 var(--ce-seam-h);
+  -webkit-mask-repeat: repeat-x, no-repeat;
+  mask-repeat: repeat-x, no-repeat;
 }
 
 @media (max-width: 899px) {
@@ -27,8 +45,8 @@
   height: 100svh;
   overflow: hidden;
   isolation: isolate;
-  /* letterbox colours sampled from the facade's top, middle and bottom edges (only visible on tall screens) */
-  background: #140505;
+  /* letterbox (only visible on tall screens): sky above the facade, ground below, sampled from its top and bottom edges */
+  background: linear-gradient(to bottom, #6094ba 50%, #a1674b 50%);
 }
 
 /* Soft shadow where the previous section's purple board ends, easing into the facade; fades once pinned. */
@@ -122,6 +140,9 @@
   height: 100%;
   display: block;
   user-select: none;
+  /* melt the top edge into the letterbox sky so no straight line shows on tall screens */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 5%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 5%);
 }
 
 /* Panel boxes are in palace units: the 595 / 578 px halves of castle3door.png (split on its centre post) at 0.38 wide x 0.413 tall, hinged at the outer edges of the gate. */

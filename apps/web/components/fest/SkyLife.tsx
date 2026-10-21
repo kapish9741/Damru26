@@ -1,7 +1,7 @@
 import React from "react";
 
 /**
- * Moving scenery for the events backdrop: a turning sun-ray mandala, Jaipur-style
+ * Moving scenery for the events backdrop: Jaipur-style
  * kites, a flock of pigeons, marigold petals and rising embers. Pure CSS animation (see globals.css), no JS.
  */
 
@@ -98,17 +98,6 @@ function Pigeon({ delay }: { delay: number }) {
 export default function SkyLife() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      {/* Sun-ray mandala turning slowly behind the palace */}
-      <div
-        className="animate-sun-spin absolute left-1/2 top-[58%] h-[190vmax] w-[190vmax] -translate-x-1/2 -translate-y-1/2 opacity-[0.12]"
-        style={{
-          background:
-            "repeating-conic-gradient(from 0deg, rgba(255,205,130,0.9) 0deg 3deg, transparent 3deg 11deg)",
-          WebkitMaskImage: "radial-gradient(circle, #000 0%, transparent 38%)",
-          maskImage: "radial-gradient(circle, #000 0%, transparent 38%)",
-        }}
-      />
-
       {/* Kites: travel across, each bobbing on its own string */}
       {KITES.map((k, i) => (
         <div
