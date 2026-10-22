@@ -318,7 +318,7 @@ export default function FestivalMemoryMarquee() {
       <div className={styles.stage}>
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.bg} src="/marqueenew/background.webp" alt="" aria-hidden="true" width={DESIGN_W} height={DESIGN_H} decoding="async" draggable={false} />
+        <img className={styles.bg} src="/marqueenew/background-blue.webp" alt="" aria-hidden="true" width={DESIGN_W} height={DESIGN_H} decoding="async" draggable={false} />
 
         <div className={styles.corridor}>
           <canvas ref={canvasRef} className={styles.flow} aria-hidden="true" />

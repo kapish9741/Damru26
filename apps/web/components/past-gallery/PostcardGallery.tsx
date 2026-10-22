@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { GALLERY_COPY, POSTCARDS, SPARKLES } from "@/data/pastGallery";
 import Postcard from "./Postcard";
 import HangingTitle from "./HangingTitle";
-import TornEdge from "./TornEdge";
 import FestivalMemoryMarquee from "./FestivalMemoryMarquee";
 import Sparkle from "./Sparkle";
 import styles from "./PastGallery.module.css";
@@ -42,7 +41,6 @@ export default function PostcardGallery() {
 
   return (
     <div className={styles.board}>
-      <TornEdge />
       <section
         id="gallery"
         className={styles.section}

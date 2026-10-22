@@ -50,7 +50,7 @@
   -webkit-mask: url("/marquee/corridor-wide2.webp") 0 0 / 100% 100% no-repeat;
   mask: url("/marquee/corridor-wide2.webp") 0 0 / 100% 100% no-repeat;
   /* sand-gold fill: shows through the gaps between photos, matching the ribbon */
-  /* translucent sand-gold with a painted grain: the purple board shows through slightly, so the gaps blend in */
+  /* translucent sand-gold with a painted grain: the blue board shows through slightly, so the gaps blend in */
   background: url("/marquee/sand-grain.webp") 0 0 / 256px 256px repeat, rgba(248, 189, 55, 0.74);
 }
 

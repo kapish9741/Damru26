@@ -1,7 +1,7 @@
 import FestHero from "@/components/fest/FestHero";
 import EventsSection from "@/components/fest/EventsSection";
 import PostcardGallery from "@/components/past-gallery/PostcardGallery";
-import CastleEntrance from "@/components/castle-entrance/CastleEntrance";
+// import CastleEntrance from "@/components/castle-entrance/CastleEntrance"; // castle page temporarily removed
 import StackedSection from "@/components/fest/StackedSection";
 
 export default function Home() {
@@ -17,9 +17,11 @@ export default function Home() {
       <StackedSection z={3}>
         <PostcardGallery />
       </StackedSection>
+      {/* castle page temporarily removed
       <StackedSection z={4}>
         <CastleEntrance />
       </StackedSection>
+      */}
     </main>
   );
 }
