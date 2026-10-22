@@ -1,12 +1,8 @@
 "use client";
 
 import React from "react";
-import EventCard from "./EventCard";
+import EventsBook from "./EventsBook";
 import SkyLife from "./SkyLife";
-import { EVENTS } from "@/lib/events";
-
-/** Set to true to show the event stamps again. When false they stay in layout but are invisible. */
-const SHOW_CARDS = false;
 
 // Fixed positions so server and client render identically (no Math.random).
 const SPARKLES = [
@@ -65,16 +61,16 @@ function LineCloud({ className }: { className?: string }) {
 
 /**
  * Layering (all inside one tall <section>, so the pinned layers release at its end):
- *   1. sticky backdrop (purple night, moving scenery, Hawa Mahal)  z-0, pinned to the top
- *   2. content: heading and the board of stamps, scrolling over it  z-10
- *   3. sticky skyline (Pink City)                                   z-20, pinned to the bottom edge
+ *   1. backdrop (sunset sky, moving scenery, Hawa Mahal) spanning the whole section  z-0
+ *   2. content: heading and the events book  z-10
+ *   3. skyline (Pink City) as the last block, fixed at the bottom of the section  z-20
  */
 export default function EventsSection() {
   return (
-    <section id="events" className="relative isolate w-full overflow-x-clip">
-      {/* 1. Pinned backdrop */}
+    <section id="events" className="relative isolate flex h-[100svh] min-h-[620px] w-full flex-col overflow-x-clip">
+      {/* 1. Backdrop, stretched across the whole section */}
       <div
-        className="sticky top-0 z-0 h-screen w-full overflow-hidden"
+        className="absolute inset-0 z-0 overflow-hidden [container-type:size]"
         style={{
           background:
             "radial-gradient(ellipse 60% 45% at 18% 14%, rgba(214,96,170,0.35), transparent 70%), radial-gradient(ellipse 55% 45% at 88% 42%, rgba(60,10,70,0.5), transparent 70%), linear-gradient(to bottom, #2e0c3e 0%, #5a1a62 20%, #9a3a80 40%, #e0568a 60%, #f48a8c 72%, #f8b894 82%, #fbd2a6 100%)",
@@ -85,7 +81,7 @@ export default function EventsSection() {
           <span
             key={i}
             className="animate-twinkle absolute leading-none text-[#fde3c4]"
-            style={{ left: `${s.x}%`, top: `${s.y * 2.2}%`, fontSize: s.s, animationDelay: `${s.d}s` }}
+            style={{ left: `${s.x}%`, top: `${s.y * 3.4}%`, fontSize: s.s, animationDelay: `${s.d}s` }}
           >
             ✦
           </span>
@@ -114,8 +110,8 @@ export default function EventsSection() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#24082e]/40 via-transparent to-transparent" />
       </div>
 
-      {/* 2. Content, pulled up over the backdrop */}
-      <div className="relative z-10 -mt-[100vh]">
+      {/* 2. Content: exactly one screen, the book in front of the skyline */}
+      <div className="relative z-30 flex min-h-0 flex-1 flex-col">
         {/* Soft fade so the hero's dark floor eases into the night sky */}
         <div
           className="pointer-events-none absolute inset-x-0 top-0 z-30 h-44 bg-gradient-to-b from-[#140505] via-[#140505]/60 to-transparent"
@@ -123,45 +119,31 @@ export default function EventsSection() {
         />
 
         {/* Title: moon, hatched clouds and the retro lettering */}
-        <div className="relative mx-auto max-w-[1100px] px-5 pb-[8vh] pt-[19vh] sm:pt-[21vh]">
-          <div className="relative flex flex-col items-center justify-center gap-4 md:flex-row md:gap-10">
+        <div className="relative z-40 mx-auto w-full max-w-[1100px] shrink-0 px-5 pb-[1vh] pt-[max(16px,3.2vh)]">
+          <div className="relative flex flex-col items-center justify-center gap-[1.5vh] md:flex-row md:gap-10">
             <div className="relative shrink-0">
-              <Moon className="h-[104px] w-[104px] md:h-[150px] md:w-[150px]" />
+              <Moon className="h-[clamp(64px,10vh,104px)] w-[clamp(64px,10vh,104px)] md:h-[clamp(84px,13vh,150px)] md:w-[clamp(84px,13vh,150px)]" />
               <LineCloud className="animate-cloud-line absolute -bottom-3 -left-14 w-[190px] md:-left-20 md:w-[260px]" />
             </div>
-            <h2 className="font-rozha text-[64px] leading-none tracking-[0.02em] text-[#fde9cf] [text-shadow:4px_4px_0_#e0457b,7px_7px_0_rgba(58,8,56,0.55)] md:text-[104px]">
+            <h2 className="font-rozha text-[clamp(44px,7vh,64px)] leading-none tracking-[0.02em] text-[#fde9cf] [text-shadow:4px_4px_0_#e0457b,7px_7px_0_rgba(58,8,56,0.55)] md:text-[clamp(64px,10vh,104px)]">
               EVENTS
             </h2>
             <LineCloud className="animate-cloud-line absolute -right-6 top-0 hidden w-[240px] md:block" />
           </div>
-          <p className="mx-auto mt-6 max-w-md text-center font-cinzel text-[13px] font-semibold tracking-[0.16em] text-[#fde9cf] [text-shadow:0_2px_10px_rgba(58,8,56,0.8)]">
-            Nine postcards from the Pink City. Pick your stamp.
+          <p className="mx-auto mt-[1.8vh] max-w-md text-center font-cinzel text-[13px] font-semibold tracking-[0.16em] text-[#fde9cf] [text-shadow:0_2px_10px_rgba(58,8,56,0.8)]">
+            Turn the pages of the festival. Pick a bookmark to jump to a chapter.
           </p>
         </div>
 
-        {/* The board. Stamps are tilted and staggered like they were pinned by hand. */}
-        <div className="mx-auto max-w-[1180px] px-6 pb-28">
-          <div
-            className={`grid grid-cols-1 gap-x-10 gap-y-20 sm:grid-cols-2 lg:grid-cols-3 ${SHOW_CARDS ? "" : "invisible"}`}
-            aria-hidden={!SHOW_CARDS}
-          >
-            {EVENTS.map((event, i) => (
-              <div
-                key={event.id}
-                className="lg:[&:nth-child(3n+2)]:translate-y-14 lg:[&:nth-child(3n+3)]:translate-y-4"
-              >
-                <EventCard event={event} index={i} />
-              </div>
-            ))}
-          </div>
+        {/* The events book: one event per spread, bookmarks for each category */}
+        <div className="mx-auto flex min-h-0 w-full max-w-[1400px] flex-1 items-center justify-center px-4 pb-[3.5vh] pt-[0.5vh] [container-type:size] sm:px-6">
+          <EventsBook />
         </div>
       </div>
 
-      {/* 3. Pink City, pinned to the bottom of the viewport above the stamps.
-          It rises into view as the section enters, holds while the events
-          scroll behind it, then scrolls away with the end of the section. */}
+      {/* 3. Pink City along the bottom of the section, behind the book (it takes no height of its own) */}
       <div
-        className="pointer-events-none sticky bottom-0 z-20 flex w-full justify-center overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex w-full justify-center overflow-hidden"
         aria-hidden="true"
       >
         <img
@@ -171,6 +153,7 @@ export default function EventsSection() {
           className="block h-auto w-[max(100%,820px)] max-w-none shrink-0 select-none [filter:contrast(1.08)_saturate(1.12)_drop-shadow(0_-2px_0_rgba(120,30,90,0.35))]"
         />
       </div>
+
     </section>
   );
 }

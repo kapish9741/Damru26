@@ -1,4 +1,13 @@
 /* ---------- one-viewport section ---------- */
+.board {
+  /* one continuous textured surface behind the gallery and the marquee */
+  position: relative;
+  /* the night-sky art fills the gallery's first screen (clouds and skyline in view); its foot fades into the marquee's blue top, and navy continues below */
+  background:
+    linear-gradient(to bottom, rgba(1, 30, 99, 0) 84%, #011e63 100%) center top / 100% 100svh no-repeat,
+    #000b40 url("/assets/past_gallery_bg.webp") center top / max(100%, calc(100svh * 1738 / 905)) 100svh no-repeat;
+}
+
 .section {
   position: relative;
   display: grid;
@@ -10,7 +19,7 @@
   container-type: size;
   isolation: isolate;
   color: #f5d8a0;
-  background: #1a0638 url("/pastgallery/background.webp") center / cover no-repeat;
+  background: transparent;
 }
 
 /*
@@ -124,20 +133,24 @@
 }
 
 @keyframes hangSway {
+
   0%,
   100% {
     rotate: -0.45deg;
   }
+
   50% {
     rotate: 0.45deg;
   }
 }
 
 @keyframes hangJig {
+
   0%,
   100% {
     rotate: calc(var(--t, 0deg) - var(--a, 1.5deg));
   }
+
   50% {
     rotate: calc(var(--t, 0deg) + var(--a, 1.5deg));
   }
@@ -163,6 +176,8 @@
   position: relative;
   display: block;
   width: 100%;
+  /* each card is drawn slightly smaller about its own centre, so neighbouring stamps never touch */
+  scale: 0.97;
   padding: 0;
   border: 0;
   background: none;
@@ -179,7 +194,6 @@
   position: relative;
   width: 100%;
   aspect-ratio: var(--ar);
-  filter: drop-shadow(0 18px 20px rgba(4, 0, 12, 0.55)) drop-shadow(0 4px 6px rgba(4, 0, 12, 0.5));
   transition: filter 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -188,11 +202,12 @@
   .pc:hover {
     z-index: 20;
   }
+
   .pc:hover .tilt {
     transform: translateY(-9px) rotate(calc(var(--rot, 0) * 0.45deg)) scale(1.03);
   }
+
   .pc:hover .frameBox {
-    filter: drop-shadow(0 26px 24px rgba(4, 0, 12, 0.5)) drop-shadow(0 6px 8px rgba(4, 0, 12, 0.38));
   }
 }
 
@@ -282,11 +297,13 @@
 }
 
 @keyframes twinkle {
+
   0%,
   100% {
     opacity: 0.35;
     transform: scale(0.8);
   }
+
   50% {
     opacity: 1;
     transform: scale(1);
@@ -301,6 +318,7 @@
     min-height: 34rem;
     grid-template-columns: minmax(0, 1fr);
   }
+
   .canvas {
     display: flex;
     width: 100%;
@@ -313,6 +331,7 @@
     padding-block: 1.5rem;
     --u: 0.1rem;
   }
+
   .title {
     position: relative;
     left: auto;
@@ -322,9 +341,11 @@
     font-size: clamp(1.7rem, 9.4vw, 3rem);
     justify-content: center;
   }
+
   .sparkle {
     display: none;
   }
+
   .cards {
     position: relative;
     inset: auto;
@@ -339,9 +360,11 @@
     scrollbar-width: none;
     overscroll-behavior-x: contain;
   }
+
   .cards::-webkit-scrollbar {
     display: none;
   }
+
   .pc {
     position: relative;
     left: auto;
@@ -352,13 +375,16 @@
     scroll-snap-align: center;
     pointer-events: auto;
   }
+
   .tilt {
     transform: rotate(calc(clamp(-2, var(--rot, 0) * 0.35, 2) * 1deg));
   }
+
   .dots {
     display: flex;
     gap: 0.55rem;
   }
+
   .dot {
     width: 0.55rem;
     height: 0.55rem;
@@ -368,6 +394,7 @@
     background: transparent;
     transition: background 0.25s ease, transform 0.25s ease;
   }
+
   .dot[data-active="true"] {
     background: #f2b84b;
     transform: scale(1.25);
@@ -375,11 +402,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .sparkle,
   .hl,
   .hlGlyph {
     animation: none;
   }
+
   .tilt,
   .frameBox,
   .photoImg {

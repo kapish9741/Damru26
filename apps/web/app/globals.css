@@ -191,7 +191,6 @@ html {
   .animate-ember-pulse,
   .animate-twinkle,
   .animate-cloud-drift-right,
-  .animate-sun-spin,
   .animate-cloud-line,
   .animate-kite-hover,
   .animate-flutter,
@@ -272,8 +271,8 @@ html {
   50% { transform: translateY(-5px) rotate(1.5deg) skewX(1.5deg); }
 }
 @keyframes petalFall {
-  from { transform: translate3d(0, -8vh, 0) rotate(0deg); }
-  to { transform: translate3d(0, 108vh, 0) rotate(480deg); }
+  from { transform: translate3d(0, -8cqh, 0) rotate(0deg); }
+  to { transform: translate3d(0, 108cqh, 0) rotate(480deg); }
 }
 @keyframes petalSway {
   0%, 100% { transform: translateX(-26px); }
@@ -296,8 +295,6 @@ html {
 .animate-ember-rise { animation: emberRise ease-out infinite; }
 .animate-glint { animation: glint 5s ease-in-out infinite; opacity: 0; }
 
-@keyframes sunSpin { to { transform: rotate(360deg); } }
-.animate-sun-spin { animation: sunSpin 220s linear infinite; }
 
 @keyframes sheen {
   from { transform: translateX(-160px); }
@@ -320,3 +317,48 @@ html {
   to { transform: translateX(14px); }
 }
 .animate-cloud-line { animation: cloudLine 9s ease-in-out infinite alternate; }
+
+/* Events book: page-turn arrows breathe a soft rose glow so readers know where to click */
+.page-arrow__glow {
+  box-shadow: 0 0 0 0 rgba(244, 174, 174, 0.55);
+  animation: pageArrowGlow 2.8s ease-out infinite;
+}
+
+.page-arrow:hover .page-arrow__glow {
+  animation: none;
+  box-shadow: 0 0 14px 3px rgba(244, 174, 174, 0.55);
+}
+
+@keyframes pageArrowGlow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(244, 174, 174, 0.5);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px rgba(244, 174, 174, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-arrow__glow {
+    animation: none;
+  }
+}
+
+/* Lenis smooth scroll (base styles) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
