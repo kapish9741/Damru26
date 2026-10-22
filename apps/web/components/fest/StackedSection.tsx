@@ -3,34 +3,36 @@
 import React, { useEffect, useRef } from "react";
 
 /**
- * Stacked page scroll. A `pin`ned page (only one-screen pages: the hero and Events) stays put once you reach it,
- * and the next page, on a higher layer, slides up over it while it turns translucent. As soon as the next page covers
- * the screen, the pinned page is hidden, so nothing shows through later pages' transparent edges. Pages that are
- * not pinned (the gallery and the castle, which run their own scroll animations) scroll exactly as before; they only
- * sit on a higher layer. Flow layout is unchanged, so nothing moves on the page.
- * A `tall` pinned page (the gallery) scrolls normally until its last screen is in view, and only then stays put:
- * its sticky top is set to (screen height - page height), so its own scroll animations run exactly as before.
- * A `belowNav` page sticks with its top edge at the bottom of the fixed navbar (--nav-h) instead of the top of the
- * screen, so the navbar never covers it; the page before it is hidden once this one has reached that line.
+ * Stacked page scroll.
+ * A `pin`ned page stays put once you reach it, and the next page, on a higher layer,
+ * slides up over it while it turns translucent.
+ *
+ * Each pinned page can have a natural reading spacer in the document flow, giving it a stable
+ * resting state where users can comfortably read and interact without small scroll movements
+ * revealing the following page.
+ *
+ * Built on native CSS sticky positioning and Lenis inertial scrolling for butter-smooth 120 FPS performance.
  */
 export default function StackedSection({
   z,
   pin = false,
   tall = false,
   belowNav = false,
+  spacer,
   children,
 }: {
   z: number;
   pin?: boolean;
   tall?: boolean;
   belowNav?: boolean;
+  spacer?: string | boolean;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!pin || !el) return;
+    if (!el || !pin) return;
 
     let frame = 0;
     const update = () => {
@@ -42,15 +44,25 @@ export default function StackedSection({
       if (tall) el.style.top = `${Math.min(stick, vh - el.offsetHeight)}px`;
       else if (belowNav) el.style.top = `${stick}px`;
       const next = el.nextElementSibling as HTMLElement | null;
-      if (!next) return;
-      // the line the next page stops at, then how far it has risen over this one: 0 = not yet, 1 = covers the screen
-      const line = next.dataset.belowNav ? navH() : 0;
-      const top = next.getBoundingClientRect().top;
-      const covered = Math.min(1, Math.max(0, 1 - (top - line) / (vh - line)));
-      // the page behind fades to translucent as it is covered, then is hidden once fully covered
-      // (opacity 0 as well, since a child that sets its own visibility would otherwise still show through)
-      el.style.opacity = top <= line ? "0" : covered > 0 ? (1 - covered * 0.75).toFixed(3) : "";
-      el.style.visibility = top <= line ? "hidden" : "";
+      if (next) {
+        // the line the next page stops at, then how far it has risen over this one: 0 = not yet, 1 = covers the screen
+        const isNextBelowNav = next.dataset.belowNav === "true" || next.hasAttribute("data-below-nav");
+        const line = isNextBelowNav ? navH() : 0;
+        const top = next.getBoundingClientRect().top;
+        const covered = Math.min(1, Math.max(0, 1 - (top - line) / (vh - line)));
+        // the page behind fades to translucent as it is covered, then is hidden once fully covered
+        // (opacity 0 as well, since a child that sets its own visibility would otherwise still show through)
+        el.style.opacity = top <= line + 1 ? "0" : covered > 0 ? (1 - covered * 0.75).toFixed(3) : "";
+        el.style.visibility = top <= line + 1 ? "hidden" : "";
+
+        // Keep next element completely hidden while strictly below viewport,
+        // so its top box shadow cannot peek into view before it begins stacking
+        if (top >= vh) {
+          next.style.visibility = "hidden";
+        } else if (next.style.visibility === "hidden") {
+          next.style.visibility = "";
+        }
+      }
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -73,11 +85,12 @@ export default function StackedSection({
   return (
     <div
       ref={ref}
-      data-below-nav={belowNav ? "" : undefined}
+      data-below-nav={belowNav ? "true" : undefined}
       className={pin ? "sticky top-0" : "relative"}
       style={{
         zIndex: z,
         boxShadow: z > 1 ? "0 -18px 40px -14px rgba(10, 2, 8, 0.55)" : undefined,
+        marginBottom: typeof spacer === "string" ? spacer : spacer ? "45vh" : undefined,
       }}
     >
       {children}

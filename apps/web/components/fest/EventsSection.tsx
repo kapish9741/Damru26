@@ -67,7 +67,7 @@ function LineCloud({ className }: { className?: string }) {
  */
 export default function EventsSection() {
   return (
-    <section id="events" className="relative isolate flex h-[calc(100svh-var(--nav-h,0px))] min-h-[620px] w-full flex-col overflow-x-clip">
+    <section id="events" className="relative isolate flex h-[calc(100svh-var(--nav-h,0px))] min-h-[620px] w-full flex-col overflow-x-clip bg-[#2e0c3e]">
       {/* 1. Backdrop, stretched across the whole section */}
       <div
         className="absolute inset-0 z-0 overflow-hidden [container-type:size]"
@@ -119,24 +119,24 @@ export default function EventsSection() {
         />
 
         {/* Title: moon, hatched clouds and the retro lettering */}
-        <div className="relative z-40 mx-auto w-full max-w-[1100px] shrink-0 px-5 pb-[1vh] pt-[max(16px,3.2vh)]">
-          <div className="relative flex flex-row items-center justify-center gap-4 md:gap-10">
+        <div className="relative z-40 mx-auto w-full max-w-[1100px] shrink-0 px-3 pb-[0.5vh] pt-[max(10px,2vh)] md:px-5 md:pb-[1vh] md:pt-[max(16px,3.2vh)]">
+          <div className="relative flex flex-row items-center justify-center gap-3 md:gap-10">
             <div className="relative shrink-0">
-              <Moon className="h-[clamp(46px,7vh,72px)] w-[clamp(46px,7vh,72px)] md:h-[clamp(84px,13vh,150px)] md:w-[clamp(84px,13vh,150px)]" />
-              <LineCloud className="animate-cloud-line absolute -bottom-3 -left-10 w-[130px] md:-left-20 md:w-[260px]" />
+              <Moon className="h-[clamp(38px,6vh,64px)] w-[clamp(38px,6vh,64px)] md:h-[clamp(84px,13vh,150px)] md:w-[clamp(84px,13vh,150px)]" />
+              <LineCloud className="animate-cloud-line absolute -bottom-2 -left-6 w-[100px] md:-bottom-3 md:-left-20 md:w-[260px]" />
             </div>
-            <h2 className="font-rozha text-[clamp(44px,7vh,64px)] leading-none tracking-[0.02em] text-[#fde9cf] [text-shadow:4px_4px_0_#e0457b,7px_7px_0_rgba(58,8,56,0.55)] md:text-[clamp(64px,10vh,104px)]">
+            <h2 className="font-rozha text-[clamp(38px,6.5vh,58px)] leading-none tracking-[0.02em] text-[#fde9cf] [text-shadow:3px_3px_0_#e0457b,6px_6px_0_rgba(58,8,56,0.55)] md:text-[clamp(64px,10vh,104px)] md:[text-shadow:4px_4px_0_#e0457b,7px_7px_0_rgba(58,8,56,0.55)]">
               EVENTS
             </h2>
             <LineCloud className="animate-cloud-line absolute -right-6 top-0 hidden w-[240px] md:block" />
           </div>
-          <p className="mx-auto mt-[1.2vh] max-w-md text-center font-cinzel text-[11px] font-semibold tracking-[0.1em] md:mt-[1.8vh] md:text-[13px] md:tracking-[0.16em] text-[#fde9cf] [text-shadow:0_2px_10px_rgba(58,8,56,0.8)]">
+          <p className="mx-auto mt-[0.8vh] max-w-[340px] text-center font-cinzel text-[clamp(10px,2.6vw,12.5px)] font-semibold tracking-[0.06em] text-[#fde9cf] [text-shadow:0_2px_10px_rgba(58,8,56,0.8)] [text-wrap:balance] md:mt-[1.8vh] md:max-w-md md:text-[13px] md:tracking-[0.16em]">
             Turn the pages of the festival. Pick a bookmark to jump to a chapter.
           </p>
         </div>
 
         {/* The events book: one event per spread, bookmarks for each category */}
-        <div className="mx-auto flex min-h-0 w-full max-w-[1400px] flex-1 items-center justify-center px-4 pb-[3.5vh] pt-[0.5vh] [container-type:size] sm:px-6">
+        <div className="mx-auto flex min-h-0 w-full max-w-[1400px] flex-1 items-center justify-center px-2 pb-[2vh] pt-[0.2vh] [container-type:size] sm:px-6 md:pb-[3.5vh] md:pt-[0.5vh]">
           <EventsBook />
         </div>
       </div>

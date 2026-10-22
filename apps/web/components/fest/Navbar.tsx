@@ -45,7 +45,7 @@ function NavLink({ label, href }: { label: string; href: string }) {
         e.preventDefault();
         scrollToTarget(href);
       }}
-      className="relative px-0.5 py-0.5 font-semibold text-[#e8d7a7] transition-colors duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
+      className="relative px-1.5 py-1 sm:px-0.5 sm:py-0.5 font-semibold text-[#e8d7a7] transition-colors duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
     >
       {label}
     </a>
@@ -144,10 +144,10 @@ export default function Navbar() {
         aria-label="Festival Navigation"
       >
         {/* three columns: the middle one (the logo's gap) is always exactly centred, however long the words are */}
-        <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-2 px-3 sm:gap-x-3.5 md:gap-x-4 text-[12px] tracking-[0.02em] sm:px-6 sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
-          <div className="pointer-events-auto flex items-center justify-end gap-2 sm:gap-3.5 md:gap-4">
+        <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-1.5 px-2.5 sm:gap-x-3.5 md:gap-x-4 text-[12px] tracking-[0.025em] sm:px-6 sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
+          <div className="pointer-events-auto flex items-center justify-end gap-1.5 sm:gap-3.5 md:gap-4">
             <NavLink {...LEFT[0]!} />
-            <Star className="hidden sm:block" />
+            <Star className="opacity-75 scale-75 sm:scale-100 sm:opacity-100" />
             <NavLink {...LEFT[1]!} />
           </div>
 
@@ -158,9 +158,9 @@ export default function Navbar() {
             </motion.span>
           </motion.div>
 
-          <div className="pointer-events-auto flex items-center justify-start gap-2 sm:gap-3.5 md:gap-4">
+          <div className="pointer-events-auto flex items-center justify-start gap-1.5 sm:gap-3.5 md:gap-4">
             <NavLink {...RIGHT[0]!} />
-            <Star className="hidden sm:block" />
+            <Star className="opacity-75 scale-75 sm:scale-100 sm:opacity-100" />
             <NavLink {...RIGHT[1]!} />
           </div>
         </div>

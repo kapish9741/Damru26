@@ -66,7 +66,7 @@ export default function FestHero() {
       <div className="absolute inset-0 z-30 pointer-events-none select-none">
         {/* Puppet 1: Left Outer Male Drummer */}
         <div
-          className="absolute flex flex-col items-end z-10 bottom-[15%] left-[1.5%] w-[clamp(84px,21.5vw,108px)] md:bottom-[9.5%] md:left-[5%] md:w-[clamp(136px,14vw,238px)] transition-all duration-300"
+          className="absolute flex flex-col items-end z-10 bottom-[14%] left-[1.5%] w-[clamp(68px,18.5vw,94px)] md:bottom-[9.5%] md:left-[5%] md:w-[clamp(136px,14vw,238px)] transition-all duration-300"
         >
           <div className="w-full">
             <Puppet id={1} src="/assets/puppet-1.png" alt="Rajasthani Puppet Drummer" delay={0} />
@@ -75,7 +75,7 @@ export default function FestHero() {
 
         {/* Puppet 2: Left Inner Female Dancer */}
         <div
-          className="absolute flex flex-col items-end z-20 bottom-[12%] left-[21.5%] w-[clamp(90px,23.5vw,118px)] md:bottom-[9%] md:left-[17.5%] md:w-[clamp(165px,17.5vw,298px)] transition-all duration-300"
+          className="absolute flex flex-col items-end z-20 bottom-[11.5%] left-[21%] w-[clamp(74px,20vw,102px)] md:bottom-[9%] md:left-[17.5%] md:w-[clamp(165px,17.5vw,298px)] transition-all duration-300"
         >
           <div className="w-full">
             <Puppet id={2} src="/assets/puppet-2.png" alt="Rajasthani Puppet Dancer" delay={1} />
@@ -84,7 +84,7 @@ export default function FestHero() {
 
         {/* Puppet 3: Right Inner Female Dancer */}
         <div
-          className="absolute flex flex-col items-end z-20 bottom-[12%] right-[21.5%] w-[clamp(90px,23.5vw,118px)] md:bottom-[9%] md:right-[17.5%] md:w-[clamp(165px,17.5vw,298px)] transition-all duration-300"
+          className="absolute flex flex-col items-end z-20 bottom-[11.5%] right-[21%] w-[clamp(74px,20vw,102px)] md:bottom-[9%] md:right-[17.5%] md:w-[clamp(165px,17.5vw,298px)] transition-all duration-300"
         >
           <div className="w-full">
             <Puppet id={3} src="/assets/puppet-4.png" alt="Rajasthani Puppet Dancer" delay={2} />
@@ -93,7 +93,7 @@ export default function FestHero() {
 
         {/* Puppet 4: Right Outer Male Drummer */}
         <div
-          className="absolute flex flex-col items-end z-10 bottom-[15%] right-[1.5%] w-[clamp(84px,21.5vw,108px)] md:bottom-[9.5%] md:right-[5%] md:w-[clamp(136px,14vw,238px)] transition-all duration-300"
+          className="absolute flex flex-col items-end z-10 bottom-[14%] right-[1.5%] w-[clamp(68px,18.5vw,94px)] md:bottom-[9.5%] md:right-[5%] md:w-[clamp(136px,14vw,238px)] transition-all duration-300"
         >
           <div className="w-full">
             <Puppet id={4} src="/assets/puppet-3.png" alt="Rajasthani Puppet Drummer" delay={3} mirrored={true} />

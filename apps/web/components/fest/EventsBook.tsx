@@ -174,54 +174,76 @@ function PosterPage({ event, page }: { event: FestEvent; page: number }) {
 function DetailsPage({ event, page, total, interactive }: { event: FestEvent; page: number; total: number; interactive: boolean }) {
   const chapter = chapterOf(event);
   return (
-    <div className="relative flex h-full flex-col" style={{ color: INK }}>
-      <div className="flex items-center justify-between font-cinzel text-[max(11px,0.92cqw)] font-bold uppercase tracking-[0.24em]" style={{ color: INK_SOFT }}>
-        <span>
+    <div className="relative flex h-full flex-col justify-between" style={{ color: INK }}>
+      {/* 1. Header & Title Block */}
+      <div className="flex flex-col items-center text-center">
+        {/* Chapter Header */}
+        <div className="font-cinzel text-[max(11px,0.95cqw)] font-bold uppercase tracking-[0.3em]" style={{ color: INK_SOFT }}>
           Chapter {chapter?.numeral} · {event.category}
-        </span>
-        <span className="opacity-60">
-          {two(page)}/{two(total)}
-        </span>
+        </div>
+        <div className="mt-[0.5cqw] h-[1px] w-[30%] bg-[#681D3A]/25" />
+
+        {/* Event Title */}
+        <h3 className="mt-[2.4cqw] w-full font-rozha text-[max(30px,3.6cqw)] leading-[1.08]" style={{ color: INK }}>
+          {event.title}
+        </h3>
+        <Flourish className="mx-auto mt-[1.4cqw] w-[52%] opacity-80" />
+
+        {/* Blurb / Bio with generous breathing space from heading */}
+        <p className="mx-auto mt-[8.5cqw] max-w-[94%] font-serif text-[max(15.5px,1.48cqw)] italic leading-[1.65]" style={{ color: BODY }}>
+          “{event.blurb}”
+        </p>
       </div>
 
-      <h3 className="mt-[1.3cqw] w-full text-center font-rozha text-[max(27px,3cqw)] leading-[1.05]">{event.title}</h3>
-      <Flourish className="mx-auto mt-[0.8cqw] w-[46%]" />
+      {/* 2. Structured Details Card & Register Button Group */}
+      <div className="flex flex-col items-center">
+        <div className="w-full rounded-[3px] border border-[#681D3A]/30 bg-[#681D3A]/[0.035] px-[2.8cqw] py-[2.2cqw] shadow-[inset_0_0_18px_rgba(104,29,58,0.04)]">
+          <dl className="flex flex-col gap-[1.6cqw]">
+            {[
+              { Icon: CalendarDays, label: "Schedule", value: `Day ${event.day} · ${dateOf(event)}` },
+              { Icon: Clock, label: "Timing", value: event.time },
+              { Icon: MapPin, label: "Location", value: event.venue },
+            ].map(({ Icon, label, value }, idx) => (
+              <React.Fragment key={label}>
+                {idx > 0 && <div className="h-[1px] w-full bg-[#681D3A]/15" />}
+                <div className="flex items-center gap-[1.5cqw]">
+                  <div className="flex h-[max(32px,2.5cqw)] w-[max(32px,2.5cqw)] shrink-0 items-center justify-center rounded-full border border-[#681D3A]/25 bg-[#681D3A]/10 text-[#681D3A]">
+                    <Icon className="h-[52%] w-[52%]" strokeWidth={1.8} />
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <dt className="font-cinzel text-[max(9px,0.75cqw)] font-bold uppercase tracking-[0.24em]" style={{ color: INK_SOFT }}>
+                      {label}
+                    </dt>
+                    <dd className="mt-[0.15cqw] font-cinzel text-[max(14px,1.28cqw)] font-semibold tracking-[0.03em] leading-tight" style={{ color: INK }}>
+                      {value}
+                    </dd>
+                  </div>
+                </div>
+              </React.Fragment>
+            ))}
+          </dl>
+        </div>
 
-      <p className="mt-[1.3cqw] font-serif text-[max(14.5px,1.36cqw)] italic leading-[1.55]" style={{ color: BODY }}>
-        <span className="float-left mr-[0.5cqw] mt-[0.2cqw] font-rozha text-[3.8em] not-italic leading-[0.8]" style={{ color: INK }}>
-          {event.blurb.charAt(0)}
-        </span>
-        {event.blurb.slice(1)}
-      </p>
-
-      <dl className="my-auto grid gap-[0.85cqw] border-y border-[#681D3A]/30 py-[1.2cqw]">
-        {[
-          { Icon: CalendarDays, label: "Date", value: `Day ${event.day} · ${dateOf(event)}` },
-          { Icon: Clock, label: "Time", value: event.time },
-          { Icon: MapPin, label: "Venue", value: event.venue },
-        ].map(({ Icon, label, value }) => (
-          <div key={label} className="flex items-center gap-[0.8cqw]">
-            <Icon className="h-[max(16px,1.3cqw)] w-[max(16px,1.3cqw)] shrink-0" style={{ color: INK_SOFT }} strokeWidth={1.7} />
-            <dt className="w-[6.2cqw] min-w-[62px] font-cinzel text-[max(11px,0.92cqw)] font-bold uppercase tracking-[0.22em]" style={{ color: INK_SOFT }}>
-              {label}
-            </dt>
-            <dd className="font-cinzel text-[max(14px,1.22cqw)] font-semibold tracking-[0.03em]">{value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="mb-[5.2cqw] mt-[0.4cqw] flex items-center justify-center">
-        <a
-          href="#register"
-          tabIndex={interactive ? 0 : -1}
-          className="inline-flex w-fit items-center gap-[0.6cqw] bg-[#681D3A] px-[1.8cqw] py-[0.8cqw] font-cinzel text-[max(12px,1.02cqw)] font-bold tracking-[0.2em] text-[#F1DCC0] shadow-[0_0.4cqw_0.9cqw_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] transition-colors hover:bg-[#481326] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A]"
-        >
-          REGISTER NOW <ArrowUpRight className="h-[1.1em] w-[1.1em]" />
-        </a>
+        {/* Register Button shifted a bit up, positioned with perfect harmony below details */}
+        <div className="mt-[2.6cqw]">
+          <a
+            href="#register"
+            tabIndex={interactive ? 0 : -1}
+            className="group inline-flex items-center gap-[0.8cqw] rounded-[2px] bg-[#681D3A] px-[3.6cqw] py-[1.15cqw] font-cinzel text-[max(12.5px,1.1cqw)] font-bold tracking-[0.22em] text-[#F1DCC0] shadow-[0_4px_16px_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] transition-all duration-200 hover:bg-[#481326] hover:shadow-[0_6px_20px_rgba(70,10,20,0.5),inset_0_0_0_1px_rgba(254,208,155,0.9)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A]"
+          >
+            <span>REGISTER NOW</span>
+            <ArrowUpRight className="h-[1.15em] w-[1.15em] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
+        </div>
       </div>
 
-      {/* Decorative day seal placed in the bottom-right corner with reduced opacity */}
-      <div className="pointer-events-none absolute -bottom-[0.8cqw] right-0 opacity-35">
+      {/* 3. Page Number Footer */}
+      <div className="text-center font-cinzel text-[max(9.5px,0.8cqw)] font-semibold tracking-[0.3em]" style={{ color: INK_SOFT }}>
+        — {two(page)} of {two(total)} —
+      </div>
+
+      {/* Decorative day seal placed in the bottom-right corner */}
+      <div className="pointer-events-none absolute -bottom-[0.5cqw] right-[-0.5cqw] opacity-45">
         <WaxSeal day={event.day} />
       </div>
     </div>
@@ -262,12 +284,22 @@ function SinglePage({ event, page, total, interactive }: { event: FestEvent; pag
   const chapter = chapterOf(event);
   const Icon = CATEGORY_ICON[event.category];
   return (
-    <div className="flex h-full flex-col" style={{ color: INK }}>
-      <div className="pr-[14%] font-cinzel text-[max(9px,2.5cqw)] font-bold uppercase tracking-[0.2em]" style={{ color: INK_SOFT }}>
-        Chapter {chapter?.numeral} · {event.category}
+    <div className="relative flex h-full flex-col" style={{ color: INK }}>
+      {/* Chapter heading & page counter */}
+      <div className="flex items-center justify-between font-cinzel text-[max(10px,2.5cqw)] font-bold uppercase tracking-[0.2em]" style={{ color: INK_SOFT }}>
+        <span>
+          Chapter {chapter?.numeral} · {event.category}
+        </span>
+        <span className="opacity-60">
+          {two(page)}/{two(total)}
+        </span>
       </div>
 
-      <div className="relative mt-[2.6cqw] aspect-[23/10] w-full shrink-0 bg-[#681D3A] p-[1.4cqw] shadow-[0_0_0_1px_rgba(215,172,104,0.5)]">
+      {/* Poster image with authentic gold photo corners */}
+      <div
+        className="relative mt-[2.2cqw] aspect-[21/10] max-h-[32cqh] w-full shrink-0 bg-[#681D3A] p-[1.4cqw] shadow-[0_0_0_1px_rgba(215,172,104,0.5)]"
+        style={{ aspectRatio: "21 / 10" }}
+      >
         <div className="relative h-full w-full overflow-hidden bg-[#2a0d18]">
           {event.image ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -279,31 +311,87 @@ function SinglePage({ event, page, total, interactive }: { event: FestEvent; pag
           )}
           <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_5cqw_rgba(40,10,10,0.45)]" />
         </div>
+        {/* gold photo corners */}
+        {["left-[-0.6cqw] top-[-0.6cqw]", "right-[-0.6cqw] top-[-0.6cqw] rotate-90", "right-[-0.6cqw] bottom-[-0.6cqw] rotate-180", "left-[-0.6cqw] bottom-[-0.6cqw] -rotate-90"].map((pos) => (
+          <span
+            key={pos}
+            className={`absolute h-[3.4cqw] w-[3.4cqw] ${pos}`}
+            style={{ background: "linear-gradient(135deg,#D7AC68 0 50%,transparent 50%)", filter: "drop-shadow(0 1px 1px rgba(60,30,0,.45))" }}
+          />
+        ))}
       </div>
 
-      <h3 className="mt-[3.4cqw] font-rozha text-[6.8cqw] leading-[1.02]">{event.title}</h3>
-      <p className="mt-[1.8cqw] line-clamp-2 shrink-0 font-serif text-[max(11.5px,3.3cqw)] italic leading-[1.38]" style={{ color: BODY }}>
+      {/* Centered Event Title & Royal Flourish */}
+      <h3 className="mt-[2.4cqw] text-center font-rozha text-[clamp(19px,6cqw,28px)] leading-[1.08]">{event.title}</h3>
+      <Flourish className="mx-auto mt-[0.8cqw] w-[46%] opacity-75" />
+
+      {/* Blurb */}
+      <p className="mt-[1.4cqw] text-center font-serif text-[clamp(11px,3.1cqw,13.5px)] italic leading-[1.4] line-clamp-2" style={{ color: BODY }}>
         {event.blurb}
       </p>
 
-      <div className="mt-auto space-y-[1.2cqw] border-t border-[#681D3A]/30 pt-[2cqw] font-cinzel text-[max(10.5px,3.1cqw)] font-semibold">
+      {/* Structured Details */}
+      <dl className="mt-auto space-y-[1.1cqw] border-y border-[#681D3A]/30 py-[1.5cqw] font-cinzel text-[clamp(10px,2.8cqw,12.5px)] font-semibold">
         <div className="flex items-center gap-[2cqw]">
           <CalendarDays className="h-[1.15em] w-[1.15em] shrink-0" style={{ color: INK_SOFT }} />
-          Day {event.day} · {dateOf(event)} · {event.time}
+          <span>Day {event.day} · {dateOf(event)} · {event.time}</span>
         </div>
         <div className="flex items-center gap-[2cqw]">
           <MapPin className="h-[1.15em] w-[1.15em] shrink-0" style={{ color: INK_SOFT }} />
-          {event.venue}
+          <span>{event.venue}</span>
         </div>
+      </dl>
+
+      {/* Centered Register Button */}
+      <div className="mb-[1cqw] mt-[2.2cqw] flex items-center justify-center">
+        <a
+          href="#register"
+          tabIndex={interactive ? 0 : -1}
+          className="inline-flex w-fit items-center gap-[1.5cqw] bg-[#681D3A] px-[4.5cqw] py-[1.8cqw] font-cinzel text-[clamp(11px,2.9cqw,13px)] font-bold tracking-[0.2em] text-[#F1DCC0] shadow-[0_1cqw_2cqw_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] transition-colors hover:bg-[#481326] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A]"
+        >
+          REGISTER NOW <ArrowUpRight className="h-[1.1em] w-[1.1em]" />
+        </a>
       </div>
 
-      <a
-        href="#register"
-        tabIndex={interactive ? 0 : -1}
-        className="mt-[2.6cqw] inline-flex w-fit shrink-0 items-center gap-[1.5cqw] bg-[#681D3A] px-[4cqw] py-[1.8cqw] font-cinzel text-[max(11px,3cqw)] font-bold tracking-[0.2em] text-[#F1DCC0] shadow-[0_1cqw_2cqw_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A]"
-      >
-        REGISTER NOW <ArrowUpRight className="h-[1.1em] w-[1.1em]" />
-      </a>
+      {/* Decorative Wax Seal in the bottom-right corner */}
+      <div className="pointer-events-none absolute -bottom-[0.8cqw] right-0 opacity-30">
+        <WaxSeal day={event.day} />
+      </div>
+    </div>
+  );
+}
+
+/** Mobile chapter ribbon bar rendered horizontally above the book on small screens */
+function MobileChapterRibbon({
+  active,
+  onPick,
+}: {
+  active: EventCategory;
+  onPick: (start: number) => void;
+}) {
+  return (
+    <div className="mb-2 flex w-full justify-center px-1 lg:hidden">
+      <div className="flex max-w-full items-center gap-1.5 overflow-x-auto px-2 py-1 scrollbar-none">
+        {CHAPTERS.map((ch) => {
+          const Icon = CATEGORY_ICON[ch.category];
+          const on = ch.category === active;
+          return (
+            <button
+              key={ch.category}
+              type="button"
+              onClick={() => onPick(ch.start)}
+              className={`relative flex shrink-0 items-center gap-1 rounded-sm px-2.5 py-1 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.06em] transition-all duration-200 ${
+                on
+                  ? "bg-[#FED09B] text-[#5C122C] shadow-[0_2px_8px_rgba(40,6,12,0.45),inset_0_0_0_1px_rgba(215,172,104,0.9)] scale-[1.03]"
+                  : "bg-[#FED09B]/80 text-[#5C122C]/90 hover:bg-[#FED09B] shadow-[0_1px_3px_rgba(40,6,12,0.3)]"
+              }`}
+            >
+              <Icon className="h-3 w-3 shrink-0" strokeWidth={2} />
+              <span>{ch.category}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -326,7 +414,7 @@ function Bookmarks({
       className="absolute flex flex-col"
       style={
         compact
-          ? { right: "calc(100% - 3.6%)", top: "9%", bottom: "24%", width: "11.5%", gap: "3%" }
+          ? { right: "calc(100% - 2px)", top: "8%", bottom: "22%", width: "12.5%", gap: "2.8%" }
           : { right: "96%", top: "11%", bottom: "26%", width: "max(14.5%, 138px)", gap: "2.4%" }
       }
     >
@@ -441,9 +529,9 @@ const PAGE_RATIO = { width: LEAF_R.x1 - LEAF_R.x0, height: LEAF_R.y1 - LEAF_R.y0
 const BookPage = forwardRef<HTMLDivElement, { texture: React.CSSProperties; box: React.CSSProperties; children: React.ReactNode }>(
   function BookPage({ texture, box, children }, ref) {
     return (
-      <div ref={ref} className="select-none">
+      <div ref={ref} className="relative h-full w-full select-none [container-type:inline-size]">
         <div className="absolute inset-0" style={texture}>
-          <div className="absolute" style={box}>
+          <div className="absolute [container-type:inline-size]" style={box}>
             {children}
           </div>
         </div>
@@ -677,10 +765,10 @@ export default function EventsBook() {
             {/* until the flipbook has started, the current spread is printed in place */}
             {!(mode === "spread" && ready) && (
               <>
-                <div className="absolute z-20" style={box.left}>
+                <div className="absolute z-20 [container-type:inline-size]" style={box.left}>
                   <PosterPage event={current} page={index + 1} />
                 </div>
-                <div className="absolute z-20" style={box.right}>
+                <div className="absolute z-20 [container-type:inline-size]" style={box.right}>
                   <DetailsPage event={current} page={index + 1} total={total} interactive />
                 </div>
               </>
@@ -741,8 +829,9 @@ export default function EventsBook() {
       </div>
 
       {/* ---------------- single page (below lg) ---------------- */}
-      <div className="lg:hidden">
-        <div className="relative mx-auto w-[min(86vw,440px,calc(100cqh*0.75))] translate-x-[3%]">
+      <div className="flex w-full flex-col items-center lg:hidden">
+        <MobileChapterRibbon active={current.category} onPick={pickChapter} />
+        <div className="relative mx-auto w-[min(82vw,395px,calc((100cqh-50px)*0.72))]">
           <div
             ref={mode === "single" ? frameRef : undefined}
             className="relative w-full [container-type:inline-size]"
@@ -767,13 +856,13 @@ export default function EventsBook() {
               dir="prev"
               onClick={() => go(index - 1)}
               disabled={index === 0}
-              style={{ left: "1.5%", top: "85.5%", width: "max(36px, 11%)", aspectRatio: "1" }}
+              style={{ left: "4%", top: "86.5%", width: "clamp(34px, 11cqw, 42px)", aspectRatio: "1" }}
             />
             <PageArrow
               dir="next"
               onClick={() => go(index + 1)}
               disabled={index === total - 1}
-              style={{ left: pct(LEAF_S.x1, PAGE_W), top: "85.5%", width: "max(36px, 11%)", aspectRatio: "1" }}
+              style={{ left: "96%", top: "86.5%", width: "clamp(34px, 11cqw, 42px)", aspectRatio: "1" }}
             />
 
             {mode === "single" && FlipBook && (

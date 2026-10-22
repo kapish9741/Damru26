@@ -12,10 +12,10 @@ export default function Home() {
       {/* fixed navbar: the Damru logo shrinks into it as you scroll away from the hero */}
       <Navbar />
       {/* one-screen pages are pinned and the next page slides up over them; the navbar is a solid-backed glass bar above them */}
-      <StackedSection z={1} pin>
+      <StackedSection z={1} pin spacer="20vh">
         <FestHero />
       </StackedSection>
-      <StackedSection z={2} pin belowNav>
+      <StackedSection z={2} pin belowNav spacer="45vh">
         <EventsSection />
       </StackedSection>
       <StackedSection z={3} pin tall belowNav>
