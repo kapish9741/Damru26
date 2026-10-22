@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import SmoothScroll from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
   title: "Damru '26 | The Royal Cultural Extravaganza",
@@ -33,6 +34,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="antialiased bg-[#140505] text-[#fcedcf] min-h-screen overflow-x-clip selection:bg-[#d4af37] selection:text-[#360202]"
       >
+        <SmoothScroll />
         {children}
       </body>
     </html>

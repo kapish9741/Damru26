@@ -10,16 +10,20 @@ import React, { useEffect, useRef } from "react";
  * sit on a higher layer. Flow layout is unchanged, so nothing moves on the page.
  * A `tall` pinned page (the gallery) scrolls normally until its last screen is in view, and only then stays put:
  * its sticky top is set to (screen height - page height), so its own scroll animations run exactly as before.
+ * A `belowNav` page sticks with its top edge at the bottom of the fixed navbar (--nav-h) instead of the top of the
+ * screen, so the navbar never covers it; the page before it is hidden once this one has reached that line.
  */
 export default function StackedSection({
   z,
   pin = false,
   tall = false,
+  belowNav = false,
   children,
 }: {
   z: number;
   pin?: boolean;
   tall?: boolean;
+  belowNav?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -32,16 +36,21 @@ export default function StackedSection({
     const update = () => {
       frame = 0;
       const vh = window.innerHeight;
-      if (tall) el.style.top = `${Math.min(0, vh - el.offsetHeight)}px`;
+      const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+      // where this page sticks: the top of the screen, or the bottom edge of the navbar
+      const stick = belowNav ? navH() : 0;
+      if (tall) el.style.top = `${Math.min(stick, vh - el.offsetHeight)}px`;
+      else if (belowNav) el.style.top = `${stick}px`;
       const next = el.nextElementSibling as HTMLElement | null;
       if (!next) return;
-      // how far the next page has risen over this one: 0 = not yet, 1 = covers the screen
+      // the line the next page stops at, then how far it has risen over this one: 0 = not yet, 1 = covers the screen
+      const line = next.dataset.belowNav ? navH() : 0;
       const top = next.getBoundingClientRect().top;
-      const covered = Math.min(1, Math.max(0, 1 - top / vh));
+      const covered = Math.min(1, Math.max(0, 1 - (top - line) / (vh - line)));
       // the page behind fades to translucent as it is covered, then is hidden once fully covered
       // (opacity 0 as well, since a child that sets its own visibility would otherwise still show through)
-      el.style.opacity = top <= 0 ? "0" : covered > 0 ? (1 - covered * 0.75).toFixed(3) : "";
-      el.style.visibility = top <= 0 ? "hidden" : "";
+      el.style.opacity = top <= line ? "0" : covered > 0 ? (1 - covered * 0.75).toFixed(3) : "";
+      el.style.visibility = top <= line ? "hidden" : "";
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -59,11 +68,12 @@ export default function StackedSection({
       resize?.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [pin, tall]);
+  }, [pin, tall, belowNav]);
 
   return (
     <div
       ref={ref}
+      data-below-nav={belowNav ? "" : undefined}
       className={pin ? "sticky top-0" : "relative"}
       style={{
         zIndex: z,

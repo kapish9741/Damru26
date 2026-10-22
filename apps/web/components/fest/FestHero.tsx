@@ -7,7 +7,6 @@ import Countdown from "./Countdown";
 import CloudsLayerWeb from "./CloudsLayerWeb";
 import RiverLayer from "./RiverLayer";
 import Campfire from "./Campfire";
-import Navbar from "./Navbar";
 
 export default function FestHero() {
   return (
@@ -40,23 +39,20 @@ export default function FestHero() {
         />
       </div>
 
-      {/* Central Content: Navbar + Damru Logo + Countdown (z-40: shifted into open sky) */}
+      {/* Central Content: Damru Logo slot + Countdown (z-40: shifted into open sky). The visible logo is the fixed one in Navbar, which shrinks into the nav on scroll. */}
       <div className="absolute inset-0 z-40 pointer-events-none select-none flex flex-col items-center">
-        {/* Top Centered Cinzel Navbar */}
-        <div className="w-full pt-3.5 sm:pt-4 md:pt-5 flex justify-center pointer-events-auto">
-          <Navbar />
-        </div>
-
         <motion.div
           initial={{ opacity: 0, y: -20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.9, delay: 0.2, ease: "easeOut" }}
-          className="absolute top-[21%] sm:top-[16.5%] md:top-[12.5%] left-0 right-0 mx-auto flex flex-col items-center gap-2 sm:gap-3 md:gap-4 pointer-events-auto z-40 w-full px-2 sm:px-4 max-w-2xl"
+          className="absolute top-[24%] sm:top-[19.5%] md:top-[16%] lg:top-[17%] left-0 right-0 mx-auto flex flex-col items-center gap-2 sm:gap-3 md:gap-4 pointer-events-auto z-40 w-full px-2 sm:px-4 max-w-2xl"
         >
           <img
+            id="hero-logo-slot"
             src="/assets/Group 1.svg"
-            alt="Damru '26 Fest Logo"
-            className="w-[45vw] min-w-[150px] max-w-[195px] sm:w-56 md:w-[280px] lg:w-[305px] xl:w-[340px] md:max-w-[55vw] aspect-[4968/2701] object-contain filter drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] drop-shadow-[0_1px_8px_rgba(254,230,182,0.35)] hover:scale-105 transition-transform duration-500 cursor-pointer"
+            alt=""
+            aria-hidden="true"
+            className="invisible w-[45vw] min-w-[150px] max-w-[195px] sm:w-56 md:w-[280px] lg:w-[305px] xl:w-[340px] md:max-w-[55vw] aspect-[4968/2701] object-contain filter drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] drop-shadow-[0_1px_8px_rgba(254,230,182,0.35)] translate-x-[2%]"
             draggable={false}
           />
           <Countdown targetDate={new Date("2026-11-27T10:00:00")} />

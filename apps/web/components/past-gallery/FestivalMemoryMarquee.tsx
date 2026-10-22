@@ -176,12 +176,12 @@ function buildStrip(images: HTMLImageElement[]): HTMLCanvasElement | null {
 
 /** Photographs, all real festival images from public/festimages. Each is shown once per pass. */
 const PHOTOS = [
-  { src: "/festimages/Pasted 21-10-2026 at 10.19.06.png", alt: "Festival crowd cheering with raised hands" },
-  { src: "/festimages/Pasted 21-10-2026 at 10.19.14.png", alt: "Dancers in orange costumes on a lit stage" },
-  { src: "/festimages/Pasted 21-10-2026 at 10.19.23.png", alt: "Crowd dancing under purple stage lights" },
-  { src: "/festimages/Pasted 21-10-2026 at 10.19.40.png", alt: "Audience in a blue-lit concert hall" },
-  { src: "/festimages/Pasted 21-10-2026 at 10.19.49.png", alt: "Silhouetted crowd with hands raised before a bright stage" },
-  { src: "/festimages/Pasted 21-10-2026 at 10.19.59.png", alt: "Stage performers under red and pink lights" },
+  { src: "/festimages/web/Pasted 21-10-2026 at 10.19.06.webp", alt: "Festival crowd cheering with raised hands" },
+  { src: "/festimages/web/Pasted 21-10-2026 at 10.19.14.webp", alt: "Dancers in orange costumes on a lit stage" },
+  { src: "/festimages/web/Pasted 21-10-2026 at 10.19.23.webp", alt: "Crowd dancing under purple stage lights" },
+  { src: "/festimages/web/Pasted 21-10-2026 at 10.19.40.webp", alt: "Audience in a blue-lit concert hall" },
+  { src: "/festimages/web/Pasted 21-10-2026 at 10.19.49.webp", alt: "Silhouetted crowd with hands raised before a bright stage" },
+  { src: "/festimages/web/Pasted 21-10-2026 at 10.19.59.webp", alt: "Stage performers under red and pink lights" },
 ];
 
 

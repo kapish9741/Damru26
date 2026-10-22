@@ -20,7 +20,7 @@ export default function Postcard({ card, index }: { card: PostcardData; index: n
       transition={{ duration: reduce ? 0.2 : 0.5, delay: index * 0.035, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className={styles.tilt} style={{ "--rot": card.rotate, "--ink": INK_COLOR[card.ink] } as CSSVars}>
-        <PostcardArt card={card} eager />
+        <PostcardArt card={card} />
         <PostcardLabel card={card} />
       </div>
     </motion.li>

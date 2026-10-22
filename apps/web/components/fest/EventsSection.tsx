@@ -67,7 +67,7 @@ function LineCloud({ className }: { className?: string }) {
  */
 export default function EventsSection() {
   return (
-    <section id="events" className="relative isolate flex h-[100svh] min-h-[620px] w-full flex-col overflow-x-clip">
+    <section id="events" className="relative isolate flex h-[calc(100svh-var(--nav-h,0px))] min-h-[620px] w-full flex-col overflow-x-clip">
       {/* 1. Backdrop, stretched across the whole section */}
       <div
         className="absolute inset-0 z-0 overflow-hidden [container-type:size]"
