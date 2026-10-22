@@ -120,17 +120,17 @@ export default function EventsSection() {
 
         {/* Title: moon, hatched clouds and the retro lettering */}
         <div className="relative z-40 mx-auto w-full max-w-[1100px] shrink-0 px-5 pb-[1vh] pt-[max(16px,3.2vh)]">
-          <div className="relative flex flex-col items-center justify-center gap-[1.5vh] md:flex-row md:gap-10">
+          <div className="relative flex flex-row items-center justify-center gap-4 md:gap-10">
             <div className="relative shrink-0">
-              <Moon className="h-[clamp(64px,10vh,104px)] w-[clamp(64px,10vh,104px)] md:h-[clamp(84px,13vh,150px)] md:w-[clamp(84px,13vh,150px)]" />
-              <LineCloud className="animate-cloud-line absolute -bottom-3 -left-14 w-[190px] md:-left-20 md:w-[260px]" />
+              <Moon className="h-[clamp(46px,7vh,72px)] w-[clamp(46px,7vh,72px)] md:h-[clamp(84px,13vh,150px)] md:w-[clamp(84px,13vh,150px)]" />
+              <LineCloud className="animate-cloud-line absolute -bottom-3 -left-10 w-[130px] md:-left-20 md:w-[260px]" />
             </div>
             <h2 className="font-rozha text-[clamp(44px,7vh,64px)] leading-none tracking-[0.02em] text-[#fde9cf] [text-shadow:4px_4px_0_#e0457b,7px_7px_0_rgba(58,8,56,0.55)] md:text-[clamp(64px,10vh,104px)]">
               EVENTS
             </h2>
             <LineCloud className="animate-cloud-line absolute -right-6 top-0 hidden w-[240px] md:block" />
           </div>
-          <p className="mx-auto mt-[1.8vh] max-w-md text-center font-cinzel text-[13px] font-semibold tracking-[0.16em] text-[#fde9cf] [text-shadow:0_2px_10px_rgba(58,8,56,0.8)]">
+          <p className="mx-auto mt-[1.2vh] max-w-md text-center font-cinzel text-[11px] font-semibold tracking-[0.1em] md:mt-[1.8vh] md:text-[13px] md:tracking-[0.16em] text-[#fde9cf] [text-shadow:0_2px_10px_rgba(58,8,56,0.8)]">
             Turn the pages of the festival. Pick a bookmark to jump to a chapter.
           </p>
         </div>

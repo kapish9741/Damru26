@@ -87,8 +87,8 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Tech: Code,
 };
 
-// Chapter bookmark tabs: warm peach page paper (#FECE9A) with deep burgundy ink (#7A1838)
-const RIBBON = { bg: "#FECE9A", top: "#FEDDB5", edge: "#EDB681", ink: "#7A1838" };
+// Chapter bookmark tabs: antique tan-gold (#B78A55), set apart from the burgundy cover, with deep burgundy text
+const RIBBON = { bg: "#B78A55", top: "#C9A06B", edge: "#9A7042", ink: "#481326", gold: "#D7AC68" };
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
@@ -109,10 +109,10 @@ const TURN_EASE = [0.6, 0.04, 0.24, 1] as const;
 const TURN_S = 1.25;
 
 /* ------------------------------------------------------------------ page faces */
-// Palette taken from the pink event stamp: pink paper, plum ink, rose accents
-const INK = "#5c083b";
-const INK_SOFT = "#8e3566";
-const BODY = "#5c083b";
+// Ivory parchment (#F1DCC0) with deep burgundy ink (#681D3A) and antique-gold accents (#D7AC68)
+const INK = "#681D3A";
+const INK_SOFT = "#681D3A";
+const BODY = "#681D3A";
 
 function Flourish({ className }: { className?: string }) {
   return (
@@ -136,14 +136,14 @@ function PosterPage({ event, page }: { event: FestEvent; page: number }) {
       <Flourish className="mt-[0.5cqw] w-[38%] opacity-70" />
 
       <div className="relative mt-[1.6cqw] w-[78%] flex-1 min-h-0">
-        <div className="absolute inset-0 -rotate-[1.4deg] bg-[#5c083b] p-[0.55cqw] shadow-[0_1.4cqw_1.8cqw_-0.6cqw_rgba(60,0,30,0.55),0_0_0_1px_rgba(244,174,174,0.4)]">
+        <div className="absolute inset-0 -rotate-[1.4deg] bg-[#681D3A] p-[0.55cqw] shadow-[0_1.4cqw_1.8cqw_-0.6cqw_rgba(60,0,30,0.55),0_0_0_1px_rgba(215,172,104,0.5)]">
           <div className="relative h-full w-full overflow-hidden bg-[#2a0d18]">
             {event.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={event.image} alt="" draggable={false} className="h-full w-full object-cover sepia-[0.12]" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#5b1f7a] via-[#a8325e] to-[#e98a5a]">
-                <Icon className="h-[22%] w-[22%] text-[#f6e7c1]" strokeWidth={1.2} />
+              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#481326] via-[#681D3A] to-[#a8784a]">
+                <Icon className="h-[22%] w-[22%] text-[#F1DCC0]" strokeWidth={1.2} />
               </div>
             )}
             <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_2.2cqw_rgba(40,10,10,0.45)]" />
@@ -153,7 +153,7 @@ function PosterPage({ event, page }: { event: FestEvent; page: number }) {
             <span
               key={pos}
               className={`absolute h-[2.1cqw] w-[2.1cqw] ${pos}`}
-              style={{ background: "linear-gradient(135deg,#f4aeae 0 50%,transparent 50%)", filter: "drop-shadow(0 1px 1px rgba(60,30,0,.45))" }}
+              style={{ background: "linear-gradient(135deg,#D7AC68 0 50%,transparent 50%)", filter: "drop-shadow(0 1px 1px rgba(60,30,0,.45))" }}
             />
           ))}
         </div>
@@ -174,7 +174,7 @@ function PosterPage({ event, page }: { event: FestEvent; page: number }) {
 function DetailsPage({ event, page, total, interactive }: { event: FestEvent; page: number; total: number; interactive: boolean }) {
   const chapter = chapterOf(event);
   return (
-    <div className="flex h-full flex-col" style={{ color: INK }}>
+    <div className="relative flex h-full flex-col" style={{ color: INK }}>
       <div className="flex items-center justify-between font-cinzel text-[max(11px,0.92cqw)] font-bold uppercase tracking-[0.24em]" style={{ color: INK_SOFT }}>
         <span>
           Chapter {chapter?.numeral} · {event.category}
@@ -194,7 +194,7 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
         {event.blurb.slice(1)}
       </p>
 
-      <dl className="my-auto grid gap-[0.85cqw] border-y border-[#5c083b]/25 py-[1.2cqw]">
+      <dl className="my-auto grid gap-[0.85cqw] border-y border-[#681D3A]/30 py-[1.2cqw]">
         {[
           { Icon: CalendarDays, label: "Date", value: `Day ${event.day} · ${dateOf(event)}` },
           { Icon: Clock, label: "Time", value: event.time },
@@ -210,14 +210,18 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
         ))}
       </dl>
 
-      <div className="mb-[2.2cqw] flex items-center justify-between">
+      <div className="mb-[5.2cqw] mt-[0.4cqw] flex items-center justify-center">
         <a
           href="#register"
           tabIndex={interactive ? 0 : -1}
-          className="inline-flex w-fit items-center gap-[0.6cqw] bg-[#5c083b] px-[1.8cqw] py-[0.8cqw] font-cinzel text-[max(12px,1.02cqw)] font-bold tracking-[0.2em] text-[#f4aeae] shadow-[0_0.4cqw_0.9cqw_rgba(70,10,20,0.35)] transition-colors hover:bg-[#71104b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5c083b]"
+          className="inline-flex w-fit items-center gap-[0.6cqw] bg-[#681D3A] px-[1.8cqw] py-[0.8cqw] font-cinzel text-[max(12px,1.02cqw)] font-bold tracking-[0.2em] text-[#F1DCC0] shadow-[0_0.4cqw_0.9cqw_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] transition-colors hover:bg-[#481326] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A]"
         >
           REGISTER NOW <ArrowUpRight className="h-[1.1em] w-[1.1em]" />
         </a>
+      </div>
+
+      {/* Decorative day seal placed in the bottom-right corner with reduced opacity */}
+      <div className="pointer-events-none absolute -bottom-[0.8cqw] right-0 opacity-35">
         <WaxSeal day={event.day} />
       </div>
     </div>
@@ -232,21 +236,21 @@ function WaxSeal({ day }: { day: number }) {
     <svg viewBox="0 0 100 100" className="h-[max(54px,6.4cqw)] w-[max(54px,6.4cqw)] -rotate-12 drop-shadow-[0_0.3cqw_0.4cqw_rgba(60,10,15,0.45)]" aria-hidden="true">
       <defs>
         <radialGradient id={gradient} cx="38%" cy="32%" r="75%">
-          <stop offset="0%" stopColor="#8e2463" />
-          <stop offset="55%" stopColor="#5c083b" />
-          <stop offset="100%" stopColor="#3a0426" />
+          <stop offset="0%" stopColor="#8a3354" />
+          <stop offset="55%" stopColor="#681D3A" />
+          <stop offset="100%" stopColor="#481326" />
         </radialGradient>
       </defs>
       <path
         d="M50 3 C58 3 62 9 69 9 C76 10 80 16 85 21 C90 27 93 31 94 38 C96 45 99 50 97 57 C96 64 92 68 89 74 C85 80 81 85 74 89 C67 93 63 97 55 97 C47 98 42 94 35 92 C28 90 22 88 17 82 C12 76 8 72 6 64 C4 57 2 52 4 45 C6 38 7 32 12 26 C17 20 21 15 28 11 C35 7 42 3 50 3 Z"
         fill={`url(#${gradient})`}
       />
-      <circle cx="50" cy="50" r="30" fill="none" stroke="#f4aeae" strokeOpacity="0.6" strokeWidth="1.6" />
+      <circle cx="50" cy="50" r="30" fill="none" stroke="#D7AC68" strokeOpacity="0.7" strokeWidth="1.6" />
       <circle cx="50" cy="50" r="25" fill="none" stroke="#3e0611" strokeOpacity="0.35" strokeWidth="1" />
-      <text x="50" y="45" textAnchor="middle" fontSize="11" fontWeight="700" fill="#f4aeae" letterSpacing="2" style={{ fontFamily: "var(--font-cinzel), Cinzel, serif" }}>
+      <text x="50" y="45" textAnchor="middle" fontSize="11" fontWeight="700" fill="#D7AC68" letterSpacing="2" style={{ fontFamily: "var(--font-cinzel), Cinzel, serif" }}>
         DAY
       </text>
-      <text x="50" y="69" textAnchor="middle" fontSize="26" fill="#f4aeae" style={{ fontFamily: "var(--font-rozha), 'Rozha One', serif" }}>
+      <text x="50" y="69" textAnchor="middle" fontSize="26" fill="#D7AC68" style={{ fontFamily: "var(--font-rozha), 'Rozha One', serif" }}>
         {day}
       </text>
     </svg>
@@ -263,14 +267,14 @@ function SinglePage({ event, page, total, interactive }: { event: FestEvent; pag
         Chapter {chapter?.numeral} · {event.category}
       </div>
 
-      <div className="relative mt-[2.6cqw] aspect-[23/10] w-full shrink-0 -rotate-[1deg] bg-[#5c083b] p-[1.4cqw] shadow-[0_3cqw_4cqw_-1.8cqw_rgba(60,0,30,0.55),0_0_0_1px_rgba(244,174,174,0.4)]">
+      <div className="relative mt-[2.6cqw] aspect-[23/10] w-full shrink-0 -rotate-[1deg] bg-[#681D3A] p-[1.4cqw] shadow-[0_3cqw_4cqw_-1.8cqw_rgba(60,0,30,0.55),0_0_0_1px_rgba(215,172,104,0.5)]">
         <div className="relative h-full w-full overflow-hidden bg-[#2a0d18]">
           {event.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={event.image} alt="" draggable={false} className="h-full w-full object-cover sepia-[0.12]" />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#5b1f7a] via-[#a8325e] to-[#e98a5a]">
-              <Icon className="h-[30%] w-[30%] text-[#f6e7c1]" strokeWidth={1.2} />
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#481326] via-[#681D3A] to-[#a8784a]">
+              <Icon className="h-[30%] w-[30%] text-[#F1DCC0]" strokeWidth={1.2} />
             </div>
           )}
           <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_5cqw_rgba(40,10,10,0.45)]" />
@@ -282,7 +286,7 @@ function SinglePage({ event, page, total, interactive }: { event: FestEvent; pag
         {event.blurb}
       </p>
 
-      <div className="mt-auto space-y-[1.2cqw] border-t border-[#5c083b]/25 pt-[2cqw] font-cinzel text-[max(10.5px,3.1cqw)] font-semibold">
+      <div className="mt-auto space-y-[1.2cqw] border-t border-[#681D3A]/30 pt-[2cqw] font-cinzel text-[max(10.5px,3.1cqw)] font-semibold">
         <div className="flex items-center gap-[2cqw]">
           <CalendarDays className="h-[1.15em] w-[1.15em] shrink-0" style={{ color: INK_SOFT }} />
           Day {event.day} · {dateOf(event)} · {event.time}
@@ -296,7 +300,7 @@ function SinglePage({ event, page, total, interactive }: { event: FestEvent; pag
       <a
         href="#register"
         tabIndex={interactive ? 0 : -1}
-        className="mt-[2.6cqw] inline-flex w-fit shrink-0 items-center gap-[1.5cqw] bg-[#5c083b] px-[4cqw] py-[1.8cqw] font-cinzel text-[max(11px,3cqw)] font-bold tracking-[0.2em] text-[#f4aeae] shadow-[0_1cqw_2cqw_rgba(70,10,20,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5c083b]"
+        className="mt-[2.6cqw] inline-flex w-fit shrink-0 items-center gap-[1.5cqw] bg-[#681D3A] px-[4cqw] py-[1.8cqw] font-cinzel text-[max(11px,3cqw)] font-bold tracking-[0.2em] text-[#F1DCC0] shadow-[0_1cqw_2cqw_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A]"
       >
         REGISTER NOW <ArrowUpRight className="h-[1.1em] w-[1.1em]" />
       </a>
@@ -323,7 +327,7 @@ function Bookmarks({
       style={
         compact
           ? { right: "calc(100% - 3.6%)", top: "9%", bottom: "24%", width: "11.5%", gap: "3%" }
-          : { right: "96%", top: "11%", bottom: "26%", width: "max(12.5%, 118px)", gap: "2.4%" }
+          : { right: "96%", top: "11%", bottom: "26%", width: "max(14.5%, 138px)", gap: "2.4%" }
       }
     >
       {CHAPTERS.map((ch) => {
@@ -359,7 +363,7 @@ function Bookmarks({
               >
                 {/* authentic page paper grain / pulp texture */}
                 <span
-                  className="pointer-events-none absolute inset-0 opacity-[0.22] mix-blend-multiply"
+                  className="pointer-events-none absolute inset-0 opacity-[0.16] mix-blend-soft-light"
                   style={{
                     backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)' opacity='0.55'/%3E%3C/svg%3E")`,
                     backgroundSize: "80px 80px",
@@ -367,40 +371,40 @@ function Bookmarks({
                 />
                 {/* fine laid paper cross-fiber texture */}
                 <span
-                  className="pointer-events-none absolute inset-0 opacity-[0.07] mix-blend-multiply"
+                  className="pointer-events-none absolute inset-0 opacity-[0.07]"
                   style={{
                     backgroundImage:
-                      "repeating-linear-gradient(0deg, rgba(122,24,56,0.6) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(122,24,56,0.4) 0 1px, transparent 1px 4px)",
+                      "repeating-linear-gradient(0deg, rgba(241,220,192,0.6) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(241,220,192,0.4) 0 1px, transparent 1px 4px)",
                   }}
                 />
                 {/* soft aged paper edge lighting and subtle bevel */}
                 <span
                   className="pointer-events-none absolute inset-0"
                   style={{
-                    boxShadow: "inset 0 1px 1px rgba(255,255,255,0.6), inset 0 -1px 2px rgba(122,24,56,0.18), inset 2px 0 3px rgba(122,24,56,0.12)",
+                    boxShadow: "inset 0 1px 1px rgba(255,240,215,0.45), inset 0 -1px 2px rgba(60,30,10,0.3), inset 2px 0 3px rgba(60,30,10,0.18)",
                   }}
                 />
-                {/* vintage printed page rule lines along the edges */}
-                <span className="pointer-events-none absolute left-[8%] right-0 top-[12%] border-t border-[#7A1838]/25" />
-                <span className="pointer-events-none absolute bottom-[12%] left-[8%] right-0 border-b border-[#7A1838]/25" />
+                {/* thin burgundy border lines along the edges */}
+                <span className="pointer-events-none absolute left-[8%] right-0 top-[12%] border-t border-[#681D3A]/40" />
+                <span className="pointer-events-none absolute bottom-[12%] left-[8%] right-0 border-b border-[#681D3A]/40" />
                 {/* shade where the bookmark slips under the book cover */}
                 <span className="pointer-events-none absolute inset-y-0 right-0 w-[30%] bg-gradient-to-r from-transparent to-[#3a0b12]/35" />
                 {/* active tab accent */}
-                {on && <span className="pointer-events-none absolute inset-0 shadow-[inset_0_2px_0_#7A1838,inset_0_-2px_0_#9a2b4a]" />}
+                {on && <span className="pointer-events-none absolute inset-0 shadow-[inset_0_2px_0_#681D3A,inset_0_-2px_0_#681D3A]" />}
               </span>
 
               {/* icon medallion and label */}
               <span
-                className={`relative flex h-full items-center ${compact ? "gap-[0.5em] pl-[24%] pr-[30%]" : "gap-[0.45em] pl-[10%] pr-[16%]"} group-focus-visible:ring-2 group-focus-visible:ring-[#7A1838]`}
+                className={`relative flex h-full items-center ${compact ? "gap-[0.5em] pl-[24%] pr-[30%]" : "gap-[0.45em] pl-[8%] pr-[12%]"} group-focus-visible:ring-2 group-focus-visible:ring-[#D7AC68]`}
                 style={{ color: RIBBON.ink }}
               >
                 <span
-                  className={`flex shrink-0 items-center justify-center rounded-full border border-[#520d23]/30 bg-[#7A1838] text-[#FECE9A] shadow-[inset_0_1px_1px_rgba(255,255,255,0.25),0_1px_2px_rgba(50,10,20,0.35)] ${compact ? "aspect-square h-[62%]" : "h-[max(16px,1.35cqw)] w-[max(16px,1.35cqw)]"}`}
+                  className={`flex shrink-0 items-center justify-center rounded-full border border-[#D7AC68] bg-[#681D3A] text-[#F1DCC0] shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_1px_2px_rgba(30,6,14,0.45)] ${compact ? "aspect-square h-[62%]" : "h-[max(17px,1.4cqw)] w-[max(17px,1.4cqw)]"}`}
                 >
                   <Icon className="h-[60%] w-[60%]" strokeWidth={2} />
                 </span>
                 {!compact && (
-                  <span className="whitespace-nowrap font-cinzel text-[max(11.5px,0.96cqw)] font-bold uppercase tracking-[0.06em] [text-shadow:0_1px_0_rgba(255,255,255,0.5)]">
+                  <span className="whitespace-nowrap font-cinzel text-[max(14px,1.22cqw)] font-bold uppercase tracking-[0.05em] [text-shadow:0_1px_0_rgba(255,236,205,0.35)]">
                     {ch.category}
                   </span>
                 )}
@@ -477,7 +481,7 @@ function PageArrow({
       style={style}
     >
       <span className="page-arrow__glow pointer-events-none absolute inset-0 rounded-full" />
-      <span className="relative flex h-full w-full items-center justify-center rounded-full border border-[#f4aeae]/70 bg-[radial-gradient(circle_at_35%_30%,#8e2463_0%,#5c083b_60%,#3a0426_100%)] text-[#f4aeae] shadow-[0_4px_10px_rgba(40,4,24,0.45),inset_0_1px_0_rgba(255,220,235,0.25)]">
+      <span className="relative flex h-full w-full items-center justify-center rounded-full border border-[#D7AC68]/80 bg-[radial-gradient(circle_at_35%_30%,#8a3354_0%,#681D3A_60%,#481326_100%)] text-[#F1DCC0] shadow-[0_4px_10px_rgba(40,4,24,0.45),inset_0_1px_0_rgba(255,236,210,0.2)]">
         <Icon
           className={`h-[55%] w-[55%] transition-transform duration-300 ${dir === "next" ? "group-hover:translate-x-[12%]" : "group-hover:-translate-x-[12%]"}`}
           strokeWidth={2.4}
@@ -738,7 +742,7 @@ export default function EventsBook() {
 
       {/* ---------------- single page (below lg) ---------------- */}
       <div className="lg:hidden">
-        <div className="relative mx-auto w-[min(80vw,440px,calc(100cqh*0.75))] translate-x-[4%]">
+        <div className="relative mx-auto w-[min(86vw,440px,calc(100cqh*0.75))] translate-x-[3%]">
           <div
             ref={mode === "single" ? frameRef : undefined}
             className="relative w-full [container-type:inline-size]"

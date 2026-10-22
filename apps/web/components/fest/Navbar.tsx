@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { scrollToTarget } from "@/lib/smooth-scroll";
 
 const NAV_ITEMS = [
-  { label: "Home", href: "#home" },
   { label: "Events", href: "#events" },
   { label: "About", href: "#about" },
   { label: "Gallery", href: "#gallery" },
@@ -27,7 +26,7 @@ function StarSeparator() {
 }
 
 export default function Navbar() {
-  const [activeItem, setActiveItem] = useState("Home");
+  const [activeItem, setActiveItem] = useState("");
 
   return (
     <nav

@@ -318,24 +318,24 @@ html {
 }
 .animate-cloud-line { animation: cloudLine 9s ease-in-out infinite alternate; }
 
-/* Events book: page-turn arrows breathe a soft rose glow so readers know where to click */
+/* Events book: page-turn arrows breathe a soft gold glow so readers know where to click */
 .page-arrow__glow {
-  box-shadow: 0 0 0 0 rgba(244, 174, 174, 0.55);
+  box-shadow: 0 0 0 0 rgba(215, 172, 104, 0.55);
   animation: pageArrowGlow 2.8s ease-out infinite;
 }
 
 .page-arrow:hover .page-arrow__glow {
   animation: none;
-  box-shadow: 0 0 14px 3px rgba(244, 174, 174, 0.55);
+  box-shadow: 0 0 14px 3px rgba(215, 172, 104, 0.55);
 }
 
 @keyframes pageArrowGlow {
   0% {
-    box-shadow: 0 0 0 0 rgba(244, 174, 174, 0.5);
+    box-shadow: 0 0 0 0 rgba(215, 172, 104, 0.5);
   }
   70%,
   100% {
-    box-shadow: 0 0 0 10px rgba(244, 174, 174, 0);
+    box-shadow: 0 0 0 10px rgba(215, 172, 104, 0);
   }
 }
 
