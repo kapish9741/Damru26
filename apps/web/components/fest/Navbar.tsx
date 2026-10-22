@@ -84,9 +84,9 @@ export default function Navbar() {
   }, []);
 
   const compact = vw < 768;
-  const navH = compact ? 62 : 84; // bar height; the logo is ~54px (desktop) so it has ~15px above and below
-  const endW = compact ? 56 : 100;
-  const slotW = compact ? 76 : 140; // width of the gap the links open for the logo
+  const navH = compact ? 54 : 68; // bar height; sleek, balanced height
+  const endW = compact ? 48 : 84;
+  const slotW = compact ? 68 : 120; // width of the gap the links open for the logo
 
   // Publish the bar height so stacked pages can stop at its bottom edge (see StackedSection).
   useEffect(() => {
@@ -144,7 +144,7 @@ export default function Navbar() {
         aria-label="Festival Navigation"
       >
         {/* three columns: the middle one (the logo's gap) is always exactly centred, however long the words are */}
-        <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-2 px-3 sm:gap-x-3.5 md:gap-x-4 text-[12.5px] tracking-[0.02em] sm:px-6 sm:text-[16px] sm:tracking-[0.04em] md:text-[18px]">
+        <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-2 px-3 sm:gap-x-3.5 md:gap-x-4 text-[12px] tracking-[0.02em] sm:px-6 sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
           <div className="pointer-events-auto flex items-center justify-end gap-2 sm:gap-3.5 md:gap-4">
             <NavLink {...LEFT[0]!} />
             <Star className="hidden sm:block" />

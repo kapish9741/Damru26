@@ -87,8 +87,8 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Tech: Code,
 };
 
-// Chapter bookmark tabs: antique tan-gold (#B78A55), set apart from the burgundy cover, with deep burgundy text
-const RIBBON = { bg: "#B78A55", top: "#C9A06B", edge: "#9A7042", ink: "#481326", gold: "#D7AC68" };
+// Chapter bookmark tabs: vibrant warm golden-peach (#FED09B) with deep royal burgundy ink (#5C122C)
+const RIBBON = { bg: "#FED09B", top: "#FFE8D0", edge: "#EDA566", ink: "#5C122C", gold: "#E5AF66" };
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
@@ -136,7 +136,7 @@ function PosterPage({ event, page }: { event: FestEvent; page: number }) {
       <Flourish className="mt-[0.5cqw] w-[38%] opacity-70" />
 
       <div className="relative mt-[1.6cqw] w-[78%] flex-1 min-h-0">
-        <div className="absolute inset-0 -rotate-[1.4deg] bg-[#681D3A] p-[0.55cqw] shadow-[0_1.4cqw_1.8cqw_-0.6cqw_rgba(60,0,30,0.55),0_0_0_1px_rgba(215,172,104,0.5)]">
+        <div className="absolute inset-0 bg-[#681D3A] p-[0.55cqw] shadow-[0_0_0_1px_rgba(215,172,104,0.5)]">
           <div className="relative h-full w-full overflow-hidden bg-[#2a0d18]">
             {event.image ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -267,7 +267,7 @@ function SinglePage({ event, page, total, interactive }: { event: FestEvent; pag
         Chapter {chapter?.numeral} · {event.category}
       </div>
 
-      <div className="relative mt-[2.6cqw] aspect-[23/10] w-full shrink-0 -rotate-[1deg] bg-[#681D3A] p-[1.4cqw] shadow-[0_3cqw_4cqw_-1.8cqw_rgba(60,0,30,0.55),0_0_0_1px_rgba(215,172,104,0.5)]">
+      <div className="relative mt-[2.6cqw] aspect-[23/10] w-full shrink-0 bg-[#681D3A] p-[1.4cqw] shadow-[0_0_0_1px_rgba(215,172,104,0.5)]">
         <div className="relative h-full w-full overflow-hidden bg-[#2a0d18]">
           {event.image ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -349,8 +349,8 @@ function Bookmarks({
               style={{
                 left: on ? "-8%" : "0",
                 filter: on
-                  ? "drop-shadow(0 3px 5px rgba(40,6,12,0.55)) drop-shadow(0 0 6px rgba(242,207,134,0.35)) brightness(1.08)"
-                  : "drop-shadow(0 2px 3px rgba(40,6,12,0.45)) brightness(0.93)",
+                  ? "drop-shadow(0 3px 5px rgba(40,6,12,0.55)) drop-shadow(0 0 7px rgba(254,208,155,0.45)) brightness(1.08)"
+                  : "drop-shadow(0 2px 3px rgba(40,6,12,0.4)) brightness(1.0)",
               }}
             >
               {/* the page paper bookmark, cut to its swallow-tail shape */}
@@ -363,7 +363,7 @@ function Bookmarks({
               >
                 {/* authentic page paper grain / pulp texture */}
                 <span
-                  className="pointer-events-none absolute inset-0 opacity-[0.16] mix-blend-soft-light"
+                  className="pointer-events-none absolute inset-0 opacity-[0.18] mix-blend-multiply"
                   style={{
                     backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)' opacity='0.55'/%3E%3C/svg%3E")`,
                     backgroundSize: "80px 80px",
@@ -371,40 +371,40 @@ function Bookmarks({
                 />
                 {/* fine laid paper cross-fiber texture */}
                 <span
-                  className="pointer-events-none absolute inset-0 opacity-[0.07]"
+                  className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-multiply"
                   style={{
                     backgroundImage:
-                      "repeating-linear-gradient(0deg, rgba(241,220,192,0.6) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(241,220,192,0.4) 0 1px, transparent 1px 4px)",
+                      "repeating-linear-gradient(0deg, rgba(92,18,44,0.4) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(92,18,44,0.25) 0 1px, transparent 1px 4px)",
                   }}
                 />
                 {/* soft aged paper edge lighting and subtle bevel */}
                 <span
                   className="pointer-events-none absolute inset-0"
                   style={{
-                    boxShadow: "inset 0 1px 1px rgba(255,240,215,0.45), inset 0 -1px 2px rgba(60,30,10,0.3), inset 2px 0 3px rgba(60,30,10,0.18)",
+                    boxShadow: "inset 0 1px 1px rgba(255,255,255,0.6), inset 0 -1px 2px rgba(92,18,44,0.2), inset 2px 0 3px rgba(92,18,44,0.14)",
                   }}
                 />
                 {/* thin burgundy border lines along the edges */}
-                <span className="pointer-events-none absolute left-[8%] right-0 top-[12%] border-t border-[#681D3A]/40" />
-                <span className="pointer-events-none absolute bottom-[12%] left-[8%] right-0 border-b border-[#681D3A]/40" />
+                <span className="pointer-events-none absolute left-[8%] right-0 top-[12%] border-t border-[#5C122C]/25" />
+                <span className="pointer-events-none absolute bottom-[12%] left-[8%] right-0 border-b border-[#5C122C]/25" />
                 {/* shade where the bookmark slips under the book cover */}
                 <span className="pointer-events-none absolute inset-y-0 right-0 w-[30%] bg-gradient-to-r from-transparent to-[#3a0b12]/35" />
                 {/* active tab accent */}
-                {on && <span className="pointer-events-none absolute inset-0 shadow-[inset_0_2px_0_#681D3A,inset_0_-2px_0_#681D3A]" />}
+                {on && <span className="pointer-events-none absolute inset-0 shadow-[inset_0_2px_0_#5C122C,inset_0_-2px_0_#5C122C]" />}
               </span>
 
               {/* icon medallion and label */}
               <span
-                className={`relative flex h-full items-center ${compact ? "gap-[0.5em] pl-[24%] pr-[30%]" : "gap-[0.45em] pl-[8%] pr-[12%]"} group-focus-visible:ring-2 group-focus-visible:ring-[#D7AC68]`}
+                className={`relative flex h-full items-center ${compact ? "gap-[0.5em] pl-[24%] pr-[30%]" : "gap-[0.45em] pl-[8%] pr-[12%]"} group-focus-visible:ring-2 group-focus-visible:ring-[#5C122C]`}
                 style={{ color: RIBBON.ink }}
               >
                 <span
-                  className={`flex shrink-0 items-center justify-center rounded-full border border-[#D7AC68] bg-[#681D3A] text-[#F1DCC0] shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_1px_2px_rgba(30,6,14,0.45)] ${compact ? "aspect-square h-[62%]" : "h-[max(17px,1.4cqw)] w-[max(17px,1.4cqw)]"}`}
+                  className={`flex shrink-0 items-center justify-center rounded-full border border-[#5C122C]/30 bg-[#5C122C] text-[#FED09B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.25),0_1px_2px_rgba(30,6,14,0.35)] ${compact ? "aspect-square h-[62%]" : "h-[max(17px,1.4cqw)] w-[max(17px,1.4cqw)]"}`}
                 >
                   <Icon className="h-[60%] w-[60%]" strokeWidth={2} />
                 </span>
                 {!compact && (
-                  <span className="whitespace-nowrap font-cinzel text-[max(14px,1.22cqw)] font-bold uppercase tracking-[0.05em] [text-shadow:0_1px_0_rgba(255,236,205,0.35)]">
+                  <span className="whitespace-nowrap font-cinzel text-[max(14px,1.22cqw)] font-bold uppercase tracking-[0.05em] [text-shadow:0_1px_0_rgba(255,255,255,0.5)]">
                     {ch.category}
                   </span>
                 )}
