@@ -15,7 +15,7 @@ export default function Home() {
       <StackedSection z={2} pin>
         <EventsSection />
       </StackedSection>
-      <StackedSection z={3}>
+      <StackedSection z={3} pin tall>
         <PostcardGallery />
       </StackedSection>
       <StackedSection z={4}>
