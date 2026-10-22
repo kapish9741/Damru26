@@ -1,17 +1,9 @@
 import React from "react";
 
 /**
- * Moving scenery for the events backdrop: Jaipur-style
- * kites, a flock of pigeons, marigold petals and rising embers. Pure CSS animation (see globals.css), no JS.
+ * Moving scenery for the events backdrop: a flock of pigeons, marigold petals and rising embers.
+ * Pure CSS animation (see globals.css), no JS.
  */
-
-const KITES = [
-  { top: "11%", size: 54, dur: 78, delay: -20, colors: ["#e8337f", "#f4c81c", "#1d8a5c", "#f08a1c"] },
-  { top: "24%", size: 40, dur: 96, delay: -62, colors: ["#f4c81c", "#e8337f", "#f08a1c", "#fff4d6"] },
-  { top: "6%", size: 34, dur: 120, delay: -90, colors: ["#1d8a5c", "#f08a1c", "#e8337f", "#f4c81c"] },
-  { top: "36%", size: 46, dur: 88, delay: -38, colors: ["#f08a1c", "#fff4d6", "#e8337f", "#1d8a5c"] },
-  { top: "17%", size: 30, dur: 110, delay: -6, colors: ["#e8337f", "#1d8a5c", "#f4c81c", "#f08a1c"] },
-];
 
 const PETALS = [
   { x: 5, size: 9, dur: 24, delay: -3 },
@@ -50,36 +42,6 @@ const FLOCK = [
   { x: 168, y: -4, d: 0.34 },
 ];
 
-function Kite({ size, colors }: { size: number; colors: string[] }) {
-  return (
-    <svg
-      viewBox="0 0 60 130"
-      width={size}
-      height={size * (130 / 60)}
-      className="origin-top overflow-visible"
-      aria-hidden="true"
-    >
-      {/* four panels of the diamond */}
-      <path d="M30 2 L54 36 L30 36Z" fill={colors[0]} />
-      <path d="M30 2 L6 36 L30 36Z" fill={colors[1]} />
-      <path d="M6 36 L30 70 L30 36Z" fill={colors[2]} />
-      <path d="M54 36 L30 70 L30 36Z" fill={colors[3]} />
-      {/* spars */}
-      <path d="M30 2 V70 M6 36 H54" stroke="#3a0f1e" strokeOpacity="0.55" strokeWidth="1" />
-      {/* tail with bows */}
-      <path
-        d="M30 70 C22 82 38 92 30 104 C24 114 36 120 30 128"
-        fill="none"
-        stroke="#fff4d6"
-        strokeOpacity="0.8"
-        strokeWidth="1.4"
-      />
-      <path d="M26 88 L34 92 L34 88 L26 92Z" fill={colors[0]} />
-      <path d="M26 108 L34 112 L34 108 L26 112Z" fill={colors[2]} />
-    </svg>
-  );
-}
-
 function Pigeon({ delay }: { delay: number }) {
   return (
     <svg
@@ -98,18 +60,6 @@ function Pigeon({ delay }: { delay: number }) {
 export default function SkyLife() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      {/* Kites: travel across, each bobbing on its own string */}
-      {KITES.map((k, i) => (
-        <div
-          key={i}
-          className="animate-kite-travel absolute left-0"
-          style={{ top: k.top, animationDuration: `${k.dur}s`, animationDelay: `${k.delay}s` }}
-        >
-          <div className="animate-kite-bob" style={{ animationDuration: `${5 + (i % 3)}s`, animationDelay: `${-i * 1.7}s` }}>
-            <Kite size={k.size} colors={k.colors} />
-          </div>
-        </div>
-      ))}
 
       {/* Pigeon flock crossing the palace, right to left */}
       <div

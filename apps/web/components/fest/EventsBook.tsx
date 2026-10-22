@@ -414,8 +414,8 @@ function Bookmarks({
       className="absolute flex flex-col"
       style={
         compact
-          ? { right: "calc(100% - 2px)", top: "8%", bottom: "22%", width: "12.5%", gap: "2.8%" }
-          : { right: "96%", top: "11%", bottom: "26%", width: "max(14.5%, 138px)", gap: "2.4%" }
+          ? { right: "calc(100% - 2px)", top: "8%", bottom: "22%", width: "11%", gap: "2.8%" }
+          : { right: "96%", top: "11%", bottom: "26%", width: "max(12.5%, 120px)", gap: "2.4%" }
       }
     >
       {CHAPTERS.map((ch) => {
