@@ -96,6 +96,19 @@ export default function PostcardGallery() {
         </div>
       </section>
       <FestivalMemoryMarquee />
+      <div className={styles.manWrapper}>
+        <picture>
+          <source srcSet="/rajasthaniman_anim.webp" type="image/webp" />
+          <img
+            src="/RAJASTHANIMAN.gif"
+            alt="Rajasthani Man welcoming you to Damru"
+            className={styles.manImage}
+            width={546}
+            height={819}
+            loading="lazy"
+          />
+        </picture>
+      </div>
     </div>
   );
 }

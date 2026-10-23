@@ -29,8 +29,8 @@
   position: absolute;
   left: var(--ox, 0px);
   top: 0;
-  width: 2164px;
-  height: 727px;
+  width: 2170px;
+  height: 725px;
   transform: scale(var(--s));
   transform-origin: 0 0;
 }
