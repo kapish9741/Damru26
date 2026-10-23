@@ -2,7 +2,7 @@
 .board {
   /* one continuous textured surface behind the gallery and the marquee */
   position: relative;
-  background: #000b40 url("/assets/past_gallery_bg.webp") center top / cover no-repeat;
+  background: #000b40 url("/pastgallerybgfinal3.svg") center top / cover no-repeat;
 }
 
 .section {
