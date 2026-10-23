@@ -25,11 +25,11 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 function Star({ className = "" }: { className?: string }) {
   return (
     <svg
-      width="12"
-      height="12"
+      width="14"
+      height="14"
       viewBox="0 0 24 24"
       fill="currentColor"
-      className={`h-2 w-2 shrink-0 select-none text-[#bfa972] drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] md:h-2.5 md:w-2.5 ${className}`}
+      className={`h-2.5 w-2.5 shrink-0 select-none text-[#e8d7a7] drop-shadow-[0_0_6px_rgba(245,215,127,0.55)] drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] md:h-3 md:w-3 ${className}`}
       aria-hidden="true"
     >
       <path d="M12 0C12 7.2 16.8 12 24 12C16.8 12 12 16.8 12 24C12 16.8 7.2 12 0 12C7.2 12 12 7.2 12 0Z" />
@@ -45,9 +45,9 @@ function NavLink({ label, href }: { label: string; href: string }) {
         e.preventDefault();
         scrollToTarget(href);
       }}
-      className="relative px-1.5 py-1 sm:px-0.5 sm:py-0.5 font-semibold text-[#e8d7a7] transition-colors duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
+      className="group relative px-2.5 py-1 sm:px-3 sm:py-1 rounded-full font-semibold text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
     >
-      {label}
+      <span className="relative z-10">{label}</span>
     </a>
   );
 }
@@ -105,7 +105,7 @@ export default function Navbar() {
 
   const gapWidth = useTransform(progress, (e) => lerp(compact ? 8 : 12, slotW, e));
   const gapStar = useTransform(progress, [0, 0.35], [1, 0]);
-  const barOpacity = useTransform(progress, [0, 0.6], [0, 1]);
+  const barOpacity = useTransform(progress, [0, 0.5], [0.82, 1]);
 
   const startW = rect?.w ?? 300;
   const endScale = endW / startW;
@@ -123,18 +123,19 @@ export default function Navbar() {
 
   return (
     <>
-      {/* the bar: clear over the hero, then frosted glass. Pages stop below it, so only the hero's sky sits behind. */}
+      {/* the bar: frosted glass with a rich royal maroon tone, specular light sheen, and golden rim */}
       <motion.div
         style={{
           opacity: barOpacity,
           height: navH,
           background:
-            "linear-gradient(to bottom, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 100%), rgba(32,10,34,0.30)",
-          backdropFilter: "blur(22px) saturate(1.8)",
-          WebkitBackdropFilter: "blur(22px) saturate(1.8)",
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(255,255,255,0.08), 0 12px 32px -12px rgba(20,4,24,0.5)",
+            "linear-gradient(180deg, rgba(255,235,190,0.12) 0%, rgba(255,255,255,0.02) 45%, transparent 100%), radial-gradient(ellipse 70% 130% at 50% 0%, rgba(139,26,46,0.45) 0%, rgba(90,8,20,0.32) 50%, transparent 85%), linear-gradient(180deg, rgba(46,8,16,0.72) 0%, rgba(20,3,7,0.86) 100%)",
+          backdropFilter: "blur(20px) saturate(190%) contrast(105%)",
+          WebkitBackdropFilter: "blur(20px) saturate(190%) contrast(105%)",
+          boxShadow:
+            "inset 0 1px 0 rgba(245,215,127,0.35), inset 0 -1px 0 rgba(212,175,55,0.20), 0 8px 32px -4px rgba(10,1,3,0.65), 0 2px 10px rgba(0,0,0,0.4)",
         }}
-        className="pointer-events-none fixed inset-x-0 top-0 z-[90]"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[90] border-b border-[#d4af37]/25"
         aria-hidden="true"
       />
 
@@ -147,20 +148,20 @@ export default function Navbar() {
         <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-1.5 px-2.5 sm:gap-x-3.5 md:gap-x-4 text-[12px] tracking-[0.025em] sm:px-6 sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
           <div className="pointer-events-auto flex items-center justify-end gap-1.5 sm:gap-3.5 md:gap-4">
             <NavLink {...LEFT[0]!} />
-            <Star className="opacity-75 scale-75 sm:scale-100 sm:opacity-100" />
+            <Star className="opacity-80 scale-90 sm:scale-100 sm:opacity-100" />
             <NavLink {...LEFT[1]!} />
           </div>
 
           {/* the gap that opens for the logo; the middle star fades out as it widens */}
-          <motion.div style={{ width: gapWidth }} className="flex h-6 items-center justify-center">
-            <motion.span style={{ opacity: gapStar }} className="flex">
+          <motion.div style={{ width: gapWidth }} className="flex h-6 items-center justify-center overflow-visible">
+            <motion.span style={{ opacity: gapStar }} className="flex items-center justify-center">
               <Star />
             </motion.span>
           </motion.div>
 
           <div className="pointer-events-auto flex items-center justify-start gap-1.5 sm:gap-3.5 md:gap-4">
             <NavLink {...RIGHT[0]!} />
-            <Star className="opacity-75 scale-75 sm:scale-100 sm:opacity-100" />
+            <Star className="opacity-80 scale-90 sm:scale-100 sm:opacity-100" />
             <NavLink {...RIGHT[1]!} />
           </div>
         </div>
