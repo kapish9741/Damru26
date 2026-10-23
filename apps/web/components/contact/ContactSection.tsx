@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Mail, MapPin, ExternalLink } from "lucide-react";
+import { Mail, Phone, MapPin, Send, ExternalLink, X, CheckCircle2, Gift } from "lucide-react";
 
 function InstagramIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -24,6 +24,26 @@ function InstagramIcon({ className = "h-5 w-5" }: { className?: string }) {
   );
 }
 
+function YoutubeIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
+      <polygon points="10 15 15 12 10 9" fill="currentColor" />
+    </svg>
+  );
+}
+
 const MAP_URL =
   "https://www.google.com/maps/search/?api=1&query=Rishihood%20University%20NH44%2C%20Chowk%2C%20Bahalgarh%2C%20Sonipat%2C%20Kishora%2C%20Haryana%20131021%2C%20India";
 
@@ -36,6 +56,17 @@ export default function ContactSection() {
   });
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
 
+  // Feedback Modal State for "Want to win exciting goodies?"
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [feedbackData, setFeedbackData] = useState({
+    name: "",
+    email: "",
+    college: "",
+    rating: "5",
+    message: "",
+  });
+  const [feedbackStatus, setFeedbackStatus] = useState<"idle" | "sending" | "sent">("idle");
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) return;
@@ -47,191 +78,221 @@ export default function ContactSection() {
     }, 900);
   };
 
+  const handleFeedbackSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!feedbackData.name || !feedbackData.email) return;
+    setFeedbackStatus("sending");
+    setTimeout(() => {
+      setFeedbackStatus("sent");
+      setTimeout(() => {
+        setFeedbackStatus("idle");
+        setIsFeedbackOpen(false);
+        setFeedbackData({ name: "", email: "", college: "", rating: "5", message: "" });
+      }, 2500);
+    }, 800);
+  };
+
   return (
     <section
       id="contact"
-      className="relative w-full min-h-[calc(100svh-var(--nav-h,54px))] overflow-hidden bg-[#481c08] text-[#fff8f0] flex flex-col justify-center py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8 selection:bg-[#ffd16b] selection:text-[#2c0409]"
+      className="relative w-full overflow-hidden bg-[#240808] text-[#fff8f0] flex flex-col justify-center py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8 selection:bg-[#ffd16b] selection:text-[#2c0409]"
     >
-      {/* Background image: image copy 3.png with ambient gradient overlay */}
-      <div
-        className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-95 filter brightness-[0.98] contrast-[1.02]"
-        style={{ backgroundImage: "url('/assets/image%20copy%203.png')" }}
-      />
-      {/* Soft gradient vignetting for seamless depth */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, transparent 38%, rgba(45, 18, 6, 0.32) 72%, rgba(20, 7, 2, 0.72) 100%)",
-        }}
-      />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2e1205]/40 via-transparent to-[#180802]/75" />
+      {/* Background image: bikaner bg.png with lightened, vibrant ambient overlay */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <img
+          src="/bikaner%20bg.png"
+          alt="Bikaner Palace Heritage"
+          className="w-full h-full object-cover object-center filter brightness-[0.96] contrast-[1.02] saturate-[1.05]"
+          draggable={false}
+        />
+        {/* Soft, gentle overlays that keep the sunset warm and illuminated while preserving readability */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1c0607]/45 via-transparent to-[#120204]/60" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(24,5,6,0.25)_75%,rgba(14,2,3,0.55)_100%)]" />
+      </div>
 
-      {/* Main Content Container */}
-      <div className="relative z-10 mx-auto w-full max-w-6xl">
-        {/* Header Block */}
-        <div className="flex flex-col items-center text-center mb-8 sm:mb-10 md:mb-12">
-          {/* Eyebrow with decorative lines */}
-          <div className="flex items-center gap-3 text-[#ffd16b] opacity-90 mb-2.5">
+      {/* Main Content Container matching structural layout of reference */}
+      <div className="relative z-10 mx-auto w-full max-w-6xl flex flex-col gap-14 sm:gap-16 md:gap-20">
+        
+        {/* ========================================================================= */}
+        {/* 1. HEADER SECTION */}
+        {/* ========================================================================= */}
+        <div className="flex flex-col items-center text-center">
+          {/* Eyebrow */}
+          <div className="flex items-center gap-3 text-[#ffd16b] opacity-95 mb-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
             <span className="h-[1px] w-6 sm:w-12 bg-gradient-to-r from-transparent to-[#ffd16b]" />
-            <span className="font-cinzel text-[11px] sm:text-[12px] font-semibold tracking-[0.35em] uppercase">
+            <span className="font-cinzel text-[11px] sm:text-[12px] font-bold tracking-[0.35em] uppercase text-[#ffd16b]">
               GET IN TOUCH
             </span>
             <span className="h-[1px] w-6 sm:w-12 bg-gradient-to-l from-transparent to-[#ffd16b]" />
           </div>
 
-          {/* Heading with Events Rozha One font and matching 3D block shadow effect */}
-          <h2 className="font-rozha text-[clamp(34px,5.4vw,62px)] font-normal tracking-[0.02em] text-[#fff8eb] uppercase [text-shadow:3px_3px_0_#57210b,6px_6px_0_rgba(20,6,2,0.85),0_4px_22px_rgba(0,0,0,0.6)] md:[text-shadow:4px_4px_0_#57210b,7px_7px_0_rgba(20,6,2,0.85),0_6px_28px_rgba(0,0,0,0.7)] leading-tight">
-            CONTACT US
+          {/* Heading with new ornate royal font (Cinzel Decorative) */}
+          <h2 className="font-cinzel-decorative text-[clamp(32px,5.8vw,64px)] font-bold tracking-[0.04em] leading-tight text-[#fff8eb] [text-shadow:0_3px_14px_rgba(0,0,0,0.85),0_6px_28px_rgba(0,0,0,0.7)]">
+            CONTACT <span className="text-[#ffd16b] [text-shadow:0_0_24px_rgba(255,209,107,0.5),0_3px_14px_rgba(0,0,0,0.85)]">US</span>
           </h2>
 
           {/* Subtitle */}
-          <div className="mt-3 sm:mt-4 font-serif text-[13.5px] sm:text-[15.5px] italic text-[#fcd6cf]/90 max-w-lg leading-relaxed">
-            <p>Have a question, collaboration idea or just want to say hello?</p>
-            <p>We&apos;d love to hear from you.</p>
-          </div>
+          <p className="mt-3.5 font-cinzel text-[13px] sm:text-[15px] text-[#fff8eb] max-w-xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+            Have questions about our events? Want to partner with us? We&apos;d love to hear from you.
+          </p>
         </div>
 
-        {/* Two-Column Grid: Left (Contact Cards + Map) & Right (Form) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 md:gap-7 items-stretch">
-          {/* Left Column: 3 Contact Cards */}
-          <div className="lg:col-span-5 flex flex-col gap-4 sm:gap-4.5 justify-between">
-            {/* Card 1: Email */}
-            <a
-              href="mailto:damru@rishihood.edu.in"
-              className="group flex items-center gap-4 rounded-2xl border border-[#ffd16b]/25 bg-[#2b040e]/55 p-4 sm:p-5 backdrop-blur-md shadow-[0_8px_24px_rgba(30,2,8,0.45)] transition-all duration-300 hover:border-[#ffd16b]/60 hover:bg-[#380613]/70 hover:shadow-[0_8px_30px_rgba(255,209,107,0.22)] hover:-translate-y-0.5"
-            >
-              <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full border border-[#ffd16b]/40 bg-[#1e0208]/85 text-[#ffd16b] shadow-inner transition-transform duration-300 group-hover:scale-105">
-                <Mail className="h-5 w-5 sm:h-5.5 sm:w-5.5" strokeWidth={1.8} />
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.25em] text-[#ffd16b] uppercase">
-                  EMAIL
-                </span>
-                <span className="font-serif text-[14px] sm:text-[15.5px] text-[#fff8f0] truncate transition-colors group-hover:text-[#ffd16b]">
-                  damru@rishihood.edu.in
-                </span>
-              </div>
-            </a>
+        {/* ========================================================================= */}
+        {/* 2. TWO-COLUMN GRID: LET'S CONNECT (Left) & SEND A MESSAGE (Right) */}
+        {/* ========================================================================= */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          
+          {/* LEFT COLUMN: LET'S CONNECT */}
+          <div className="lg:col-span-5 flex flex-col gap-6 sm:gap-7">
+            <h3 className="font-cinzel-decorative text-[26px] sm:text-[30px] font-bold tracking-wide text-[#fff8eb]">
+              LET&apos;S <span className="text-[#ffd16b]">CONNECT</span>
+            </h3>
 
-            {/* Card 2: Location + Embedded Map Preview */}
-            <div className="flex flex-col gap-3 rounded-2xl border border-[#ffd16b]/25 bg-[#2b040e]/55 p-4 sm:p-5 backdrop-blur-md shadow-[0_8px_24px_rgba(30,2,8,0.45)]">
-              <div className="flex items-center gap-4">
-                <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full border border-[#ffd16b]/40 bg-[#1e0208]/85 text-[#ffd16b] shadow-inner">
-                  <MapPin className="h-5 w-5 sm:h-5.5 sm:w-5.5" strokeWidth={1.8} />
+            {/* Contact Details List */}
+            <div className="flex flex-col gap-5 sm:gap-6">
+              
+              {/* Item 1: Email */}
+              <div className="flex items-start gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#ffd16b]/40 bg-[#1e0208]/90 text-[#ffd16b] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
+                  <Mail className="h-5 w-5" strokeWidth={1.8} />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.25em] text-[#ffd16b] uppercase">
-                    LOCATION
+                  <span className="font-cinzel text-[14px] sm:text-[15px] font-bold text-[#fff8eb]">
+                    Email
                   </span>
-                  <span className="font-cinzel text-[14px] sm:text-[15.5px] font-semibold text-[#fff8f0] tracking-wide">
-                    Rishihood University
+                  <a
+                    href="mailto:damru@rishihood.edu.in"
+                    className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85 hover:text-[#ffd16b] transition-colors truncate"
+                  >
+                    damru@rishihood.edu.in
+                  </a>
+                  <a
+                    href="mailto:support@rishihood.edu.in"
+                    className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85 hover:text-[#ffd16b] transition-colors truncate"
+                  >
+                    support@rishihood.edu.in
+                  </a>
+                </div>
+              </div>
+
+              {/* Item 2: Phone */}
+              <div className="flex items-start gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#ffd16b]/40 bg-[#1e0208]/90 text-[#ffd16b] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
+                  <Phone className="h-5 w-5" strokeWidth={1.8} />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-cinzel text-[14px] sm:text-[15px] font-bold text-[#fff8eb]">
+                    Phone
                   </span>
-                  <span className="font-serif text-[12px] sm:text-[13px] text-[#fcd6cf]">
-                    Sonipat, Haryana, India
+                  <a
+                    href="tel:+919667216931"
+                    className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85 hover:text-[#ffd16b] transition-colors"
+                  >
+                    +91 96672 16931
+                  </a>
+                  <a
+                    href="tel:+919608026882"
+                    className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85 hover:text-[#ffd16b] transition-colors"
+                  >
+                    +91 96080 26882
+                  </a>
+                </div>
+              </div>
+
+              {/* Item 3: Location */}
+              <div className="flex items-start gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#ffd16b]/40 bg-[#1e0208]/90 text-[#ffd16b] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
+                  <MapPin className="h-5 w-5" strokeWidth={1.8} />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-cinzel text-[14px] sm:text-[15px] font-bold text-[#fff8eb]">
+                    Location
+                  </span>
+                  <span className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85">
+                    Rishihood University, Sonipat
+                  </span>
+                  <span className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85">
+                    Delhi NCR, Haryana, India - 131021
                   </span>
                 </div>
               </div>
 
-              {/* Map Container */}
-              <div className="relative w-full h-[180px] sm:h-[195px] rounded-xl overflow-hidden border border-[#6e0f22]/60 group mt-1">
-                <iframe
-                  title="Rishihood University Map Preview"
-                  src="https://maps.google.com/maps?width=100%25&height=600&hl=en&q=Rishihood%20University%20Sonipat+(Rishihood%20University)&t=&z=14&ie=UTF8&iwloc=B&output=embed"
-                  className="w-full h-full border-0 pointer-events-none filter contrast-[1.08] saturate-[0.8] opacity-90 transition-opacity duration-300 group-hover:opacity-100"
-                  loading="lazy"
-                />
-
-                {/* Clickable Map Overlay: opens exact user location link in new tab */}
-                <a
-                  href={MAP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="absolute inset-0 z-10 flex flex-col justify-between p-2.5 bg-gradient-to-t from-[#160106]/85 via-transparent to-[#160106]/45 transition-colors group-hover:bg-[#160106]/25 focus:outline-none"
-                  aria-label="Open Rishihood University on Google Maps"
-                >
-                  <div className="flex justify-between items-start">
-                    <span className="rounded bg-[#1e0208]/90 border border-[#ffd16b]/35 px-2 py-0.5 text-[10px] font-cinzel text-[#ffd16b] backdrop-blur-sm">
-                      Rishihood University
-                    </span>
-                    <span className="rounded-full bg-[#1e0208]/90 border border-[#ffd16b]/40 p-1 text-[#ffd16b] shadow-sm backdrop-blur-sm transition-transform duration-200 group-hover:scale-110">
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-
-                  <div className="self-end">
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-[#1e0208]/90 border border-[#ffd16b]/40 px-2.5 py-1 text-[11px] font-cinzel font-bold text-[#fff8f0] shadow-md backdrop-blur-sm transition-all duration-200 group-hover:bg-[#340510] group-hover:border-[#ffd16b]">
-                      <span>Open in Google Maps</span>
-                      <ExternalLink className="h-3 w-3 text-[#ffd16b]" />
-                    </span>
-                  </div>
-                </a>
+              {/* Follow Us */}
+              <div className="flex flex-col gap-2.5 pt-2">
+                <span className="font-cinzel text-[13px] sm:text-[14px] font-bold tracking-wider text-[#fff8eb]">
+                  Follow Us
+                </span>
+                <div className="flex items-center gap-3">
+                  <a
+                    href="https://www.instagram.com/damru.fest/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#ffd16b]/40 bg-[#1e0208]/90 text-[#ffd16b] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#ffd16b] hover:bg-[#320610] hover:scale-105"
+                  >
+                    <InstagramIcon className="h-5 w-5" />
+                  </a>
+                  <a
+                    href="https://www.youtube.com/@rishihooduniversity"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="YouTube"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#ffd16b]/40 bg-[#1e0208]/90 text-[#ffd16b] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#ffd16b] hover:bg-[#320610] hover:scale-105"
+                  >
+                    <YoutubeIcon className="h-5 w-5" />
+                  </a>
+                </div>
               </div>
+
             </div>
-
-            {/* Card 3: Instagram */}
-            <a
-              href="https://www.instagram.com/damru.fest/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-center gap-4 rounded-2xl border border-[#ffd16b]/25 bg-[#2b040e]/55 p-4 sm:p-5 backdrop-blur-md shadow-[0_8px_24px_rgba(30,2,8,0.45)] transition-all duration-300 hover:border-[#ffd16b]/60 hover:bg-[#380613]/70 hover:shadow-[0_8px_30px_rgba(255,209,107,0.22)] hover:-translate-y-0.5"
-            >
-              <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full border border-[#ffd16b]/40 bg-[#1e0208]/85 text-[#ffd16b] shadow-inner transition-transform duration-300 group-hover:scale-105">
-                <InstagramIcon className="h-5 w-5 sm:h-5.5 sm:w-5.5" />
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.25em] text-[#ffd16b] uppercase">
-                  INSTAGRAM
-                </span>
-                <span className="font-serif text-[14px] sm:text-[15.5px] text-[#fff8f0] truncate transition-colors group-hover:text-[#ffd16b]">
-                  damru.fest
-                </span>
-              </div>
-            </a>
           </div>
 
-          {/* Right Column: Contact Form */}
-          <div className="lg:col-span-7 flex flex-col rounded-2xl border border-[#ffd16b]/25 bg-[#2b040e]/55 p-5 sm:p-7 md:p-8 backdrop-blur-md shadow-[0_8px_28px_rgba(30,2,8,0.45)]">
-            <form onSubmit={handleSubmit} className="flex flex-col justify-between h-full gap-4 sm:gap-5">
-              {/* Row 1: Name and Email */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="contact-name"
-                    className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#ffd16b] uppercase mb-1.5"
-                  >
-                    NAME
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Your name"
-                    className="w-full rounded-lg border border-[#6e0f22]/60 bg-[#160106]/75 px-3.5 py-2.5 sm:py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/40 transition-colors focus:border-[#ffd16b] focus:outline-none focus:ring-1 focus:ring-[#ffd16b]/50"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="contact-email"
-                    className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#ffd16b] uppercase mb-1.5"
-                  >
-                    EMAIL
-                  </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="you@example.com"
-                    className="w-full rounded-lg border border-[#6e0f22]/60 bg-[#160106]/75 px-3.5 py-2.5 sm:py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/40 transition-colors focus:border-[#ffd16b] focus:outline-none focus:ring-1 focus:ring-[#ffd16b]/50"
-                  />
-                </div>
+          {/* RIGHT COLUMN: SEND A MESSAGE (Card Form) */}
+          <div className="lg:col-span-7 flex flex-col rounded-2xl border border-[#ffd16b]/35 bg-[#1b0308]/75 p-6 sm:p-8 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.6)]">
+            <h3 className="font-cinzel-decorative text-[22px] sm:text-[26px] font-bold tracking-wide text-[#fff8eb] mb-6">
+              SEND A <span className="text-[#ffd16b]">MESSAGE</span>
+            </h3>
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5">
+              {/* Field 1: NAME */}
+              <div>
+                <label
+                  htmlFor="contact-name"
+                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#ffd16b] uppercase mb-1.5"
+                >
+                  NAME
+                </label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Your Name"
+                  className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#ffd16b] focus:outline-none focus:ring-1 focus:ring-[#ffd16b]/50"
+                />
               </div>
 
-              {/* Row 2: Subject */}
+              {/* Field 2: EMAIL */}
+              <div>
+                <label
+                  htmlFor="contact-email"
+                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#ffd16b] uppercase mb-1.5"
+                >
+                  EMAIL
+                </label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  required
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="your@email.com"
+                  className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#ffd16b] focus:outline-none focus:ring-1 focus:ring-[#ffd16b]/50"
+                />
+              </div>
+
+              {/* Field 3: SUBJECT */}
               <div>
                 <label
                   htmlFor="contact-subject"
@@ -245,13 +306,13 @@ export default function ContactSection() {
                   required
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                  placeholder="What is this about?"
-                  className="w-full rounded-lg border border-[#6e0f22]/60 bg-[#160106]/75 px-3.5 py-2.5 sm:py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/40 transition-colors focus:border-[#ffd16b] focus:outline-none focus:ring-1 focus:ring-[#ffd16b]/50"
+                  placeholder="How can we help?"
+                  className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#ffd16b] focus:outline-none focus:ring-1 focus:ring-[#ffd16b]/50"
                 />
               </div>
 
-              {/* Row 3: Message */}
-              <div className="flex-1 min-h-[120px] sm:min-h-[140px] flex flex-col">
+              {/* Field 4: MESSAGE */}
+              <div>
                 <label
                   htmlFor="contact-message"
                   className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#ffd16b] uppercase mb-1.5"
@@ -264,26 +325,29 @@ export default function ContactSection() {
                   rows={4}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder="Type your message here..."
-                  className="w-full flex-1 min-h-[110px] sm:min-h-[130px] rounded-lg border border-[#6e0f22]/60 bg-[#160106]/75 px-3.5 py-2.5 sm:py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/40 transition-colors focus:border-[#ffd16b] focus:outline-none focus:ring-1 focus:ring-[#ffd16b]/50 resize-none"
+                  placeholder="Your message..."
+                  className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#ffd16b] focus:outline-none focus:ring-1 focus:ring-[#ffd16b]/50 resize-none min-h-[110px]"
                 />
               </div>
 
-              {/* Row 4: Submit Button */}
-              <div className="pt-1">
+              {/* Action Button: SEND MESSAGE */}
+              <div className="pt-2">
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="w-full rounded-lg bg-gradient-to-r from-[#ffd16b] via-[#ff9b44] to-[#ffd16b] py-3.5 sm:py-4 font-cinzel text-xs sm:text-[13px] font-bold tracking-[0.25em] text-[#2c0409] shadow-[0_4px_20px_rgba(255,155,68,0.35),inset_0_1px_0_rgba(255,255,255,0.5)] transition-all duration-200 hover:brightness-105 hover:shadow-[0_6px_28px_rgba(255,209,107,0.45)] active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed uppercase cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#ffd16b] via-[#ff9b44] to-[#ffd16b] py-3.5 sm:py-4 font-cinzel text-[12px] sm:text-[13px] font-bold tracking-[0.22em] text-[#2c0409] shadow-[0_4px_20px_rgba(255,155,68,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_6px_28px_rgba(255,209,107,0.45)] active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed uppercase cursor-pointer"
                 >
-                  {status === "sending"
-                    ? "SENDING..."
-                    : status === "sent"
-                      ? "MESSAGE SENT ✓"
-                      : "SEND MESSAGE"}
+                  <Send className="h-4 w-4" />
+                  <span>
+                    {status === "sending"
+                      ? "SENDING..."
+                      : status === "sent"
+                        ? "MESSAGE SENT ✓"
+                        : "SEND MESSAGE"}
+                  </span>
                 </button>
                 {status === "sent" && (
-                  <p className="mt-2.5 text-center text-xs font-serif italic text-[#ffd16b] animate-fade-in">
+                  <p className="mt-2.5 text-center text-xs font-serif italic text-[#ffd16b]">
                     Thank you for reaching out! We will get back to you shortly.
                   </p>
                 )}
@@ -291,7 +355,178 @@ export default function ContactSection() {
             </form>
           </div>
         </div>
+
+        {/* ========================================================================= */}
+        {/* 3. MIDDLE SECTION: FIND US (MAP) */}
+        {/* ========================================================================= */}
+        <div className="flex flex-col items-center gap-6 pt-4">
+          <h3 className="font-cinzel-decorative text-[28px] sm:text-[34px] font-bold tracking-wide text-[#fff8eb] [text-shadow:0_3px_14px_rgba(0,0,0,0.85)]">
+            FIND <span className="text-[#ffd16b] [text-shadow:0_0_20px_rgba(255,209,107,0.5),0_3px_14px_rgba(0,0,0,0.85)]">US</span>
+          </h3>
+
+          <div className="relative w-full rounded-2xl overflow-hidden border border-[#ffd16b]/35 bg-[#1b0308]/75 p-2 shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
+            <div className="relative w-full h-[320px] sm:h-[400px] md:h-[440px] rounded-xl overflow-hidden group">
+              {/* Dark filter on Google Map to blend seamlessly with theme and match reference structure */}
+              <iframe
+                title="Rishihood University Map Location"
+                src="https://maps.google.com/maps?width=100%25&height=600&hl=en&q=Rishihood%20University%20Sonipat+(Rishihood%20University)&t=&z=14&ie=UTF8&iwloc=B&output=embed"
+                className="w-full h-full border-0 filter contrast-[1.15] brightness-[0.85] invert-[0.92] hue-rotate-[180deg] saturate-[0.75] transition-opacity duration-300"
+                loading="lazy"
+              />
+
+              {/* Top-left Overlay Button: Open in Maps */}
+              <a
+                href={MAP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#ffd16b]/45 bg-[#1a0207]/90 px-3.5 py-1.5 text-[11px] sm:text-[12px] font-cinzel font-bold text-[#ffd16b] shadow-lg backdrop-blur-md transition-all duration-200 hover:bg-[#320610] hover:border-[#ffd16b]"
+              >
+                <span>Open in Maps</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* ========================================================================= */}
+        {/* 4. BOTTOM SECTION: WANT TO WIN EXCITING GOODIES? */}
+        {/* ========================================================================= */}
+        <div className="flex flex-col items-center text-center gap-3.5 pt-2 pb-6">
+          <h3 className="font-cinzel-decorative text-[24px] sm:text-[30px] md:text-[34px] font-bold tracking-wide text-[#fff8eb] [text-shadow:0_3px_14px_rgba(0,0,0,0.85)]">
+            Want to win <span className="text-[#ffd16b] [text-shadow:0_0_20px_rgba(255,209,107,0.5),0_3px_14px_rgba(0,0,0,0.85)]">exciting goodies?</span>
+          </h3>
+
+          <p className="font-cinzel text-[13px] sm:text-[15px] text-[#fff8eb] max-w-lg leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+            Fill out the feedback form below and we&apos;ll get back to you as soon as possible.
+          </p>
+
+          <div className="w-full max-w-xl mt-3">
+            <button
+              type="button"
+              onClick={() => setIsFeedbackOpen(true)}
+              className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#ffd16b] via-[#ff9b44] to-[#ffd16b] py-3.5 sm:py-4 font-cinzel text-[12px] sm:text-[13px] font-bold tracking-[0.22em] text-[#2c0409] shadow-[0_4px_24px_rgba(255,155,68,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_6px_30px_rgba(255,209,107,0.5)] active:scale-[0.99] uppercase cursor-pointer"
+            >
+              <Send className="h-4 w-4" />
+              <span>SUBMIT FORM</span>
+            </button>
+          </div>
+        </div>
+
       </div>
+
+      {/* ========================================================================= */}
+      {/* 5. FEEDBACK / GOODIES MODAL DIALOG */}
+      {/* ========================================================================= */}
+      {isFeedbackOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
+          <div className="relative w-full max-w-lg rounded-2xl border border-[#ffd16b]/40 bg-[#1e0308] p-6 sm:p-8 text-[#fff8eb] shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
+            
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={() => setIsFeedbackOpen(false)}
+              className="absolute top-4 right-4 rounded-full border border-[#ffd16b]/30 p-1.5 text-[#ffd16b] hover:bg-[#340711] transition-colors"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            {/* Modal Header */}
+            <div className="flex items-center gap-2 text-[#ffd16b] mb-1">
+              <Gift className="h-5 w-5" />
+              <span className="font-cinzel text-xs font-bold tracking-[0.25em] uppercase">
+                FEST FEEDBACK &amp; REWARDS
+              </span>
+            </div>
+            
+            <h4 className="font-cinzel-decorative text-[22px] sm:text-[26px] font-bold text-[#fff8eb] mb-2">
+              Claim Your Goodies
+            </h4>
+            <p className="font-serif text-xs sm:text-sm text-[#fcd6cf]/80 mb-5">
+              Share your thoughts on Damru &apos;26 to participate in our lucky merchandise giveaway!
+            </p>
+
+            {feedbackStatus === "sent" ? (
+              <div className="flex flex-col items-center justify-center py-8 text-center gap-3">
+                <CheckCircle2 className="h-12 w-12 text-[#ffd16b] animate-bounce" />
+                <h5 className="font-cinzel text-lg font-bold text-[#ffd16b]">
+                  Feedback Submitted!
+                </h5>
+                <p className="font-serif text-sm text-[#fff8eb]/90">
+                  Thank you! You have been entered into the exclusive Damru goodies draw.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleFeedbackSubmit} className="flex flex-col gap-3.5">
+                <div>
+                  <label className="block font-cinzel text-[10px] font-bold tracking-wider text-[#ffd16b] uppercase mb-1">
+                    YOUR NAME
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={feedbackData.name}
+                    onChange={(e) => setFeedbackData({ ...feedbackData, name: e.target.value })}
+                    placeholder="E.g. Aaditya Sharma"
+                    className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104] px-3.5 py-2.5 text-sm font-serif text-[#fff8eb] focus:border-[#ffd16b] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-cinzel text-[10px] font-bold tracking-wider text-[#ffd16b] uppercase mb-1">
+                    EMAIL / PHONE
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={feedbackData.email}
+                    onChange={(e) => setFeedbackData({ ...feedbackData, email: e.target.value })}
+                    placeholder="aaditya@example.com / +91 ..."
+                    className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104] px-3.5 py-2.5 text-sm font-serif text-[#fff8eb] focus:border-[#ffd16b] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-cinzel text-[10px] font-bold tracking-wider text-[#ffd16b] uppercase mb-1">
+                    COLLEGE / INSTITUTION
+                  </label>
+                  <input
+                    type="text"
+                    value={feedbackData.college}
+                    onChange={(e) => setFeedbackData({ ...feedbackData, college: e.target.value })}
+                    placeholder="Your university or college name"
+                    className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104] px-3.5 py-2.5 text-sm font-serif text-[#fff8eb] focus:border-[#ffd16b] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-cinzel text-[10px] font-bold tracking-wider text-[#ffd16b] uppercase mb-1">
+                    FEEDBACK OR SUGGESTIONS
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={feedbackData.message}
+                    onChange={(e) => setFeedbackData({ ...feedbackData, message: e.target.value })}
+                    placeholder="What did you enjoy most, or what would you like to see next?"
+                    className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104] px-3.5 py-2.5 text-sm font-serif text-[#fff8eb] focus:border-[#ffd16b] focus:outline-none resize-none"
+                  />
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    disabled={feedbackStatus === "sending"}
+                    className="w-full rounded-lg bg-gradient-to-r from-[#ffd16b] via-[#ff9b44] to-[#ffd16b] py-3 font-cinzel text-xs font-bold tracking-wider text-[#2c0409] hover:brightness-110 uppercase cursor-pointer"
+                  >
+                    {feedbackStatus === "sending" ? "SUBMITTING..." : "SUBMIT FEEDBACK & ENTER DRAW"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+          </div>
+        </div>
+      )}
+
     </section>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { scrollToTarget } from "@/lib/smooth-scroll";
 
@@ -12,93 +12,6 @@ const RIGHT = [
   { label: "Gallery", href: "#gallery" },
   { label: "Contact", href: "#contact" },
 ];
-
-type SectionTheme = "home" | "events" | "gallery" | "sponsors" | "contact";
-
-interface ThemeVariant {
-  background: string;
-  boxShadow: string;
-  backdropFilter: string;
-}
-
-const THEMES: Record<
-  SectionTheme,
-  {
-    merged: ThemeVariant;
-    translucent: ThemeVariant;
-  }
-> = {
-  home: {
-    merged: {
-      background: "transparent",
-      boxShadow: "none",
-      backdropFilter: "none",
-    },
-    translucent: {
-      background:
-        "linear-gradient(to bottom, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 100%), rgba(32,10,18,0.40)",
-      boxShadow:
-        "inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(255,255,255,0.08), 0 12px 32px -12px rgba(20,4,14,0.55)",
-      backdropFilter: "blur(22px) saturate(1.8)",
-    },
-  },
-  events: {
-    merged: {
-      background: "#140505",
-      boxShadow: "none",
-      backdropFilter: "none",
-    },
-    translucent: {
-      background:
-        "linear-gradient(to bottom, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 100%), rgba(62,14,48,0.52)",
-      boxShadow:
-        "inset 0 1px 0 rgba(254,208,155,0.40), inset 0 -1px 0 rgba(215,172,104,0.15), 0 12px 32px -12px rgba(45,6,32,0.65)",
-      backdropFilter: "blur(22px) saturate(1.8)",
-    },
-  },
-  gallery: {
-    merged: {
-      background: "#000b39",
-      boxShadow: "none",
-      backdropFilter: "none",
-    },
-    translucent: {
-      background:
-        "linear-gradient(to bottom, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.05) 100%), rgba(2,20,68,0.52)",
-      boxShadow:
-        "inset 0 1px 0 rgba(210,230,255,0.38), inset 0 -1px 0 rgba(1,30,99,0.35), 0 12px 32px -12px rgba(0,10,45,0.70)",
-      backdropFilter: "blur(22px) saturate(1.8)",
-    },
-  },
-  sponsors: {
-    merged: {
-      background: "#180c14",
-      boxShadow: "none",
-      backdropFilter: "none",
-    },
-    translucent: {
-      background:
-        "linear-gradient(to bottom, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 100%), rgba(42,16,22,0.52)",
-      boxShadow:
-        "inset 0 1px 0 rgba(254,208,155,0.40), inset 0 -1px 0 rgba(140,40,30,0.20), 0 12px 32px -12px rgba(25,5,12,0.65)",
-      backdropFilter: "blur(22px) saturate(1.8)",
-    },
-  },
-  contact: {
-    merged: {
-      background: "#2e1205",
-      boxShadow: "none",
-      backdropFilter: "none",
-    },
-    translucent: {
-      background:
-        "linear-gradient(to bottom, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 100%), rgba(68,26,10,0.52)",
-      boxShadow:
-        "inset 0 1px 0 rgba(255,209,107,0.42), inset 0 -1px 0 rgba(180,90,30,0.20), 0 12px 32px -12px rgba(35,10,3,0.65)",
-      backdropFilter: "blur(22px) saturate(1.8)",
-    },
-  },
-};
 
 /** Start geometry of the big logo, measured from its slot in the hero. */
 type Rect = { cx: number; cy: number; w: number; h: number };
@@ -184,101 +97,8 @@ export default function Navbar() {
   }, [navH]);
 
   const { scrollY } = useScroll();
-  const progress = useMotionValue<number>(0);
-
-  const [currentTheme, setCurrentTheme] = useState<SectionTheme>("home");
-  const [isMerged, setIsMerged] = useState<boolean>(true);
-
-  const updateTheme = useCallback(() => {
-    const navHeight =
-      parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue("--nav-h"),
-      ) || (compact ? 54 : 68);
-    const line = navHeight + 8;
-    const vh = window.innerHeight;
-
-    const contactEl = document.getElementById("contact");
-    const sponsorsEl = document.getElementById("sponsors");
-    const galleryEl = document.getElementById("gallery");
-    const eventsEl = document.getElementById("events");
-
-    const c = contactEl?.getBoundingClientRect();
-    const s = sponsorsEl?.getBoundingClientRect();
-    const g = galleryEl?.getBoundingClientRect();
-    const e = eventsEl?.getBoundingClientRect();
-
-    // 1. Contact Section
-    if (c && c.top <= line) {
-      setCurrentTheme("contact");
-      setIsMerged(true);
-      return;
-    }
-
-    // 2. Sponsors Section
-    if (s && s.top <= line) {
-      const isContactRising = c && c.top < vh - 10;
-      if (isContactRising) {
-        setCurrentTheme(c.top < vh * 0.55 ? "contact" : "sponsors");
-        setIsMerged(false);
-      } else {
-        setCurrentTheme("sponsors");
-        setIsMerged(true);
-      }
-      return;
-    }
-
-    // 3. Gallery Section
-    if (g && g.top <= line) {
-      const isSponsorsRising = s && s.top < vh - 10;
-      if (isSponsorsRising) {
-        setCurrentTheme(s.top < vh * 0.55 ? "sponsors" : "gallery");
-        setIsMerged(false);
-      } else {
-        setCurrentTheme("gallery");
-        setIsMerged(true);
-      }
-      return;
-    }
-
-    // 4. Events Section
-    if (e && e.top <= line) {
-      const isGalleryRising = g && g.top < vh - 10;
-      if (isGalleryRising) {
-        setCurrentTheme(g.top < vh * 0.55 ? "gallery" : "events");
-        setIsMerged(false);
-      } else {
-        setCurrentTheme("events");
-        setIsMerged(true);
-      }
-      return;
-    }
-
-    // 5. Home / Hero Section
-    if (e && e.top < vh - 10) {
-      // Events is rising over Home
-      setCurrentTheme(e.top < vh * 0.55 ? "events" : "home");
-      setIsMerged(false);
-    } else {
-      // Home covers screen
-      setCurrentTheme("home");
-      setIsMerged(true);
-    }
-  }, [compact]);
-
-  useEffect(() => {
-    updateTheme();
-    window.addEventListener("scroll", updateTheme, { passive: true });
-    window.addEventListener("resize", updateTheme);
-    return () => {
-      window.removeEventListener("scroll", updateTheme);
-      window.removeEventListener("resize", updateTheme);
-    };
-  }, [updateTheme]);
-
-  useMotionValueEvent(scrollY, "change", (v) => {
-    progress.set(ease(clamp01(v / rangeRef.current)));
-    updateTheme();
-  });
+  const progress = useMotionValue(0);
+  useMotionValueEvent(scrollY, "change", (v) => progress.set(ease(clamp01(v / rangeRef.current))));
   useEffect(() => {
     progress.set(ease(clamp01(window.scrollY / rangeRef.current)));
   }, [progress, rect]);
@@ -301,27 +121,21 @@ export default function Navbar() {
     `drop-shadow(0 4px ${lerp(24, 6, e).toFixed(1)}px rgba(0,0,0,0.65)) drop-shadow(0 1px 8px rgba(254,230,182,${lerp(0.35, 0.15, e).toFixed(2)}))`,
   );
 
-  const activeStyle = isMerged
-    ? THEMES[currentTheme].merged
-    : THEMES[currentTheme].translucent;
-
   return (
     <>
-      {/* the bar: completely merges with the page color when a page covers the screen, and turns translucent frosted glass while scrolling when no page covers the screen */}
+      {/* the bar: frosted glass with a rich royal maroon tone, specular light sheen, and golden rim */}
       <motion.div
         style={{
           opacity: barOpacity,
           height: navH,
-          background: activeStyle.background,
-          backdropFilter: activeStyle.backdropFilter,
-          WebkitBackdropFilter: activeStyle.backdropFilter,
-          boxShadow: activeStyle.boxShadow,
-          transition:
-            "background 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1), backdrop-filter 0.45s cubic-bezier(0.16, 1, 0.3, 1), -webkit-backdrop-filter 0.45s cubic-bezier(0.16, 1, 0.3, 1)",
+          background:
+            "linear-gradient(180deg, rgba(255,235,190,0.12) 0%, rgba(255,255,255,0.02) 45%, transparent 100%), radial-gradient(ellipse 70% 130% at 50% 0%, rgba(139,26,46,0.45) 0%, rgba(90,8,20,0.32) 50%, transparent 85%), linear-gradient(180deg, rgba(46,8,16,0.72) 0%, rgba(20,3,7,0.86) 100%)",
+          backdropFilter: "blur(20px) saturate(190%) contrast(105%)",
+          WebkitBackdropFilter: "blur(20px) saturate(190%) contrast(105%)",
+          boxShadow:
+            "inset 0 1px 0 rgba(245,215,127,0.35), inset 0 -1px 0 rgba(212,175,55,0.20), 0 8px 32px -4px rgba(10,1,3,0.65), 0 2px 10px rgba(0,0,0,0.4)",
         }}
-        className={`pointer-events-none fixed inset-x-0 top-0 z-[90] transition-[border-color] duration-500 ${
-          isMerged ? "border-b border-transparent" : "border-b border-[#d4af37]/25"
-        }`}
+        className="pointer-events-none fixed inset-x-0 top-0 z-[90] border-b border-[#d4af37]/25"
         aria-hidden="true"
       />
 
