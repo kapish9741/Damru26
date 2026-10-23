@@ -5,7 +5,6 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import {
   DUST_PUFFS,
   SAND_STREAMS,
-  SKY_CLOUDS,
   SAND_GRAINS,
   SPONSOR_COPY,
   SPONSOR_TIERS,
@@ -26,13 +25,6 @@ const ENTRIES: Entry[] = SPONSOR_TIERS.flatMap((tier) =>
   tier.sponsors.map((sponsor, i) => ({ key: `${tier.id}-${i}`, sponsor, tier })),
 );
 
-/** Three soft cloud outlines, drawn flat so they match the illustration. */
-const CLOUD_SHAPES = [
-  "M30 70Q8 70 12 50Q16 32 40 36Q44 12 72 16Q92 0 116 18Q134 10 146 28Q176 26 182 50Q190 70 166 70Z",
-  "M20 68Q6 58 18 46Q24 30 46 36Q58 18 84 26Q104 12 124 30Q150 26 156 48Q186 46 186 68Z",
-  "M26 66Q12 66 16 52Q22 40 40 44Q52 30 72 38Q90 28 108 42Q130 40 132 58Q140 66 118 66Z",
-];
-
 /**
  * Sponsors section of the page. The scene is /assets/sponsors_new_bg.png, used unchanged as the
  * backdrop: only the dunes and the air move. Sponsors sit in a grid of logo boxes.
@@ -49,28 +41,6 @@ export default function SponsorsSection() {
     <section ref={ref} id="sponsors" className={styles.section} aria-labelledby="sponsors-title">
       {/* Static scene: sky and castle stay exactly as drawn */}
       <div className={styles.scene} aria-hidden="true" />
-
-      {/* Minimal clouds drifting through the sky */}
-      <div className={styles.sky} aria-hidden="true">
-        {SKY_CLOUDS.map((c, i) => (
-          <span
-            key={`sky-${i}`}
-            className={styles.cloud}
-            style={
-              {
-                "--top": `${c.top}%`,
-                "--w": `${c.w}vw`,
-                "--dur": `${c.dur}s`,
-                "--delay": `${c.delay}s`,
-              } as CSSProperties
-            }
-          >
-            <svg viewBox="0 0 200 80" aria-hidden="true">
-              <path d={CLOUD_SHAPES[c.shape]} />
-            </svg>
-          </span>
-        ))}
-      </div>
 
       {/* Moving dunes: the same art, clipped to the dune band */}
       <div className={styles.dunes} aria-hidden="true">
