@@ -50,22 +50,22 @@ export default function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative w-full min-h-[calc(100svh-var(--nav-h,54px))] overflow-hidden bg-[#1c0208] text-[#fff8f0] flex flex-col justify-center py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8 selection:bg-[#ffd16b] selection:text-[#2c0409]"
+      className="relative w-full min-h-[calc(100svh-var(--nav-h,54px))] overflow-hidden bg-[#481c08] text-[#fff8f0] flex flex-col justify-center py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8 selection:bg-[#ffd16b] selection:text-[#2c0409]"
     >
-      {/* Background image: image copy 2.png with ambient gradient overlay */}
+      {/* Background image: image copy 3.png with ambient gradient overlay */}
       <div
-        className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-95 filter brightness-[0.97] contrast-[1.03]"
-        style={{ backgroundImage: "url('/assets/image%20copy%202.png')" }}
+        className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-95 filter brightness-[0.98] contrast-[1.02]"
+        style={{ backgroundImage: "url('/assets/image%20copy%203.png')" }}
       />
       {/* Soft gradient vignetting for seamless depth */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse at center, transparent 32%, rgba(42, 4, 12, 0.40) 70%, rgba(20, 1, 6, 0.85) 100%)",
+            "radial-gradient(ellipse at center, transparent 38%, rgba(45, 18, 6, 0.32) 72%, rgba(20, 7, 2, 0.72) 100%)",
         }}
       />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#180206]/45 via-transparent to-[#100104]/85" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2e1205]/40 via-transparent to-[#180802]/75" />
 
       {/* Main Content Container */}
       <div className="relative z-10 mx-auto w-full max-w-6xl">
@@ -80,8 +80,8 @@ export default function ContactSection() {
             <span className="h-[1px] w-6 sm:w-12 bg-gradient-to-l from-transparent to-[#ffd16b]" />
           </div>
 
-          {/* Heading with Unique Regal Font */}
-          <h2 className="font-cinzel-decorative text-[clamp(32px,5.2vw,58px)] font-bold tracking-[0.06em] text-[#fff8f0] [text-shadow:0_2px_18px_rgba(0,0,0,0.85),0_1px_8px_rgba(255,209,107,0.35)] leading-tight">
+          {/* Heading with Events Rozha One font and matching 3D block shadow effect */}
+          <h2 className="font-rozha text-[clamp(34px,5.4vw,62px)] font-normal tracking-[0.02em] text-[#fff8eb] uppercase [text-shadow:3px_3px_0_#57210b,6px_6px_0_rgba(20,6,2,0.85),0_4px_22px_rgba(0,0,0,0.6)] md:[text-shadow:4px_4px_0_#57210b,7px_7px_0_rgba(20,6,2,0.85),0_6px_28px_rgba(0,0,0,0.7)] leading-tight">
             CONTACT US
           </h2>
 
