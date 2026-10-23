@@ -86,15 +86,15 @@ const THEMES: Record<
   },
   contact: {
     merged: {
-      background: "#180206",
+      background: "#2e1205",
       boxShadow: "none",
       backdropFilter: "none",
     },
     translucent: {
       background:
-        "linear-gradient(to bottom, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.07) 100%), rgba(76,12,25,0.52)",
+        "linear-gradient(to bottom, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 100%), rgba(68,26,10,0.52)",
       boxShadow:
-        "inset 0 1px 0 rgba(255,209,107,0.42), inset 0 -1px 0 rgba(160,20,45,0.20), 0 12px 32px -12px rgba(40,4,12,0.65)",
+        "inset 0 1px 0 rgba(255,209,107,0.42), inset 0 -1px 0 rgba(180,90,30,0.20), 0 12px 32px -12px rgba(35,10,3,0.65)",
       backdropFilter: "blur(22px) saturate(1.8)",
     },
   },

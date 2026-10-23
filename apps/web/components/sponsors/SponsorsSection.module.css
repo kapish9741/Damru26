@@ -34,43 +34,6 @@
  * The dune art slides and floats. It is scaled slightly larger than the frame and only moves by a fraction of
  * its own width, so no edge is ever uncovered.
  */
-/* ---------- sky: minimal clouds drifting across ---------- */
-.sky {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.cloud {
-  position: absolute;
-  left: 0;
-  top: var(--top);
-  width: var(--w);
-  animation: cloudDrift var(--dur) linear var(--delay) infinite;
-  will-change: transform;
-}
-
-.cloud svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.cloud path {
-  fill: rgba(255, 225, 205, 0.35);
-}
-
-@keyframes cloudDrift {
-  from {
-    transform: translate3d(-30vw, 0, 0);
-  }
-  to {
-    transform: translate3d(120vw, 0, 0);
-  }
-}
 
 .sand {
   position: absolute;
