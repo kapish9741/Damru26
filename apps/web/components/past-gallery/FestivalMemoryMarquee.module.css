@@ -16,8 +16,13 @@
 }
 
 @keyframes fm-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .stage {
@@ -30,28 +35,22 @@
   transform-origin: 0 0;
 }
 
-.bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  user-select: none;
-  /* lift the palace silhouettes up, and fade the strip the lift uncovers into the board texture below */
-  transform: translateY(-46px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
-}
 
-/* Photos are visible only inside the gap between the two ribbons (corridor-wide2: it starts inside the pot's mouth and opens out towards the end). */
+
+/* Photos are visible only inside the gap between the two ribbon lines (corridor.webp: measured from marqueefinal/potlady.png). */
 .corridor {
   position: absolute;
   inset: 0;
-  -webkit-mask: url("/marquee/corridor-wide2.webp") 0 0 / 100% 100% no-repeat;
-  mask: url("/marquee/corridor-wide2.webp") 0 0 / 100% 100% no-repeat;
-  /* sand-gold fill: shows through the gaps between photos, matching the ribbon */
-  /* translucent sand-gold with a painted grain: the blue board shows through slightly, so the gaps blend in */
-  background: url("/marquee/sand-grain.webp") 0 0 / 256px 256px repeat, rgba(248, 189, 55, 0.74);
+  -webkit-mask-image: url("/marqueefinal/corridor.webp");
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-image: url("/marqueefinal/corridor.webp");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-position: 0 0;
+  mask-mode: alpha;
+  pointer-events: none;
 }
 
 .track {
@@ -83,9 +82,8 @@
   top: 0;
   right: 0;
   bottom: 0;
-  width: 10px;
+  width: 3px;
   pointer-events: none;
-  background: linear-gradient(to right, rgba(120, 60, 0, 0.35), rgba(255, 240, 190, 0.45) 50%, rgba(120, 60, 0, 0.3));
 }
 
 .photo {
@@ -100,13 +98,21 @@
 
 /* Left to right at a constant speed; the strip is two identical copies, so it returns to its start with no seam. */
 @keyframes fm-run {
-  from { transform: translate3d(calc(var(--loop) * -1), 0, 0); }
-  to   { transform: translate3d(0, 0, 0); }
+  from {
+    transform: translate3d(calc(var(--loop) * -1), 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track { animation: none; }
+  .track {
+    animation: none;
+  }
 }
+
 /* The photographs, drawn along the ribbon's curve (see FestivalMemoryMarquee.tsx); the corridor mask clips them. */
 .flow {
   position: absolute;
@@ -140,8 +146,13 @@
 
 /* Left to right at a constant speed; the strip is two identical copies, so it returns to its start with no seam. */
 @keyframes fm-run {
-  from { transform: translate3d(calc(var(--loop) * -1), 0, 0); }
-  to   { transform: translate3d(0, 0, 0); }
+  from {
+    transform: translate3d(calc(var(--loop) * -1), 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

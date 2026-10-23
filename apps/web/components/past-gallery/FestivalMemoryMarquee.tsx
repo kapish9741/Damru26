@@ -5,8 +5,8 @@ import styles from "./FestivalMemoryMarquee.module.css";
 import type { CSSVars } from "./cssVars";
 
 /**
- * Stage size = the supplied artwork (potladies2.png, 2170 x 725). Everything is placed on this grid and the whole stage is
- * scaled to the section width, so the women, the ribbons and the photo path stay registered at every size.
+ * Stage size = the supplied artwork (marqueefinal/potlady.webp, 2170 x 725). Everything is placed on this grid and the
+ * whole stage is scaled to the section width, so the woman, the pot, and the two ribbon lines stay registered at every size.
  */
 const DESIGN_W = 2170;
 const DESIGN_H = 725;
@@ -17,44 +17,64 @@ const NARROW_START = 380;
 /** Photo slot width in design px (410px photo + 10px sand gap), and the time one full pass takes (seconds). */
 const TILE_W = 420;
 const STRIP_H = 330;
-const TRAVEL_SECONDS = 60;
+const TRAVEL_SECONDS = 45;
 
 /**
- * The ribbon's gap, measured from its mask (corridor-wide2.webp; it now starts inside the pot's mouth): [x, top, bottom] every 10 design px, lightly smoothed.
- * The photos are mapped into this band column by column, so they follow every curve and swell as the ribbon widens.
+ * The ribbon's gap, measured from marqueefinal/potlady.png: [x, top, bottom] every 10 design px.
+ * Photos are mapped column-by-column into this band so they follow the ribbon's curve exactly.
+ * The corridor CSS mask clips photos to stay strictly inside the ribbon lines.
  */
 // prettier-ignore
 const BAND = [
-  475, 367, 369, 485, 364, 372, 495, 360, 376, 505, 356, 381, 515, 352, 385, 525, 349, 389, 535, 347, 393, 545,
-  345, 396, 555, 344, 399, 565, 342, 403, 575, 338, 406, 585, 334, 409, 595, 330, 414, 605, 327, 418, 615, 324,
-  423, 625, 321, 428, 635, 319, 433, 645, 317, 439, 655, 316, 445, 665, 315, 452, 675, 314, 458, 685, 314, 465,
-  695, 314, 471, 705, 315, 478, 715, 316, 485, 725, 318, 491, 735, 320, 497, 745, 323, 503, 755, 326, 509, 765,
-  329, 514, 775, 333, 520, 785, 337, 525, 795, 341, 529, 805, 346, 533, 815, 351, 538, 825, 355, 541, 835, 360,
-  545, 845, 365, 548, 855, 369, 551, 865, 373, 553, 875, 376, 556, 885, 379, 558, 895, 382, 560, 905, 385, 562,
-  915, 387, 563, 925, 389, 564, 935, 391, 564, 945, 392, 565, 955, 393, 565, 965, 393, 566, 975, 393, 566, 985,
-  392, 566, 995, 391, 565, 1005, 390, 564, 1015, 388, 564, 1025, 387, 563, 1035, 385, 561, 1045, 381, 560,
-  1055, 379, 558, 1065, 375, 556, 1075, 372, 554, 1085, 369, 551, 1095, 365, 548, 1105, 361, 546, 1115, 357,
-  542, 1125, 353, 539, 1135, 349, 536, 1145, 345, 532, 1155, 340, 529, 1165, 336, 525, 1175, 332, 522, 1185,
-  327, 518, 1195, 322, 514, 1205, 318, 510, 1215, 313, 507, 1225, 308, 503, 1235, 303, 500, 1245, 298, 496,
-  1255, 293, 494, 1265, 289, 491, 1275, 285, 489, 1285, 281, 486, 1295, 277, 485, 1305, 274, 483, 1315, 270,
-  483, 1325, 267, 482, 1335, 265, 481, 1345, 263, 481, 1355, 261, 481, 1365, 259, 483, 1375, 258, 483, 1385,
-  257, 485, 1395, 255, 487, 1405, 255, 488, 1415, 255, 490, 1425, 254, 492, 1435, 254, 495, 1445, 254, 498,
-  1455, 255, 501, 1465, 255, 504, 1475, 256, 507, 1485, 257, 511, 1495, 259, 514, 1505, 260, 518, 1515, 261,
-  522, 1525, 263, 525, 1535, 264, 529, 1545, 265, 533, 1555, 267, 536, 1565, 268, 540, 1575, 269, 543, 1585,
-  270, 546, 1595, 271, 549, 1605, 272, 551, 1615, 271, 554, 1625, 271, 556, 1635, 271, 558, 1645, 270, 560,
-  1655, 270, 561, 1665, 269, 562, 1675, 267, 563, 1685, 266, 563, 1695, 264, 564, 1705, 262, 564, 1715, 259,
-  564, 1725, 257, 564, 1735, 254, 563, 1745, 251, 562, 1755, 248, 561, 1765, 245, 559, 1775, 242, 557, 1785,
-  238, 555, 1795, 234, 553, 1805, 230, 550, 1815, 226, 547, 1825, 221, 543, 1835, 216, 540, 1845, 212, 536,
-  1855, 207, 531, 1865, 201, 527, 1875, 196, 523, 1885, 191, 518, 1895, 186, 513, 1905, 180, 509, 1915, 175,
-  504, 1925, 169, 499, 1935, 163, 493, 1945, 157, 488, 1955, 152, 483, 1965, 145, 478, 1975, 139, 472, 1985,
-  133, 467, 1995, 127, 462, 2005, 121, 457, 2015, 115, 452, 2025, 110, 447, 2035, 104, 442, 2045, 99, 437,
-  2055, 93, 432, 2065, 89, 428, 2075, 84, 424, 2085, 79, 420, 2095, 75, 417, 2105, 72, 414, 2115, 68, 411,
-  2125, 65, 408, 2135, 62, 406, 2145, 60, 403, 2155, 58, 401, 2165, 57, 400, 2169, 57, 399,
+  440, 385, 418, 450, 396, 417, 460, 401, 401, 470, 393, 401,
+  480, 388, 400, 490, 384, 400, 500, 380, 400, 510, 377, 403,
+  520, 375, 408, 530, 374, 413, 540, 374, 420, 550, 374, 428,
+  560, 376, 438, 570, 376, 447, 580, 378, 457, 590, 378, 466,
+  600, 378, 476, 610, 379, 484, 620, 378, 491, 630, 378, 498,
+  640, 376, 504, 650, 374, 508, 660, 371, 512, 670, 368, 516,
+  680, 364, 518, 690, 359, 520, 700, 354, 521, 710, 349, 522,
+  720, 343, 522, 730, 337, 522, 740, 331, 520, 750, 324, 520,
+  760, 317, 519, 770, 310, 518, 780, 303, 516, 790, 296, 514,
+  800, 290, 513, 810, 283, 512, 820, 278, 510, 830, 272, 508,
+  840, 266, 508, 850, 262, 506, 860, 258, 506, 870, 254, 504,
+  880, 250, 504, 890, 246, 504, 900, 244, 504, 910, 242, 504,
+  920, 240, 504, 930, 238, 504, 940, 236, 506, 950, 236, 506,
+  960, 235, 508, 970, 234, 510, 980, 234, 513, 990, 234, 516,
+  1000, 235, 519, 1010, 236, 522, 1020, 236, 526, 1030, 238, 530,
+  1040, 240, 534, 1050, 242, 540, 1060, 244, 545, 1070, 246, 550,
+  1080, 248, 556, 1090, 251, 562, 1100, 254, 568, 1110, 258, 575,
+  1120, 261, 581, 1130, 265, 587, 1140, 268, 594, 1150, 272, 600,
+  1160, 276, 606, 1170, 280, 612, 1180, 284, 616, 1190, 288, 622,
+  1200, 293, 626, 1210, 296, 632, 1220, 300, 636, 1230, 304, 640,
+  1240, 307, 644, 1250, 310, 646, 1260, 314, 650, 1270, 316, 652,
+  1280, 318, 656, 1290, 321, 658, 1300, 323, 660, 1310, 325, 661,
+  1320, 326, 663, 1330, 328, 664, 1340, 330, 666, 1350, 330, 666,
+  1360, 331, 666, 1370, 332, 667, 1380, 332, 668, 1390, 332, 667,
+  1400, 332, 667, 1410, 332, 666, 1420, 331, 666, 1430, 330, 664,
+  1440, 330, 662, 1450, 328, 661, 1460, 326, 659, 1470, 326, 656,
+  1480, 324, 654, 1490, 321, 652, 1500, 318, 650, 1510, 316, 646,
+  1520, 313, 644, 1530, 310, 640, 1540, 307, 637, 1550, 304, 634,
+  1560, 300, 630, 1570, 296, 626, 1580, 292, 622, 1590, 286, 618,
+  1600, 282, 614, 1610, 276, 610, 1620, 271, 606, 1630, 266, 602,
+  1640, 260, 598, 1650, 253, 594, 1660, 247, 589, 1670, 240, 585,
+  1680, 234, 580, 1690, 227, 576, 1700, 220, 572, 1710, 212, 567,
+  1720, 206, 562, 1730, 198, 558, 1740, 190, 554, 1750, 184, 550,
+  1760, 176, 546, 1770, 168, 542, 1780, 161, 538, 1790, 154, 533,
+  1800, 146, 529, 1810, 140, 526, 1820, 134, 522, 1830, 127, 518,
+  1840, 121, 515, 1850, 115, 511, 1860, 110, 508, 1870, 104, 504,
+  1880, 99, 502, 1890, 94, 499, 1900, 90, 496, 1910, 86, 494,
+  1920, 82, 492, 1930, 78, 489, 1940, 74, 487, 1950, 71, 486,
+  1960, 68, 484, 1970, 64, 482, 1980, 62, 480, 1990, 60, 479,
+  2000, 58, 478, 2010, 56, 478, 2020, 54, 478, 2030, 54, 478,
+  2040, 52, 478, 2050, 52, 478, 2060, 51, 479, 2070, 51, 481,
+  2080, 52, 483, 2090, 52, 486, 2100, 54, 488, 2110, 55, 492,
+  2120, 57, 496, 2130, 60, 502, 2140, 62, 507, 2150, 66, 514,
+  2160, 70, 522,
 ];
-const BAND_X0 = BAND[0] ?? 476;
-const BAND_X1 = BAND[BAND.length - 3] ?? 2169;
-/** Photos reach this far past the mask on both sides, so the ripple never uncovers the ribbon's edge. */
-const BAND_PAD = 12;
+const BAND_X0 = BAND[0] ?? 440;
+const BAND_X1 = BAND[BAND.length - 3] ?? 2160;
+/** No extra padding needed — the corridor CSS mask is the hard clip. */
+const BAND_PAD = 0;
 /** Width of one drawn column, in design px. */
 const COLUMN = 3;
 /** Resolution of the prepared photo strip, relative to design px. */
@@ -151,11 +171,12 @@ function buildStrip(images: HTMLImageElement[]): HTMLCanvasElement | null {
   ctx.scale(STRIP_RES, STRIP_RES);
   ctx.imageSmoothingQuality = "high";
 
+  const PHOTO_GAP = 3;
   const slots = images.length + 1;
   for (let k = 0; k < slots; k++) {
     const img = images[k % images.length]!;
     const x = k * TILE_W;
-    const w = TILE_W - 10;
+    const w = TILE_W - PHOTO_GAP;
     // object-fit: cover, object-position: 50% 40%
     const scale = Math.max(w / img.naturalWidth, STRIP_H / img.naturalHeight);
     const sw = w / scale;
@@ -163,13 +184,6 @@ function buildStrip(images: HTMLImageElement[]): HTMLCanvasElement | null {
     const sx = (img.naturalWidth - sw) * 0.5;
     const sy = (img.naturalHeight - sh) * 0.4;
     ctx.drawImage(img, sx, sy, sw, sh, x, 0, w, STRIP_H);
-    // the sand gap, shaded like a raised strip: light across its middle, darker at both edges
-    const g = ctx.createLinearGradient(x + w, 0, x + TILE_W, 0);
-    g.addColorStop(0, "rgba(120, 60, 0, 0.35)");
-    g.addColorStop(0.5, "rgba(255, 240, 190, 0.45)");
-    g.addColorStop(1, "rgba(120, 60, 0, 0.3)");
-    ctx.fillStyle = g;
-    ctx.fillRect(x + w, 0, 10, STRIP_H);
   }
   return canvas;
 }
@@ -237,12 +251,12 @@ export default function FestivalMemoryMarquee() {
 
       for (let x = BAND_X0; x < BAND_X1; x += COLUMN) {
         const [top, bottom] = drawBandAt(x + COLUMN / 2);
-        // a gentle, slow sway travels down the ribbon: enough to feel like cloth, small enough to keep the photos clear
-        const rise = 2.2 * Math.sin(x * 0.008 - t * 0.9) + 0.8 * Math.sin(x * 0.019 + t * 0.6);
-        const swell = 0.012 * Math.sin(x * 0.006 - t * 0.7) * (bottom - top) * 0.5;
-        const y0 = top - BAND_PAD + rise - swell;
-        const y1 = bottom + BAND_PAD + rise + swell;
-        const drift = 1.5 * Math.sin(x * 0.007 - t * 0.8);
+        // Very subtle, slow sway: keeps the cloth feeling alive without distorting photos
+        const rise = 0.6 * Math.sin(x * 0.006 - t * 0.5);
+        const swell = 0.004 * Math.sin(x * 0.005 - t * 0.4) * (bottom - top) * 0.5;
+        const y0 = top + rise - swell;
+        const y1 = bottom + rise + swell;
+        const drift = 0.4 * Math.sin(x * 0.007 - t * 0.6);
         const from = stripAt(x) + drift;
         const span = stripAt(x + COLUMN) - stripAt(x);
         let u = (from - offset) % loop;
@@ -316,10 +330,6 @@ export default function FestivalMemoryMarquee() {
       style={{ "--design-h": DESIGN_H } as CSSVars}
     >
       <div className={styles.stage}>
-
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.bg} src="/marqueenew/background-blue.webp" alt="" aria-hidden="true" width={DESIGN_W} height={DESIGN_H} decoding="async" draggable={false} />
-
         <div className={styles.corridor}>
           <canvas ref={canvasRef} className={styles.flow} aria-hidden="true" />
         </div>
@@ -330,7 +340,7 @@ export default function FestivalMemoryMarquee() {
         </ul>
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.art} src="/marqueenew/potladies3-wide2.webp" alt="" aria-hidden="true" width={DESIGN_W} height={DESIGN_H} decoding="async" draggable={false} />
+        <img className={styles.art} src="/marqueefinal/potlady.webp" alt="" aria-hidden="true" width={DESIGN_W} height={DESIGN_H} decoding="async" draggable={false} />
       </div>
     </div>
   );

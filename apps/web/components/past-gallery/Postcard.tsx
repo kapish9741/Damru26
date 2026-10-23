@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import type { PostcardData } from "@/data/pastGallery";
-import PostcardArt, { INK_COLOR, PostcardLabel } from "./PostcardArt";
+import PostcardArt, { INK_COLOR } from "./PostcardArt";
 import styles from "./PastGallery.module.css";
 import type { CSSVars } from "./cssVars";
 import { boxVars } from "./layoutVars";
@@ -21,7 +21,6 @@ export default function Postcard({ card, index }: { card: PostcardData; index: n
     >
       <div className={styles.tilt} style={{ "--rot": card.rotate, "--ink": INK_COLOR[card.ink] } as CSSVars}>
         <PostcardArt card={card} />
-        <PostcardLabel card={card} />
       </div>
     </motion.li>
   );

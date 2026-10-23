@@ -48,16 +48,16 @@ const frame = (
 });
 
 export const FRAMES: Record<FrameId, FrameAsset> = {
-  jaipur: frame("jaipur", 1024, 1536, { left: 7.23, top: 13.41, width: 85.35, height: 79.10 }),
-  jodhpur: frame("jodhpur", 1544, 1019, { left: 5.18, top: 15.70, width: 89.25, height: 74.19 }),
-  palace: frame("palace", 1493, 1053, { left: 5.83, top: 18.99, width: 88.41, height: 65.05 }),
-  camel: frame("camel", 1254, 1254, { left: 6.62, top: 16.91, width: 85.41, height: 77.99 }),
-  elephant: frame("elephant", 1254, 1254, { left: 6.06, top: 13.08, width: 87.80, height: 79.51 }),
+  jaipur: frame("jaipur", 1024, 1535, { left: 7.62, top: 13.42, width: 84.38, height: 79.41 }),
+  jodhpur: frame("jodhpur", 1543, 1019, { left: 5.7, top: 15.11, width: 88.46, height: 74.09 }),
+  palace: frame("palace", 1493, 1054, { left: 6.3, top: 16.89, width: 87.47, height: 71.44 }),
+  camel: frame("camel", 1254, 1254, { left: 7.81, top: 15.15, width: 84.13, height: 69.94 }),
+  elephant: frame("elephant", 1254, 1254, { left: 6.22, top: 13.16, width: 87.32, height: 78.07 }),
   "udaipur-lake": frame("udaipur-lake", 1546, 1017, { left: 6.53, top: 14.65, width: 86.87, height: 70.50 }),
-  chhatri: frame("chhatri", 1811, 868, { left: 5.25, top: 17.86, width: 89.12, height: 68.20 }),
-  "fort-sun": frame("fort-sun", 2032, 774, { left: 4.08, top: 17.70, width: 91.83, height: 69.12 }),
-  dancer: frame("dancer", 1353, 1163, { left: 5.69, top: 18.74, width: 88.25, height: 73.00 }),
-  peacock: frame("peacock", 1748, 900, { left: 4.92, top: 14.56, width: 89.59, height: 73.78 }),
+  chhatri: frame("chhatri", 1811, 868, { left: 5.25, top: 18.09, width: 89.51, height: 63.82 }),
+  "fort-sun": frame("fort-sun", 2032, 774, { left: 4.18, top: 17.31, width: 91.63, height: 63.18 }),
+  dancer: frame("dancer", 1353, 1163, { left: 6.5, top: 18.57, width: 85.88, height: 71.28 }),
+  peacock: frame("peacock", 1748, 900, { left: 5.21, top: 14.67, width: 89.53, height: 72.0 }),
 };
 
 /** Shown when a postcard photo fails to load. */
@@ -117,14 +117,14 @@ export const POSTCARDS: PostcardData[] = [
   {
     id: "2022",
     slot: "B",
-    frame: "jodhpur",
+    frame: "chhatri",
     photo: { src: "/festimages/web/Pasted 21-10-2026 at 10.19.14.webp", alt: "Dancers in orange costumes on a lit stage" },
     year: "2022",
     tagline: "Where It All Began",
-    ink: "blue",
+    ink: "amber",
     rotate: -4,
     z: 7,
-    layout: { x: 550, y: 368, w: 470 },
+    layout: { x: 550, y: 368, w: 482 },
   },
   {
     id: "2023",
@@ -141,7 +141,7 @@ export const POSTCARDS: PostcardData[] = [
   {
     id: "2024",
     slot: "D",
-    frame: "jodhpur",
+    frame: "peacock",
     photo: { src: "/festimages/web/Pasted 21-10-2026 at 10.19.40.webp", alt: "Audience in a blue-lit concert hall" },
     year: "2024",
     tagline: "A Night to Remember",
@@ -164,12 +164,12 @@ export const POSTCARDS: PostcardData[] = [
   {
     id: "palace",
     slot: "F",
-    frame: "palace",
+    frame: "dancer",
     photo: { src: "/festimages/web/Pasted 21-10-2026 at 10.19.59.webp", alt: "Stage performers under red and pink lights" },
     ink: "pink",
-    rotate: 1,
+    rotate: 1,  
     z: 2,
-    layout: { x: 500, y: 700, w: 400 },
+    layout: { x: 520, y: 690, w: 400 },
   },
   {
     id: "elephant",
@@ -179,7 +179,7 @@ export const POSTCARDS: PostcardData[] = [
     ink: "blue",
     rotate: 1,
     z: 4,
-    layout: { x: 854, y: 759, w: 332 },
+    layout: { x: 872, y: 759, w: 332 },
   },
   {
     id: "phones",
@@ -203,6 +203,7 @@ export const POSTCARDS: PostcardData[] = [
     z: 5,
     layout: { x: 1530, y: 742, w: 258 },
   },
+  
 ];
 
 /** Twinkling four-point stars, as % of the canvas. */

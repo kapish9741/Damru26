@@ -75,12 +75,6 @@ export default function PostcardArt({ card, eager = false }: { card: PostcardDat
   );
 }
 
-export function PostcardLabel({ card }: { card: PostcardData }) {
-  if (!card.year) return null;
-  return (
-    <span className={styles.label} data-at={card.labelAt ?? "left"} aria-hidden="true">
-      <span className={styles.labelYear}>{card.year}</span>
-      <span className={styles.labelTag}>{card.tagline}</span>
-    </span>
-  );
+export function PostcardLabel(_props: { card: PostcardData }) {
+  return null;
 }

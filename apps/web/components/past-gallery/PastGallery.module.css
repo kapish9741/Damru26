@@ -2,10 +2,7 @@
 .board {
   /* one continuous textured surface behind the gallery and the marquee */
   position: relative;
-  /* the night-sky art fills the gallery's first screen (clouds and skyline in view); its foot fades into the marquee's blue top, and navy continues below */
-  background:
-    linear-gradient(to bottom, rgba(1, 30, 99, 0) 84%, #011e63 100%) center top / 100% 100svh no-repeat,
-    #000b40 url("/assets/past_gallery_bg.webp") center top / max(100%, calc(100svh * 1738 / 905)) 100svh no-repeat;
+  background: #000b40 url("/assets/past_gallery_bg.webp") center top / cover no-repeat;
 }
 
 .section {
@@ -207,8 +204,7 @@
     transform: translateY(-9px) rotate(calc(var(--rot, 0) * 0.45deg)) scale(1.03);
   }
 
-  .pc:hover .frameBox {
-  }
+  .pc:hover .frameBox {}
 }
 
 .photo {
