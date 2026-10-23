@@ -26,7 +26,7 @@ export interface SponsorTier {
 }
 
 export const SPONSOR_COPY = {
-  title: "Our Sponsors",
+  title: "Past Sponsors",
   intro:
     "Damru '26 is made possible by the partners who keep the royal stage lit. Thank you for backing the festival.",
 };

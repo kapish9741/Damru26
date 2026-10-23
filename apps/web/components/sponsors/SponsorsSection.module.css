@@ -1,13 +1,13 @@
 /* ---------- sponsors: the illustration is the backdrop, only the dunes and the air move ---------- */
 .section {
-  --scene: url("/new_updated_sponsors.png");
+  --scene: url("/assets/sponsors_new_bg.png");
   position: relative;
   isolation: isolate;
   width: 100%;
   height: 100svh;
   min-height: 600px;
   overflow: hidden;
-  background: #cfe3ee;
+  background: #180c14;
 }
 
 /* The art, drawn once, unchanged. */
@@ -24,7 +24,9 @@
 .dunes {
   position: absolute;
   inset: 0;
-  clip-path: inset(60% 0 0 0);
+  clip-path: inset(55% 0 0 0);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 52%, black 65%);
+  mask-image: linear-gradient(to bottom, transparent 52%, black 65%);
   z-index: 1;
 }
 
@@ -58,7 +60,7 @@
 }
 
 .cloud path {
-  fill: rgba(255, 255, 255, 0.9);
+  fill: rgba(255, 225, 205, 0.35);
 }
 
 @keyframes cloudDrift {
@@ -100,7 +102,7 @@
   width: var(--w);
   height: var(--h);
   border-radius: 50%;
-  background: linear-gradient(90deg, transparent, rgba(240, 200, 140, 0.6) 40%, rgba(255, 236, 200, 0.8) 60%, transparent);
+  background: linear-gradient(90deg, transparent, rgba(245, 195, 120, 0.65) 40%, rgba(255, 235, 185, 0.85) 60%, transparent);
   animation: streamRush var(--dur) linear var(--delay) infinite;
   will-change: transform;
 }
@@ -223,17 +225,31 @@
   min-height: 100svh;
   padding: clamp(20px, 4svh, 56px) 16px clamp(20px, 4svh, 44px);
   text-align: center;
-  color: #5a0808;
+  color: #fff8f0;
 }
 
 .title {
   margin: 0;
-  font-family: var(--font-yatra), "Yatra One", cursive, system-ui, sans-serif;
+  font-family: var(--font-rozha), "Rozha One", serif;
   font-weight: 400;
   font-size: clamp(2.5rem, min(6.5vw, 11svh), 5.2rem);
   line-height: 1.05;
-  color: #5a0808;
-  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.6);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff5e2;
+  text-shadow:
+    3px 3px 0 #C98443,
+    6px 6px 0 rgba(28, 8, 14, 0.75),
+    0 4px 18px rgba(201, 132, 67, 0.28);
+}
+
+@media (min-width: 768px) {
+  .title {
+    text-shadow:
+      4px 4px 0 #C98443,
+      7px 7px 0 rgba(28, 8, 14, 0.8),
+      0 6px 24px rgba(201, 132, 67, 0.32);
+  }
 }
 
 .intro {
@@ -241,7 +257,8 @@
   margin: clamp(6px, 1.2svh, 12px) 0 0;
   font-size: clamp(0.9rem, 1.5vw, 1.05rem);
   line-height: 1.6;
-  color: #6b2a1f;
+  color: #ecd4c4;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
 }
 
 /* ---------- bottom boundary: festival bunting ---------- */
@@ -266,8 +283,8 @@
 
 .buntingLine path {
   fill: none;
-  stroke: #5a0808;
-  stroke-width: 1.2;
+  stroke: #c89552;
+  stroke-width: 1.4;
   vector-effect: non-scaling-stroke;
 }
 
@@ -337,7 +354,8 @@
   justify-content: center;
   aspect-ratio: 1.9 / 1;
   animation: stickerBob var(--dur, 5s) ease-in-out var(--delay, 0s) infinite alternate;
-  transition: scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: scale 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.55));
 }
 
 /* a light float: the sticker rises a few pixels and rocks a little, like a sticker lifting in a breeze */
@@ -362,7 +380,7 @@
 
 .logoBox::before {
   inset: -4px;
-  background: #d9a866;
+  background: #e5ad67;
 }
 
 .logoBox::after {
@@ -401,6 +419,7 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .logoBox:hover {
     scale: 1.05;
+    filter: drop-shadow(0 10px 24px rgba(254, 208, 155, 0.35));
   }
 }
 

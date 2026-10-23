@@ -3,7 +3,7 @@ import FestHero from "@/components/fest/FestHero";
 import EventsSection from "@/components/fest/EventsSection";
 import PostcardGallery from "@/components/past-gallery/PostcardGallery";
 import SponsorsSection from "@/components/sponsors/SponsorsSection";
-// import CastleEntrance from "@/components/castle-entrance/CastleEntrance"; // castle page temporarily removed
+import ContactSection from "@/components/contact/ContactSection";
 import StackedSection from "@/components/fest/StackedSection";
 
 export default function Home() {
@@ -21,14 +21,12 @@ export default function Home() {
       <StackedSection z={3} pin tall belowNav>
         <PostcardGallery />
       </StackedSection>
-      <StackedSection z={4}>
+      <StackedSection z={4} pin belowNav spacer="20vh">
         <SponsorsSection />
       </StackedSection>
-      {/* castle page temporarily removed
-      <StackedSection z={5}>
-        <CastleEntrance />
+      <StackedSection z={5} belowNav>
+        <ContactSection />
       </StackedSection>
-      */}
     </main>
   );
 }

@@ -34,7 +34,7 @@ const CLOUD_SHAPES = [
 ];
 
 /**
- * Sponsors, the last section of the page. The scene is /new_updated_sponsors.png, used unchanged as the
+ * Sponsors section of the page. The scene is /assets/sponsors_new_bg.png, used unchanged as the
  * backdrop: only the dunes and the air move. Sponsors sit in a grid of logo boxes.
  */
 export default function SponsorsSection() {
