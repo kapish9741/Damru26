@@ -746,7 +746,7 @@ export default function EventsBook() {
 
       {/* ---------------- open spread (lg and up) ---------------- */}
       <div className="hidden lg:block">
-        <div className="relative mx-auto w-[min(78vw,1120px,calc(100cqh*1.5))] translate-x-[3%]">
+        <div className="relative mx-auto w-[min(68vw,960px,calc(100cqh*1.5))] translate-x-[3%]">
           <div
             ref={mode === "spread" ? frameRef : undefined}
             className="relative w-full [container-type:inline-size]"
@@ -831,7 +831,7 @@ export default function EventsBook() {
       {/* ---------------- single page (below lg) ---------------- */}
       <div className="flex w-full flex-col items-center lg:hidden">
         <MobileChapterRibbon active={current.category} onPick={pickChapter} />
-        <div className="relative mx-auto w-[min(82vw,395px,calc((100cqh-50px)*0.72))]">
+        <div className="relative mx-auto w-[min(78vw,350px,calc((100cqh-50px)*0.72))]">
           <div
             ref={mode === "single" ? frameRef : undefined}
             className="relative w-full [container-type:inline-size]"
