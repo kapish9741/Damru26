@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Mail, Phone, MapPin, Send, ExternalLink, X, CheckCircle2, Gift } from "lucide-react";
+import { Mail, Phone, MapPin, Send, ExternalLink } from "lucide-react";
 
 function InstagramIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -56,17 +56,6 @@ export default function ContactSection() {
   });
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
 
-  // Feedback Modal State for "Want to win exciting goodies?"
-  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
-  const [feedbackData, setFeedbackData] = useState({
-    name: "",
-    email: "",
-    college: "",
-    rating: "5",
-    message: "",
-  });
-  const [feedbackStatus, setFeedbackStatus] = useState<"idle" | "sending" | "sent">("idle");
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) return;
@@ -78,36 +67,22 @@ export default function ContactSection() {
     }, 900);
   };
 
-  const handleFeedbackSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!feedbackData.name || !feedbackData.email) return;
-    setFeedbackStatus("sending");
-    setTimeout(() => {
-      setFeedbackStatus("sent");
-      setTimeout(() => {
-        setFeedbackStatus("idle");
-        setIsFeedbackOpen(false);
-        setFeedbackData({ name: "", email: "", college: "", rating: "5", message: "" });
-      }, 2500);
-    }, 800);
-  };
-
   return (
     <section
       id="contact"
-      className="relative w-full overflow-hidden bg-[#240808] text-[#fff8f0] flex flex-col justify-center py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8 selection:bg-[#ffd16b] selection:text-[#2c0409]"
+      className="relative w-full overflow-hidden bg-[#2b0e22] text-[#fff8f0] flex flex-col justify-center py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8 selection:bg-[#f0784e] selection:text-[#fff8eb]"
     >
-      {/* Background image: bikaner bg.png with lightened, vibrant ambient overlay */}
+      {/* Background image: image copy 4.png with responsive cover and high-fidelity ambient overlay */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <img
-          src="/bikaner%20bg.png"
-          alt="Bikaner Palace Heritage"
-          className="w-full h-full object-cover object-center filter brightness-[0.96] contrast-[1.02] saturate-[1.05]"
+          src="/assets/image%20copy%204.png"
+          alt="Rajasthani Sunset Heritage"
+          className="w-full h-full object-cover object-bottom filter brightness-[0.98] contrast-[1.02]"
           draggable={false}
         />
         {/* Soft, gentle overlays that keep the sunset warm and illuminated while preserving readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1c0607]/45 via-transparent to-[#120204]/60" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(24,5,6,0.25)_75%,rgba(14,2,3,0.55)_100%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#2a0c20]/40 via-transparent to-[#18040f]/50" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(38,10,26,0.22)_75%,rgba(18,3,12,0.48)_100%)]" />
       </div>
 
       {/* Main Content Container matching structural layout of reference */}
@@ -118,17 +93,17 @@ export default function ContactSection() {
         {/* ========================================================================= */}
         <div className="flex flex-col items-center text-center">
           {/* Eyebrow */}
-          <div className="flex items-center gap-3 text-[#ffd16b] opacity-95 mb-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
-            <span className="h-[1px] w-6 sm:w-12 bg-gradient-to-r from-transparent to-[#ffd16b]" />
-            <span className="font-cinzel text-[11px] sm:text-[12px] font-bold tracking-[0.35em] uppercase text-[#ffd16b]">
+          <div className="flex items-center gap-3 text-[#f0784e] opacity-95 mb-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+            <span className="h-[1px] w-6 sm:w-12 bg-gradient-to-r from-transparent to-[#f0784e]" />
+            <span className="font-cinzel text-[11px] sm:text-[12px] font-bold tracking-[0.35em] uppercase text-[#f0784e]">
               GET IN TOUCH
             </span>
-            <span className="h-[1px] w-6 sm:w-12 bg-gradient-to-l from-transparent to-[#ffd16b]" />
+            <span className="h-[1px] w-6 sm:w-12 bg-gradient-to-l from-transparent to-[#f0784e]" />
           </div>
 
-          {/* Heading with new ornate royal font (Cinzel Decorative) */}
-          <h2 className="font-cinzel-decorative text-[clamp(32px,5.8vw,64px)] font-bold tracking-[0.04em] leading-tight text-[#fff8eb] [text-shadow:0_3px_14px_rgba(0,0,0,0.85),0_6px_28px_rgba(0,0,0,0.7)]">
-            CONTACT <span className="text-[#ffd16b] [text-shadow:0_0_24px_rgba(255,209,107,0.5),0_3px_14px_rgba(0,0,0,0.85)]">US</span>
+          {/* Heading with Events Rozha One font, matching size, and heritage 3D shadow effect */}
+          <h2 className="font-rozha text-[clamp(38px,6.5vh,58px)] leading-none tracking-[0.02em] text-[#fde9cf] uppercase [text-shadow:3px_3px_0_#c24b22,6px_6px_0_rgba(24,4,6,0.85)] md:text-[clamp(64px,10vh,104px)] md:[text-shadow:4px_4px_0_#c24b22,7px_7px_0_rgba(24,4,6,0.85)]">
+            CONTACT US
           </h2>
 
           {/* Subtitle */}
@@ -145,7 +120,7 @@ export default function ContactSection() {
           {/* LEFT COLUMN: LET'S CONNECT */}
           <div className="lg:col-span-5 flex flex-col gap-6 sm:gap-7">
             <h3 className="font-cinzel-decorative text-[26px] sm:text-[30px] font-bold tracking-wide text-[#fff8eb]">
-              LET&apos;S <span className="text-[#ffd16b]">CONNECT</span>
+              LET&apos;S <span className="text-[#f0784e]">CONNECT</span>
             </h3>
 
             {/* Contact Details List */}
@@ -153,7 +128,7 @@ export default function ContactSection() {
               
               {/* Item 1: Email */}
               <div className="flex items-start gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#ffd16b]/40 bg-[#1e0208]/90 text-[#ffd16b] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#f0784e]/40 bg-[#25091a]/90 text-[#f0784e] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
                   <Mail className="h-5 w-5" strokeWidth={1.8} />
                 </div>
                 <div className="flex flex-col min-w-0">
@@ -162,13 +137,13 @@ export default function ContactSection() {
                   </span>
                   <a
                     href="mailto:damru@rishihood.edu.in"
-                    className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85 hover:text-[#ffd16b] transition-colors truncate"
+                    className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85 hover:text-[#f0784e] transition-colors truncate"
                   >
                     damru@rishihood.edu.in
                   </a>
                   <a
                     href="mailto:support@rishihood.edu.in"
-                    className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85 hover:text-[#ffd16b] transition-colors truncate"
+                    className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85 hover:text-[#f0784e] transition-colors truncate"
                   >
                     support@rishihood.edu.in
                   </a>
@@ -177,7 +152,7 @@ export default function ContactSection() {
 
               {/* Item 2: Phone */}
               <div className="flex items-start gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#ffd16b]/40 bg-[#1e0208]/90 text-[#ffd16b] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#f0784e]/40 bg-[#25091a]/90 text-[#f0784e] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
                   <Phone className="h-5 w-5" strokeWidth={1.8} />
                 </div>
                 <div className="flex flex-col min-w-0">
@@ -186,13 +161,13 @@ export default function ContactSection() {
                   </span>
                   <a
                     href="tel:+919667216931"
-                    className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85 hover:text-[#ffd16b] transition-colors"
+                    className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85 hover:text-[#f0784e] transition-colors"
                   >
                     +91 96672 16931
                   </a>
                   <a
                     href="tel:+919608026882"
-                    className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85 hover:text-[#ffd16b] transition-colors"
+                    className="font-serif text-[13px] sm:text-[14px] text-[#fcd6cf]/85 hover:text-[#f0784e] transition-colors"
                   >
                     +91 96080 26882
                   </a>
@@ -201,7 +176,7 @@ export default function ContactSection() {
 
               {/* Item 3: Location */}
               <div className="flex items-start gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#ffd16b]/40 bg-[#1e0208]/90 text-[#ffd16b] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#f0784e]/40 bg-[#25091a]/90 text-[#f0784e] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
                   <MapPin className="h-5 w-5" strokeWidth={1.8} />
                 </div>
                 <div className="flex flex-col min-w-0">
@@ -228,7 +203,7 @@ export default function ContactSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram"
-                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#ffd16b]/40 bg-[#1e0208]/90 text-[#ffd16b] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#ffd16b] hover:bg-[#320610] hover:scale-105"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#f0784e]/40 bg-[#25091a]/90 text-[#f0784e] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#f0784e] hover:bg-[#380e28] hover:scale-105"
                   >
                     <InstagramIcon className="h-5 w-5" />
                   </a>
@@ -237,7 +212,7 @@ export default function ContactSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="YouTube"
-                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#ffd16b]/40 bg-[#1e0208]/90 text-[#ffd16b] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#ffd16b] hover:bg-[#320610] hover:scale-105"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#f0784e]/40 bg-[#25091a]/90 text-[#f0784e] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#f0784e] hover:bg-[#380e28] hover:scale-105"
                   >
                     <YoutubeIcon className="h-5 w-5" />
                   </a>
@@ -248,9 +223,9 @@ export default function ContactSection() {
           </div>
 
           {/* RIGHT COLUMN: SEND A MESSAGE (Card Form) */}
-          <div className="lg:col-span-7 flex flex-col rounded-2xl border border-[#ffd16b]/35 bg-[#1b0308]/75 p-6 sm:p-8 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.6)]">
+          <div className="lg:col-span-7 flex flex-col rounded-2xl border border-[#f0784e]/30 bg-[#230919]/80 p-6 sm:p-8 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.6)]">
             <h3 className="font-cinzel-decorative text-[22px] sm:text-[26px] font-bold tracking-wide text-[#fff8eb] mb-6">
-              SEND A <span className="text-[#ffd16b]">MESSAGE</span>
+              SEND A <span className="text-[#f0784e]">MESSAGE</span>
             </h3>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5">
@@ -258,7 +233,7 @@ export default function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-name"
-                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#ffd16b] uppercase mb-1.5"
+                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1.5"
                 >
                   NAME
                 </label>
@@ -269,7 +244,7 @@ export default function ContactSection() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Your Name"
-                  className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#ffd16b] focus:outline-none focus:ring-1 focus:ring-[#ffd16b]/50"
+                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#180410]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/50"
                 />
               </div>
 
@@ -277,7 +252,7 @@ export default function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-email"
-                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#ffd16b] uppercase mb-1.5"
+                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1.5"
                 >
                   EMAIL
                 </label>
@@ -288,7 +263,7 @@ export default function ContactSection() {
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="your@email.com"
-                  className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#ffd16b] focus:outline-none focus:ring-1 focus:ring-[#ffd16b]/50"
+                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#180410]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/50"
                 />
               </div>
 
@@ -296,7 +271,7 @@ export default function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-subject"
-                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#ffd16b] uppercase mb-1.5"
+                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1.5"
                 >
                   SUBJECT
                 </label>
@@ -307,7 +282,7 @@ export default function ContactSection() {
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                   placeholder="How can we help?"
-                  className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#ffd16b] focus:outline-none focus:ring-1 focus:ring-[#ffd16b]/50"
+                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#180410]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/50"
                 />
               </div>
 
@@ -315,7 +290,7 @@ export default function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-message"
-                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#ffd16b] uppercase mb-1.5"
+                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1.5"
                 >
                   MESSAGE
                 </label>
@@ -326,7 +301,7 @@ export default function ContactSection() {
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Your message..."
-                  className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#ffd16b] focus:outline-none focus:ring-1 focus:ring-[#ffd16b]/50 resize-none min-h-[110px]"
+                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#180410]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/50 resize-none min-h-[110px]"
                 />
               </div>
 
@@ -335,7 +310,7 @@ export default function ContactSection() {
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#ffd16b] via-[#ff9b44] to-[#ffd16b] py-3.5 sm:py-4 font-cinzel text-[12px] sm:text-[13px] font-bold tracking-[0.22em] text-[#2c0409] shadow-[0_4px_20px_rgba(255,155,68,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_6px_28px_rgba(255,209,107,0.45)] active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed uppercase cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#f0784e] via-[#e85c2c] to-[#f0784e] py-3.5 sm:py-4 font-cinzel text-[12px] sm:text-[13px] font-bold tracking-[0.22em] text-[#fff8eb] shadow-[0_4px_20px_rgba(240,120,78,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_6px_28px_rgba(240,120,78,0.45)] active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed uppercase cursor-pointer"
                 >
                   <Send className="h-4 w-4" />
                   <span>
@@ -347,7 +322,7 @@ export default function ContactSection() {
                   </span>
                 </button>
                 {status === "sent" && (
-                  <p className="mt-2.5 text-center text-xs font-serif italic text-[#ffd16b]">
+                  <p className="mt-2.5 text-center text-xs font-serif italic text-[#f0784e]">
                     Thank you for reaching out! We will get back to you shortly.
                   </p>
                 )}
@@ -361,10 +336,10 @@ export default function ContactSection() {
         {/* ========================================================================= */}
         <div className="flex flex-col items-center gap-6 pt-4">
           <h3 className="font-cinzel-decorative text-[28px] sm:text-[34px] font-bold tracking-wide text-[#fff8eb] [text-shadow:0_3px_14px_rgba(0,0,0,0.85)]">
-            FIND <span className="text-[#ffd16b] [text-shadow:0_0_20px_rgba(255,209,107,0.5),0_3px_14px_rgba(0,0,0,0.85)]">US</span>
+            FIND <span className="text-[#f0784e] [text-shadow:0_0_20px_rgba(240,120,78,0.5),0_3px_14px_rgba(0,0,0,0.85)]">US</span>
           </h3>
 
-          <div className="relative w-full rounded-2xl overflow-hidden border border-[#ffd16b]/35 bg-[#1b0308]/75 p-2 shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
+          <div className="relative w-full rounded-2xl overflow-hidden border border-[#f0784e]/30 bg-[#230919]/80 p-2 shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
             <div className="relative w-full h-[320px] sm:h-[400px] md:h-[440px] rounded-xl overflow-hidden group">
               {/* Dark filter on Google Map to blend seamlessly with theme and match reference structure */}
               <iframe
@@ -379,7 +354,7 @@ export default function ContactSection() {
                 href={MAP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#ffd16b]/45 bg-[#1a0207]/90 px-3.5 py-1.5 text-[11px] sm:text-[12px] font-cinzel font-bold text-[#ffd16b] shadow-lg backdrop-blur-md transition-all duration-200 hover:bg-[#320610] hover:border-[#ffd16b]"
+                className="absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#f0784e]/45 bg-[#25091a]/90 px-3.5 py-1.5 text-[11px] sm:text-[12px] font-cinzel font-bold text-[#f0784e] shadow-lg backdrop-blur-md transition-all duration-200 hover:bg-[#380e28] hover:border-[#f0784e]"
               >
                 <span>Open in Maps</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -388,144 +363,7 @@ export default function ContactSection() {
           </div>
         </div>
 
-        {/* ========================================================================= */}
-        {/* 4. BOTTOM SECTION: WANT TO WIN EXCITING GOODIES? */}
-        {/* ========================================================================= */}
-        <div className="flex flex-col items-center text-center gap-3.5 pt-2 pb-6">
-          <h3 className="font-cinzel-decorative text-[24px] sm:text-[30px] md:text-[34px] font-bold tracking-wide text-[#fff8eb] [text-shadow:0_3px_14px_rgba(0,0,0,0.85)]">
-            Want to win <span className="text-[#ffd16b] [text-shadow:0_0_20px_rgba(255,209,107,0.5),0_3px_14px_rgba(0,0,0,0.85)]">exciting goodies?</span>
-          </h3>
-
-          <p className="font-cinzel text-[13px] sm:text-[15px] text-[#fff8eb] max-w-lg leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
-            Fill out the feedback form below and we&apos;ll get back to you as soon as possible.
-          </p>
-
-          <div className="w-full max-w-xl mt-3">
-            <button
-              type="button"
-              onClick={() => setIsFeedbackOpen(true)}
-              className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#ffd16b] via-[#ff9b44] to-[#ffd16b] py-3.5 sm:py-4 font-cinzel text-[12px] sm:text-[13px] font-bold tracking-[0.22em] text-[#2c0409] shadow-[0_4px_24px_rgba(255,155,68,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_6px_30px_rgba(255,209,107,0.5)] active:scale-[0.99] uppercase cursor-pointer"
-            >
-              <Send className="h-4 w-4" />
-              <span>SUBMIT FORM</span>
-            </button>
-          </div>
-        </div>
-
       </div>
-
-      {/* ========================================================================= */}
-      {/* 5. FEEDBACK / GOODIES MODAL DIALOG */}
-      {/* ========================================================================= */}
-      {isFeedbackOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
-          <div className="relative w-full max-w-lg rounded-2xl border border-[#ffd16b]/40 bg-[#1e0308] p-6 sm:p-8 text-[#fff8eb] shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
-            
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={() => setIsFeedbackOpen(false)}
-              className="absolute top-4 right-4 rounded-full border border-[#ffd16b]/30 p-1.5 text-[#ffd16b] hover:bg-[#340711] transition-colors"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            {/* Modal Header */}
-            <div className="flex items-center gap-2 text-[#ffd16b] mb-1">
-              <Gift className="h-5 w-5" />
-              <span className="font-cinzel text-xs font-bold tracking-[0.25em] uppercase">
-                FEST FEEDBACK &amp; REWARDS
-              </span>
-            </div>
-            
-            <h4 className="font-cinzel-decorative text-[22px] sm:text-[26px] font-bold text-[#fff8eb] mb-2">
-              Claim Your Goodies
-            </h4>
-            <p className="font-serif text-xs sm:text-sm text-[#fcd6cf]/80 mb-5">
-              Share your thoughts on Damru &apos;26 to participate in our lucky merchandise giveaway!
-            </p>
-
-            {feedbackStatus === "sent" ? (
-              <div className="flex flex-col items-center justify-center py-8 text-center gap-3">
-                <CheckCircle2 className="h-12 w-12 text-[#ffd16b] animate-bounce" />
-                <h5 className="font-cinzel text-lg font-bold text-[#ffd16b]">
-                  Feedback Submitted!
-                </h5>
-                <p className="font-serif text-sm text-[#fff8eb]/90">
-                  Thank you! You have been entered into the exclusive Damru goodies draw.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleFeedbackSubmit} className="flex flex-col gap-3.5">
-                <div>
-                  <label className="block font-cinzel text-[10px] font-bold tracking-wider text-[#ffd16b] uppercase mb-1">
-                    YOUR NAME
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={feedbackData.name}
-                    onChange={(e) => setFeedbackData({ ...feedbackData, name: e.target.value })}
-                    placeholder="E.g. Aaditya Sharma"
-                    className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104] px-3.5 py-2.5 text-sm font-serif text-[#fff8eb] focus:border-[#ffd16b] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-cinzel text-[10px] font-bold tracking-wider text-[#ffd16b] uppercase mb-1">
-                    EMAIL / PHONE
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={feedbackData.email}
-                    onChange={(e) => setFeedbackData({ ...feedbackData, email: e.target.value })}
-                    placeholder="aaditya@example.com / +91 ..."
-                    className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104] px-3.5 py-2.5 text-sm font-serif text-[#fff8eb] focus:border-[#ffd16b] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-cinzel text-[10px] font-bold tracking-wider text-[#ffd16b] uppercase mb-1">
-                    COLLEGE / INSTITUTION
-                  </label>
-                  <input
-                    type="text"
-                    value={feedbackData.college}
-                    onChange={(e) => setFeedbackData({ ...feedbackData, college: e.target.value })}
-                    placeholder="Your university or college name"
-                    className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104] px-3.5 py-2.5 text-sm font-serif text-[#fff8eb] focus:border-[#ffd16b] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-cinzel text-[10px] font-bold tracking-wider text-[#ffd16b] uppercase mb-1">
-                    FEEDBACK OR SUGGESTIONS
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={feedbackData.message}
-                    onChange={(e) => setFeedbackData({ ...feedbackData, message: e.target.value })}
-                    placeholder="What did you enjoy most, or what would you like to see next?"
-                    className="w-full rounded-lg border border-[#ffd16b]/25 bg-[#120104] px-3.5 py-2.5 text-sm font-serif text-[#fff8eb] focus:border-[#ffd16b] focus:outline-none resize-none"
-                  />
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    type="submit"
-                    disabled={feedbackStatus === "sending"}
-                    className="w-full rounded-lg bg-gradient-to-r from-[#ffd16b] via-[#ff9b44] to-[#ffd16b] py-3 font-cinzel text-xs font-bold tracking-wider text-[#2c0409] hover:brightness-110 uppercase cursor-pointer"
-                  >
-                    {feedbackStatus === "sending" ? "SUBMITTING..." : "SUBMIT FEEDBACK & ENTER DRAW"}
-                  </button>
-                </div>
-              </form>
-            )}
-
-          </div>
-        </div>
-      )}
 
     </section>
   );

@@ -121,8 +121,8 @@ export default function EventsSection() {
         {/* Title: moon, hatched clouds and the retro lettering */}
         <div className="relative z-40 mx-auto w-full max-w-[1100px] shrink-0 px-3 pb-[0.5vh] pt-[max(10px,2vh)] md:px-5 md:pb-[1vh] md:pt-[max(16px,3.2vh)]">
           <div className="relative flex items-center justify-center">
-            <div className="relative inline-flex items-center justify-center">
-              <div className="pointer-events-none absolute right-[calc(100%-2px)] top-1/2 -translate-y-1/2 shrink-0 select-none md:right-[calc(100%-8px)]">
+            <div className="relative inline-flex items-center justify-center translate-x-3 md:translate-x-8">
+              <div className="pointer-events-none absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 shrink-0 select-none md:right-[calc(100%+20px)]">
                 <Moon className="h-[clamp(38px,6vh,64px)] w-[clamp(38px,6vh,64px)] md:h-[clamp(84px,13vh,150px)] md:w-[clamp(84px,13vh,150px)]" />
                 <LineCloud className="animate-cloud-line absolute -bottom-2 -left-6 w-[100px] md:-bottom-3 md:-left-20 md:w-[260px]" />
               </div>
@@ -132,9 +132,6 @@ export default function EventsSection() {
             </div>
             <LineCloud className="animate-cloud-line absolute -right-6 top-0 hidden w-[240px] md:block" />
           </div>
-          <p className="mx-auto mt-[0.8vh] max-w-[340px] text-center font-cinzel text-[clamp(10px,2.6vw,12.5px)] font-semibold tracking-[0.06em] text-[#fde9cf] [text-shadow:0_2px_10px_rgba(58,8,56,0.8)] [text-wrap:balance] md:mt-[1.8vh] md:max-w-md md:text-[13px] md:tracking-[0.16em]">
-            Turn the pages of the festival. Pick a bookmark to jump to a chapter.
-          </p>
         </div>
 
         {/* The events book: one event per spread, bookmarks for each category */}
