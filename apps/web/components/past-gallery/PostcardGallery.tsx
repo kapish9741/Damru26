@@ -9,6 +9,27 @@ import Sparkle from "./Sparkle";
 import styles from "./PastGallery.module.css";
 import type { CSSVars } from "./cssVars";
 
+const FEST_IMAGES_2024 = [
+  "/festimages/Pasted 21-10-2026 at 10.19.40.png",
+  "/festimages/Pasted 21-10-2026 at 10.19.06.png",
+  "/festimages/Pasted 21-10-2026 at 10.19.49.png",
+  "/festimages/Pasted 21-10-2026 at 10.19.23.png",
+  "/festimages/Pasted 21-10-2026 at 10.19.14.png",
+  "/festimages/Pasted 21-10-2026 at 10.19.59.png",
+];
+
+const FEST_IMAGES_2025 = [
+  "/festimages/Pasted 21-10-2026 at 10.19.14.png",
+  "/festimages/Pasted 21-10-2026 at 10.19.59.png",
+  "/festimages/Pasted 21-10-2026 at 10.19.23.png",
+  "/festimages/Pasted 21-10-2026 at 10.19.40.png",
+  "/festimages/Pasted 21-10-2026 at 10.19.06.png",
+  "/festimages/Pasted 21-10-2026 at 10.19.49.png",
+];
+
+const MARQUEE_ITEMS_2024 = [...FEST_IMAGES_2024, ...FEST_IMAGES_2024];
+const MARQUEE_ITEMS_2025 = [...FEST_IMAGES_2025, ...FEST_IMAGES_2025];
+
 /** One-viewport scrapbook of past editions; a swipeable carousel on narrow screens. */
 export default function PostcardGallery() {
   const trackRef = useRef<HTMLUListElement>(null);
@@ -108,24 +129,72 @@ export default function PostcardGallery() {
           />
         </div>
         <div className={styles.frameContainer2024}>
+          <div className={styles.frameMask2024}>
+            <div className={styles.photoWindow2024}>
+              <div className={styles.marqueeTrackRight}>
+                {MARQUEE_ITEMS_2024.map((src, idx) => (
+                  <div key={idx} className={styles.marqueeItem2024}>
+                    <img
+                      src={src}
+                      alt="The Damru Fest 2024 celebration moment"
+                      className={styles.marqueePhoto}
+                      loading="lazy"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
           <img
-            src="/pastglory/pastgloryframe.png"
-            alt="The Damru Fest 2024"
+            src="/pastglory/pastgloryframefinal.svg"
+            alt="The Damru Fest 2024 frame"
             className={styles.gloryFrame}
-            width={2170}
-            height={725}
+            width={2007}
+            height={783}
             loading="lazy"
           />
+          <div className={styles.logoContainer2024}>
+            <img
+              src="/pastglory/ThedamruFest2024logo.svg"
+              alt="The Damru Fest 2024"
+              className={styles.chamberLogo}
+              loading="lazy"
+            />
+          </div>
         </div>
         <div className={styles.frameContainer2025}>
+          <div className={styles.frameMask2025}>
+            <div className={styles.photoWindow2025}>
+              <div className={styles.marqueeTrackLeft}>
+                {MARQUEE_ITEMS_2025.map((src, idx) => (
+                  <div key={idx} className={styles.marqueeItem2025}>
+                    <img
+                      src={src}
+                      alt="The Damru Fest 2025 celebration moment"
+                      className={styles.marqueePhoto}
+                      loading="lazy"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
           <img
-            src="/pastglory/pastgloryframe2.svg"
-            alt="The Damru Fest 2025"
+            src="/pastglory/pastgloryframefinal2.svg"
+            alt="The Damru Fest 2025 frame"
             className={styles.gloryFrame}
-            width={2170}
-            height={725}
+            width={2007}
+            height={783}
             loading="lazy"
           />
+          <div className={styles.logoContainer2025}>
+            <img
+              src="/pastglory/TheDamruFest2025logo.svg"
+              alt="The Damru Fest 2025"
+              className={styles.chamberLogo}
+              loading="lazy"
+            />
+          </div>
         </div>
         <div className={styles.gloriesHeadingWrapper}>
           <img
