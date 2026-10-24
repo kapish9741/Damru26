@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { DAYS, EVENT_CATEGORIES, EVENTS, type EventCategory, type FestEvent } from "@/lib/events";
+import MobileEventsStack from "./MobileEventsStack";
 
 /* ------------------------------------------------------------------ geometry
  * Everything is measured in pixels of the book artwork (1536 x 1024) and turned into percentages,
@@ -27,9 +28,6 @@ import { DAYS, EVENT_CATEGORIES, EVENTS, type EventCategory, type FestEvent } fr
 const BOOK_W = 1536;
 const BOOK_H = 1024;
 const SPREAD_SRC = "/assets/events-book.webp";
-// The right half of the artwork, used as a single page on narrow screens
-const PAGE_SRC = "/assets/events-book-page.webp";
-const PAGE_W = 768;
 
 interface Rect {
   x0: number;
@@ -43,9 +41,6 @@ const LEAF_L: Rect = { x0: 108, x1: 768, y0: 25, y1: 905 };
 const LEAF_R: Rect = { x0: 768, x1: 1428, y0: 25, y1: 905 };
 const BOX_L: Rect = { x0: 232, x1: 702, y0: 116, y1: 830 };
 const BOX_R: Rect = { x0: 836, x1: 1304, y0: 116, y1: 830 };
-// Single page (coordinates inside the 768-wide crop)
-const LEAF_S: Rect = { x0: 0, x1: 660, y0: 25, y1: 905 };
-const BOX_S: Rect = { x0: 50, x1: 556, y0: 104, y1: 846 };
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
@@ -279,122 +274,6 @@ function WaxSeal({ day }: { day: number }) {
   );
 }
 
-/** Single page for narrow screens: poster on top, details beneath. Sizes are in page-width units. */
-function SinglePage({ event, page, total, interactive }: { event: FestEvent; page: number; total: number; interactive: boolean }) {
-  const chapter = chapterOf(event);
-  const Icon = CATEGORY_ICON[event.category];
-  return (
-    <div className="relative flex h-full flex-col" style={{ color: INK }}>
-      {/* Chapter heading & page counter */}
-      <div className="flex items-center justify-between font-cinzel text-[max(10px,2.5cqw)] font-bold uppercase tracking-[0.2em]" style={{ color: INK_SOFT }}>
-        <span>
-          Chapter {chapter?.numeral} · {event.category}
-        </span>
-        <span className="opacity-60">
-          {two(page)}/{two(total)}
-        </span>
-      </div>
-
-      {/* Poster image with authentic gold photo corners */}
-      <div
-        className="relative mt-[2.2cqw] aspect-[21/10] max-h-[32cqh] w-full shrink-0 bg-[#681D3A] p-[1.4cqw] shadow-[0_0_0_1px_rgba(215,172,104,0.5)]"
-        style={{ aspectRatio: "21 / 10" }}
-      >
-        <div className="relative h-full w-full overflow-hidden bg-[#2a0d18]">
-          {event.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={event.image} alt="" draggable={false} className="h-full w-full object-cover sepia-[0.12]" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#481326] via-[#681D3A] to-[#a8784a]">
-              <Icon className="h-[30%] w-[30%] text-[#F1DCC0]" strokeWidth={1.2} />
-            </div>
-          )}
-          <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_5cqw_rgba(40,10,10,0.45)]" />
-        </div>
-        {/* gold photo corners */}
-        {["left-[-0.6cqw] top-[-0.6cqw]", "right-[-0.6cqw] top-[-0.6cqw] rotate-90", "right-[-0.6cqw] bottom-[-0.6cqw] rotate-180", "left-[-0.6cqw] bottom-[-0.6cqw] -rotate-90"].map((pos) => (
-          <span
-            key={pos}
-            className={`absolute h-[3.4cqw] w-[3.4cqw] ${pos}`}
-            style={{ background: "linear-gradient(135deg,#D7AC68 0 50%,transparent 50%)", filter: "drop-shadow(0 1px 1px rgba(60,30,0,.45))" }}
-          />
-        ))}
-      </div>
-
-      {/* Centered Event Title & Royal Flourish */}
-      <h3 className="mt-[2.4cqw] text-center font-rozha text-[clamp(19px,6cqw,28px)] leading-[1.08]">{event.title}</h3>
-      <Flourish className="mx-auto mt-[0.8cqw] w-[46%] opacity-75" />
-
-      {/* Blurb */}
-      <p className="mt-[1.4cqw] text-center font-serif text-[clamp(11px,3.1cqw,13.5px)] italic leading-[1.4] line-clamp-2" style={{ color: BODY }}>
-        {event.blurb}
-      </p>
-
-      {/* Structured Details */}
-      <dl className="mt-auto space-y-[1.1cqw] border-y border-[#681D3A]/30 py-[1.5cqw] font-cinzel text-[clamp(10px,2.8cqw,12.5px)] font-semibold">
-        <div className="flex items-center gap-[2cqw]">
-          <CalendarDays className="h-[1.15em] w-[1.15em] shrink-0" style={{ color: INK_SOFT }} />
-          <span>Day {event.day} · {dateOf(event)} · {event.time}</span>
-        </div>
-        <div className="flex items-center gap-[2cqw]">
-          <MapPin className="h-[1.15em] w-[1.15em] shrink-0" style={{ color: INK_SOFT }} />
-          <span>{event.venue}</span>
-        </div>
-      </dl>
-
-      {/* Centered Register Button */}
-      <div className="mb-[1cqw] mt-[2.2cqw] flex items-center justify-center">
-        <a
-          href="#register"
-          tabIndex={interactive ? 0 : -1}
-          className="inline-flex w-fit items-center gap-[1.5cqw] bg-[#681D3A] px-[4.5cqw] py-[1.8cqw] font-cinzel text-[clamp(11px,2.9cqw,13px)] font-bold tracking-[0.2em] text-[#F1DCC0] shadow-[0_1cqw_2cqw_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] transition-colors hover:bg-[#481326] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A]"
-        >
-          REGISTER NOW <ArrowUpRight className="h-[1.1em] w-[1.1em]" />
-        </a>
-      </div>
-
-      {/* Decorative Wax Seal in the bottom-right corner */}
-      <div className="pointer-events-none absolute -bottom-[0.8cqw] right-0 opacity-30">
-        <WaxSeal day={event.day} />
-      </div>
-    </div>
-  );
-}
-
-/** Mobile chapter ribbon bar rendered horizontally above the book on small screens */
-function MobileChapterRibbon({
-  active,
-  onPick,
-}: {
-  active: EventCategory;
-  onPick: (start: number) => void;
-}) {
-  return (
-    <div className="mb-2 flex w-full justify-center px-1 lg:hidden">
-      <div className="flex max-w-full items-center gap-1.5 overflow-x-auto px-2 py-1 scrollbar-none">
-        {CHAPTERS.map((ch) => {
-          const Icon = CATEGORY_ICON[ch.category];
-          const on = ch.category === active;
-          return (
-            <button
-              key={ch.category}
-              type="button"
-              onClick={() => onPick(ch.start)}
-              className={`relative flex shrink-0 items-center gap-1 rounded-sm px-2.5 py-1 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.06em] transition-all duration-200 ${
-                on
-                  ? "bg-[#FED09B] text-[#5C122C] shadow-[0_2px_8px_rgba(40,6,12,0.45),inset_0_0_0_1px_rgba(215,172,104,0.9)] scale-[1.03]"
-                  : "bg-[#FED09B]/80 text-[#5C122C]/90 hover:bg-[#FED09B] shadow-[0_1px_3px_rgba(40,6,12,0.3)]"
-              }`}
-            >
-              <Icon className="h-3 w-3 shrink-0" strokeWidth={2} />
-              <span>{ch.category}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 /* ------------------------------------------------------------------ bookmarks */
 function Bookmarks({
@@ -507,7 +386,7 @@ function Bookmarks({
 
 /* ------------------------------------------------------------------ turning (react-pageflip) */
 type FlipBookType = typeof HTMLFlipBookComponent;
-type Mode = "spread" | "single";
+type Mode = "spread" | "mobile";
 
 /** The parts of page-flip's PageFlip object this book uses. */
 interface PageFlipApi {
@@ -518,7 +397,7 @@ interface PageFlipApi {
   getRender: () => { drawFrame: () => void; render: (timer: number) => void; update: () => void };
 }
 
-// The pages sit exactly on the paper of the artwork: both top sheets for the spread, one for a single page
+// The pages sit exactly on the paper of the artwork: both top sheets for the spread
 const SPREAD_PAGES: Rect = { x0: LEAF_L.x0, x1: LEAF_R.x1, y0: LEAF_L.y0, y1: LEAF_L.y1 };
 const PAGE_RATIO = { width: LEAF_R.x1 - LEAF_R.x0, height: LEAF_R.y1 - LEAF_R.y0 };
 
@@ -601,12 +480,12 @@ export default function EventsBook() {
     };
   }, []);
 
-  // One book at a time: the open spread on large screens, a single page below that
+  // One book at a time: the open spread on large screens, stacked mobile cards below that
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
     const update = () => {
       setFlip(null);
-      setMode(mq.matches ? "spread" : "single");
+      setMode(mq.matches ? "spread" : "mobile");
     };
     update();
     mq.addEventListener("change", update);
@@ -641,23 +520,10 @@ export default function EventsBook() {
     };
   }, [flip]);
 
-  const pagesPerEvent = mode === "spread" ? 2 : 1;
-
   const onInit = useCallback((e: { object: PageFlipApi }) => {
     const api = e.object;
     // no autoSize: let the library's wrapper fill the block we positioned over the paper
     api.getUI().getWrapper().style.height = "100%";
-    setFlip(api);
-  }, []);
-
-  const onInitSingle = useCallback((e: { object: PageFlipApi }) => {
-    const api = e.object;
-    const wrapper = api.getUI().getWrapper();
-    wrapper.style.height = "100%";
-    const block = wrapper.parentElement;
-    if (block) block.style.minWidth = "0px";
-    // re-measure now that the block has its real width (it was laid out at the huge minimum)
-    api.getRender().update();
     setFlip(api);
   }, []);
 
@@ -667,20 +533,14 @@ export default function EventsBook() {
     setIndex(i);
   }, [total]);
 
-  const onFlipSingle = useCallback((e: { data: number }) => {
-    const i = Math.min(total - 1, e.data);
-    indexRef.current = i;
-    setIndex(i);
-  }, [total]);
-
   const go = useCallback(
     (to: number) => {
       if (!flip || to < 0 || to >= total || to === indexRef.current) return;
       if (to === indexRef.current + 1) flip.flipNext("bottom");
       else if (to === indexRef.current - 1) flip.flipPrev("bottom");
-      else flip.flip(to * pagesPerEvent, "bottom");
+      else flip.flip(to * 2, "bottom");
     },
-    [flip, total, pagesPerEvent],
+    [flip, total],
   );
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -708,15 +568,6 @@ export default function EventsBook() {
       ]),
     [],
   );
-  const singlePages = useMemo(
-    () =>
-      PAGES.map((e, i) => (
-        <BookPage key={e.id} texture={paper(PAGE_SRC, LEAF_S, PAGE_W, BOOK_H)} box={placeIn(BOX_S, LEAF_S)}>
-          <SinglePage event={e} page={i + 1} total={PAGES.length} interactive />
-        </BookPage>
-      )),
-    [],
-  );
 
   const flippingTime = reduceMotion ? 1 : 900;
   const current = PAGES[index]!;
@@ -726,7 +577,6 @@ export default function EventsBook() {
     () => ({
       left: place(BOX_L, BOOK_W, BOOK_H),
       right: place(BOX_R, BOOK_W, BOOK_H),
-      single: place(BOX_S, PAGE_W, BOOK_H),
     }),
     [],
   );
@@ -828,84 +678,8 @@ export default function EventsBook() {
         </div>
       </div>
 
-      {/* ---------------- single page (below lg) ---------------- */}
-      <div className="flex w-full flex-col items-center lg:hidden">
-        <MobileChapterRibbon active={current.category} onPick={pickChapter} />
-        <div className="relative mx-auto w-[min(78vw,350px,calc((100cqh-50px)*0.72))]">
-          <div
-            ref={mode === "single" ? frameRef : undefined}
-            className="relative w-full [container-type:inline-size]"
-            style={{ aspectRatio: `${PAGE_W} / ${BOOK_H}` }}
-          >
-            <Bookmarks active={current.category} onPick={pickChapter} compact />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={PAGE_SRC}
-              alt=""
-              draggable={false}
-              className="pointer-events-none absolute inset-0 z-10 h-full w-full [filter:drop-shadow(0_18px_20px_rgba(25,4,20,0.55))]"
-            />
-
-            {!(mode === "single" && ready) && (
-              <div className="absolute z-20" style={box.single}>
-                <SinglePage event={current} page={index + 1} total={total} interactive />
-              </div>
-            )}
-
-            <PageArrow
-              dir="prev"
-              onClick={() => go(index - 1)}
-              disabled={index === 0}
-              style={{ left: "4%", top: "86.5%", width: "clamp(34px, 11cqw, 42px)", aspectRatio: "1" }}
-            />
-            <PageArrow
-              dir="next"
-              onClick={() => go(index + 1)}
-              disabled={index === total - 1}
-              style={{ left: "96%", top: "86.5%", width: "clamp(34px, 11cqw, 42px)", aspectRatio: "1" }}
-            />
-
-            {mode === "single" && FlipBook && (
-              <div
-                className="absolute z-30"
-                style={{ ...place(LEAF_S, PAGE_W, BOOK_H), visibility: ready ? "visible" : "hidden" }}
-              >
-                <FlipBook
-                  className=""
-                  style={FILL}
-                  startPage={indexRef.current}
-                  size="stretch"
-                  width={PAGE_RATIO.width}
-                  height={PAGE_RATIO.height}
-                  // a minimum width the block can never reach keeps page-flip in single-page (portrait) mode
-                  minWidth={100000}
-                  maxWidth={4000}
-                  minHeight={50}
-                  maxHeight={6000}
-                  drawShadow
-                  flippingTime={flippingTime}
-                  usePortrait
-                  startZIndex={0}
-                  autoSize={false}
-                  maxShadowOpacity={0.5}
-                  showCover={false}
-                  mobileScrollSupport
-                  clickEventForward
-                  useMouseEvents
-                  swipeDistance={30}
-                  showPageCorners
-                  disableFlipByClick={false}
-                  renderOnlyPageLengthChange
-                  onInit={onInitSingle}
-                  onFlip={onFlipSingle}
-                >
-                  {singlePages}
-                </FlipBook>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+      {/* ---------------- mobile stacked event cards (below lg) ---------------- */}
+      <MobileEventsStack index={index} onChangeIndex={setIndex} />
     </div>
   );
 }
