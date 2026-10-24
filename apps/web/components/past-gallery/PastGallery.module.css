@@ -411,40 +411,130 @@
     transition-duration: 0.01ms;
   }
 }
-/* Rajasthani Man greeting section below the marquee */
-.manWrapper {
+
+/* ── Past Glory Frames & Headings ──────────────────────────────── */
+.pastGlorySection {
   position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   width: 100%;
-  padding: 3.5rem 1.5rem 6.5rem;
+  min-height: 42vw;
+  padding: 0 0 4rem;
   pointer-events: none;
-  z-index: 5;
 }
 
-.manImage {
+/* Past ("पास्ट") Heading – top left */
+.pastHeadingWrapper {
+  position: absolute;
+  top: 5.5vw;
+  left: 4.5vw;
+  width: 41%;
+  max-width: 720px;
+  z-index: 3;
+}
+
+/* Frame 1 – 2024 – top right */
+.frameContainer2024 {
+  position: absolute;
+  top: 1.5vw;
+  right: 2vw;
+  width: 51%;
+  max-width: 980px;
+  z-index: 2;
+}
+
+/* Frame 2 – 2025 – bottom left */
+.frameContainer2025 {
+  position: absolute;
+  top: 19vw;
+  left: 2.5vw;
+  width: 51%;
+  max-width: 980px;
+  z-index: 2;
+}
+
+/* Glories ("GLORIES") Heading – bottom right */
+.gloriesHeadingWrapper {
+  position: absolute;
+  top: 18.5vw;
+  right: 1.5vw;
+  width: 46%;
+  max-width: 820px;
+  z-index: 3;
+}
+
+.headingImage {
   display: block;
-  width: auto;
-  height: clamp(360px, 46vh, 520px);
-  max-width: min(90vw, 420px);
-  object-fit: contain;
-  filter: drop-shadow(0 18px 45px rgba(0, 0, 0, 0.55));
-  user-select: none;
+  width: 100%;
+  height: auto;
   pointer-events: auto;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: drop-shadow(0 14px 35px rgba(0, 0, 0, 0.45));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.manImage:hover {
+.headingImage:hover {
   transform: scale(1.03);
 }
 
-@media (max-width: 640px) {
-  .manWrapper {
-    padding: 2rem 1rem 4.5rem;
+.gloryFrame {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: auto;
+  filter: drop-shadow(0 16px 40px rgba(0, 0, 0, 0.5));
+}
+
+/* ensure section has enough height for both rows on desktop */
+.pastGlorySection::after {
+  content: "";
+  display: block;
+  padding-top: 42vw;
+}
+
+@media (max-width: 768px) {
+  .pastGlorySection {
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1rem 1rem 4rem;
   }
 
-  .manImage {
-    height: clamp(280px, 42vh, 380px);
+  .pastHeadingWrapper {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 82%;
+    max-width: 440px;
+    align-self: center;
+    margin-bottom: -0.5rem;
+  }
+
+  .frameContainer2024 {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 95%;
+  }
+
+  .frameContainer2025 {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 95%;
+    margin-top: 1rem;
+  }
+
+  .gloriesHeadingWrapper {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 92%;
+    max-width: 500px;
+    align-self: center;
+    margin-top: -0.5rem;
+  }
+
+  .pastGlorySection::after {
+    display: none;
   }
 }

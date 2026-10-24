@@ -96,18 +96,47 @@ export default function PostcardGallery() {
         </div>
       </section>
       <FestivalMemoryMarquee />
-      <div className={styles.manWrapper}>
-        <picture>
-          <source srcSet="/rajasthaniman_anim.webp" type="image/webp" />
+      <div className={styles.pastGlorySection} aria-label="Past Glory editions">
+        <div className={styles.pastHeadingWrapper}>
           <img
-            src="/RAJASTHANIMAN.gif"
-            alt="Rajasthani Man welcoming you to Damru"
-            className={styles.manImage}
-            width={546}
-            height={819}
+            src="/pastglory/past.svg"
+            alt="Past"
+            className={styles.headingImage}
+            width={485}
+            height={178}
             loading="lazy"
           />
-        </picture>
+        </div>
+        <div className={styles.frameContainer2024}>
+          <img
+            src="/pastglory/pastgloryframe.png"
+            alt="The Damru Fest 2024"
+            className={styles.gloryFrame}
+            width={2170}
+            height={725}
+            loading="lazy"
+          />
+        </div>
+        <div className={styles.frameContainer2025}>
+          <img
+            src="/pastglory/pastgloryframe2.svg"
+            alt="The Damru Fest 2025"
+            className={styles.gloryFrame}
+            width={2170}
+            height={725}
+            loading="lazy"
+          />
+        </div>
+        <div className={styles.gloriesHeadingWrapper}>
+          <img
+            src="/pastglory/glories.svg"
+            alt="Glories"
+            className={styles.headingImage}
+            width={641}
+            height={221}
+            loading="lazy"
+          />
+        </div>
       </div>
     </div>
   );
