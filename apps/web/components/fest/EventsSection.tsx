@@ -108,7 +108,7 @@ export default function EventsSection() {
             <div className="relative inline-flex items-center justify-center translate-x-3 md:translate-x-8">
               <div className="pointer-events-none absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 shrink-0 select-none md:right-[calc(100%+20px)]">
                 <Moon className="h-[clamp(38px,6vh,64px)] w-[clamp(38px,6vh,64px)] md:h-[clamp(84px,13vh,150px)] md:w-[clamp(84px,13vh,150px)]" />
-                <LineCloud className="animate-cloud-line absolute -bottom-2 -left-12 w-[100px] md:-bottom-3 md:-left-36 md:w-[260px]" />
+                <LineCloud className="animate-cloud-line absolute -bottom-2 -left-20 w-[100px] md:-bottom-3 md:-left-56 md:w-[260px]" />
               </div>
               <h2 className="relative z-10 font-rozha text-[clamp(38px,6.5vh,58px)] leading-none tracking-[0.02em] text-[#f5d9b8] [text-shadow:3px_3px_0_#e0457b,6px_6px_0_rgba(58,8,56,0.55)] md:text-[clamp(64px,10vh,104px)] md:[text-shadow:4px_4px_0_#e0457b,7px_7px_0_rgba(58,8,56,0.55)]">
                 EVENTS

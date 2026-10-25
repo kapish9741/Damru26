@@ -37,7 +37,7 @@ export const SPONSOR_TIERS: SponsorTier[] = [
     label: "Title Partner",
     motif: "palace",
     sponsors: [
-      { name: "Google Cloud", logo: "/sponsors/googlecloud.png", scale: 1.3 },
+      { name: "Google Cloud", logo: "/sponsors/googlecloud.png", scale: 1.75 },
       { name: "Apple", logo: "/sponsors/apple.png", scale: 1.3 },
     ],
   },
@@ -51,8 +51,8 @@ export const SPONSOR_TIERS: SponsorTier[] = [
       { name: "Red Bull", logo: "/sponsors/redbull.png" },
       { name: "Domino's", logo: "/sponsors/dominos.png" },
       { name: "Pizza Hut", logo: "/sponsors/pizzahut.png" },
-      { name: "Zerodha", logo: "/sponsors/zerodha.webp", scale: 1.7 },
-      { name: "LaPinoz", logo: "/sponsors/lapinoz.png" },
+      { name: "Zerodha", logo: "/sponsors/zerodha.webp", scale: 2.1 },
+      { name: "LaPinoz", logo: "/sponsors/lapinoz.png", scale: 1.5 },
     ],
   },
   {
