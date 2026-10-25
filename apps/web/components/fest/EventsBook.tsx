@@ -137,8 +137,18 @@ function PosterPage({ event, page }: { event: FestEvent; page: number }) {
       <div className="relative my-[0.4cqw] flex-1 min-h-0 w-full flex items-center justify-center">
         {event.image ? (
           <div className="relative h-full w-full flex items-center justify-center">
-            {/* Sits completely flush on parchment without floating drop shadows */}
-            <div className="relative h-full w-auto max-w-full flex items-center justify-center overflow-hidden rounded-[2px]">
+            {/* Sits completely flush on parchment with a subtle 6px gradient edge fade blending into parchment */}
+            <div
+              className="relative h-full w-auto max-w-full flex items-center justify-center overflow-hidden rounded-[2px]"
+              style={{
+                WebkitMaskImage:
+                  "linear-gradient(to right, transparent 0, black 6px, black calc(100% - 6px), transparent 100%), linear-gradient(to bottom, transparent 0, black 6px, black calc(100% - 6px), transparent 100%)",
+                WebkitMaskComposite: "destination-in",
+                maskImage:
+                  "linear-gradient(to right, transparent 0, black 6px, black calc(100% - 6px), transparent 100%), linear-gradient(to bottom, transparent 0, black 6px, black calc(100% - 6px), transparent 100%)",
+                maskComposite: "intersect",
+              }}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={event.image}
@@ -146,12 +156,6 @@ function PosterPage({ event, page }: { event: FestEvent; page: number }) {
                 draggable={false}
                 className="h-full w-auto max-w-full object-contain rounded-[2px] select-none block"
               />
-
-              {/* Genuine letterpress hairline press impression */}
-              <div className="pointer-events-none absolute inset-0 rounded-[2px] ring-1 ring-inset ring-[#681D3A]/20" />
-
-              {/* Soft ink bleed into parchment edge */}
-              <div className="pointer-events-none absolute inset-0 rounded-[2px] shadow-[inset_0_0_8px_rgba(104,29,58,0.12)]" />
 
               {/* Natural parchment fiber texture fusion overlay */}
               <div

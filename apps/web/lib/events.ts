@@ -96,7 +96,7 @@ export const EVENTS: FestEvent[] = [
     day: 2,
     time: "3:00 PM",
     venue: "Amphitheatre",
-    image: "/assets/events/Kathputli_%20stage%20play.png",
+    image: "/assets/events/kathputli.png",
   },
   {
     id: "banjare",
