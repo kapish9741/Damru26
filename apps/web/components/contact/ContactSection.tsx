@@ -223,17 +223,17 @@ export default function ContactSection() {
           </div>
 
           {/* RIGHT COLUMN: SEND A MESSAGE (Card Form) */}
-          <div className="lg:col-span-7 flex flex-col rounded-2xl border border-[#f0784e]/30 bg-[#230919]/80 p-6 sm:p-8 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.6)]">
-            <h3 className="font-cinzel-decorative text-[22px] sm:text-[26px] font-bold tracking-wide text-[#fff8eb] mb-6">
+          <div className="lg:col-span-7 flex flex-col rounded-2xl border border-[#f0784e]/30 bg-[#230919]/80 p-5 sm:p-6 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.6)]">
+            <h3 className="font-cinzel-decorative text-[20px] sm:text-[24px] font-bold tracking-wide text-[#fff8eb] mb-4 sm:mb-5">
               SEND A <span className="text-[#f0784e]">MESSAGE</span>
             </h3>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:gap-3.5">
               {/* Field 1: NAME */}
               <div>
                 <label
                   htmlFor="contact-name"
-                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1.5"
+                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1"
                 >
                   NAME
                 </label>
@@ -244,7 +244,7 @@ export default function ContactSection() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Your Name"
-                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#180410]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/50"
+                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#180410]/85 px-3.5 py-2.5 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/50"
                 />
               </div>
 
@@ -252,7 +252,7 @@ export default function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-email"
-                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1.5"
+                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1"
                 >
                   EMAIL
                 </label>
@@ -263,7 +263,7 @@ export default function ContactSection() {
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="your@email.com"
-                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#180410]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/50"
+                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#180410]/85 px-3.5 py-2.5 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/50"
                 />
               </div>
 
@@ -271,7 +271,7 @@ export default function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-subject"
-                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1.5"
+                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1"
                 >
                   SUBJECT
                 </label>
@@ -282,7 +282,7 @@ export default function ContactSection() {
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                   placeholder="How can we help?"
-                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#180410]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/50"
+                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#180410]/85 px-3.5 py-2.5 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/50"
                 />
               </div>
 
@@ -290,27 +290,27 @@ export default function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-message"
-                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1.5"
+                  className="block font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1"
                 >
                   MESSAGE
                 </label>
                 <textarea
                   id="contact-message"
                   required
-                  rows={4}
+                  rows={3}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Your message..."
-                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#180410]/85 px-4 py-3 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/50 resize-none min-h-[110px]"
+                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#180410]/85 px-3.5 py-2.5 text-[14px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/50 resize-none min-h-[85px]"
                 />
               </div>
 
               {/* Action Button: SEND MESSAGE */}
-              <div className="pt-2">
+              <div className="pt-1">
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#f0784e] via-[#e85c2c] to-[#f0784e] py-3.5 sm:py-4 font-cinzel text-[12px] sm:text-[13px] font-bold tracking-[0.22em] text-[#fff8eb] shadow-[0_4px_20px_rgba(240,120,78,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_6px_28px_rgba(240,120,78,0.45)] active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed uppercase cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#f0784e] via-[#e85c2c] to-[#f0784e] py-3 font-cinzel text-[12px] sm:text-[13px] font-bold tracking-[0.22em] text-[#fff8eb] shadow-[0_4px_20px_rgba(240,120,78,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_6px_28px_rgba(240,120,78,0.45)] active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed uppercase cursor-pointer"
                 >
                   <Send className="h-4 w-4" />
                   <span>
