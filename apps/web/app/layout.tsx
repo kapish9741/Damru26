@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description:
     "Experience the royal heritage, vibrant puppet theatre, music, and traditions of Rajasthan at Damru '26.",
   icons: {
-    icon: "/assets/favicon.png",
+    icon: "/assets/new_favicon.png",
   },
 };
 
