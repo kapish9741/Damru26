@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import SmoothScroll from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
   title: "Damru '26 | The Royal Cultural Extravaganza",
   description:
     "Experience the royal heritage, vibrant puppet theatre, music, and traditions of Rajasthan at Damru '26.",
   icons: {
-    icon: "/assets/favicon.png",
+    icon: "/assets/new_favicon.png",
   },
 };
 
@@ -34,6 +35,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="antialiased bg-[#140505] text-[#fcedcf] min-h-screen overflow-x-clip selection:bg-[#d4af37] selection:text-[#360202]"
       >
+        <SmoothScroll />
         {children}
         <Analytics />
       </body>

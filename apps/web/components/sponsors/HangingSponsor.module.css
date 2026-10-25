@@ -1,0 +1,128 @@
+/* ---------- a sponsor on a string: the pendulum sways from the top, the card tilts when dragged ---------- */
+.hang {
+  --ink: #b5500c;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  /* a soft shadow under each card */
+  filter: drop-shadow(0 12px 10px rgba(90, 8, 8, 0.32));
+}
+
+.string {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: var(--len);
+  translate: -50% 0;
+  background: linear-gradient(to bottom, rgba(90, 8, 8, 0.25), rgba(90, 8, 8, 0.6));
+  pointer-events: none;
+}
+
+/* a brass peg at the top of the string, and a bead where the card hangs from it */
+.string::before,
+.string::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  translate: -50% 0;
+  border-radius: 50%;
+}
+
+.string::before {
+  top: -4px;
+  background: radial-gradient(circle at 35% 35%, #fff1c4, #c8892a 70%);
+  box-shadow: 0 1px 2px rgba(90, 8, 8, 0.35);
+}
+
+.string::after {
+  bottom: -3px;
+  background: var(--ink);
+}
+
+/* a plain cream card with a thin ink edge */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  margin-top: var(--len);
+  box-sizing: border-box;
+  padding: 10px 10px 8px;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background: #fffdf8;
+  color: var(--ink);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.card:active {
+  cursor: grabbing;
+}
+
+/* the photo, with a thin ink line around it */
+.art {
+  flex: 0 0 62%;
+  min-height: 0;
+  padding: 0 0 8px;
+  box-sizing: border-box;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.caption {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 4px 6px 0;
+}
+
+.logo {
+  width: 84%;
+  aspect-ratio: 5 / 3;
+  object-fit: contain;
+}
+
+.name {
+  font-family: var(--font-yatra), "Yatra One", cursive, system-ui, sans-serif;
+  font-size: clamp(0.7rem, 0.9vw, 0.85rem);
+  line-height: 1.2;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* hover scales with the individual `scale` and `translate` properties, so it adds to the drag transform */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card {
+    transition: scale 0.4s cubic-bezier(0.22, 1, 0.36, 1), translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .card:hover {
+    scale: 1.08;
+    translate: 0 -10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

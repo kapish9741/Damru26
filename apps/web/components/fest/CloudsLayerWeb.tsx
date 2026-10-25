@@ -18,7 +18,7 @@ export default function CloudsLayerWeb() {
       }}
     >
       {/* Drifting Clouds moving smoothly Left-to-Right across the empty sunset sky */}
-      <div className="absolute top-0 left-0 w-[200vw] h-[55vh] flex flex-nowrap animate-cloud-drift-right opacity-90 filter drop-shadow-[0_4px_16px_rgba(180,40,30,0.2)]">
+      <div className="absolute top-[max(64px,7.5vh)] sm:top-[max(56px,5vh)] md:top-0 left-0 w-[200vw] h-[38vh] sm:h-[46vh] md:h-[55vh] flex flex-nowrap animate-cloud-drift-right opacity-90 filter drop-shadow-[0_4px_16px_rgba(180,40,30,0.2)]">
         {/* Set A */}
         <div className="relative w-[100vw] h-full flex-shrink-0">
           <Image

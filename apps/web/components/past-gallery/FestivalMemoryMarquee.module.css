@@ -1,0 +1,162 @@
+/*
+ * FestivalMemoryMarquee: scoped styles. Everything sits on a 2172 x 724 design stage (the artwork's size), uniformly scaled
+ * by --s. Layers, back to front: background, photo corridor (masked to the gap between the ribbons), women and ribbons.
+ */
+.wrap {
+  --s: 0.66;
+  position: relative;
+  width: 100%;
+  height: calc(var(--design-h) * 1px * var(--s));
+  overflow: hidden;
+}
+
+/* Gentle fade-in of the whole composition, so the scene never pops in. */
+.stage {
+  animation: fm-fade-in 1.4s ease-out both;
+}
+
+@keyframes fm-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.stage {
+  position: absolute;
+  left: var(--ox, 0px);
+  top: 0;
+  width: 2170px;
+  height: 725px;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+
+
+/* Photos are visible only inside the gap between the two ribbon lines (corridor.webp: measured from marqueefinal/potlady.png). */
+.corridor {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: url("/marqueefinal/corridor.webp");
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-image: url("/marqueefinal/corridor.webp");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-position: 0 0;
+  mask-mode: alpha;
+  pointer-events: none;
+}
+
+.track {
+  position: absolute;
+  left: 0;
+  /* top reaches the upper ribbon's inner edge (about y 120 at the right); bottom stays at y 558 */
+  /* covers the full corridor of the artwork (y 96 to 567); the mask does the curved clipping */
+  top: 90px;
+  height: 490px;
+  display: flex;
+  width: max-content;
+  animation: fm-run var(--dur, 60s) linear infinite;
+  will-change: transform;
+}
+
+.tile {
+  position: relative;
+  flex: 0 0 420px;
+  height: 100%;
+  /* each 420px slot holds a 410px photo and a 10px sand gap, so the loop length is unchanged */
+  box-sizing: border-box;
+  padding-right: 10px;
+}
+
+/* the sand gap is shaded like a raised strip: light across its middle, darker at both edges */
+.tile::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 3px;
+  pointer-events: none;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Left to right at a constant speed; the strip is two identical copies, so it returns to its start with no seam. */
+@keyframes fm-run {
+  from {
+    transform: translate3d(calc(var(--loop) * -1), 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}
+
+/* The photographs, drawn along the ribbon's curve (see FestivalMemoryMarquee.tsx); the corridor mask clips them. */
+.flow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Women, pot and ribbons: stationary, above the photos. */
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Left to right at a constant speed; the strip is two identical copies, so it returns to its start with no seam. */
+@keyframes fm-run {
+  from {
+    transform: translate3d(calc(var(--loop) * -1), 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}

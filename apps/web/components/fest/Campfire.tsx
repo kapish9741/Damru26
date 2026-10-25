@@ -107,7 +107,7 @@ export default function Campfire() {
   }, []);
 
   return (
-    <div className="absolute bottom-[2%] md:bottom-[1.2%] left-1/2 -translate-x-1/2 z-25 pointer-events-none select-none flex flex-col items-center">
+    <div className="absolute bottom-[1.8%] min-[400px]:bottom-[2.2%] md:bottom-[1.2%] left-1/2 -translate-x-1/2 z-25 pointer-events-none select-none flex flex-col items-center">
       {/* Soft Ambient Ground Warm Glow */}
       <div className="absolute -bottom-1 w-[140%] h-8 bg-radial from-[#ff7a00]/35 via-[#d45000]/15 to-transparent blur-md rounded-full pointer-events-none animate-ember-pulse" />
 
@@ -117,7 +117,7 @@ export default function Campfire() {
         initial={{ opacity: 0, scale: 0.9, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.25, ease: "easeOut" }}
-        className="relative w-[clamp(100px,26vw,135px)] md:w-[clamp(150px,14.5vw,230px)]"
+        className="relative w-[clamp(90px,23vw,130px)] md:w-[clamp(150px,14.5vw,230px)]"
       >
         {/* Turbulence-driven flame distortion filters, one per animated layer */}
         <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
