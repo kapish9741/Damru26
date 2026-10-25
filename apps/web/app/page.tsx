@@ -21,7 +21,7 @@ export default function Home() {
       <StackedSection z={3} pin tall belowNav spacer="35vh">
         <PostcardGallery />
       </StackedSection>
-      <StackedSection z={4} pin belowNav spacer="20vh">
+      <StackedSection z={4} pin tall belowNav spacer="20vh">
         <SponsorsSection />
       </StackedSection>
       <StackedSection z={5} belowNav>

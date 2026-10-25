@@ -39,8 +39,8 @@ interface Rect {
 // The top sheet of each page (what turns), and the writing area inside each page's printed frame
 const LEAF_L: Rect = { x0: 108, x1: 768, y0: 25, y1: 905 };
 const LEAF_R: Rect = { x0: 768, x1: 1428, y0: 25, y1: 905 };
-const BOX_L: Rect = { x0: 232, x1: 702, y0: 116, y1: 830 };
-const BOX_R: Rect = { x0: 836, x1: 1304, y0: 116, y1: 830 };
+const BOX_L: Rect = { x0: 226, x1: 710, y0: 108, y1: 830 };
+const BOX_R: Rect = { x0: 834, x1: 1308, y0: 114, y1: 826 };
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
@@ -120,46 +120,66 @@ function Flourish({ className }: { className?: string }) {
   );
 }
 
-/** Left page: the day, the poster mounted with photo corners, the caption and the page number. */
+/** Left page: authentic printed / fused artwork on the parchment, complete uncut poster and page markers. */
 function PosterPage({ event, page }: { event: FestEvent; page: number }) {
   const Icon = CATEGORY_ICON[event.category];
   return (
-    <div className="flex h-full flex-col items-center text-center" style={{ color: INK }}>
-      <div className="font-cinzel text-[max(10px,0.86cqw)] font-bold uppercase tracking-[0.3em]">
-        Day {event.day} · {dateOf(event)}
-      </div>
-      <Flourish className="mt-[0.5cqw] w-[38%] opacity-70" />
-
-      <div className="relative mt-[1.6cqw] w-[78%] flex-1 min-h-0">
-        <div className="absolute inset-0 bg-[#681D3A] p-[0.55cqw] shadow-[0_0_0_1px_rgba(215,172,104,0.5)]">
-          <div className="relative h-full w-full overflow-hidden bg-[#2a0d18]">
-            {event.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={event.image} alt="" draggable={false} className="h-full w-full object-cover sepia-[0.12]" />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#481326] via-[#681D3A] to-[#a8784a]">
-                <Icon className="h-[22%] w-[22%] text-[#F1DCC0]" strokeWidth={1.2} />
-              </div>
-            )}
-            <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_2.2cqw_rgba(40,10,10,0.45)]" />
-          </div>
-          {/* gold photo corners */}
-          {["left-[-0.35cqw] top-[-0.35cqw]", "right-[-0.35cqw] top-[-0.35cqw] rotate-90", "right-[-0.35cqw] bottom-[-0.35cqw] rotate-180", "left-[-0.35cqw] bottom-[-0.35cqw] -rotate-90"].map((pos) => (
-            <span
-              key={pos}
-              className={`absolute h-[2.1cqw] w-[2.1cqw] ${pos}`}
-              style={{ background: "linear-gradient(135deg,#D7AC68 0 50%,transparent 50%)", filter: "drop-shadow(0 1px 1px rgba(60,30,0,.45))" }}
-            />
-          ))}
+    <div className="flex h-full flex-col items-center justify-between text-center" style={{ color: INK }}>
+      {/* Top Header - Compact and refined so maximum vertical height goes to the poster */}
+      <div className="flex flex-col items-center shrink-0">
+        <div className="font-cinzel text-[max(10px,0.85cqw)] font-bold uppercase tracking-[0.3em] text-[#681D3A]/90">
+          Day {event.day} · {dateOf(event)}
         </div>
+        <div className="mt-[0.25cqw] h-[1px] w-[28%] bg-[#681D3A]/25" />
       </div>
 
-      <div className="mt-[1.5cqw] flex items-center gap-[0.5cqw] font-yatra text-[max(13px,1.15cqw)]" style={{ color: INK_SOFT }}>
-        <Icon className="h-[1.1em] w-[1.1em]" strokeWidth={1.6} />
-        {event.category}
+      {/* The Fused Printed Artwork on Parchment - Maximized size, 100% uncut, fused seamlessly */}
+      <div className="relative my-[0.4cqw] flex-1 min-h-0 w-full flex items-center justify-center">
+        {event.image ? (
+          <div className="relative h-full w-full flex items-center justify-center">
+            {/* Sits completely flush on parchment without floating drop shadows */}
+            <div className="relative h-full w-auto max-w-full flex items-center justify-center overflow-hidden rounded-[2px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={event.image}
+                alt={event.title}
+                draggable={false}
+                className="h-full w-auto max-w-full object-contain rounded-[2px] select-none block"
+              />
+
+              {/* Genuine letterpress hairline press impression */}
+              <div className="pointer-events-none absolute inset-0 rounded-[2px] ring-1 ring-inset ring-[#681D3A]/20" />
+
+              {/* Soft ink bleed into parchment edge */}
+              <div className="pointer-events-none absolute inset-0 rounded-[2px] shadow-[inset_0_0_8px_rgba(104,29,58,0.12)]" />
+
+              {/* Natural parchment fiber texture fusion overlay */}
+              <div
+                className="pointer-events-none absolute inset-0 rounded-[2px] opacity-[0.08] mix-blend-multiply"
+                style={{
+                  backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)' opacity='0.7'/%3E%3C/svg%3E")`,
+                  backgroundSize: "60px 60px",
+                }}
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="flex aspect-[255/411] h-full items-center justify-center rounded-[3px] border border-[#681D3A]/30 bg-gradient-to-br from-[#481326] via-[#681D3A] to-[#a8784a]">
+            <Icon className="h-[24%] w-[24%] text-[#F1DCC0]" strokeWidth={1.2} />
+          </div>
+        )}
       </div>
-      <div className="mt-[0.6cqw] font-cinzel text-[max(9px,0.74cqw)] font-semibold tracking-[0.3em]" style={{ color: INK_SOFT }}>
-        — {page} —
+
+      {/* Bottom Caption & Page Number - Single elegant, compact line */}
+      <div className="flex flex-col items-center shrink-0">
+        <div className="flex items-center gap-[0.5cqw] font-yatra text-[max(12px,1.05cqw)] text-[#681D3A]/85">
+          <Icon className="h-[1.1em] w-[1.1em]" strokeWidth={1.6} />
+          <span>{event.category}</span>
+          <span className="opacity-50">·</span>
+          <span className="font-cinzel text-[max(9px,0.76cqw)] font-bold tracking-[0.25em] text-[#681D3A]/80">
+            {page}
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -176,24 +196,24 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
         <div className="font-cinzel text-[max(11px,0.95cqw)] font-bold uppercase tracking-[0.3em]" style={{ color: INK_SOFT }}>
           Chapter {chapter?.numeral} · {event.category}
         </div>
-        <div className="mt-[0.5cqw] h-[1px] w-[30%] bg-[#681D3A]/25" />
+        <div className="mt-[0.4cqw] h-[1px] w-[30%] bg-[#681D3A]/25" />
 
         {/* Event Title */}
-        <h3 className="mt-[2.4cqw] w-full font-rozha text-[max(30px,3.6cqw)] leading-[1.08]" style={{ color: INK }}>
+        <h3 className="mt-[2cqw] w-full font-rozha text-[max(28px,3.5cqw)] leading-[1.08]" style={{ color: INK }}>
           {event.title}
         </h3>
-        <Flourish className="mx-auto mt-[1.4cqw] w-[52%] opacity-80" />
+        <Flourish className="mx-auto mt-[1cqw] w-[50%] opacity-80" />
 
-        {/* Blurb / Bio with generous breathing space from heading */}
-        <p className="mx-auto mt-[8.5cqw] max-w-[94%] font-serif text-[max(15.5px,1.48cqw)] italic leading-[1.65]" style={{ color: BODY }}>
+        {/* Blurb / Bio with just a bit of breathing space from heading */}
+        <p className="mx-auto mt-[4cqw] max-w-[94%] font-serif text-[max(15px,1.45cqw)] italic leading-[1.6]" style={{ color: BODY }}>
           “{event.blurb}”
         </p>
       </div>
 
       {/* 2. Structured Details Card & Register Button Group */}
       <div className="flex flex-col items-center">
-        <div className="w-full rounded-[3px] border border-[#681D3A]/30 bg-[#681D3A]/[0.035] px-[2.8cqw] py-[2.2cqw] shadow-[inset_0_0_18px_rgba(104,29,58,0.04)]">
-          <dl className="flex flex-col gap-[1.6cqw]">
+        <div className="w-full rounded-[3px] border border-[#681D3A]/30 bg-[#681D3A]/[0.035] px-[2.8cqw] py-[2cqw] shadow-[inset_0_0_18px_rgba(104,29,58,0.04)]">
+          <dl className="flex flex-col gap-[1.5cqw]">
             {[
               { Icon: CalendarDays, label: "Schedule", value: `Day ${event.day} · ${dateOf(event)}` },
               { Icon: Clock, label: "Timing", value: event.time },
@@ -202,14 +222,14 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
               <React.Fragment key={label}>
                 {idx > 0 && <div className="h-[1px] w-full bg-[#681D3A]/15" />}
                 <div className="flex items-center gap-[1.5cqw]">
-                  <div className="flex h-[max(32px,2.5cqw)] w-[max(32px,2.5cqw)] shrink-0 items-center justify-center rounded-full border border-[#681D3A]/25 bg-[#681D3A]/10 text-[#681D3A]">
+                  <div className="flex h-[max(30px,2.4cqw)] w-[max(30px,2.4cqw)] shrink-0 items-center justify-center rounded-full border border-[#681D3A]/25 bg-[#681D3A]/10 text-[#681D3A]">
                     <Icon className="h-[52%] w-[52%]" strokeWidth={1.8} />
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <dt className="font-cinzel text-[max(9px,0.75cqw)] font-bold uppercase tracking-[0.24em]" style={{ color: INK_SOFT }}>
+                    <dt className="font-cinzel text-[max(9px,0.74cqw)] font-bold uppercase tracking-[0.24em]" style={{ color: INK_SOFT }}>
                       {label}
                     </dt>
-                    <dd className="mt-[0.15cqw] font-cinzel text-[max(14px,1.28cqw)] font-semibold tracking-[0.03em] leading-tight" style={{ color: INK }}>
+                    <dd className="mt-[0.12cqw] font-cinzel text-[max(13.5px,1.25cqw)] font-semibold tracking-[0.03em] leading-tight" style={{ color: INK }}>
                       {value}
                     </dd>
                   </div>
@@ -219,8 +239,8 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
           </dl>
         </div>
 
-        {/* Register Button shifted a bit up, positioned with perfect harmony below details */}
-        <div className="mt-[2.6cqw]">
+        {/* Register Button with just a bit of clean space below the card */}
+        <div className="mt-[3.2cqw]">
           <a
             href="#register"
             tabIndex={interactive ? 0 : -1}
@@ -410,6 +430,8 @@ const BookPage = forwardRef<HTMLDivElement, { texture: React.CSSProperties; box:
     return (
       <div ref={ref} className="relative h-full w-full select-none [container-type:inline-size]">
         <div className="absolute inset-0" style={texture}>
+          {/* Subtle warm antique parchment tint to darken the book page by one shade so posters pop */}
+          <div className="pointer-events-none absolute inset-0 bg-[#3a1a14]/[0.11] mix-blend-multiply" />
           <div className="absolute [container-type:inline-size]" style={box}>
             {children}
           </div>
@@ -610,6 +632,12 @@ export default function EventsBook() {
               alt=""
               draggable={false}
               className="pointer-events-none absolute inset-0 z-10 h-full w-full [filter:drop-shadow(0_28px_30px_rgba(25,4,20,0.55))_drop-shadow(0_6px_8px_rgba(25,4,20,0.4))]"
+            />
+
+            {/* Shading overlay across both open pages to darken parchment by one rich shade */}
+            <div
+              className="pointer-events-none absolute z-15 bg-[#3a1a14]/[0.11] mix-blend-multiply"
+              style={place(SPREAD_PAGES, BOOK_W, BOOK_H)}
             />
 
             {/* until the flipbook has started, the current spread is printed in place */}

@@ -6,7 +6,7 @@ import { scrollToTarget } from "@/lib/smooth-scroll";
 
 const LEFT = [
   { label: "Events", href: "#events" },
-  { label: "About", href: "#about" },
+  { label: "Sponsors", href: "#sponsors" },
 ];
 const RIGHT = [
   { label: "Gallery", href: "#gallery" },
@@ -45,7 +45,7 @@ function NavLink({ label, href }: { label: string; href: string }) {
         e.preventDefault();
         scrollToTarget(href);
       }}
-      className="group relative px-2.5 py-1 sm:px-3 sm:py-1 rounded-full font-semibold text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
+      className="group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 min-[360px]:px-2.5 sm:px-3 sm:py-1 rounded-full font-semibold text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
     >
       <span className="relative z-10">{label}</span>
     </a>
@@ -145,8 +145,8 @@ export default function Navbar() {
         aria-label="Festival Navigation"
       >
         {/* three columns: the middle one (the logo's gap) is always exactly centred, however long the words are */}
-        <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-1.5 px-2.5 sm:gap-x-3.5 md:gap-x-4 text-[12px] tracking-[0.025em] sm:px-6 sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
-          <div className="pointer-events-auto flex items-center justify-end gap-1.5 sm:gap-3.5 md:gap-4">
+        <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-1 min-[360px]:gap-x-1.5 sm:gap-x-3.5 md:gap-x-4 px-1.5 min-[360px]:px-2.5 sm:px-6 text-[11px] min-[360px]:text-[12px] tracking-[0.025em] sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
+          <div className="pointer-events-auto flex items-center justify-end gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
             <NavLink {...LEFT[0]!} />
             <Star className="opacity-80 scale-90 sm:scale-100 sm:opacity-100" />
             <NavLink {...LEFT[1]!} />
@@ -159,7 +159,7 @@ export default function Navbar() {
             </motion.span>
           </motion.div>
 
-          <div className="pointer-events-auto flex items-center justify-start gap-1.5 sm:gap-3.5 md:gap-4">
+          <div className="pointer-events-auto flex items-center justify-start gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
             <NavLink {...RIGHT[0]!} />
             <Star className="opacity-80 scale-90 sm:scale-100 sm:opacity-100" />
             <NavLink {...RIGHT[1]!} />

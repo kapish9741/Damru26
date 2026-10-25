@@ -160,74 +160,71 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
 
   return (
     <div
-      className="relative flex h-full w-full select-none flex-col justify-between px-[8.5%] pb-[4.8%] pt-[5.2%] text-[#5C122C] [container-type:inline-size]"
+      className="relative flex h-full w-full select-none flex-col justify-between px-[8.5%] pb-[4.8%] pt-[5.2%] text-[#7a1d3f] [container-type:inline-size]"
       style={{
         backgroundImage: `url("${CARD_BG}")`,
         backgroundSize: "100% 100%",
         backgroundRepeat: "no-repeat",
       }}
     >
+      {/* Subtle warm antique parchment tint to darken the card by one shade */}
+      <div className="pointer-events-none absolute inset-0 bg-[#3a1a14]/[0.10] mix-blend-multiply rounded-[6px]" />
+
       {/* 1. Category and Heading Block */}
-      <div className="flex flex-col items-center text-center">
+      <div className="relative z-10 flex flex-col items-center text-center">
         {/* Category Badge */}
-        <div className="flex items-center gap-1.5 font-cinzel text-[clamp(9.5px,2.8cqw,12px)] font-bold uppercase tracking-[0.22em] text-[#681D3A]">
-          <Icon className="h-[1.1em] w-[1.1em] shrink-0 text-[#8a3354]" strokeWidth={2} />
+        <div className="flex items-center gap-1.5 font-cinzel text-[clamp(9.5px,2.8cqw,12px)] font-bold uppercase tracking-[0.22em] text-[#932f53]">
+          <Icon className="h-[1.1em] w-[1.1em] shrink-0 text-[#932f53]" strokeWidth={2} />
           <span>{event.category}</span>
         </div>
 
         {/* Event Title */}
-        <h3 className="mt-[1.2cqw] w-full font-rozha text-[clamp(17px,5.6cqw,23px)] leading-[1.12] text-[#5C122C] line-clamp-2">
+        <h3 className="mt-[1.2cqw] w-full font-rozha text-[clamp(17px,5.6cqw,23px)] leading-[1.12] text-[#3d0818] [text-shadow:0_1px_0_rgba(255,255,255,0.7)] line-clamp-2">
           {event.title}
         </h3>
-        <Flourish className="mx-auto mt-[0.6cqw] w-[40%] text-[#681D3A] opacity-75" />
+        <Flourish className="mx-auto mt-[0.6cqw] w-[40%] text-[#c9933f] opacity-85" />
 
         {/* Blurb */}
-        <p className="mx-auto mt-[1.2cqw] max-w-[94%] font-serif text-[clamp(10px,2.9cqw,12px)] italic leading-[1.36] text-[#681D3A]/90 line-clamp-2">
+        <p className="mx-auto mt-[1.2cqw] max-w-[94%] font-serif text-[clamp(10px,2.9cqw,12px)] font-medium italic leading-[1.36] text-[#2e0513] line-clamp-2">
           “{event.blurb}”
         </p>
       </div>
 
-      {/* 2. Portrait Event Photograph Frame with Authentic Gold Corner Brackets */}
-      <div className="relative my-[1.2cqw] w-full shrink-0">
-        <div className="relative mx-auto aspect-[4/3.1] w-[90%] overflow-hidden rounded-[2px] border border-[#D7AC68]/80 bg-[#5C122C] p-[0.6cqw] shadow-[0_3px_10px_rgba(40,6,12,0.35)]">
-          <div className="relative h-full w-full overflow-hidden bg-[#240813]">
-            {event.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
+      {/* 2. The Fused Printed Artwork on Card - 100% Uncut and Maximized */}
+      <div className="relative z-10 my-[0.8cqw] flex-1 min-h-0 w-full flex items-center justify-center">
+        {event.image ? (
+          <div className="relative h-full w-auto max-w-[78%] flex items-center justify-center">
+            <div className="relative h-full w-auto max-w-full flex items-center justify-center overflow-hidden rounded-[2px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={event.image}
                 alt={event.title}
                 draggable={false}
-                className="h-full w-full object-cover sepia-[0.12]"
+                className="h-full w-auto max-w-full object-contain rounded-[2px] select-none block"
               />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#481326] via-[#681D3A] to-[#a8784a]">
-                <Icon className="h-[30%] w-[30%] text-[#F1DCC0]" strokeWidth={1.4} />
-              </div>
-            )}
-            <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_15px_rgba(40,10,10,0.5)]" />
+              {/* Letterpress press hairline */}
+              <div className="pointer-events-none absolute inset-0 rounded-[2px] ring-1 ring-inset ring-[#681D3A]/20" />
+              {/* Soft ink bleed into parchment edge */}
+              <div className="pointer-events-none absolute inset-0 rounded-[2px] shadow-[inset_0_0_8px_rgba(104,29,58,0.12)]" />
+              {/* Subtle genuine parchment texture fusion overlay */}
+              <div
+                className="pointer-events-none absolute inset-0 rounded-[2px] opacity-[0.08] mix-blend-multiply"
+                style={{
+                  backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)' opacity='0.7'/%3E%3C/svg%3E")`,
+                  backgroundSize: "60px 60px",
+                }}
+              />
+            </div>
           </div>
-
-          {/* Gold photo corner accents */}
-          {[
-            "left-[-0.3cqw] top-[-0.3cqw]",
-            "right-[-0.3cqw] top-[-0.3cqw] rotate-90",
-            "right-[-0.3cqw] bottom-[-0.3cqw] rotate-180",
-            "left-[-0.3cqw] bottom-[-0.3cqw] -rotate-90",
-          ].map((pos) => (
-            <span
-              key={pos}
-              className={`pointer-events-none absolute h-[1.8cqw] w-[1.8cqw] ${pos}`}
-              style={{
-                background: "linear-gradient(135deg,#D7AC68 0 50%,transparent 50%)",
-                filter: "drop-shadow(0 1px 1px rgba(60,30,0,.45))",
-              }}
-            />
-          ))}
-        </div>
+        ) : (
+          <div className="flex aspect-[255/411] h-full items-center justify-center rounded-[3px] border border-[#c9933f]/60 bg-gradient-to-br from-[#481326] via-[#7a1d3f] to-[#a8784a] shadow-[0_3px_12px_rgba(60,10,25,0.2)]">
+            <Icon className="h-[28%] w-[28%] text-[#F1DCC0]" strokeWidth={1.4} />
+          </div>
+        )}
       </div>
 
       {/* 3. Structured Details Card (Schedule, Timing, Venue) */}
-      <div className="w-full rounded-[3px] border border-[#681D3A]/25 bg-[#681D3A]/[0.035] px-[2.8cqw] py-[1.6cqw] shadow-[inset_0_0_10px_rgba(104,29,58,0.03)]">
+      <div className="relative z-10 w-full rounded-[3px] border border-[#681D3A]/25 bg-[#681D3A]/[0.035] px-[2.8cqw] py-[1.6cqw] shadow-[inset_0_0_10px_rgba(104,29,58,0.03)]">
         <dl className="flex flex-col gap-[1.1cqw]">
           {[
             {
@@ -267,7 +264,7 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
       </div>
 
       {/* 4. Action Button & Page Footer */}
-      <div className="mt-[1.6cqw] flex flex-col items-center">
+      <div className="relative z-10 mt-[1.6cqw] flex flex-col items-center">
         {/* Register Button - stopPropagation prevents triggering card flip */}
         <a
           href="#register"
