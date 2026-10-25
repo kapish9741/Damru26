@@ -318,7 +318,7 @@
   aspect-ratio: 1.9 / 1;
   animation: stickerBob var(--dur, 5s) ease-in-out var(--delay, 0s) infinite alternate;
   transition: scale 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 7px 18px rgba(32, 8, 16, 0.52)) drop-shadow(0 2px 6px rgba(169, 109, 53, 0.28));
 }
 
 /* a light float: the sticker rises a few pixels and rocks a little, like a sticker lifting in a breeze */
@@ -343,12 +343,12 @@
 
 .logoBox::before {
   inset: -4px;
-  background: #e5ad67;
+  background: #A96D35;
 }
 
 .logoBox::after {
   inset: 0;
-  background: #fffdf8;
+  background: linear-gradient(135deg, #F2DDB5 0%, #E8C99A 50%, #E2BE88 100%);
 }
 
 .logoFrame {
@@ -375,14 +375,14 @@
 .logoName {
   font-family: var(--font-yatra), "Yatra One", cursive, system-ui, sans-serif;
   font-size: clamp(0.8rem, 1vw, 1rem);
-  color: #2a2a2a;
+  color: #2b170a;
   text-align: center;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .logoBox:hover {
     scale: 1.05;
-    filter: drop-shadow(0 10px 24px rgba(254, 208, 155, 0.35));
+    filter: drop-shadow(0 12px 26px rgba(32, 8, 16, 0.62)) drop-shadow(0 4px 12px rgba(226, 190, 136, 0.42));
   }
 }
 
