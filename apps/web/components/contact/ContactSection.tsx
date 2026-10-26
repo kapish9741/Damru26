@@ -748,11 +748,11 @@ export default function ContactSection() {
       </div>
 
       {/* ========================================================================= */}
-      {/* 4. PRESERVED FOOTER SECTION (Outside doorway, fully accessible) */}
+      {/* 4. DETAILS SECTION: LET'S CONNECT & FIND US (MAP) */}
       {/* ========================================================================= */}
-      <footer
+      <div
         ref={footerRef}
-        className="relative z-20 mx-auto w-full max-w-6xl py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8 border-t border-[#f0784e]/25 flex flex-col gap-10 sm:gap-14 md:gap-16"
+        className="relative z-20 mx-auto w-full max-w-6xl pt-10 sm:pt-14 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 border-t border-[#f0784e]/25 flex flex-col gap-10 sm:gap-14"
       >
         {/* Two-Column Details: Let's Connect & Google Map */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -889,13 +889,7 @@ export default function ContactSection() {
             </div>
           </div>
         </div>
-
-        {/* Bottom copyright line */}
-        <div className="pt-6 border-t border-[#f0784e]/15 flex flex-col sm:flex-row items-center justify-between text-xs font-serif text-[#fcd6cf]/60 gap-2">
-          <span>© DAMRU ’26 · All Rights Reserved.</span>
-          <span>Rishihood University Annual Cultural Extravaganza</span>
-        </div>
-      </footer>
+      </div>
     </section>
   );
 }
