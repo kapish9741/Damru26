@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import styles from "./FestivalMemoryMarquee.module.css";
 import type { CSSVars } from "./cssVars";
+import { shownChecker } from "@/lib/visibility";
 
 /**
  * Stage size = the supplied artwork (marqueefinal/potlady.webp, 2164 x 727). Everything is placed on this grid and the
@@ -298,8 +299,10 @@ export default function FestivalMemoryMarquee() {
       ctx.globalAlpha = 1;
     };
 
+    // a pinned gallery stays "on screen" for the IntersectionObserver while hidden under the next page: skip drawing then
+    const isShown = shownChecker(el);
     const tick = (now: number) => {
-      draw(now);
+      if (isShown(now)) draw(now);
       frame = visible && !reduceMotion ? requestAnimationFrame(tick) : 0;
     };
     const run = () => {

@@ -83,8 +83,10 @@ export default function StackedSection({
         }
       }
     };
+    // scroll events already fire once per frame: update in the same frame so the fade never trails the scroll
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      cancelAnimationFrame(frame);
+      update();
     };
 
     const onResize = () => {
@@ -121,6 +123,8 @@ export default function StackedSection({
       className={pin ? "sticky top-0" : "relative"}
       style={{
         zIndex: z,
+        // pinned pages fade as the next page covers them: keep that fade on the GPU instead of repainting the page
+        willChange: pin ? "opacity" : undefined,
         boxShadow: z > 1 ? "0 -18px 40px -14px rgba(10, 2, 8, 0.55)" : undefined,
         marginBottom: typeof spacer === "string" ? spacer : spacer ? "45vh" : undefined,
       }}

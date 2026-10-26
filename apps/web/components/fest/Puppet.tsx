@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import { shownChecker } from "@/lib/visibility";
 
 interface PuppetProps {
   id: number;
@@ -138,8 +139,14 @@ export default function Puppet({
     const swayAmp = id === 1 || id === 4 ? 5.2 : 4.4;
     const rotAmp = id === 1 || id === 4 ? 1.25 : 1.1;
 
+    // skip the frame's work while the hero is covered and hidden by a later stacked page
+    const isShown = shownChecker(containerRef.current);
     const animate = (time: number) => {
       if (!isRunning) return;
+      if (!isShown(time)) {
+        rafId = requestAnimationFrame(animate);
+        return;
+      }
 
       const t = time * 0.001; // seconds
 

@@ -45,7 +45,7 @@ export default function FestHero() {
           initial={{ opacity: 0, y: -20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.9, delay: 0.2, ease: "easeOut" }}
-          className="absolute top-[12%] min-[400px]:top-[15%] sm:top-[19.5%] md:top-[16%] lg:top-[17%] left-0 right-0 mx-auto flex flex-col items-center gap-1.5 sm:gap-3 md:gap-4 pointer-events-auto z-40 w-full px-2 sm:px-4 max-w-2xl"
+          className="absolute top-[6%] min-[400px]:top-[9%] sm:top-[13.5%] md:top-[10%] lg:top-[11%] left-0 right-0 mx-auto flex flex-col items-center gap-1.5 sm:gap-3 md:gap-4 pointer-events-auto z-40 w-full px-2 sm:px-4 max-w-2xl"
         >
           <img
             id="hero-logo-slot"

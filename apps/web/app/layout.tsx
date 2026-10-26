@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
+import SiteLoader from "@/components/SiteLoader";
 import localFont from "next/font/local";
 
 const philippine = localFont({
@@ -58,6 +59,7 @@ export default function RootLayout({
         className={`${philippine.variable} antialiased bg-[#140505] text-[#fcedcf] min-h-screen overflow-x-clip selection:bg-[#d4af37] selection:text-[#360202]`}
       >
         <SmoothScroll />
+        <SiteLoader />
         {children}
       </body>
     </html>

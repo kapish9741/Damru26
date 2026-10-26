@@ -78,7 +78,7 @@ export default function ContactSection() {
   const rightShadeRef = useRef<HTMLDivElement>(null);
   const formWrapperRef = useRef<HTMLDivElement>(null);
   const tapCueRef = useRef<HTMLButtonElement>(null);
-  const footerRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
   const interiorBackdropRef = useRef<HTMLDivElement>(null);
 
   const animStateRef = useRef<"closed" | "opening" | "open" | "closing">("closed");
@@ -605,7 +605,7 @@ export default function ContactSection() {
             ref={tapCueRef}
             type="button"
             onClick={handleKnock}
-            className="mt-2 sm:mt-2.5 z-30 group flex items-center justify-center rounded-full border border-[#f0784e]/60 bg-[#25091a]/95 px-5 py-1.5 sm:px-6 sm:py-2 shadow-[0_6px_24px_rgba(0,0,0,0.6),0_0_20px_rgba(240,120,78,0.25)] backdrop-blur-md transition-all duration-300 hover:border-[#f0784e] hover:bg-[#340c24] hover:shadow-[0_8px_30px_rgba(240,120,78,0.4)] cursor-pointer"
+            className="mt-2 sm:mt-2.5 z-30 group flex items-center justify-center rounded-full border border-[#f0784e]/60 bg-[#25091a]/95 px-5 py-1.5 sm:px-6 sm:py-2 shadow-[0_6px_24px_rgba(0,0,0,0.6),0_0_20px_rgba(240,120,78,0.25)] transition-all duration-300 hover:border-[#f0784e] hover:bg-[#340c24] hover:shadow-[0_8px_30px_rgba(240,120,78,0.4)] cursor-pointer"
           >
             <span className="font-cinzel text-[11px] sm:text-[12px] font-bold tracking-[0.24em] text-[#fde9cf] uppercase">
               {isKnocking ? "KNOCKING..." : "TAP TO KNOCK"}
@@ -624,7 +624,7 @@ export default function ContactSection() {
           <button
             type="button"
             onClick={closeDoor}
-            className="group mb-3 sm:mb-4 inline-flex items-center gap-2 rounded-full border-2 border-[#f0784e] bg-[#29081e]/95 px-5 py-2 font-cinzel text-xs font-bold tracking-[0.24em] text-[#ffd16b] shadow-[0_4px_20px_rgba(0,0,0,0.7),0_0_18px_rgba(240,120,78,0.4)] backdrop-blur-md transition-all duration-200 hover:border-[#ffd16b] hover:bg-[#3d0e2d] hover:text-[#fff] hover:shadow-[0_6px_26px_rgba(240,120,78,0.65)] hover:scale-105 active:scale-95 cursor-pointer"
+            className="group mb-3 sm:mb-4 inline-flex items-center gap-2 rounded-full border-2 border-[#f0784e] bg-[#29081e]/95 px-5 py-2 font-cinzel text-xs font-bold tracking-[0.24em] text-[#ffd16b] shadow-[0_4px_20px_rgba(0,0,0,0.7),0_0_18px_rgba(240,120,78,0.4)] transition-all duration-200 hover:border-[#ffd16b] hover:bg-[#3d0e2d] hover:text-[#fff] hover:shadow-[0_6px_26px_rgba(240,120,78,0.65)] hover:scale-105 active:scale-95 cursor-pointer"
             aria-label="Back to entrance"
             title="Return to entrance"
           >
@@ -632,7 +632,7 @@ export default function ContactSection() {
             <span>BACK</span>
           </button>
 
-          <div className="w-full max-w-lg rounded-2xl border border-[#f0784e]/35 bg-[#1b0513]/95 p-4 sm:p-6 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(240,120,78,0.3)]">
+          <div className="w-full max-w-lg rounded-2xl border border-[#f0784e]/35 bg-[#1b0513]/95 p-4 sm:p-6 shadow-[0_20px_60px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(240,120,78,0.3)]">
             {/* Form Title Header (Clean and centered, back button moved to dedicated entrance button) */}
             <div className="text-center pb-2.5 mb-3 sm:mb-4 border-b border-[#f0784e]/20">
               <span className="font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.32em] text-[#f0784e] uppercase mb-0.5 block">
@@ -880,7 +880,7 @@ export default function ContactSection() {
                   href={MAP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#f0784e]/45 bg-[#25091a]/90 px-3.5 py-1.5 text-[11px] sm:text-[12px] font-cinzel font-bold text-[#f0784e] shadow-lg backdrop-blur-md transition-all duration-200 hover:bg-[#380e28] hover:border-[#f0784e]"
+                  className="absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#f0784e]/45 bg-[#25091a]/90 px-3.5 py-1.5 text-[11px] sm:text-[12px] font-cinzel font-bold text-[#f0784e] shadow-lg transition-all duration-200 hover:bg-[#380e28] hover:border-[#f0784e]"
                 >
                   <span>Open in Maps</span>
                   <ExternalLink className="h-3.5 w-3.5" />

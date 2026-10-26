@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import { shownChecker } from "@/lib/visibility";
 
 // Vertical fades that hand the artwork over between the stationary base and the two animated flame layers.
 // Base keeps the rocks, logs and embers fixed; the flame layers own everything above them.
@@ -60,7 +61,13 @@ export default function Campfire() {
     let frame = 0;
     const start = performance.now();
 
+    // skip the frame's work while the hero is covered and hidden by a later stacked page
+    const isShown = shownChecker(root);
     const tick = (now: number) => {
+      if (!isShown(now)) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
       const t = (now - start) / 1000;
       const k = 230 / width;
 
