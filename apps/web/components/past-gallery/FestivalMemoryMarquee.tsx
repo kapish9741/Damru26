@@ -14,10 +14,10 @@ const NARROW_BELOW = 700;
 const NARROW_SPAN = 900;
 const NARROW_START = 380;
 
-/** Photo slot width in design px (410px photo + 10px sand gap), and the time one full pass takes (seconds). */
-const TILE_W = 420;
+/** Photo slot width in design px (matches 3:2 landscape photos, STRIP_H * 1.5 = 510), and the time one full pass takes (seconds). */
+const TILE_W = 510;
 const STRIP_H = 340;
-const TRAVEL_SECONDS = 45;
+const TRAVEL_SECONDS = 75;
 
 /**
  * The ribbon's gap, measured from marqueefinal/potlady.png: [x, top, bottom] every 10 design px.
@@ -177,25 +177,41 @@ function buildStrip(images: HTMLImageElement[]): HTMLCanvasElement | null {
     const img = images[k % images.length]!;
     const x = k * TILE_W;
     const w = TILE_W - PHOTO_GAP;
-    // object-fit: cover, object-position: 50% 40%
+    // Cover tile slot fully so no black or transparent bars appear top/bottom
     const scale = Math.max(w / img.naturalWidth, STRIP_H / img.naturalHeight);
-    const sw = w / scale;
-    const sh = STRIP_H / scale;
-    const sx = (img.naturalWidth - sw) * 0.5;
-    const sy = (img.naturalHeight - sh) * 0.4;
-    ctx.drawImage(img, sx, sy, sw, sh, x, 0, w, STRIP_H);
+    const dw = img.naturalWidth * scale;
+    const dh = img.naturalHeight * scale;
+    const dx = x + (w - dw) * 0.5;
+    const dy = (STRIP_H - dh) * 0.5;
+    ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, dx, dy, dw, dh);
   }
   return canvas;
 }
 
-/** Photographs, all real festival images from public/festimages. Each is shown once per pass. */
+/** Photographs from past Damru editions curated with high-energy fest and dance highlights. */
 const PHOTOS = [
-  { src: "/festimages/web/Pasted 21-10-2026 at 10.19.06.webp", alt: "Festival crowd cheering with raised hands" },
-  { src: "/festimages/web/Pasted 21-10-2026 at 10.19.14.webp", alt: "Dancers in orange costumes on a lit stage" },
-  { src: "/festimages/web/Pasted 21-10-2026 at 10.19.23.webp", alt: "Crowd dancing under purple stage lights" },
-  { src: "/festimages/web/Pasted 21-10-2026 at 10.19.40.webp", alt: "Audience in a blue-lit concert hall" },
-  { src: "/festimages/web/Pasted 21-10-2026 at 10.19.49.webp", alt: "Silhouetted crowd with hands raised before a bright stage" },
-  { src: "/festimages/web/Pasted 21-10-2026 at 10.19.59.webp", alt: "Stage performers under red and pink lights" },
+  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (2).webp", alt: "Damru festival stage dance troupe in black" },
+  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (10).webp", alt: "Royal couture fashion show on the main stage" },
+  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (4).webp", alt: "Synchronized white costume dance troupe" },
+  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (15).webp", alt: "Concert performer with purple confetti blast" },
+  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (6).webp", alt: "Outdoor street breakdance battle freeze" },
+  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (17).webp", alt: "Traditional Rajasthani Nagada drum and flute artists" },
+  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (1).webp", alt: "High energy stage dancers in green and black" },
+  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (18).webp", alt: "Golden confetti explosion on concert main stage" },
+  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (6).webp", alt: "Dynamic street play Nukkad Natak group choreography" },
+  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (7).webp", alt: "Street hip-hop dance circle with cheering crowd" },
+  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (12).webp", alt: "IKTARA live concert vocalist on stage" },
+  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025.webp", alt: "Dancers celebrating on stage with arms raised" },
+  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (18).webp", alt: "Classical Indian sitar and tabla musical recital" },
+  { src: "/pastglory/pastgalleryimages/Damru Day 2 Photo Nov 30 2025 (2).webp", alt: "Rockstar facing thousands in the roaring arena" },
+  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (13).webp", alt: "RIYA live concert stage performance" },
+  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (14).webp", alt: "Night concert crowd dancing under the lights" },
+  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (9).webp", alt: "Fashion models walking the outdoor runway" },
+  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (23).webp", alt: "IPL mock auction bidding session" },
+  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (11).webp", alt: "Damru festival trophy award ceremony" },
+  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (20).webp", alt: "BGMI e-sports tournament gaming room" },
+  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (16).webp", alt: "Singer with starfield galaxy visuals" },
+  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (5).webp", alt: "Street theatre lead actor performing" },
 ];
 
 
@@ -249,10 +265,10 @@ export default function FestivalMemoryMarquee() {
       ctx.setTransform(k, 0, 0, k, 0, 0);
       ctx.imageSmoothingQuality = "high";
 
-      const FADE_IN_X0 = 430;
-      const FADE_IN_X1 = 700;
-      const FADE_OUT_X0 = 2040;
-      const FADE_OUT_X1 = 2140;
+      const FADE_IN_X0 = 460;
+      const FADE_IN_X1 = 660;
+      const FADE_OUT_X0 = 1980;
+      const FADE_OUT_X1 = 2110;
 
       for (let x = BAND_X0; x < BAND_X1; x += COLUMN) {
         let alpha = 1;
@@ -266,13 +282,13 @@ export default function FestivalMemoryMarquee() {
         if (alpha <= 0.005) continue;
         ctx.globalAlpha = alpha;
 
-        const [top, bottom] = drawBandAt(x + COLUMN / 2);
+        const [top, bottom] = bandAt(x + COLUMN / 2);
         // Very subtle, slow sway: keeps the cloth feeling alive without distorting photos
-        const rise = 0.6 * Math.sin(x * 0.006 - t * 0.5);
-        const swell = 0.004 * Math.sin(x * 0.005 - t * 0.4) * (bottom - top) * 0.5;
+        const rise = 0.5 * Math.sin(x * 0.006 - t * 0.5);
+        const swell = 0.003 * Math.sin(x * 0.005 - t * 0.4) * (bottom - top) * 0.5;
         const y0 = top + rise - swell;
         const y1 = bottom + rise + swell;
-        const drift = 0.4 * Math.sin(x * 0.007 - t * 0.6);
+        const drift = 0.3 * Math.sin(x * 0.007 - t * 0.6);
         const from = stripAt(x) + drift;
         const span = stripAt(x + COLUMN) - stripAt(x);
         let u = (from - offset) % loop;
