@@ -2,8 +2,29 @@
 .board {
   /* one continuous textured surface behind the gallery and the marquee */
   position: relative;
-  background: #000b40 url("/pastgallerybgfinal3.webp") center top / cover no-repeat;
+  background: #1c0810 url("/pastgallerybgfinal3-warm.webp") center top / cover no-repeat;
   transform: translateZ(0);
+}
+
+/* palette fades: the board's top edge picks up the Sponsors page's maroon above it, and its foot sinks into the
+   Contact page's night colour below, so the navy gallery joins its neighbours with no hard seam (decoration only) */
+.board::before,
+.board::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.board::before {
+  top: 0;
+  height: min(16svh, 150px);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--damru-plum) 88%, transparent), transparent);
+}
+.board::after {
+  bottom: 0;
+  height: min(14%, 190px);
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--damru-night) 92%, transparent));
 }
 
 .section {

@@ -40,6 +40,15 @@
 }
 
 :root {
+  /* shared festival palette, sampled from the landing page's palace-at-dusk art (/assets/new_bg.png) */
+  --damru-night: #140505;
+  --damru-plum: #4b2542;
+  --damru-crimson: #9b3437;
+  --damru-orange: #ef582c;
+  --damru-rose: #ed5c6c;
+  --damru-maroon: #650b10;
+  --damru-gold: #d4af37;
+  --damru-cream: #fcedcf;
   --background: #140505;
   --foreground: #fcedcf;
   --font-yatra: 'Yatra One', cursive, system-ui, sans-serif;

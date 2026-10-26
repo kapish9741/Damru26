@@ -191,28 +191,28 @@ function buildStrip(images: HTMLImageElement[]): HTMLCanvasElement | null {
 
 /** Photographs from past Damru editions curated with high-energy fest and dance highlights. */
 const PHOTOS = [
-  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (2).webp", alt: "Damru festival stage dance troupe in black" },
-  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (10).webp", alt: "Royal couture fashion show on the main stage" },
-  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (4).webp", alt: "Synchronized white costume dance troupe" },
-  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (15).webp", alt: "Concert performer with purple confetti blast" },
-  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (6).webp", alt: "Outdoor street breakdance battle freeze" },
-  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (17).webp", alt: "Traditional Rajasthani Nagada drum and flute artists" },
-  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (1).webp", alt: "High energy stage dancers in green and black" },
-  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (18).webp", alt: "Golden confetti explosion on concert main stage" },
-  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (6).webp", alt: "Dynamic street play Nukkad Natak group choreography" },
-  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (7).webp", alt: "Street hip-hop dance circle with cheering crowd" },
-  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (12).webp", alt: "IKTARA live concert vocalist on stage" },
-  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025.webp", alt: "Dancers celebrating on stage with arms raised" },
-  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (18).webp", alt: "Classical Indian sitar and tabla musical recital" },
-  { src: "/pastglory/pastgalleryimages/Damru Day 2 Photo Nov 30 2025 (2).webp", alt: "Rockstar facing thousands in the roaring arena" },
-  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (13).webp", alt: "RIYA live concert stage performance" },
-  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (14).webp", alt: "Night concert crowd dancing under the lights" },
-  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (9).webp", alt: "Fashion models walking the outdoor runway" },
-  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (23).webp", alt: "IPL mock auction bidding session" },
-  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (11).webp", alt: "Damru festival trophy award ceremony" },
-  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (20).webp", alt: "BGMI e-sports tournament gaming room" },
-  { src: "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (16).webp", alt: "Singer with starfield galaxy visuals" },
-  { src: "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (5).webp", alt: "Street theatre lead actor performing" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Day 2 Nov 30 2025 (2).webp", alt: "Damru festival stage dance troupe in black" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Day 2 Nov 30 2025 (10).webp", alt: "Royal couture fashion show on the main stage" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Day 2 Nov 30 2025 (4).webp", alt: "Synchronized white costume dance troupe" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Day 2 Nov 30 2025 (15).webp", alt: "Concert performer with purple confetti blast" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Day 2 Nov 30 2025 (6).webp", alt: "Outdoor street breakdance battle freeze" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Fest 2.0 Nov 29 2025 (17).webp", alt: "Traditional Rajasthani Nagada drum and flute artists" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Day 2 Nov 30 2025 (1).webp", alt: "High energy stage dancers in green and black" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Day 2 Nov 30 2025 (18).webp", alt: "Golden confetti explosion on concert main stage" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Fest 2.0 Nov 29 2025 (6).webp", alt: "Dynamic street play Nukkad Natak group choreography" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Day 2 Nov 30 2025 (7).webp", alt: "Street hip-hop dance circle with cheering crowd" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Fest 2.0 Nov 29 2025 (12).webp", alt: "IKTARA live concert vocalist on stage" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Day 2 Nov 30 2025.webp", alt: "Dancers celebrating on stage with arms raised" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Fest 2.0 Nov 29 2025 (18).webp", alt: "Classical Indian sitar and tabla musical recital" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Day 2 Photo Nov 30 2025 (2).webp", alt: "Rockstar facing thousands in the roaring arena" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Fest 2.0 Nov 29 2025 (13).webp", alt: "RIYA live concert stage performance" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Fest 2.0 Nov 29 2025 (14).webp", alt: "Night concert crowd dancing under the lights" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Day 2 Nov 30 2025 (9).webp", alt: "Fashion models walking the outdoor runway" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Fest 2.0 Nov 29 2025 (23).webp", alt: "IPL mock auction bidding session" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Day 2 Nov 30 2025 (11).webp", alt: "Damru festival trophy award ceremony" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Fest 2.0 Nov 29 2025 (20).webp", alt: "BGMI e-sports tournament gaming room" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Day 2 Nov 30 2025 (16).webp", alt: "Singer with starfield galaxy visuals" },
+  { src: "/pastglory/pastgalleryimages/m/Damru Fest 2.0 Nov 29 2025 (5).webp", alt: "Street theatre lead actor performing" },
 ];
 
 
@@ -241,11 +241,18 @@ export default function FestivalMemoryMarquee() {
     let alive = true;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const loop = PHOTOS.length * TILE_W;
-    const start = performance.now();
+    // the strip has its own clock, which stops while the page is scrolling, so it resumes without a jump
+    let clock = 0;
+    let lastNow = 0;
+    let lastScroll = -Infinity;
+    const onScroll = () => {
+      lastScroll = performance.now();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     // canvas buffer matches the on-screen size of the scaled stage, so the photos stay sharp
     const resizeCanvas = () => {
-      const k = scale * Math.min(2, window.devicePixelRatio || 1);
+      const k = scale * Math.min(1.5, window.devicePixelRatio || 1);
       const w = Math.round(DESIGN_W * k);
       const h = Math.round(DESIGN_H * k);
       if (canvas.width !== w || canvas.height !== h) {
@@ -258,7 +265,7 @@ export default function FestivalMemoryMarquee() {
     const draw = (now: number) => {
       if (!strip) return;
       const k = resizeCanvas();
-      const t = reduceMotion ? 0 : (now - start) / 1000;
+      const t = reduceMotion ? 0 : clock / 1000;
       const offset = ((t / TRAVEL_SECONDS) * loop) % loop;
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -301,8 +308,21 @@ export default function FestivalMemoryMarquee() {
 
     // a pinned gallery stays "on screen" for the IntersectionObserver while hidden under the next page: skip drawing then
     const isShown = shownChecker(el);
+    // The cloth drifts slowly (75 s per lap), so it is drawn at 30 fps, and not at all while the page is being
+    // scrolled: redrawing ~280 slices competes with the scroll for the frame, and at this speed nobody can tell it
+    // paused. The strip's own clock stops with it, so it carries on from the same spot.
+    let lastDraw = -Infinity;
     const tick = (now: number) => {
-      if (isShown(now)) draw(now);
+      const dt = Math.min(100, now - (lastNow || now));
+      lastNow = now;
+      const scrolling = now - lastScroll < 160;
+      if (!scrolling) {
+        clock += dt;
+        if (now - lastDraw >= 30) {
+          lastDraw = now;
+          if (isShown(now)) draw(now);
+        }
+      }
       frame = visible && !reduceMotion ? requestAnimationFrame(tick) : 0;
     };
     const run = () => {
@@ -352,6 +372,7 @@ export default function FestivalMemoryMarquee() {
     return () => {
       alive = false;
       cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
       ro.disconnect();
       io.disconnect();
     };

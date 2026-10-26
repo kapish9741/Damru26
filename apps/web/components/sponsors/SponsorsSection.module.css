@@ -10,6 +10,25 @@
   background: #180c14;
 }
 
+/* Sunset grade over the scene (behind the logo boxes): plum at the top, crimson through the middle and the
+   landing page's burnt-orange glow along the dunes, so this page reads as the same dusk as the hero */
+.section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 38% at 50% 94%, color-mix(in srgb, var(--damru-orange) 38%, transparent), transparent 72%),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--damru-plum) 64%, transparent) 0%,
+      color-mix(in srgb, var(--damru-crimson) 30%, transparent) 42%,
+      color-mix(in srgb, var(--damru-crimson) 18%, transparent) 70%,
+      color-mix(in srgb, var(--damru-orange) 16%, transparent) 100%
+    );
+}
+
 /* The art, drawn once, unchanged. */
 .scene {
   position: absolute;

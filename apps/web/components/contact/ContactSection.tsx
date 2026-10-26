@@ -495,13 +495,15 @@ export default function ContactSection() {
       {/* Background image with gentle ambient overlay */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <img
-          src="/assets/image%20copy%204.png"
+          src="/assets/image%20copy%204.webp"
           alt="Rajasthani Sunset Heritage"
           className="w-full h-full object-cover object-bottom filter brightness-[0.92] contrast-[1.05]"
           draggable={false}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#200717]/85 via-[#180411]/75 to-[#0b0108]/95" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#4b2542]/80 via-[#4a0d14]/75 to-[#0b0108]/95" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(30,7,20,0.5)_75%,rgba(10,1,6,0.85)_100%)]" />
+        {/* the landing page's burnt-orange dusk glow low behind the door */}
+        <div className="absolute inset-x-0 top-0 h-[100vh] max-h-[1020px] bg-[radial-gradient(ellipse_70%_34%_at_50%_72%,rgba(239,88,44,0.26),transparent_72%)]" />
       </div>
 
       {/* ========================================================================= */}
@@ -584,7 +586,7 @@ export default function ContactSection() {
               className="absolute inset-0 z-20"
             >
               <img
-                src="/assets/contact_us_door.png"
+                src="/assets/contact_us_door.webp"
                 alt="Rajasthani Royal Entrance Door"
                 className="w-full h-full object-fill drop-shadow-[0_15px_35px_rgba(0,0,0,0.85)] filter group-hover:brightness-105 transition-all duration-300"
                 draggable={false}
@@ -603,7 +605,7 @@ export default function ContactSection() {
               }}
             >
               <img
-                src="/assets/contact_us_door_left.png"
+                src="/assets/contact_us_door_left.webp"
                 alt="Left door panel"
                 className="w-full h-full object-fill pointer-events-none select-none drop-shadow-[0_10px_30px_rgba(0,0,0,0.8)]"
                 draggable={false}
@@ -628,7 +630,7 @@ export default function ContactSection() {
               }}
             >
               <img
-                src="/assets/contact_us_door_right.png"
+                src="/assets/contact_us_door_right.webp"
                 alt="Right door panel"
                 className="w-full h-full object-fill pointer-events-none select-none drop-shadow-[0_10px_30px_rgba(0,0,0,0.8)]"
                 draggable={false}
