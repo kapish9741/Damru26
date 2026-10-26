@@ -179,7 +179,7 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
         </div>
 
         {/* Event Title */}
-        <h3 className="mt-[1.2cqw] w-full font-rozha text-[clamp(17px,5.6cqw,23px)] leading-[1.12] text-[#3d0818] [text-shadow:0_1px_0_rgba(255,255,255,0.7)] line-clamp-2">
+        <h3 className="mt-[1.2cqw] w-full font-philippine font-bold text-[clamp(17px,5.6cqw,23px)] leading-[1.12] text-[#3d0818] [text-shadow:0_1px_0_rgba(255,255,255,0.7)] line-clamp-2">
           {event.title}
         </h3>
         <Flourish className="mx-auto mt-[0.6cqw] w-[40%] text-[#c9933f] opacity-85" />

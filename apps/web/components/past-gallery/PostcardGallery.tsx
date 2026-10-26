@@ -10,21 +10,49 @@ import styles from "./PastGallery.module.css";
 import type { CSSVars } from "./cssVars";
 
 const FEST_IMAGES_2024 = [
-  "/festimages/Pasted 21-10-2026 at 10.19.40.png",
-  "/festimages/Pasted 21-10-2026 at 10.19.06.png",
-  "/festimages/Pasted 21-10-2026 at 10.19.49.png",
-  "/festimages/Pasted 21-10-2026 at 10.19.23.png",
-  "/festimages/Pasted 21-10-2026 at 10.19.14.png",
-  "/festimages/Pasted 21-10-2026 at 10.19.59.png",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (9).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (17).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (12).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (6).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (14).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (18).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (10).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (16).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (3).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (11).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (5).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (13).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (19).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (2).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (28).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (8).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (21).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (27).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (4).webp",
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (23).webp",
 ];
 
 const FEST_IMAGES_2025 = [
-  "/festimages/Pasted 21-10-2026 at 10.19.14.png",
-  "/festimages/Pasted 21-10-2026 at 10.19.59.png",
-  "/festimages/Pasted 21-10-2026 at 10.19.23.png",
-  "/festimages/Pasted 21-10-2026 at 10.19.40.png",
-  "/festimages/Pasted 21-10-2026 at 10.19.06.png",
-  "/festimages/Pasted 21-10-2026 at 10.19.49.png",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (2).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (10).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (15).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (4).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (6).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (18).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (1).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (12).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (9).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (7).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025.webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (13).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Photo Nov 30 2025 (2).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (3).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (16).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (8).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Photo Nov 30 2025 (1).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (5).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (17).webp",
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (11).webp",
 ];
 
 const MARQUEE_ITEMS_2024 = [...FEST_IMAGES_2024, ...FEST_IMAGES_2024];
@@ -67,12 +95,6 @@ export default function PostcardGallery() {
         className={styles.section}
         aria-label="Postcards from past Damru editions"
       >
-        {/* Display face for the title (React hoists this into <head>; falls back to Yatra One). */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Rye&display=swap"
-          precedence="default"
-        />
         <div className={styles.canvas}>
           {SPARKLES.map((s, i) => (
             <Sparkle
@@ -120,11 +142,11 @@ export default function PostcardGallery() {
       <div className={styles.pastGlorySection} aria-label="Past Glory editions">
         <div className={styles.pastHeadingWrapper}>
           <img
-            src="/pastglory/past.svg"
+            src="/pastglory/past.png"
             alt="Past"
             className={styles.headingImage}
-            width={485}
-            height={178}
+            width={1585}
+            height={933}
             loading="lazy"
           />
         </div>
@@ -138,7 +160,11 @@ export default function PostcardGallery() {
                       src={src}
                       alt="The Damru Fest 2024 celebration moment"
                       className={styles.marqueePhoto}
+                      width={450}
+                      height={300}
                       loading="lazy"
+                      decoding="async"
+                      draggable={false}
                     />
                   </div>
                 ))}
@@ -152,6 +178,7 @@ export default function PostcardGallery() {
             width={2007}
             height={783}
             loading="lazy"
+            decoding="async"
           />
           <div className={styles.logoContainer2024}>
             <img
@@ -159,6 +186,7 @@ export default function PostcardGallery() {
               alt="The Damru Fest 2024"
               className={styles.chamberLogo}
               loading="lazy"
+              decoding="async"
             />
           </div>
         </div>
@@ -172,7 +200,11 @@ export default function PostcardGallery() {
                       src={src}
                       alt="The Damru Fest 2025 celebration moment"
                       className={styles.marqueePhoto}
+                      width={450}
+                      height={300}
                       loading="lazy"
+                      decoding="async"
+                      draggable={false}
                     />
                   </div>
                 ))}
@@ -186,6 +218,7 @@ export default function PostcardGallery() {
             width={2007}
             height={783}
             loading="lazy"
+            decoding="async"
           />
           <div className={styles.logoContainer2025}>
             <img
@@ -193,16 +226,17 @@ export default function PostcardGallery() {
               alt="The Damru Fest 2025"
               className={styles.chamberLogo}
               loading="lazy"
+              decoding="async"
             />
           </div>
         </div>
         <div className={styles.gloriesHeadingWrapper}>
           <img
-            src="/pastglory/glories.svg"
-            alt="Glories"
+            src="/pastglory/glory.png"
+            alt="Glory"
             className={styles.headingImage}
-            width={641}
-            height={221}
+            width={2009}
+            height={1653}
             loading="lazy"
           />
         </div>

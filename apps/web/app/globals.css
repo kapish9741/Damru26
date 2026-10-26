@@ -1,11 +1,36 @@
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@700;900&family=Yatra+One&family=Rozha+One&display=swap');
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Philippine';
+  src: url('/fonts/Philippine-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Philippine';
+  src: url('/fonts/Philippine-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Philippine';
+  src: url('/fonts/Philippine-Light.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   --font-yatra: 'Yatra One', cursive, system-ui, sans-serif;
   --font-cinzel: 'Cinzel', serif;
   --font-cinzel-decorative: 'Cinzel Decorative', 'Cinzel', serif;
   --font-rozha: 'Rozha One', serif;
+  --font-philippine: 'Philippine', var(--font-philippine), 'Rozha One', serif;
   --color-royal-gold: #d4af37;
   --color-royal-gold-light: #f5d77f;
   --color-royal-gold-dark: #8c7322;
@@ -19,6 +44,8 @@
   --foreground: #fcedcf;
   --font-yatra: 'Yatra One', cursive, system-ui, sans-serif;
   --font-cinzel: 'Cinzel', serif;
+  --font-philippine: 'Philippine', 'Rozha One', serif;
+  --font-rozha: 'Rozha One', serif;
 }
 
 html,
@@ -33,6 +60,13 @@ body {
 
 html {
   overflow-x: hidden;
+}
+
+/* Philippine font specifically for the Book component headings */
+.font-philippine {
+  font-family: 'Philippine', var(--font-philippine), 'Rozha One', serif;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .font-yatra {

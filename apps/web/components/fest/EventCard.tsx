@@ -165,7 +165,7 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
           </div>
 
           {/* Name, caption, practical details */}
-          <h3 className="mt-3.5 font-rozha text-[clamp(25px,2.4vw,30px)] leading-[1.05]" style={{ color: ink }}>
+          <h3 className="mt-3.5 font-philippine font-bold text-[clamp(25px,2.4vw,30px)] leading-[1.05]" style={{ color: ink }}>
             {event.title}
           </h3>
           <p className="mt-1.5 font-serif text-[13px] italic leading-snug text-[#6b4a2a]">{event.blurb}</p>

@@ -112,7 +112,7 @@ export function StampFace({
           </div>
         </div>
         <div className="absolute bottom-[15%] left-[39.4%] w-[44%]">
-          <h3 className="font-rozha text-[5.6cqw] leading-[1.02]" style={{ color: face.ink }}>
+          <h3 className="font-philippine font-bold text-[5.6cqw] leading-[1.02]" style={{ color: face.ink }}>
             {event.title}
           </h3>
           <div

@@ -1,7 +1,15 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type Variants,
+} from "framer-motion";
 import { scrollToTarget } from "@/lib/smooth-scroll";
 
 const LEFT = [
@@ -103,9 +111,56 @@ export default function Navbar() {
     progress.set(ease(clamp01(window.scrollY / rangeRef.current)));
   }, [progress, rect]);
 
+  const shouldReduceMotion = useReducedMotion();
+  const [isNavVisible, setIsNavVisible] = useState(false);
+  const isNavVisibleRef = useRef(false);
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const showThreshold = 60;
+    const hideThreshold = 20;
+
+    if (latest > showThreshold && !isNavVisibleRef.current) {
+      isNavVisibleRef.current = true;
+      setIsNavVisible(true);
+    } else if (latest <= hideThreshold && isNavVisibleRef.current) {
+      isNavVisibleRef.current = false;
+      setIsNavVisible(false);
+    }
+  });
+
+  // Handle case where user loads or refreshes already scrolled down
+  useEffect(() => {
+    if (window.scrollY > 60) {
+      isNavVisibleRef.current = true;
+      setIsNavVisible(true);
+    }
+  }, []);
+
+  const barVariants: Variants = {
+    hidden: {
+      y: shouldReduceMotion ? 0 : -20,
+      opacity: 0,
+      transition: {
+        duration: shouldReduceMotion ? 0.15 : 0.35,
+        ease: [0.4, 0, 0.2, 1],
+      },
+      transitionEnd: {
+        visibility: "hidden",
+      },
+    },
+    visible: {
+      y: 0,
+      opacity: 1,
+      visibility: "visible",
+      transition: {
+        duration: shouldReduceMotion ? 0.15 : 0.45,
+        ease: [0.16, 1, 0.3, 1],
+      },
+    },
+  };
+
   const gapWidth = useTransform(progress, (e) => lerp(compact ? 8 : 12, slotW, e));
   const gapStar = useTransform(progress, [0, 0.35], [1, 0]);
-  const barOpacity = useTransform(progress, [0, 0.5], [0.82, 1]);
 
   const startW = rect?.w ?? 300;
   const endScale = endW / startW;
@@ -123,49 +178,55 @@ export default function Navbar() {
 
   return (
     <>
-      {/* the bar: frosted glass with a rich royal maroon tone, specular light sheen, and golden rim */}
-      <motion.div
-        style={{
-          opacity: barOpacity,
-          height: navH,
-          background:
-            "linear-gradient(180deg, rgba(255,235,190,0.12) 0%, rgba(255,255,255,0.02) 45%, transparent 100%), radial-gradient(ellipse 70% 130% at 50% 0%, rgba(139,26,46,0.45) 0%, rgba(90,8,20,0.32) 50%, transparent 85%), linear-gradient(180deg, rgba(46,8,16,0.72) 0%, rgba(20,3,7,0.86) 100%)",
-          backdropFilter: "blur(20px) saturate(190%) contrast(105%)",
-          WebkitBackdropFilter: "blur(20px) saturate(190%) contrast(105%)",
-          boxShadow:
-            "inset 0 1px 0 rgba(245,215,127,0.35), inset 0 -1px 0 rgba(212,175,55,0.20), 0 8px 32px -4px rgba(10,1,3,0.65), 0 2px 10px rgba(0,0,0,0.4)",
-        }}
-        className="pointer-events-none fixed inset-x-0 top-0 z-[90] border-b border-[#d4af37]/25"
-        aria-hidden="true"
-      />
-
-      <nav
-        className="navbar pointer-events-none fixed inset-x-0 top-0 z-[95] select-none"
+      <header
+        className="fixed inset-x-0 top-0 z-[90] select-none pointer-events-none"
         style={{ height: navH }}
-        aria-label="Festival Navigation"
       >
-        {/* three columns: the middle one (the logo's gap) is always exactly centred, however long the words are */}
-        <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-1 min-[360px]:gap-x-1.5 sm:gap-x-3.5 md:gap-x-4 px-1.5 min-[360px]:px-2.5 sm:px-6 text-[11px] min-[360px]:text-[12px] tracking-[0.025em] sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
-          <div className="pointer-events-auto flex items-center justify-end gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
-            <NavLink {...LEFT[0]!} />
-            <Star className="opacity-80 scale-90 sm:scale-100 sm:opacity-100" />
-            <NavLink {...LEFT[1]!} />
-          </div>
+        {/* the bar: frosted glass with a rich royal maroon tone, specular light sheen, and golden rim */}
+        <motion.div
+          initial="hidden"
+          animate={isNavVisible ? "visible" : "hidden"}
+          variants={barVariants}
+          style={{
+            height: navH,
+            background:
+              "linear-gradient(180deg, rgba(255,235,190,0.12) 0%, rgba(255,255,255,0.02) 45%, transparent 100%), radial-gradient(ellipse 70% 130% at 50% 0%, rgba(139,26,46,0.45) 0%, rgba(90,8,20,0.32) 50%, transparent 85%), linear-gradient(180deg, rgba(46,8,16,0.72) 0%, rgba(20,3,7,0.86) 100%)",
+            backdropFilter: "blur(20px) saturate(190%) contrast(105%)",
+            WebkitBackdropFilter: "blur(20px) saturate(190%) contrast(105%)",
+            boxShadow:
+              "inset 0 1px 0 rgba(245,215,127,0.35), inset 0 -1px 0 rgba(212,175,55,0.20), 0 8px 32px -4px rgba(10,1,3,0.65), 0 2px 10px rgba(0,0,0,0.4)",
+          }}
+          className="pointer-events-none absolute inset-x-0 top-0 z-[1] border-b border-[#d4af37]/25"
+          aria-hidden="true"
+        />
 
-          {/* the gap that opens for the logo; the middle star fades out as it widens */}
-          <motion.div style={{ width: gapWidth }} className="flex h-6 items-center justify-center overflow-visible">
-            <motion.span style={{ opacity: gapStar }} className="flex items-center justify-center">
-              <Star />
-            </motion.span>
-          </motion.div>
+        <nav
+          className="navbar pointer-events-none relative z-[2] h-full w-full select-none"
+          aria-label="Festival Navigation"
+        >
+          {/* three columns: the middle one (the logo's gap) is always exactly centred, however long the words are */}
+          <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-1 min-[360px]:gap-x-1.5 sm:gap-x-3.5 md:gap-x-4 px-1.5 min-[360px]:px-2.5 sm:px-6 text-[11px] min-[360px]:text-[12px] tracking-[0.025em] sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
+            <div className="pointer-events-auto flex items-center justify-end gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
+              <NavLink {...LEFT[0]!} />
+              <Star className="opacity-80 scale-90 sm:scale-100 sm:opacity-100" />
+              <NavLink {...LEFT[1]!} />
+            </div>
 
-          <div className="pointer-events-auto flex items-center justify-start gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
-            <NavLink {...RIGHT[0]!} />
-            <Star className="opacity-80 scale-90 sm:scale-100 sm:opacity-100" />
-            <NavLink {...RIGHT[1]!} />
+            {/* the gap that opens for the logo; the middle star fades out as it widens */}
+            <motion.div style={{ width: gapWidth }} className="flex h-6 items-center justify-center overflow-visible">
+              <motion.span style={{ opacity: gapStar }} className="flex items-center justify-center">
+                <Star />
+              </motion.span>
+            </motion.div>
+
+            <div className="pointer-events-auto flex items-center justify-start gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
+              <NavLink {...RIGHT[0]!} />
+              <Star className="opacity-80 scale-90 sm:scale-100 sm:opacity-100" />
+              <NavLink {...RIGHT[1]!} />
+            </div>
           </div>
-        </div>
-      </nav>
+        </nav>
+      </header>
 
       {/* The one Damru logo: large in the hero, small in the middle of the bar. */}
       <motion.div

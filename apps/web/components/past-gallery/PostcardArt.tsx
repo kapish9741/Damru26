@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FALLBACK_PHOTO, FRAMES, type Ink, type PostcardData } from "@/data/pastGallery";
 import styles from "./PastGallery.module.css";
 import type { CSSVars } from "./cssVars";
@@ -23,6 +23,10 @@ export default function PostcardArt({ card, eager = false }: { card: PostcardDat
   const [loaded, setLoaded] = useState(false);
   const w = frame.window;
   const bleed = 1; // % the photo extends under the frame art so no hairline gap shows
+
+  useEffect(() => {
+    setSrc(card.photo?.src ?? FALLBACK_PHOTO);
+  }, [card.photo?.src]);
 
   const style: CSSVars = {
     "--ar": frame.width / frame.height,
