@@ -78,7 +78,7 @@ export default function ContactSection() {
   const rightShadeRef = useRef<HTMLDivElement>(null);
   const formWrapperRef = useRef<HTMLDivElement>(null);
   const tapCueRef = useRef<HTMLButtonElement>(null);
-  const footerRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
   const interiorBackdropRef = useRef<HTMLDivElement>(null);
 
   const animStateRef = useRef<"closed" | "opening" | "open" | "closing">("closed");
@@ -797,16 +797,16 @@ export default function ContactSection() {
                     Phone
                   </span>
                   <a
-                    href="tel:+919667216931"
+                    href="tel:+91XXXXXXXXXX"
                     className="font-serif text-[12.5px] sm:text-[13.5px] text-[#fcd6cf]/85 hover:text-[#f0784e] transition-colors"
                   >
-                    +91 96672 16931
+                    +91 XXXXX XXXXX
                   </a>
                   <a
-                    href="tel:+919608026882"
+                    href="tel:+91XXXXXXXXXX"
                     className="font-serif text-[12.5px] sm:text-[13.5px] text-[#fcd6cf]/85 hover:text-[#f0784e] transition-colors"
                   >
-                    +91 96080 26882
+                    +91 XXXXX XXXXX
                   </a>
                 </div>
               </div>

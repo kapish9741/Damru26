@@ -257,10 +257,10 @@ export default function Footer() {
                 damru@rishihood.edu.in
               </a>
               <a
-                href="tel:+919667216931"
+                href="tel:+91XXXXXXXXXX"
                 className="hover:text-[#f0784e] transition-colors mt-0.5"
               >
-                +91 96672 16931
+                +91 XXXXX XXXXX
               </a>
             </div>
 
