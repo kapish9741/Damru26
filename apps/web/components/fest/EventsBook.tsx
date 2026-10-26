@@ -203,7 +203,7 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
         <div className="mt-[0.4cqw] h-[1px] w-[30%] bg-[#681D3A]/25" />
 
         {/* Event Title */}
-        <h3 className="mt-[2cqw] w-full font-rozha text-[max(28px,3.5cqw)] leading-[1.08]" style={{ color: INK }}>
+        <h3 className="mt-[2cqw] w-full font-philippine font-bold text-[max(28px,3.5cqw)] leading-[1.08]" style={{ color: INK }}>
           {event.title}
         </h3>
         <Flourish className="mx-auto mt-[1cqw] w-[50%] opacity-80" />

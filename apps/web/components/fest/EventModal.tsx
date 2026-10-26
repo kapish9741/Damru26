@@ -164,7 +164,7 @@ export default function EventModal({
                 <div className="mt-4 font-cinzel text-[11px] font-bold uppercase tracking-[0.22em] text-[#8e3566]">
                   {event.category} · Day {event.day} · {date}
                 </div>
-                <div className="mt-1 font-rozha text-[30px] leading-[1.05] text-[#6b1043] sm:text-[36px]">
+                <div className="mt-1 font-philippine font-bold text-[30px] leading-[1.05] text-[#6b1043] sm:text-[36px]">
                   {event.title}
                 </div>
                 <p className="mt-2 font-serif text-[15px] italic leading-snug text-[#5a1838]">{event.blurb}</p>
