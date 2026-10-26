@@ -9,7 +9,7 @@ interface HangingTitleProps {
 
 /**
  * Past Gallery heading displaying the authentic 3D yellow logo assets:
- * "पास्ट" (/pastglory/past.png) and "Gallery" (/pastglory/Gallery.png)
+ * "पास्ट" (/pastgallery/past1.svg) and "Gallery" (/pastgallery/gallery1.svg)
  * Seamlessly styled to match the royal theme and Past Glory section aesthetics.
  */
 export default function HangingTitle({ text = "Past Gallery" }: HangingTitleProps) {
@@ -26,19 +26,19 @@ export default function HangingTitle({ text = "Past Gallery" }: HangingTitleProp
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
     >
       <img
-        src="/pastglory/past.png"
+        src="/pastgallery/past1.svg"
         alt="Past"
         className={styles.galleryHeadingPast}
-        width={1700}
-        height={1200}
+        width={978}
+        height={326}
         loading="eager"
       />
       <img
-        src="/pastglory/Gallery.png"
+        src="/pastgallery/gallery3.svg"
         alt="Gallery"
         className={styles.galleryHeadingGallery}
-        width={2726}
-        height={1814}
+        width={978}
+        height={326}
         loading="eager"
       />
     </motion.div>
