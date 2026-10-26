@@ -417,69 +417,16 @@ export default function ContactSection() {
     };
   }, []);
 
-  // Wheel and touch listeners for locked scroll inside door (door opens strictly via click)
+  // Listen for Escape key to close door when open
   useEffect(() => {
-    const el = pinnedWrapperRef.current;
-    if (!el) return;
-
-    const handleWheel = (e: WheelEvent) => {
-      if (isKnockingRef.current) {
-        e.preventDefault();
-        return;
-      }
-      const state = animStateRef.current;
-
-      // Inside the door: lock scroll completely so user is focused on the form
-      if (state === "open" || state === "opening") {
-        e.preventDefault();
-      }
-      // When closed: normal scrolling is preserved to view footer or previous sections.
-      // Door opening via scroll is removed — ONLY click mechanism opens the door!
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      if (isKnockingRef.current) return;
-      const state = animStateRef.current;
-
-      // Inside the door: lock touch scroll
-      if (state === "open" || state === "opening") {
-        if (e.cancelable) e.preventDefault();
-      }
-      // When closed: normal touch scrolling. Door opening via scroll is removed!
-    };
-
-    // Also listen at window level when open to lock any stray scrolling & support Escape key
-    const handleWindowWheel = (e: WheelEvent) => {
-      const state = animStateRef.current;
-      if (state === "open" || state === "opening") {
-        e.preventDefault();
-      }
-    };
-
-    const handleWindowTouch = (e: TouchEvent) => {
-      const state = animStateRef.current;
-      if (state === "open" || state === "opening") {
-        if (e.cancelable) e.preventDefault();
-      }
-    };
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && animStateRef.current === "open") {
         closeDoor();
       }
     };
 
-    el.addEventListener("wheel", handleWheel, { passive: false });
-    el.addEventListener("touchmove", handleTouchMove, { passive: false });
-    window.addEventListener("wheel", handleWindowWheel, { passive: false });
-    window.addEventListener("touchmove", handleWindowTouch, { passive: false });
     window.addEventListener("keydown", handleKeyDown);
-
     return () => {
-      el.removeEventListener("wheel", handleWheel);
-      el.removeEventListener("touchmove", handleTouchMove);
-      window.removeEventListener("wheel", handleWindowWheel);
-      window.removeEventListener("touchmove", handleWindowTouch);
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [closeDoor]);
@@ -918,7 +865,10 @@ export default function ContactSection() {
             </h3>
 
             <div className="relative w-full rounded-2xl overflow-hidden border border-[#f0784e]/30 bg-[#230919]/80 p-2 shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
-              <div className="relative w-full h-[280px] sm:h-[320px] md:h-[360px] rounded-xl overflow-hidden group">
+              <div
+                className="relative w-full h-[280px] sm:h-[320px] md:h-[360px] rounded-xl overflow-hidden group"
+                style={{ transform: "translateZ(0)" }}
+              >
                 <iframe
                   title="Rishihood University Map Location"
                   src="https://maps.google.com/maps?width=100%25&height=600&hl=en&q=Rishihood%20University%20Sonipat+(Rishihood%20University)&t=&z=14&ie=UTF8&iwloc=B&output=embed"

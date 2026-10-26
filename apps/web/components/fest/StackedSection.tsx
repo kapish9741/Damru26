@@ -68,20 +68,18 @@ export default function StackedSection({
         const top = next.getBoundingClientRect().top;
         const covered = Math.min(1, Math.max(0, 1 - (top - line) / (cachedVh - line)));
 
-        const targetOpacity = top <= line + 1 ? "0" : covered > 0 ? (1 - covered * 0.75).toFixed(3) : "";
+        // Hysteresis buffer (14px): prevents rapid visibility/opacity toggling at the boundary
+        const isCurrentlyHidden = el.style.visibility === "hidden";
+        const shouldHide = isCurrentlyHidden ? top <= line + 14 : top <= line;
+
+        const targetOpacity = shouldHide ? "0" : covered > 0 ? (1 - covered * 0.75).toFixed(3) : "";
         if (el.style.opacity !== targetOpacity) {
           el.style.opacity = targetOpacity;
         }
 
-        const targetVis = top <= line + 1 ? "hidden" : "";
+        const targetVis = shouldHide ? "hidden" : "";
         if (el.style.visibility !== targetVis) {
           el.style.visibility = targetVis;
-        }
-
-        if (top >= cachedVh) {
-          if (next.style.visibility !== "hidden") next.style.visibility = "hidden";
-        } else if (next.style.visibility === "hidden") {
-          next.style.visibility = "";
         }
       }
     };
@@ -104,7 +102,6 @@ export default function StackedSection({
           if (entry) {
             cachedHeight = entry.borderBoxSize?.[0]?.blockSize || el.offsetHeight;
             applyTop();
-            onScroll();
           }
         })
       : null;

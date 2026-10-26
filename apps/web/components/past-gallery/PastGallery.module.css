@@ -3,6 +3,7 @@
   /* one continuous textured surface behind the gallery and the marquee */
   position: relative;
   background: #000b40 url("/pastgallerybgfinal3.svg") center top / cover no-repeat;
+  transform: translateZ(0);
 }
 
 .section {
@@ -385,6 +386,7 @@
   min-height: 42vw;
   padding: 0 0 4rem;
   pointer-events: none;
+  transform: translateZ(0);
 }
 
 /* Past ("पास्ट") Heading – top left */
@@ -405,6 +407,7 @@
   width: 52%;
   max-width: 1020px;
   z-index: 2;
+  transform: translateZ(0);
 }
 
 /* Frame 2 – 2025 – bottom left */
@@ -415,6 +418,7 @@
   width: 52%;
   max-width: 1020px;
   z-index: 2;
+  transform: translateZ(0);
 }
 
 /* Precise frame shape masking: guarantees zero overflow beyond ornate frame boundaries */
@@ -455,6 +459,8 @@
   box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.35);
   pointer-events: auto;
   background-color: #0d0a18;
+  transform: translateZ(0);
+  contain: paint;
 }
 
 /* 2024 photo opening: x=754..1895 (56.85%), y=201..596 (50.45%) */
@@ -521,6 +527,7 @@
   box-sizing: border-box;
   overflow: hidden;
   background-color: #0b0914;
+  contain: paint;
 }
 
 .marqueeItem2024 {
@@ -540,7 +547,6 @@
   display: block;
   user-select: none;
   pointer-events: none;
-  filter: brightness(0.96) contrast(1.05);
 }
 
 /* The Damru Fest Logos centered in the pink compartment */
@@ -614,6 +620,7 @@
   height: auto;
   pointer-events: none;
   filter: drop-shadow(0 16px 40px rgba(0, 0, 0, 0.5));
+  transform: translateZ(0);
 }
 
 /* ensure section has enough height for both rows on desktop */

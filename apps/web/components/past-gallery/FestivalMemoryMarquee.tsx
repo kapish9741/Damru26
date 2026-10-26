@@ -76,7 +76,7 @@ const BAND_X1 = BAND[BAND.length - 3] ?? 2150;
 /** No extra padding needed — the corridor CSS mask is the hard clip. */
 const BAND_PAD = 0;
 /** Width of one drawn column, in design px. */
-const COLUMN = 3;
+const COLUMN = 6;
 /** Resolution of the prepared photo strip, relative to design px. */
 const STRIP_RES = 1.6;
 

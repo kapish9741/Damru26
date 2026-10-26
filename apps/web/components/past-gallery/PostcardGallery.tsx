@@ -160,7 +160,11 @@ export default function PostcardGallery() {
                       src={src}
                       alt="The Damru Fest 2024 celebration moment"
                       className={styles.marqueePhoto}
+                      width={450}
+                      height={300}
                       loading="lazy"
+                      decoding="async"
+                      draggable={false}
                     />
                   </div>
                 ))}
@@ -174,6 +178,7 @@ export default function PostcardGallery() {
             width={2007}
             height={783}
             loading="lazy"
+            decoding="async"
           />
           <div className={styles.logoContainer2024}>
             <img
@@ -181,6 +186,7 @@ export default function PostcardGallery() {
               alt="The Damru Fest 2024"
               className={styles.chamberLogo}
               loading="lazy"
+              decoding="async"
             />
           </div>
         </div>
@@ -194,7 +200,11 @@ export default function PostcardGallery() {
                       src={src}
                       alt="The Damru Fest 2025 celebration moment"
                       className={styles.marqueePhoto}
+                      width={450}
+                      height={300}
                       loading="lazy"
+                      decoding="async"
+                      draggable={false}
                     />
                   </div>
                 ))}
@@ -208,6 +218,7 @@ export default function PostcardGallery() {
             width={2007}
             height={783}
             loading="lazy"
+            decoding="async"
           />
           <div className={styles.logoContainer2025}>
             <img
@@ -215,6 +226,7 @@ export default function PostcardGallery() {
               alt="The Damru Fest 2025"
               className={styles.chamberLogo}
               loading="lazy"
+              decoding="async"
             />
           </div>
         </div>
