@@ -246,9 +246,26 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
         {/* Register Button with just a bit of clean space below the card */}
         <div className="mt-[3.2cqw]">
           <a
+            ref={(el) => {
+              if (!el) return;
+              const stop = (e: Event) => e.stopPropagation();
+              el.addEventListener("mousedown", stop);
+              el.addEventListener("mouseup", stop);
+              el.addEventListener("touchstart", stop);
+              el.addEventListener("touchend", stop);
+              el.addEventListener("pointerdown", stop);
+            }}
             href="#register"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (e.currentTarget.getAttribute("href") === "#register") {
+                e.preventDefault();
+              }
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
             tabIndex={interactive ? 0 : -1}
-            className="group inline-flex items-center gap-[0.8cqw] rounded-[2px] bg-[#681D3A] px-[3.6cqw] py-[1.15cqw] font-cinzel text-[max(12.5px,1.1cqw)] font-bold tracking-[0.22em] text-[#F1DCC0] shadow-[0_4px_16px_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] transition-all duration-200 hover:bg-[#481326] hover:shadow-[0_6px_20px_rgba(70,10,20,0.5),inset_0_0_0_1px_rgba(254,208,155,0.9)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A]"
+            className="group inline-flex items-center gap-[0.8cqw] rounded-[2px] bg-[#681D3A] px-[3.6cqw] py-[1.15cqw] font-cinzel text-[max(12.5px,1.1cqw)] font-bold tracking-[0.22em] text-[#F1DCC0] shadow-[0_4px_16px_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] transition-all duration-200 hover:bg-[#481326] hover:shadow-[0_6px_20px_rgba(70,10,20,0.5),inset_0_0_0_1px_rgba(254,208,155,0.9)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A] [&>*]:pointer-events-none"
           >
             <span>REGISTER NOW</span>
             <ArrowUpRight className="h-[1.15em] w-[1.15em] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
