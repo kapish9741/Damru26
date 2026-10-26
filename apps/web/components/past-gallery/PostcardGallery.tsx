@@ -172,7 +172,7 @@ export default function PostcardGallery() {
             </div>
           </div>
           <img
-            src="/pastglory/pastgloryframefinal.svg"
+            src="/pastglory/pastgloryframefinal.webp"
             alt="The Damru Fest 2024 frame"
             className={styles.gloryFrame}
             width={2007}
@@ -182,7 +182,7 @@ export default function PostcardGallery() {
           />
           <div className={styles.logoContainer2024}>
             <img
-              src="/pastglory/ThedamruFest2024logo.svg"
+              src="/pastglory/ThedamruFest2024logo.webp"
               alt="The Damru Fest 2024"
               className={styles.chamberLogo}
               loading="lazy"
@@ -212,7 +212,7 @@ export default function PostcardGallery() {
             </div>
           </div>
           <img
-            src="/pastglory/pastgloryframefinal2.svg"
+            src="/pastglory/pastgloryframefinal2.webp"
             alt="The Damru Fest 2025 frame"
             className={styles.gloryFrame}
             width={2007}
@@ -222,7 +222,7 @@ export default function PostcardGallery() {
           />
           <div className={styles.logoContainer2025}>
             <img
-              src="/pastglory/TheDamruFest2025logo.svg"
+              src="/pastglory/TheDamruFest2025logo.webp"
               alt="The Damru Fest 2025"
               className={styles.chamberLogo}
               loading="lazy"

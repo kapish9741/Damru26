@@ -2,6 +2,31 @@
 
 import React, { useEffect, useRef } from "react";
 
+/*
+ * All stacked pages share one scroll listener. On each scroll it first reads every page's position, then writes
+ * every fade, so the browser recalculates styles at most once per frame instead of once per page (reading a
+ * position right after another page wrote its opacity forces a fresh style + layout pass every time).
+ */
+interface Stacked {
+  read: () => number | null;
+  write: (top: number | null) => void;
+}
+const stacked = new Set<Stacked>();
+let reads: (number | null)[] = [];
+const onStackScroll = () => {
+  const list = [...stacked];
+  reads = list.map((s) => s.read());
+  list.forEach((s, i) => s.write(reads[i] ?? null));
+};
+function addStacked(s: Stacked) {
+  if (stacked.size === 0) window.addEventListener("scroll", onStackScroll, { passive: true });
+  stacked.add(s);
+  return () => {
+    stacked.delete(s);
+    if (stacked.size === 0) window.removeEventListener("scroll", onStackScroll);
+  };
+}
+
 /**
  * Stacked page scroll.
  * A `pin`ned page stays put once you reach it, and the next page, on a higher layer,
@@ -34,7 +59,6 @@ export default function StackedSection({
     const el = ref.current;
     if (!el || !pin) return;
 
-    let frame = 0;
     let cachedVh = window.innerHeight;
     let cachedNavH = 0;
     let cachedHeight = el.offsetHeight;
@@ -59,44 +83,45 @@ export default function StackedSection({
     };
     applyTop();
 
-    const update = () => {
-      frame = 0;
+    // read: where the next page is (layout read only, no writes)
+    const read = () => {
       const next = el.nextElementSibling as HTMLElement | null;
-      if (next) {
-        const isNextBelowNav = next.dataset.belowNav === "true" || next.hasAttribute("data-below-nav");
-        const line = isNextBelowNav ? cachedNavH : 0;
-        const top = next.getBoundingClientRect().top;
-        const covered = Math.min(1, Math.max(0, 1 - (top - line) / (cachedVh - line)));
+      return next ? next.getBoundingClientRect().top : null;
+    };
+    // write: fade and hide this page as the next one covers it (style writes only, no reads)
+    const write = (top: number | null) => {
+      const next = el.nextElementSibling as HTMLElement | null;
+      if (top === null || !next) return;
+      const line = next.dataset.belowNav === "true" ? cachedNavH : 0;
+      const covered = Math.min(1, Math.max(0, 1 - (top - line) / (cachedVh - line)));
 
-        // Hysteresis buffer (14px): prevents rapid visibility/opacity toggling at the boundary
-        const isCurrentlyHidden = el.style.visibility === "hidden";
-        const shouldHide = isCurrentlyHidden ? top <= line + 14 : top <= line;
+      // Hysteresis buffer (14px): prevents rapid visibility/opacity toggling at the boundary
+      const isCurrentlyHidden = el.style.visibility === "hidden";
+      const shouldHide = isCurrentlyHidden ? top <= line + 14 : top <= line;
 
-        const targetOpacity = shouldHide ? "0" : covered > 0 ? (1 - covered * 0.75).toFixed(3) : "";
-        if (el.style.opacity !== targetOpacity) {
-          el.style.opacity = targetOpacity;
-        }
+      const targetOpacity = shouldHide ? "0" : covered > 0 ? (1 - covered * 0.75).toFixed(3) : "";
+      if (el.style.opacity !== targetOpacity) {
+        el.style.opacity = targetOpacity;
+      }
 
-        const targetVis = shouldHide ? "hidden" : "";
-        if (el.style.visibility !== targetVis) {
-          el.style.visibility = targetVis;
-        }
+      const targetVis = shouldHide ? "hidden" : "";
+      if (el.style.visibility !== targetVis) {
+        el.style.visibility = targetVis;
+        // a covered page's CSS animations would otherwise keep ticking (and recalculating styles) every frame
+        if (shouldHide) el.dataset.stackHidden = "";
+        else delete el.dataset.stackHidden;
       }
     };
-    // scroll events already fire once per frame: update in the same frame so the fade never trails the scroll
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      update();
-    };
+    const update = () => write(read());
 
     const onResize = () => {
       measureLayout();
       applyTop();
-      onScroll();
+      update();
     };
 
     update();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    const removeStacked = addStacked({ read, write });
     window.addEventListener("resize", onResize);
     // a tall page's height can change after load (images, fonts), which moves where it should stop
     const resize = tall
@@ -109,10 +134,9 @@ export default function StackedSection({
       : null;
     resize?.observe(el);
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      removeStacked();
       window.removeEventListener("resize", onResize);
       resize?.disconnect();
-      cancelAnimationFrame(frame);
     };
   }, [pin, tall, belowNav]);
 

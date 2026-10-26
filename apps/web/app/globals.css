@@ -401,3 +401,11 @@ html.lenis body {
 .lenis.lenis-smooth iframe {
   pointer-events: none;
 }
+
+/* Stacked pages: while a page is fully covered (and hidden) by the next one, its CSS animations pause, so they
+   stop costing a style recalculation every frame; they resume the moment the page shows again */
+[data-stack-hidden] *,
+[data-stack-hidden] *::before,
+[data-stack-hidden] *::after {
+  animation-play-state: paused !important;
+}

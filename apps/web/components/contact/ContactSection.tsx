@@ -10,7 +10,7 @@ import {
   ExternalLink,
   ArrowLeft,
 } from "lucide-react";
-import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
+import { getLenis, setSmoothScrollPaused } from "@/lib/smooth-scroll";
 
 function InstagramIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -56,6 +56,15 @@ function YoutubeIcon({ className = "h-5 w-5" }: { className?: string }) {
 const MAP_URL =
   "https://www.google.com/maps/search/?api=1&query=Rishihood%20University%20NH44%2C%20Chowk%2C%20Bahalgarh%2C%20Sonipat%2C%20Kishora%2C%20Haryana%20131021%2C%20India";
 
+// When the three knocks land (seconds after the click) and how hard each one is
+const KNOCKS = [
+  { at: 0, v: 0.85 },
+  { at: 0.2, v: 1 },
+  { at: 0.38, v: 0.92 },
+];
+// the door starts to open a beat after the last knock
+const OPEN_AFTER = 0.62;
+
 export default function ContactSection() {
   const [formData, setFormData] = useState({
     name: "",
@@ -86,27 +95,15 @@ export default function ContactSection() {
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const timeoutsRef = useRef<number[]>([]);
   const audioCtxRef = useRef<AudioContext | null>(null);
-  const knockAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     isKnockingRef.current = isKnocking;
   }, [isKnocking]);
 
-  // Preload realistic door knock audio
-  useEffect(() => {
-    try {
-      const audio = new Audio("/assets/door_knock.wav");
-      audio.preload = "auto";
-      knockAudioRef.current = audio;
-    } catch {
-      // Ignore
-    }
-  }, []);
-
   // Clean up timers & audio context on unmount
   useEffect(() => {
     return () => {
-      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
       setSmoothScrollPaused(false);
       timeoutsRef.current.forEach((t) => window.clearTimeout(t));
       if (audioCtxRef.current) {
@@ -115,8 +112,12 @@ export default function ContactSection() {
     };
   }, []);
 
-  // Web Audio fallback synthesizer for realistic wooden knock
-  const synthesizeKnock = useCallback(() => {
+  /**
+   * Knuckles on a heavy carved wooden door, synthesised with Web Audio so every knock lands exactly with the
+   * door's shudder: a short knuckle tap, the low thud of the door body, the ringing of the wooden panel (a few
+   * damped modes, slightly different on every knock) and a short room reverb.
+   */
+  const playKnocks = useCallback(() => {
     try {
       const AudioCtxClass =
         window.AudioContext ||
@@ -126,123 +127,160 @@ export default function ContactSection() {
         audioCtxRef.current = new AudioCtxClass();
       }
       const ctx = audioCtxRef.current;
-      if (ctx.state === "suspended") {
-        ctx.resume().catch(() => {});
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      const rate = ctx.sampleRate;
+
+      // master: gentle compression so the knocks are full but never clip
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.ratio.value = 3;
+      comp.connect(ctx.destination);
+      const dry = ctx.createGain();
+      dry.gain.value = 0.9;
+      dry.connect(comp);
+
+      // short, dark room reverb (a stone hall behind the door)
+      const irLen = Math.floor(rate * 0.45);
+      const ir = ctx.createBuffer(2, irLen, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < irLen; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 3.2);
       }
+      const verb = ctx.createConvolver();
+      verb.buffer = ir;
+      const verbTone = ctx.createBiquadFilter();
+      verbTone.type = "lowpass";
+      verbTone.frequency.value = 1800;
+      const wet = ctx.createGain();
+      wet.gain.value = 0.22;
+      verb.connect(verbTone);
+      verbTone.connect(wet);
+      wet.connect(comp);
 
-      const knockAt = (time: number, freq: number, gainVal: number) => {
-        // 1. Knuckle strike transient click
-        const bufferSize = Math.floor(ctx.sampleRate * 0.025);
-        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const output = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.004));
+      const bus = ctx.createGain();
+      bus.connect(dry);
+      bus.connect(verb);
+
+      const tap = ctx.createBuffer(1, Math.floor(rate * 0.03), rate);
+      const tapData = tap.getChannelData(0);
+      for (let i = 0; i < tapData.length; i++) tapData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (rate * 0.0035));
+
+      const knock = (t: number, v: number) => {
+        // knuckle contact
+        const src = ctx.createBufferSource();
+        src.buffer = tap;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1900 + Math.random() * 400;
+        bp.Q.value = 1.1;
+        const tg = ctx.createGain();
+        tg.gain.value = 0.32 * v;
+        src.connect(bp);
+        bp.connect(tg);
+        tg.connect(bus);
+        src.start(t);
+
+        // the door body's low thud, dropping in pitch as it is absorbed
+        const thud = ctx.createOscillator();
+        thud.type = "sine";
+        thud.frequency.setValueAtTime(105, t);
+        thud.frequency.exponentialRampToValueAtTime(68, t + 0.09);
+        const thg = ctx.createGain();
+        thg.gain.setValueAtTime(0.0001, t);
+        thg.gain.exponentialRampToValueAtTime(0.95 * v, t + 0.004);
+        thg.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+        thud.connect(thg);
+        thg.connect(bus);
+        thud.start(t);
+        thud.stop(t + 0.15);
+
+        // wooden panel modes: short, damped, each knock slightly different
+        const modes: [number, number, number][] = [
+          [182, 0.42, 0.13],
+          [264, 0.3, 0.1],
+          [397, 0.2, 0.075],
+          [566, 0.12, 0.055],
+          [842, 0.06, 0.035],
+        ];
+        for (const [f, g, decay] of modes) {
+          const o = ctx.createOscillator();
+          o.type = "sine";
+          o.frequency.value = f * (0.985 + Math.random() * 0.03);
+          const og = ctx.createGain();
+          og.gain.setValueAtTime(0.0001, t);
+          og.gain.exponentialRampToValueAtTime(g * v, t + 0.003);
+          og.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+          o.connect(og);
+          og.connect(bus);
+          o.start(t);
+          o.stop(t + decay + 0.02);
         }
-        const noise = ctx.createBufferSource();
-        noise.buffer = noiseBuffer;
-        const noiseFilter = ctx.createBiquadFilter();
-        noiseFilter.type = "bandpass";
-        noiseFilter.frequency.setValueAtTime(freq * 1.6, time);
-        noiseFilter.Q.setValueAtTime(2.2, time);
-        const noiseGain = ctx.createGain();
-        noiseGain.gain.setValueAtTime(gainVal * 0.55, time);
-        noiseGain.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
-        noise.connect(noiseFilter);
-        noiseFilter.connect(noiseGain);
-        noiseGain.connect(ctx.destination);
-        noise.start(time);
-
-        // 2. Heavy wood body cavity resonance
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const filter = ctx.createBiquadFilter();
-
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(freq * 2.2, time);
-
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, time);
-        osc.frequency.exponentialRampToValueAtTime(freq * 0.75, time + 0.14);
-
-        gain.gain.setValueAtTime(gainVal * 0.8, time);
-        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
-
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(time);
-        osc.stop(time + 0.18);
       };
 
-      const now = ctx.currentTime;
-      knockAt(now + 0.005, 125, 0.9);
-      knockAt(now + 0.205, 135, 1.0);
+      const now = ctx.currentTime + 0.01;
+      KNOCKS.forEach((k) => knock(now + k.at, k.v));
     } catch {
       // Graceful silent fallback
     }
   }, []);
 
-  // Play knock audio
-  const playKnockAudio = useCallback(() => {
-    try {
-      const audio = knockAudioRef.current || new Audio("/assets/door_knock.wav");
-      audio.currentTime = 0;
-      audio.volume = 1.0;
-      const playPromise = audio.play();
-      if (playPromise) {
-        playPromise.catch(() => {
-          synthesizeKnock();
-        });
-      }
-    } catch {
-      synthesizeKnock();
+  // Bring the door's stage fully on screen (just below the navbar) before the page locks, so the form inside
+  // always opens centred, even when the door was clicked while half off-screen
+  const centerStage = useCallback((duration: number) => {
+    const stage = pinnedWrapperRef.current;
+    if (!stage) return;
+    const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+    const delta = stage.getBoundingClientRect().top - navH;
+    if (Math.abs(delta) < 2) return;
+    const target = window.scrollY + delta;
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(target, { duration, immediate: duration === 0, force: true });
+    else window.scrollTo({ top: target, behavior: duration === 0 ? "auto" : "smooth" });
+  }, []);
+
+  const startOpening = useCallback(() => {
+    animStateRef.current = "opening";
+    setSmoothScrollPaused(true);
+    document.documentElement.style.overflow = "hidden";
+    if (doorWorldRef.current) {
+      doorWorldRef.current.style.pointerEvents = "none";
     }
-  }, [synthesizeKnock]);
+    tlRef.current?.timeScale(1).play();
+  }, []);
 
   // Open Door function
   const openDoor = useCallback((withKnock = false) => {
     if (animStateRef.current === "open" || isKnockingRef.current) return;
 
-    if (withKnock) {
-      setIsKnocking(true);
-      playKnockAudio();
-
-      if (doorFrameRef.current) {
-        gsap.to(doorFrameRef.current, {
-          x: 3.5,
-          y: -1.5,
-          duration: 0.04,
-          repeat: 7,
-          yoyo: true,
-          ease: "sine.inOut",
-          onComplete: () => {
-            if (doorFrameRef.current) gsap.set(doorFrameRef.current, { x: 0, y: 0 });
-          },
-        });
-      }
-
-      const t = window.setTimeout(() => {
-        setIsKnocking(false);
-        animStateRef.current = "opening";
-        setSmoothScrollPaused(true);
-        document.body.style.overflow = "hidden";
-        if (doorWorldRef.current) {
-          doorWorldRef.current.style.pointerEvents = "none";
-        }
-        tlRef.current?.play();
-      }, 340);
-      timeoutsRef.current.push(t);
-    } else {
-      animStateRef.current = "opening";
-      setSmoothScrollPaused(true);
-      document.body.style.overflow = "hidden";
-      if (doorWorldRef.current) {
-        doorWorldRef.current.style.pointerEvents = "none";
-      }
-      tlRef.current?.play();
+    if (!withKnock) {
+      centerStage(0);
+      startOpening();
+      return;
     }
-  }, [playKnockAudio]);
+
+    setIsKnocking(true);
+    playKnocks();
+    // glide the door into place while the knocks play
+    centerStage(OPEN_AFTER * 0.85);
+
+    // the door shudders on each knock, in time with the sound
+    const frame = doorFrameRef.current;
+    if (frame) {
+      const shake = gsap.timeline({ onComplete: () => gsap.set(frame, { x: 0, y: 0, rotate: 0, scale: 1 }) });
+      KNOCKS.forEach((k) => {
+        shake
+          .to(frame, { x: 2.6 * k.v, y: -0.8 * k.v, rotate: 0.18 * k.v, scale: 0.997, duration: 0.035, ease: "power2.out" }, k.at)
+          .to(frame, { x: -1.1 * k.v, y: 0.3, rotate: -0.08 * k.v, scale: 1, duration: 0.07, ease: "sine.inOut" }, k.at + 0.035)
+          .to(frame, { x: 0, y: 0, rotate: 0, duration: 0.08, ease: "sine.out" }, k.at + 0.105);
+      });
+    }
+
+    const t = window.setTimeout(() => {
+      setIsKnocking(false);
+      startOpening();
+    }, OPEN_AFTER * 1000);
+    timeoutsRef.current.push(t);
+  }, [playKnocks, startOpening, centerStage]);
 
   // Close Door function (reverses timeline without sound)
   const closeDoor = useCallback(() => {
@@ -255,7 +293,7 @@ export default function ContactSection() {
       formWrapperRef.current.style.pointerEvents = "none";
       formWrapperRef.current.setAttribute("aria-hidden", "true");
     }
-    tlRef.current?.reverse();
+    tlRef.current?.timeScale(1.35).reverse();
   }, []);
 
   // User click on door or "TAP TO KNOCK" button
@@ -321,7 +359,7 @@ export default function ContactSection() {
       defaults: { ease: "power2.inOut" },
       onStart: () => {
         setSmoothScrollPaused(true);
-        document.body.style.overflow = "hidden";
+        document.documentElement.style.overflow = "hidden";
         if (doorWorld) {
           doorWorld.style.pointerEvents = "none";
         }
@@ -343,7 +381,7 @@ export default function ContactSection() {
       onReverseComplete: () => {
         animStateRef.current = "closed";
         setSmoothScrollPaused(false);
-        document.body.style.overflow = "";
+        document.documentElement.style.overflow = "";
         if (footerRef.current) {
           footerRef.current.style.display = "";
           gsap.set(footerRef.current, { autoAlpha: 1 });
@@ -393,20 +431,24 @@ export default function ContactSection() {
     tl.to(tapCue, { autoAlpha: 0, y: -8, duration: 0.20, ease: "power1.out" }, 0)
       .to(closedOverlay, { autoAlpha: 0, duration: 0.15, ease: "power1.out" }, 0.05)
       .to(header, { autoAlpha: 0, y: -16, duration: 0.35, ease: "power1.out" }, 0.08)
-      .to(leftDoor, { rotateY: -92, duration: 0.60, ease: "power2.inOut" }, 0.10)
-      .to(rightDoor, { rotateY: 92, duration: 0.60, ease: "power2.inOut" }, 0.10)
-      .to([leftShade, rightShade], { opacity: 0.85, duration: 0.50, ease: "power2.in" }, 0.12)
+      // unlatch: both leaves give a little before they swing
+      .to(leftDoor, { rotateY: 4, duration: 0.12, ease: "power1.out" }, 0.08)
+      .to(rightDoor, { rotateY: -4, duration: 0.12, ease: "power1.out" }, 0.08)
+      // heavy leaves swing open and settle against their stops
+      .to(leftDoor, { rotateY: -92, duration: 0.78, ease: "power3.inOut" }, 0.2)
+      .to(rightDoor, { rotateY: 92, duration: 0.78, ease: "power3.inOut" }, 0.2)
+      .to([leftShade, rightShade], { opacity: 0.85, duration: 0.6, ease: "power2.in" }, 0.24)
 
-      // --- PHASE 2: Camera zooms forward through doorway into interior ---
-      .to(doorWorld, { scale: isMobile ? 5.2 : 6.6, duration: 0.65, ease: "power2.in" }, 0.65)
-      .to(doorWorld, { autoAlpha: 0, duration: 0.25, ease: "power1.in" }, 1.05)
+      // --- PHASE 2: camera walks through the doorway, starting before the leaves fully settle ---
+      .to(doorWorld, { scale: isMobile ? 5.2 : 6.6, duration: 0.8, ease: "power3.in", force3D: true }, 0.72)
+      .to(doorWorld, { autoAlpha: 0, duration: 0.28, ease: "power1.in" }, 1.24)
 
-      // --- PHASE 3: Contact Form emerges in the royal sanctum ---
+      // --- PHASE 3: Contact Form rises as the camera arrives ---
       .fromTo(
         formWrapper,
         { autoAlpha: 0, scale: 0.93, y: 18 },
-        { autoAlpha: 1, scale: 1, y: 0, duration: 0.70, ease: "power2.out" },
-        1.30,
+        { autoAlpha: 1, scale: 1, y: 0, duration: 0.75, ease: "expo.out" },
+        1.36,
       );
 
     tlRef.current = tl;

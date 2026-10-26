@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
 
-const SRC = "/assets/loading%20animation/khamma_ghani_loader.mp4";
+const SRC = "/assets/loading%20animation/khamma_ghani_loader_small.mp4";
 // shown at least this long so it never just flashes, and never longer than the cap if something stalls
 const MIN_MS = 1500;
 const MAX_MS = 12000;
