@@ -67,10 +67,10 @@ export default function AnimatedNumberCountdown({
       <div className="flex flex-col items-center">
         <MotionNumberFlow
           value={timeLeft.days}
-          className="font-pirata text-[clamp(1.85rem,5.2vw,4.8rem)] font-normal tracking-normal leading-none"
+          className="font-manrope text-[clamp(1.85rem,5.2vw,4.8rem)] max-sm:text-[clamp(2rem,9.4vw,3rem)] font-extrabold tracking-tight leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
-        <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Days</span>
+        <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7 max-lg:!top-[calc(clamp(1.85rem,5.2vw,4.8rem)*-0.3)] max-sm:!top-[calc(clamp(2rem,9.4vw,3rem)*-0.3)]">Days</span>
       </div>
 
       <div className="text-[clamp(1.2rem,2.8vw,2.8rem)] font-bold leading-none opacity-70">:</div>
@@ -78,10 +78,10 @@ export default function AnimatedNumberCountdown({
       <div className="flex flex-col items-center">
         <MotionNumberFlow
           value={timeLeft.hours}
-          className="font-pirata text-[clamp(1.85rem,5.2vw,4.8rem)] font-normal tracking-normal leading-none"
+          className="font-manrope text-[clamp(1.85rem,5.2vw,4.8rem)] max-sm:text-[clamp(2rem,9.4vw,3rem)] font-extrabold tracking-tight leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
-        <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Hours</span>
+        <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7 max-lg:!top-[calc(clamp(1.85rem,5.2vw,4.8rem)*-0.3)] max-sm:!top-[calc(clamp(2rem,9.4vw,3rem)*-0.3)]">Hours</span>
       </div>
 
       <div className="text-[clamp(1.2rem,2.8vw,2.8rem)] font-bold leading-none opacity-70">:</div>
@@ -89,10 +89,10 @@ export default function AnimatedNumberCountdown({
       <div className="flex flex-col items-center">
         <MotionNumberFlow
           value={timeLeft.minutes}
-          className="font-pirata text-[clamp(1.85rem,5.2vw,4.8rem)] font-normal tracking-normal leading-none"
+          className="font-manrope text-[clamp(1.85rem,5.2vw,4.8rem)] max-sm:text-[clamp(2rem,9.4vw,3rem)] font-extrabold tracking-tight leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
-        <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Minutes</span>
+        <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7 max-lg:!top-[calc(clamp(1.85rem,5.2vw,4.8rem)*-0.3)] max-sm:!top-[calc(clamp(2rem,9.4vw,3rem)*-0.3)]">Minutes</span>
       </div>
 
       <div className="text-[clamp(1.2rem,2.8vw,2.8rem)] font-bold leading-none opacity-70">:</div>
@@ -100,10 +100,10 @@ export default function AnimatedNumberCountdown({
       <div className="flex flex-col items-center">
         <MotionNumberFlow
           value={timeLeft.seconds}
-          className="font-pirata text-[clamp(1.85rem,5.2vw,4.8rem)] font-normal tracking-normal leading-none"
+          className="font-manrope text-[clamp(1.85rem,5.2vw,4.8rem)] max-sm:text-[clamp(2rem,9.4vw,3rem)] font-extrabold tracking-tight leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
-        <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Seconds</span>
+        <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7 max-lg:!top-[calc(clamp(1.85rem,5.2vw,4.8rem)*-0.3)] max-sm:!top-[calc(clamp(2rem,9.4vw,3rem)*-0.3)]">Seconds</span>
       </div>
     </div>
   );
