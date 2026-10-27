@@ -3,7 +3,6 @@ import FestHero from "@/components/fest/FestHero";
 import EventsSection from "@/components/fest/EventsSection";
 import SponsorsSection from "@/components/sponsors/SponsorsSection";
 import PostcardGallery from "@/components/past-gallery/PostcardGallery";
-import ContactSection from "@/components/contact/ContactSection";
 import Footer from "@/components/fest/Footer";
 import StackedSection from "@/components/fest/StackedSection";
 
@@ -26,7 +25,6 @@ export default function Home() {
         <PostcardGallery />
       </StackedSection>
       <StackedSection z={5} belowNav>
-        <ContactSection />
         <Footer />
       </StackedSection>
     </main>
