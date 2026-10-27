@@ -115,11 +115,11 @@ export default function SponsorsSection() {
           <span className="sr-only">{SPONSOR_COPY.title}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/assets/sponsors_heading.webp"
+            src="/assets/past_sponsors_heading.webp"
             alt=""
             aria-hidden="true"
-            width={1200}
-            height={562}
+            width={1600}
+            height={478}
             decoding="async"
             draggable={false}
             className={styles.titleImg}

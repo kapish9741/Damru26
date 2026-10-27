@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@700;900&family=Yatra+One&family=Rozha+One&family=Chonburi&family=Bungee&family=Bungee+Shade&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@700;900&family=Yatra+One&family=Rozha+One&family=Rakkas&family=Bungee&family=Bungee+Shade&display=swap');
 @import "tailwindcss";
 
 @font-face {
@@ -86,8 +86,8 @@ html {
   font-family: var(--font-rozha), 'Rozha One', serif;
 }
 
-.font-chonburi {
-  font-family: 'Chonburi', serif;
+.font-rakkas {
+  font-family: 'Rakkas', serif;
 }
 
 .font-cinzel {
@@ -333,7 +333,7 @@ html {
 @keyframes emberRise {
   0% { transform: translate3d(0, 0, 0); opacity: 0; }
   15% { opacity: 0.95; }
-  100% { transform: translate3d(var(--dx, 20px), -55vh, 0); opacity: 0; }
+  100% { transform: translate3d(0, -55vh, 0); opacity: 0; }
 }
 @keyframes glint {
   0%, 100% { opacity: 0; }
@@ -344,7 +344,8 @@ html {
 .animate-flutter { animation: flutter 4.5s ease-in-out infinite; }
 .animate-petal-fall { animation: petalFall linear infinite; will-change: transform; }
 .animate-petal-sway { animation: petalSway ease-in-out infinite; }
-.animate-ember-rise { animation: emberRise ease-out infinite; }
+/* the ember's sideways drift is a slight tilt of its (round) body, so the rise itself stays a plain move the GPU runs */
+.animate-ember-rise { animation: emberRise ease-out infinite; rotate: atan2(var(--dx, 20px), 55vh); }
 .animate-glint { animation: glint 5s ease-in-out infinite; opacity: 0; }
 
 
