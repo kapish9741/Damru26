@@ -422,3 +422,28 @@ html.lenis body {
 [data-stack-hidden] *::after {
   animation-play-state: paused !important;
 }
+
+/*
+ * Intro loader: while it is up, the page behind it is not painted (visibility only, so layout, image loading and
+ * measurements are unaffected). Painting the hero under the loader starved the loader's own animation of frames.
+ * SiteLoader removes data-loading just before it fades out; the keyframes are a no-script safety net.
+ */
+html[data-loading] main {
+  visibility: hidden;
+  animation: damruRevealFallback 1ms linear 6s forwards;
+}
+/* scrolling is locked while the loader is up; the reserved gutter means nothing shifts when the scrollbar returns */
+html[data-loader] {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+@media (scripting: none) {
+  html[data-loader] {
+    overflow: visible;
+  }
+}
+@keyframes damruRevealFallback {
+  to {
+    visibility: visible;
+  }
+}
