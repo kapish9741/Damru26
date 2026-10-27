@@ -4,9 +4,13 @@
  */
 .wrap {
   --s: 0.66;
+  /* design rows trimmed off the top and bottom (set by the component on narrow screens, where the artwork's empty
+     bands would otherwise be tall gaps between sections) */
+  --trim-top: 0;
+  --trim-bottom: 0;
   position: relative;
   width: 100%;
-  height: calc(var(--design-h) * 1px * var(--s));
+  height: calc((var(--design-h) - var(--trim-top) - var(--trim-bottom)) * 1px * var(--s));
   overflow: hidden;
 }
 
@@ -28,7 +32,7 @@
 .stage {
   position: absolute;
   left: var(--ox, 0px);
-  top: 0;
+  top: calc(var(--trim-top) * -1px * var(--s));
   width: 2170px;
   height: 725px;
   transform: scale(var(--s));

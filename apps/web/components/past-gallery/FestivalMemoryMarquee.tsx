@@ -18,9 +18,16 @@ type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
  * Stage size = the supplied artwork (marqueefinal/potlady.webp, 2164 x 727). Everything is placed on this grid and the
  * whole stage is scaled to the section width, so the woman, the pot, and the two ribbon lines stay registered at every size.
  */
-const NARROW_BELOW = 700;
-const NARROW_SPAN = 900;
-const NARROW_START = 380;
+/**
+ * Responsive sizing: from NARROW_BELOW px wide upward the whole 2170-wide artwork is shown. Below that, the width of
+ * artwork shown shrinks (never under MIN_SPAN) so the lady stays big enough to read, and what no longer fits is cut
+ * off on the right, where the ribbon runs on. SPAN_PER_PX is how fast it shrinks as the screen narrows.
+ */
+const NARROW_BELOW = 900;
+const MIN_SPAN = 1100;
+const SPAN_PER_PX = 2.2;
+const TRIM_TOP = 95; // design rows cut from the top on narrow screens
+const TRIM_BOTTOM = 125; // and from the bottom
 
 /** Photographs from past Damru editions curated with high-energy fest and dance highlights. */
 const PHOTOS = [
@@ -191,14 +198,20 @@ export default function FestivalMemoryMarquee() {
     const poll = window.setInterval(sync, 250);
     document.addEventListener("visibilitychange", sync);
 
-    const ro = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const w = entry.contentRect.width;
-      const narrow = w < NARROW_BELOW;
-      scale = narrow ? w / NARROW_SPAN : w / DESIGN_W;
+    const applySize = (w: number) => {
+      const span = w >= NARROW_BELOW ? DESIGN_W : Math.max(MIN_SPAN, DESIGN_W - (NARROW_BELOW - w) * SPAN_PER_PX);
+      scale = w / span;
       el.style.setProperty("--s", String(scale));
-      el.style.setProperty("--ox", `${narrow ? -NARROW_START * scale : 0}px`);
+      el.style.setProperty("--ox", "0px"); // always from the left edge, so the lady is never cropped
+      // narrow screens also lose the artwork's empty bands above and below, which would show as big gaps between sections
+      const narrow = w < NARROW_BELOW;
+      el.style.setProperty("--trim-top", narrow ? String(TRIM_TOP) : "0");
+      el.style.setProperty("--trim-bottom", narrow ? String(TRIM_BOTTOM) : "0");
       sendSize();
+    };
+    applySize(el.clientWidth || window.innerWidth); // sized before the first paint, so there is no flash at the wrong scale
+    const ro = new ResizeObserver(([entry]) => {
+      if (entry) applySize(entry.contentRect.width);
     });
     ro.observe(el);
 
