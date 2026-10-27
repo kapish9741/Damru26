@@ -295,9 +295,12 @@
 /* ---------- portrait screens: switch to the compact tall canvas ---------- */
 /* ---------- narrow screens: swipeable carousel ---------- */
 @media (max-width: 899px) {
+  /* on phones the section is only as tall as its content (heading, card, dots), not a full screen of empty space.
+     container-type: size would collapse an auto height, so it is relaxed to inline-size here. */
   .section {
-    height: 100svh;
-    min-height: 34rem;
+    height: auto;
+    min-height: 0;
+    container-type: inline-size;
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -305,12 +308,12 @@
     display: flex;
     width: 100%;
     min-width: 0;
-    height: 100%;
+    height: auto;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 1.25rem;
-    padding-block: 1.5rem;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    padding-block: 1rem 1.25rem;
     --u: 0.1rem;
   }
 
@@ -323,7 +326,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
-    margin: 1.25rem auto 0.25rem;
+    margin: 0.5rem auto 0;
     padding-inline: 1rem;
     filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
   }
@@ -348,7 +351,7 @@
     width: 100%;
     align-items: center;
     gap: 1rem;
-    padding: 1.5rem calc(50% - min(36vw, 12.5rem));
+    padding: 0.75rem calc(50% - min(36vw, 12.5rem));
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
@@ -507,12 +510,14 @@
 }
 
 @media (max-width: 768px) {
+  /* the doors section is just the doors with some breathing room, not a whole screen */
   .pastGlorySection {
-    padding: 0 1rem;
+    height: auto;
+    padding: 1.25rem 1rem 2.5rem;
     column-gap: 0.75rem;
     row-gap: 1rem;
   }
   .doorButton {
-    width: min(100%, 42vw, calc(var(--h) * 0.4));
+    width: min(100%, 44vw);
   }
 }

@@ -60,14 +60,16 @@ function tick() {
 
 function setRunning(on: boolean) {
   if (reduce) on = false;
-  if (on === running) return;
   running = on;
-  if (on && strip) {
-    last = 0; // no catch-up jump after a pause
-    if (timer === null) timer = setTimeout(tick, 0);
-  } else if (timer !== null) {
-    clearTimeout(timer);
+  if (!on) {
+    if (timer !== null) clearTimeout(timer);
     timer = null;
+    return;
+  }
+  // also covers "asked to run before the photos arrived" (slow connections): the loop starts once they are ready
+  if (strip && timer === null) {
+    last = 0; // no catch-up jump after a pause
+    timer = setTimeout(tick, 0);
   }
 }
 

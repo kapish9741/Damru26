@@ -28,11 +28,11 @@ const POT = { x: 1400, y: 165, w: 250, h: 240 };
  * between neighbours while they travel (measured from the rendered text, so re-measure if the wording changes).
  */
 const STATS = [
-  { value: "2000+", label: "Footfall", w: 412 },
-  { value: "25+", label: "Events", w: 277 },
-  { value: "50+", label: "Performances", w: 437 },
-  { value: "30+", label: "Colleges", w: 331 },
-  { value: "10+", label: "Sponsors", w: 329 },
+  { value: "2000+", label: "Footfall", w: 456 },
+  { value: "25+", label: "Events", w: 296 },
+  { value: "50+", label: "Performances", w: 460 },
+  { value: "30+", label: "Colleges", w: 350 },
+  { value: "10+", label: "Sponsors", w: 353 },
 ];
 
 /** Space between neighbouring stats along the ribbon, and how fast they travel (stage units per second). */
