@@ -18,8 +18,8 @@
 }
 
 .text {
-  font-family: var(--font-cinzel, "Cinzel", serif);
-  font-weight: 700;
+  font-family: var(--font-yatra, "Yatra One", cursive);
+  font-weight: 400;
 }
 .value {
   font-size: 72px;
