@@ -77,18 +77,25 @@ export default function Footer() {
   return (
     <footer
       id="footer"
-      className="relative w-full overflow-hidden bg-[#24091a] text-[#fcedcf] selection:bg-[#d4af37] selection:text-[#360202] pt-10 sm:pt-14 pb-6 sm:pb-8"
+      className="relative w-full overflow-hidden text-[#fcedcf] selection:bg-[#d4af37] selection:text-[#360202] pt-8 sm:pt-12 pb-6 sm:pb-8"
     >
-      {/* Background Layer: Authentic Sunset Landscape Silhouette */}
+      {/* No background of its own: the page wrapper's gradient runs on from the gallery. Only the palace skyline
+          is drawn here, faded in from the top so it never starts on a hard edge. */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden select-none">
-        {/* Soft atmospheric dusk base gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#2a0c20] via-[#210717] to-[#170410]" />
+        {/* Sunset panoramic landscape spanning 100% edge-to-edge across the entire footer */}
+        <div className="absolute inset-0 w-full h-full opacity-40 [mask-image:linear-gradient(to_bottom,transparent_0%,#000_38%)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/SUNSETFOOTER.png"
+            alt=""
+            draggable={false}
+            style={{ objectPosition: "center 25%" }}
+            className="w-full h-full object-cover filter contrast-[1.05] brightness-[1.08]"
+          />
+        </div>
 
-        {/* Subtle ambient lighting blend for text contrast */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#2a0c20]/80 via-[#210717]/50 to-[#170410]/80" />
-        {/* a fine gold line and soft glow set the footer apart from the page above */}
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d4af37] to-transparent" />
-        <div className="absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-[#d4af37]/10 to-transparent" />
+        {/* Subtle ambient lighting blend for text contrast; starts clear so the top matches the gallery above */}
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#210717]/50 to-[#170410]/80" />
       </div>
 
       {/* Main Content */}

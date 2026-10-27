@@ -2,19 +2,23 @@
 .board {
   /* one continuous textured surface behind the gallery and the marquee */
   position: relative;
-  background: #3a0a24;
+  /* transparent: the page wrapper owns the background so the gallery and the footer share one surface */
+  background: transparent;
   transform: translateZ(0);
 }
 
 .art {
   /* the violet mandala illustration, turned to the site's maroon and plum; one piece across the whole board, and
-     the top and bottom fades below melt it into the Sponsors and Contact pages */
+     the fade below melts its top into the Sponsors page, and its mask dissolves its foot into the footer */
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background: url("/pastgallerybgfinal3.svg") center / cover no-repeat;
   filter: hue-rotate(52deg) saturate(0.8) brightness(0.45);
+  /* the pattern dissolves toward the footer instead of ending on a hard horizontal edge */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
 }
 .art::after {
   content: "";
@@ -23,25 +27,17 @@
   background: rgba(42, 8, 26, 0.35);
 }
 
-/* palette fades: the board's top edge picks up the Sponsors page's maroon above it, and its foot sinks into the
-   Contact page's night colour below, so the navy gallery joins its neighbours with no hard seam (decoration only) */
-.board::before,
-.board::after {
+/* palette fade: the board's top edge picks up the Sponsors page's maroon above it (decoration only). Its foot needs
+   no fade of its own: the page wrapper's gradient carries it straight into the footer. */
+.board::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   pointer-events: none;
-}
-.board::before {
   top: 0;
   height: min(16svh, 150px);
   background: linear-gradient(to bottom, color-mix(in srgb, var(--damru-plum) 88%, transparent), transparent);
-}
-.board::after {
-  bottom: 0;
-  height: min(14%, 190px);
-  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--damru-night) 92%, transparent));
 }
 
 .section {
@@ -220,7 +216,6 @@
   filter: brightness(0.94) contrast(0.96) saturate(0.92);
   transition: opacity 0.35s ease, filter 0.35s ease;
 }
-
 
 .label {
   position: absolute;
