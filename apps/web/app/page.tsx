@@ -21,11 +21,19 @@ export default function Home() {
       <StackedSection z={3} pin tall belowNav spacer="25vh">
         <SponsorsSection />
       </StackedSection>
-      <StackedSection z={4} pin tall belowNav spacer="35vh">
-        <PostcardGallery />
-      </StackedSection>
-      <StackedSection z={5} belowNav>
-        <Footer />
+      {/* the gallery and the footer scroll as one ordinary section: no pinning, no slide-over, one shared background */}
+      <StackedSection z={4} belowNav>
+        <div
+          className="relative isolate w-full"
+          style={{
+            // the gallery's maroon, easing into the footer's plum with no seam anywhere in between
+            background:
+              "linear-gradient(to bottom, #3a0a24 0%, #3a0a24 45%, #2a0c20 72%, #210717 86%, #170410 100%)",
+          }}
+        >
+          <PostcardGallery />
+          <Footer />
+        </div>
       </StackedSection>
     </main>
   );
