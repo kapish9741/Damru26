@@ -415,11 +415,14 @@ html.lenis body {
   pointer-events: none;
 }
 
-/* Stacked pages: while a page is fully covered (and hidden) by the next one, its CSS animations pause, so they
-   stop costing a style recalculation every frame; they resume the moment the page shows again */
+/* Stacked pages: while a page is fully covered (and hidden) by the next one, or has not reached the screen yet, its
+   CSS animations pause, so they stop costing a style recalculation every frame; they resume the moment it shows */
 [data-stack-hidden] *,
 [data-stack-hidden] *::before,
-[data-stack-hidden] *::after {
+[data-stack-hidden] *::after,
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
   animation-play-state: paused !important;
 }
 

@@ -171,10 +171,9 @@ export default function Navbar() {
     rect ? lerp(rect.cy - rect.h / 2, navH / 2 - rect.h / 2, e) : 0,
   );
   const logoScale = useTransform(progress, (e) => lerp(1, endScale, e));
-  // the soft glow around the big logo eases off as it becomes part of the bar
-  const logoShadow = useTransform(progress, (e) =>
-    `drop-shadow(0 4px ${lerp(24, 6, e).toFixed(1)}px rgba(0,0,0,0.65)) drop-shadow(0 1px 8px rgba(254,230,182,${lerp(0.35, 0.15, e).toFixed(2)}))`,
-  );
+  // the soft glow around the logo is fixed and shrinks with it (a filter that changed every frame would repaint the
+  // logo on every scroll frame); the layer is rasterised once and only scaled and moved while you scroll
+  const logoShadow = "drop-shadow(0 4px 24px rgba(0,0,0,0.65)) drop-shadow(0 1px 8px rgba(254,230,182,0.3))";
 
   return (
     <>
@@ -247,6 +246,7 @@ export default function Navbar() {
             height: rect?.h ?? startW / LOGO_RATIO,
             filter: logoShadow,
             transformOrigin: "50% 50%",
+            willChange: "transform",
           }}
           className="pointer-events-auto block cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
         >

@@ -3,34 +3,124 @@
 import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 
+import { getLenis } from "@/lib/smooth-scroll";
+
 /*
- * All stacked pages share one scroll listener. On each scroll it first reads every page's position, then writes
- * every fade, so the browser recalculates styles at most once per frame instead of once per page (reading a
- * position right after another page wrote its opacity forces a fresh style + layout pass every time).
+ * All stacked pages share one scroll driver, and it never asks the browser where anything is while scrolling.
+ * Each page's resting place in the document (and the height it sticks at) is measured once, and again only when the
+ * layout changes (resize, a page's height changing, the navbar's height settling). During a scroll every position is
+ * then plain arithmetic from the scroll offset, so a scroll frame does style writes only: no forced style or layout
+ * passes. With Lenis running, the driver rides Lenis's own scroll update, so the fades land in the same frame as the
+ * scroll itself instead of one frame behind it.
  */
-interface Reading {
-  /** where the next page is (null when there is none) */
-  next: number | null;
-  /** where this page itself is */
-  own: number;
-}
 interface Stacked {
-  read: () => Reading;
-  write: (r: Reading) => void;
+  el: HTMLElement;
+  /** top of the page in the document, measured as if it were not sticky */
+  natTop: number;
+  /** the top it sticks at on screen (null when it is not pinned) */
+  stickTop: number | null;
+  /** re-reads this page's own sizes (viewport, navbar, height) and sets its sticky top */
+  measure: () => void;
+  /** applies the scroll-scrubbed transition for scroll offset y */
+  update: (y: number) => void;
 }
-const stacked = new Set<Stacked>();
-let reads: Reading[] = [];
-const onStackScroll = () => {
-  const list = [...stacked];
-  reads = list.map((s) => s.read());
-  list.forEach((s, i) => s.write(reads[i] as Reading));
+const stacked = new Map<HTMLElement, Stacked>();
+
+/** where a page's top is on screen at scroll offset y: it scrolls with the page until it reaches its sticky line */
+function screenTop(s: Stacked, y: number) {
+  const top = s.natTop - y;
+  return s.stickTop === null ? top : Math.max(s.stickTop, top);
+}
+
+function run(y: number) {
+  stacked.forEach((s) => s.update(y));
+}
+
+/** measures every page's resting place: lets the sticky ones sit in the flow for a moment, reads, puts them back */
+function measureAll() {
+  const list = [...stacked.values()];
+  list.forEach((s) => s.measure());
+  const saved = list.map((s) => [s.el.style.position, s.el.style.top] as const);
+  list.forEach((s) => {
+    s.el.style.position = "relative";
+    s.el.style.top = "auto";
+  });
+  list.forEach((s) => {
+    let top = 0;
+    for (let n: HTMLElement | null = s.el; n; n = n.offsetParent as HTMLElement | null) top += n.offsetTop;
+    s.natTop = top;
+  });
+  list.forEach((s, i) => {
+    s.el.style.position = saved[i]![0];
+    s.el.style.top = saved[i]![1];
+  });
+  run(window.scrollY);
+}
+
+let remeasureFrame = 0;
+function remeasureSoon() {
+  if (remeasureFrame) return;
+  remeasureFrame = requestAnimationFrame(() => {
+    remeasureFrame = 0;
+    measureAll();
+  });
+}
+
+// scroll sources: Lenis's update when it is running (same frame as the scroll), the native scroll event otherwise
+let hooked: ReturnType<typeof getLenis> = null;
+let unhook: (() => void) | null = null;
+function hookLenis() {
+  const lenis = getLenis();
+  if (lenis === hooked) return;
+  unhook?.();
+  unhook = null;
+  hooked = lenis;
+  if (lenis) unhook = lenis.on("scroll", (l: { scroll: number }) => run(l.scroll));
+}
+const onNativeScroll = () => {
+  hookLenis();
+  if (!hooked) run(window.scrollY);
+};
+let navH = "";
+const layoutWatch = {
+  ro: null as ResizeObserver | null,
+  mo: null as MutationObserver | null,
 };
 function addStacked(s: Stacked) {
-  if (stacked.size === 0) window.addEventListener("scroll", onStackScroll, { passive: true });
-  stacked.add(s);
+  if (stacked.size === 0) {
+    window.addEventListener("scroll", onNativeScroll, { passive: true });
+    window.addEventListener("resize", remeasureSoon);
+    // a page's height changing (images, fonts, the book) moves every page after it
+    layoutWatch.ro = new ResizeObserver(remeasureSoon);
+    // the navbar publishes its height as --nav-h on <html>, and it settles after the pages have mounted
+    layoutWatch.mo = new MutationObserver(() => {
+      const h = document.documentElement.style.getPropertyValue("--nav-h");
+      if (h !== navH) {
+        navH = h;
+        remeasureSoon();
+      }
+    });
+    layoutWatch.mo.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+    hookLenis();
+  }
+  stacked.set(s.el, s);
+  layoutWatch.ro?.observe(s.el);
+  measureAll();
   return () => {
-    stacked.delete(s);
-    if (stacked.size === 0) window.removeEventListener("scroll", onStackScroll);
+    stacked.delete(s.el);
+    layoutWatch.ro?.unobserve(s.el);
+    if (stacked.size === 0) {
+      window.removeEventListener("scroll", onNativeScroll);
+      window.removeEventListener("resize", remeasureSoon);
+      layoutWatch.ro?.disconnect();
+      layoutWatch.mo?.disconnect();
+      layoutWatch.ro = layoutWatch.mo = null;
+      unhook?.();
+      unhook = null;
+      hooked = null;
+      cancelAnimationFrame(remeasureFrame);
+      remeasureFrame = 0;
+    }
   };
 }
 
@@ -81,6 +171,8 @@ export default function StackedSection({
     let cachedNavH = 0;
     let cachedHeight = el.offsetHeight;
 
+    let stickTop: number | null = null;
+
     const measureLayout = () => {
       cachedVh = window.innerHeight;
       cachedNavH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
@@ -90,24 +182,16 @@ export default function StackedSection({
 
     const applyTop = () => {
       const stick = belowNav ? cachedNavH : 0;
-      const targetTop = tall
-        ? `${Math.min(stick, cachedVh - cachedHeight)}px`
-        : belowNav
-          ? `${stick}px`
-          : "0px";
+      const top = tall ? Math.min(stick, cachedVh - cachedHeight) : stick;
+      stickTop = top;
+      const targetTop = `${top}px`;
       if (el.style.top !== targetTop) {
         el.style.top = targetTop;
       }
     };
-    if (pin) applyTop();
 
-    // read: where the next page and this page are (layout reads only, no writes)
-    const read = (): Reading => {
-      const next = el.nextElementSibling as HTMLElement | null;
-      return { next: next ? next.getBoundingClientRect().top : null, own: el.getBoundingClientRect().top };
-    };
     // write: the scroll-scrubbed transition between pages (style writes only, no reads)
-    const write = ({ next: top, own }: Reading) => {
+    const write = (own: number, top: number | null) => {
       // ---- this page arriving: a dusk veil lifts, a rose glow fades and a gold light sweeps along its top edge
       if (fx && veil && glow && line && streak && !reduce) {
         const stick = belowNav ? cachedNavH : 0;
@@ -159,32 +243,34 @@ export default function StackedSection({
         else delete el.dataset.stackHidden;
       }
     };
-    const update = () => write(read());
     if (fx) fx.style.visibility = "hidden";
 
-    const onResize = () => {
-      measureLayout();
-      if (pin) applyTop();
-      update();
+    const self: Stacked = {
+      el,
+      natTop: 0,
+      stickTop: null,
+      measure: () => {
+        measureLayout();
+        if (pin) applyTop();
+        self.stickTop = pin ? stickTop : null;
+      },
+      update: (y) => {
+        const nextEl = el.nextElementSibling as HTMLElement | null;
+        const next = nextEl ? stacked.get(nextEl) : undefined;
+        const nextTop = next ? screenTop(next, y) : nextEl ? nextEl.getBoundingClientRect().top : null;
+        const own = screenTop(self, y);
+        write(own, nextTop);
+        // a page that has not reached the screen yet pauses its CSS animations too (see globals.css)
+        const below = own > cachedVh + 80;
+        if (below !== "offscreen" in el.dataset) {
+          if (below) el.dataset.offscreen = "";
+          else delete el.dataset.offscreen;
+        }
+      },
     };
-
-    update();
-    const removeStacked = addStacked({ read, write });
-    window.addEventListener("resize", onResize);
-    // a tall page's height can change after load (images, fonts), which moves where it should stop
-    const resize = tall
-      ? new ResizeObserver(([entry]) => {
-          if (entry) {
-            cachedHeight = entry.borderBoxSize?.[0]?.blockSize || el.offsetHeight;
-            applyTop();
-          }
-        })
-      : null;
-    resize?.observe(el);
+    const removeStacked = addStacked(self);
     return () => {
       removeStacked();
-      window.removeEventListener("resize", onResize);
-      resize?.disconnect();
       el.style.transform = "";
     };
   }, [pin, tall, belowNav, z]);

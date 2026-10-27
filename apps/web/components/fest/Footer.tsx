@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ExternalLink, Mail, MapPin, Phone } from "lucide-react";
+import MapGame from "./MapGame";
 
 function InstagramIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -215,6 +216,9 @@ export default function Footer() {
                 </a>
               </div>
             </div>
+
+            {/* the Fest Ride campus game, opened full screen over the site */}
+            <MapGame />
           </div>
         </div>
 

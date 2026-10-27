@@ -177,14 +177,10 @@ export default function FestivalMemoryMarquee() {
     // a pinned gallery stays "on screen" for the IntersectionObserver while hidden under the next page: check that too
     const isShown = shownChecker(el);
     let running = false;
+    // "in the window" means at least a third of the marquee's height is inside the viewport. The IntersectionObserver
+    // below works that out as part of the browser's own frame, so nothing here has to measure the page while scrolling
+    let inWindow = false;
     const sync = () => {
-      // "in the window" means at least a third of the marquee's height is inside the viewport right now
-      const r = el.getBoundingClientRect();
-      const inWindow =
-        r.height > 0 &&
-        Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0) >= r.height / 3 &&
-        r.right > 0 &&
-        r.left < window.innerWidth;
       const on = inWindow && !document.hidden && isShown(performance.now());
       if (on === running) return;
       running = on;
@@ -207,9 +203,14 @@ export default function FestivalMemoryMarquee() {
     ro.observe(el);
 
     // wake the check as soon as the marquee gets near the window, rather than waiting for the next poll
-    const io = new IntersectionObserver(sync, { threshold: [0, 0.2, 0.34, 0.5] });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry) inWindow = entry.isIntersecting && entry.intersectionRect.height >= entry.boundingClientRect.height / 3;
+        sync();
+      },
+      { threshold: [0, 0.2, 0.3, 0.32, 0.34, 0.36, 0.4, 0.5] },
+    );
     io.observe(el);
-    window.addEventListener("scroll", sync, { passive: true });
     // the photos are fetched once the marquee is within a screen of the window, and not before
     const warm = new IntersectionObserver(
       ([entry]) => {
@@ -226,7 +227,6 @@ export default function FestivalMemoryMarquee() {
       alive = false;
       window.clearInterval(poll);
       document.removeEventListener("visibilitychange", sync);
-      window.removeEventListener("scroll", sync);
       ro.disconnect();
       io.disconnect();
       warm.disconnect();
