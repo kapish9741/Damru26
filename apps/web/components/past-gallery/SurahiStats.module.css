@@ -1,0 +1,58 @@
+/* the stats line, with the surahi anchored bottom-right behind it; --sh is the surahi's height and everything scales from it */
+.wrap {
+  --sh: clamp(180px, 24vw, 340px);
+  position: relative;
+  width: 100%;
+  /* the stats row on top, then room for the stream to rise from the spout, then the surahi itself */
+  height: calc(var(--sh) * 1.68);
+  isolation: isolate;
+}
+
+.stats {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em 1.1em;
+  padding: clamp(0.5rem, 2vw, 1.75rem) 1rem 0;
+  font-family: var(--font-yatra, "Yatra One", cursive);
+  font-size: clamp(1.4rem, 3.6vw, 3.4rem);
+  line-height: 1.1;
+  color: #fcedcf;
+  text-shadow: 0 3px 0 rgba(42, 8, 26, 0.9), 0 6px 18px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+.value {
+  color: #f2b84b;
+}
+.star {
+  font-size: 0.6em;
+  color: #f2b84b;
+}
+
+/* decorative layer: behind the stats, never catches the pointer */
+.art {
+  position: absolute;
+  right: 3vw;
+  bottom: 0;
+  width: var(--sh);
+  height: var(--sh);
+  z-index: 0;
+  pointer-events: none;
+}
+.img {
+  object-fit: contain;
+  user-select: none;
+}
+
+/* covers only the stream: its bottom-right corner sits 24px past the spout tip (29.7% across, 18% down the image) */
+.stream {
+  position: absolute;
+  right: calc(70.3% - 24px);
+  bottom: calc(82% - 24px);
+  width: calc(var(--sh) + 24px);
+  height: calc(var(--sh) * 0.7 + 24px);
+  display: block;
+}

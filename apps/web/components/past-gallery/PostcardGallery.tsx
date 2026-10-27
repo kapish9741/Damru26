@@ -7,6 +7,7 @@ import HangingTitle from "./HangingTitle";
 import FestivalMemoryMarquee from "./FestivalMemoryMarquee";
 import Sparkle from "./Sparkle";
 import GloryDoor from "./GloryDoor";
+import PotStats from "./PotStats";
 import styles from "./PastGallery.module.css";
 import type { CSSVars } from "./cssVars";
 
@@ -92,6 +93,7 @@ export default function PostcardGallery() {
         </div>
       </section>
       <FestivalMemoryMarquee />
+      <PotStats />
       <div className={styles.pastGlorySection} aria-label="Past Glory editions">
         <GloryDoor year={2024} />
         <GloryDoor year={2025} />
