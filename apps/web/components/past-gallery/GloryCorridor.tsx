@@ -80,7 +80,7 @@ export default function GloryCorridor({ onClose }: { onClose: () => void }) {
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 1.75));
-    renderer.setClearColor(0x000000, 1);
+    renderer.setClearColor(0x0d0208, 1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
     const canvas = renderer.domElement;
@@ -90,8 +90,9 @@ export default function GloryCorridor({ onClose }: { onClose: () => void }) {
     host.appendChild(canvas);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x000000);
-    scene.fog = new THREE.Fog(0x000000, FOG_NEAR, FOG_FAR);
+    scene.background = new THREE.Color(0x0d0208);
+    // the distance melts into the site's deep plum rather than black
+    scene.fog = new THREE.Fog(0x0d0208, FOG_NEAR, FOG_FAR);
     const camera = new THREE.PerspectiveCamera(62, 1, 0.5, 120);
 
     let needsRender = true;
@@ -112,25 +113,25 @@ export default function GloryCorridor({ onClose }: { onClose: () => void }) {
       scene.add(m);
       shell.push(m);
     };
-    addShell(0x0b0a0e, shellLen, H, (m) => {
+    addShell(0x1f0614, shellLen, H, (m) => {
       m.rotation.y = Math.PI / 2;
       m.position.x = -W / 2;
     });
-    addShell(0x0b0a0e, shellLen, H, (m) => {
+    addShell(0x1f0614, shellLen, H, (m) => {
       m.rotation.y = -Math.PI / 2;
       m.position.x = W / 2;
     });
-    addShell(0x060509, W, shellLen, (m) => {
+    addShell(0x15040d, W, shellLen, (m) => {
       m.rotation.x = Math.PI / 2;
       m.position.y = H / 2;
     });
-    addShell(0x0d0b0f, W, shellLen, (m) => {
+    addShell(0x260819, W, shellLen, (m) => {
       m.rotation.x = -Math.PI / 2;
       m.position.y = -H / 2;
     });
 
     // the long corner edges and the repeating rectangular frames that recede into the dark
-    const lineMat = keep(new THREE.LineBasicMaterial({ color: 0x2a2730 }));
+    const lineMat = keep(new THREE.LineBasicMaterial({ color: 0x6b5023 }));
     const ex = W / 2 - 0.015;
     const ey = H / 2 - 0.015;
     const edgeGeo = keep(new THREE.BufferGeometry());
@@ -285,7 +286,7 @@ export default function GloryCorridor({ onClose }: { onClose: () => void }) {
           tex.anisotropy = maxAniso;
           textures.push(tex);
           aspects.push(img.width / img.height || 1.5);
-          materials.push(new THREE.MeshBasicMaterial({ map: tex, color: 0xe8e8e8 }));
+          materials.push(new THREE.MeshBasicMaterial({ map: tex }));
           renderer.initTexture(tex); // upload now, one at a time, rather than all at once on the first frame
           if (++settled === art.length) buildPanels();
         },
@@ -421,7 +422,7 @@ export default function GloryCorridor({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-label="Past Glory corridor"
-      className="fixed inset-0 z-[10000] overflow-hidden bg-black transition-opacity duration-500 ease-out"
+      className="fixed inset-0 z-[10000] overflow-hidden bg-[#0d0208] transition-opacity duration-500 ease-out"
       style={{ opacity: shown && !leaving ? 1 : 0 }}
     >
       <div ref={hostRef} className="absolute inset-0" aria-hidden="true" />
@@ -441,7 +442,7 @@ export default function GloryCorridor({ onClose }: { onClose: () => void }) {
       <div className="pointer-events-none absolute inset-0 flex select-none flex-col items-center justify-center px-4 text-center">
         <div
           className="absolute left-1/2 top-1/2 h-[150px] w-[min(360px,80vw)] -translate-x-1/2 -translate-y-1/2"
-          style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0.55), transparent 70%)" }}
+          style={{ background: "radial-gradient(ellipse at center, rgba(13,2,8,0.6), transparent 70%)" }}
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -458,7 +459,7 @@ export default function GloryCorridor({ onClose }: { onClose: () => void }) {
         type="button"
         onClick={leave}
         aria-label="Leave the corridor"
-        className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/65 text-xl leading-none text-white/75 transition-colors hover:border-white/50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/70"
+        className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#d4af37]/40 bg-[#0d0208]/80 text-xl leading-none text-[#fcedcf]/85 transition-colors hover:border-[#d4af37] hover:text-[#fcedcf] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/70"
       >
         ×
       </button>

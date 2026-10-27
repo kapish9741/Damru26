@@ -8,8 +8,9 @@ interface HangingTitleProps {
 }
 
 /**
- * Past Gallery heading, set in the same Cinzel Decorative as "LET'S CONNECT" and "FIND US" in the footer:
- * the first word in cream, the second in gold.
+ * Past Gallery heading displaying the authentic 3D yellow logo assets:
+ * "पास्ट" (/pastglory/past.png) and "Gallery" (/pastglory/Gallery.png)
+ * Seamlessly styled to match the royal theme and Past Glory section aesthetics.
  */
 export default function HangingTitle({ text = "Past Gallery" }: HangingTitleProps) {
   return (
@@ -24,8 +25,22 @@ export default function HangingTitle({ text = "Past Gallery" }: HangingTitleProp
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
     >
-      <span className={styles.galleryHeadingPast}>PAST</span>
-      <span className={styles.galleryHeadingGallery}>GALLERY</span>
+      <img
+        src="/pastglory/past.png"
+        alt="Past"
+        className={styles.galleryHeadingPast}
+        width={1700}
+        height={1200}
+        loading="eager"
+      />
+      <img
+        src="/pastglory/Gallery.png"
+        alt="Gallery"
+        className={styles.galleryHeadingGallery}
+        width={2726}
+        height={1814}
+        loading="eager"
+      />
     </motion.div>
   );
 }

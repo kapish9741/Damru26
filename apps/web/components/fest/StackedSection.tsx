@@ -108,6 +108,13 @@ export default function StackedSection({
     };
     // write: the scroll-scrubbed transition between pages (style writes only, no reads)
     const write = ({ next: top, own }: Reading) => {
+      // ---- a page still below the screen keeps its CSS animations paused until it is about to come into view
+      const below = own > cachedVh + 80;
+      if (below !== ("offscreen" in el.dataset)) {
+        if (below) el.dataset.offscreen = "";
+        else delete el.dataset.offscreen;
+      }
+
       // ---- this page arriving: a dusk veil lifts, a rose glow fades and a gold light sweeps along its top edge
       if (fx && veil && glow && line && streak && !reduce) {
         const stick = belowNav ? cachedNavH : 0;

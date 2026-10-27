@@ -57,7 +57,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
 
     new Audio("/assets/door_knock.wav").play().catch(() => {});
 
-    // the flood: plain black that settles over the screen as the camera passes through the dark doorway
+    // the flood: the corridor's deep plum, settling over the screen as the camera passes through the dark doorway
     const flood = document.createElement("div");
     flood.id = GLORY_FLOOD_ID;
     flood.setAttribute("aria-hidden", "true");
@@ -66,7 +66,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
       inset: "0",
       zIndex: "9999",
       pointerEvents: "none",
-      background: "#000",
+      background: "#0d0208",
       opacity: "0",
     });
     document.body.appendChild(flood);

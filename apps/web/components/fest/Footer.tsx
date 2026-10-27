@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ExternalLink, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 function InstagramIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -59,8 +59,6 @@ function Star({ className = "" }: { className?: string }) {
   );
 }
 
-const MAP_URL =
-  "https://www.google.com/maps/search/?api=1&query=Rishihood%20University%20NH44%2C%20Chowk%2C%20Bahalgarh%2C%20Sonipat%2C%20Kishora%2C%20Haryana%20131021%2C%20India";
 
 const MAP_EMBED_URL =
   "https://maps.google.com/maps?width=100%25&height=600&hl=en&q=Rishihood%20University%20Sonipat+(Rishihood%20University)&t=&z=14&ie=UTF8&iwloc=B&output=embed";
@@ -204,15 +202,6 @@ export default function Footer() {
                   loading="lazy"
                 />
 
-                <a
-                  href={MAP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/45 bg-[#25091a]/90 px-3.5 py-1.5 text-[11px] sm:text-[12px] font-cinzel font-bold text-[#d4af37] shadow-lg transition-all duration-200 hover:bg-[#380e28] hover:border-[#d4af37]"
-                >
-                  <span>Open in Maps</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
               </div>
             </div>
           </div>
