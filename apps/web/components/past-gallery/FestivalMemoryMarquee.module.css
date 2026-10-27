@@ -53,6 +53,11 @@
   pointer-events: none;
 }
 
+.wrap[data-premasked] .corridor {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
 .track {
   position: absolute;
   left: 0;
@@ -113,7 +118,8 @@
   }
 }
 
-/* The photographs, drawn along the ribbon's curve (see FestivalMemoryMarquee.tsx); the corridor mask clips them. */
+/* The photographs, drawn along the ribbon's curve (see FestivalMemoryMarquee.tsx); the corridor mask clips them.
+   The component puts its canvas inside this host, and the canvas fills it. */
 .flow {
   position: absolute;
   inset: 0;
@@ -121,6 +127,11 @@
   height: 100%;
   display: block;
   pointer-events: none;
+}
+.flow canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* Women, pot and ribbons: stationary, above the photos. */

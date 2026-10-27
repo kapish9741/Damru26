@@ -20,8 +20,8 @@ const FADE: [number, number][] = [
   [1330, 1], [1367, 0.84], [1404, 0.5], [1441, 0.16], [1478, 0],
 ];
 
-/** The pot (cropped from the artwork, without its drawn line) on the stage grid. */
-const POT = { x: 1416, y: 149, w: 198, h: 224 };
+/** The pot (potfinal.svg, 1041 x 961 with some clear margin) on the stage grid, placed so its mouth sits where the ribbon ends. */
+const POT = { x: 1400, y: 165, w: 250, h: 240 };
 
 /**
  * The stats. Add or remove entries here; `w` is the text's width on the stage grid, used to keep a constant gap
@@ -37,7 +37,7 @@ const STATS = [
 
 /** Space between neighbouring stats along the ribbon, and how fast they travel (stage units per second). */
 const GAP = 70;
-const SPEED = 55;
+const SPEED = 60;
 
 /** Where each stat starts, measured back from the pot, and the length of the whole loop. */
 const STARTS = STATS.reduce<number[]>((acc, s, i) => {
@@ -50,7 +50,7 @@ const TRIP = PERIOD / SPEED;
 /** The ribbon: two thin, warm lines side by side along the path. */
 const BANDS = [
   { dy: -2, w: 2, color: "#f2b84b" },
-  { dy: 1.5, w: 1.5, color: "#c98a4b" },
+  { dy: 5, w: 1.5, color: "#c98a4b" },
 ];
 
 /**
@@ -93,7 +93,7 @@ export default function PotStats() {
             <rect x="0" y="0" width="1623" height="542" fill="url(#pot-stats-fade)" />
           </mask>
         </defs>
-        <image href="/pastgallery/pot.webp" x={POT.x} y={POT.y} width={POT.w} height={POT.h} />
+        <image href="/pastgallery/potfinal.svg" x={POT.x} y={POT.y} width={POT.w} height={POT.h} />
         <g mask="url(#pot-stats-mask)">
           <g fill="none" strokeLinecap="round">
             {BANDS.map((b) => (
