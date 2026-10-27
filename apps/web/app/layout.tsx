@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import SiteLoader from "@/components/SiteLoader";
+import { LOADER_SCRIPT } from "@/components/loaderGeometry";
 import localFont from "next/font/local";
 
 const philippine = localFont({
@@ -41,7 +42,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={philippine.variable}>
+    <html lang="en" suppressHydrationWarning className={philippine.variable} data-loading="" data-loader="">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -53,6 +54,15 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Yatra+One&display=swap"
           rel="stylesheet"
         />
+        {/* the loader's two critical resources: the mascot, and the Devanagari subset of Rozha One (the greeting) */}
+        <link rel="preload" as="image" href="/assets/loader-mascot.webp" type="image/webp" fetchPriority="high" />
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href="https://fonts.gstatic.com/s/rozhaone/v17/AlZy_zVFtYP12Zncg2kRc335fh4DolH3.woff2"
+          crossOrigin="anonymous"
+        />
       </head>
       <body
         suppressHydrationWarning
@@ -60,6 +70,8 @@ export default function RootLayout({
       >
         <SmoothScroll />
         <SiteLoader />
+        {/* runs as soon as the loader's markup is parsed, before React: timeline start, greeting font gate, safety net */}
+        <script dangerouslySetInnerHTML={{ __html: LOADER_SCRIPT }} />
         {children}
       </body>
     </html>

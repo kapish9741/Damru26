@@ -1,79 +1,261 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
+import {
+  ARCH_H,
+  ARCH_W,
+  HOLE_D,
+  KEYFRAMES_CSS,
+  LEFT_D,
+  PIVOT_Y_PCT,
+  RIGHT_D,
+  SKYLINE_D,
+  SKY_H,
+  SKY_W,
+  solveExitScale,
+} from "./loaderGeometry";
+import styles from "./SiteLoader.module.css";
 
-const SRC = "/assets/loading%20animation/khamma_ghani_loader_small.mp4";
-// shown at least this long so it never just flashes, and never longer than the cap if something stalls
-const MIN_MS = 1500;
-const MAX_MS = 12000;
-const FADE_MS = 700;
+declare global {
+  interface Window {
+    /** performance.now() when the loader's markup was parsed (set by the inline script in layout.tsx) */
+    __damruT0?: number;
+  }
+}
+
+// exit timing (ms from first paint)
+const MIN_EXIT_MS = 2200; // the intro has played out
+const MAX_MS = 5000; // hard cap
+const SKIP_AFTER_MS = 800; // a click, tap or key press after this skips straight to the exit
+const REDUCED_MIN_MS = 600;
+const EXIT_MS = 900;
+const EXIT_REDUCED_MS = 300;
+
+const SUB_TEXT = "Damru · 27–28 Nov 2026";
+
+// tip burst: seven small stars fly 24-38px out from the arch's tip
+const BURST = [-168, -128, -92, -52, -14, 24, 158].map((deg, i) => {
+  const a = (deg * Math.PI) / 180;
+  const d = 24 + ((i * 5) % 15);
+  return { bx: `${(Math.cos(a) * d).toFixed(1)}px`, by: `${(Math.sin(a) * d).toFixed(1)}px` };
+});
+
+// motes: left/top are % of the arch; they drift up 40-80px over 3-5s and twinkle between 30% and 70% opacity
+const MOTES = [
+  [14, 66, 5, 60, 4.2, 0.9], [26, 80, 4, 48, 3.4, 1.4], [70, 74, 5, 72, 4.6, 1.0], [84, 62, 4, 52, 3.8, 2.1],
+  [50, 88, 4, 44, 3.2, 1.7], [10, 46, 4, 56, 4.4, 2.6], [90, 44, 5, 64, 3.6, 1.2], [36, 56, 3, 40, 3.0, 2.9],
+  [62, 52, 3, 80, 4.8, 0.95], [22, 34, 4, 58, 3.9, 2.3], [78, 32, 3, 46, 3.3, 3.1], [48, 24, 4, 70, 4.1, 1.55],
+] as const;
 
 /**
- * Full-screen "Khamma Ghani" loader. It is in the server HTML, so it covers the page from the first paint,
- * and fades out once the window `load` event says every image on the page has loaded.
+ * Full-screen intro loader. The markup and its CSS keyframes are in the server HTML, so the intro starts on the first
+ * paint and keeps running while the page's JavaScript loads; this component only decides when to leave.
+ *
+ * Exit: through the jharokha. It starts at 2.2s (later if the greeting's font made it late) or when the page is ready,
+ * whichever is later, and never after 5s; a click, tap or key press after 0.8s skips to it.
  */
 export default function SiteLoader() {
-  const [phase, setPhase] = useState<"show" | "fade" | "done">("show");
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const [phase, setPhase] = useState<"intro" | "exit" | "done">("intro");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const archRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const root = document.documentElement;
-    const prevOverflow = root.style.overflow;
-    root.style.overflow = "hidden";
-    setSmoothScrollPaused(true);
-    // autoplay can be refused before hydration; start it again here
-    videoRef.current?.play().catch(() => {});
+    const html = document.documentElement;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t0 = window.__damruT0 ?? performance.now();
+    const now = () => performance.now() - t0;
 
-    const started = performance.now();
-    let fadeTimer = 0;
-    let doneTimer = 0;
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      fadeTimer = window.setTimeout(() => {
-        setPhase("fade");
-        root.style.overflow = prevOverflow;
-        setSmoothScrollPaused(false);
-        doneTimer = window.setTimeout(() => setPhase("done"), FADE_MS);
-      }, Math.max(0, MIN_MS - (performance.now() - started)));
+    html.setAttribute("data-loader", ""); // locks scrolling (see globals.css)
+    html.setAttribute("data-loading", ""); // keeps the page behind unpainted
+    setSmoothScrollPaused(true);
+
+    const timers: number[] = [];
+    let exiting = false;
+    let loadedAt: number | null = null;
+    const shift = () => Number(html.getAttribute("data-greet-shift")) || 0;
+    const minExit = () => (reduce ? REDUCED_MIN_MS : MIN_EXIT_MS + shift());
+
+    const onSkip = () => {
+      if (now() >= SKIP_AFTER_MS) exit();
+    };
+    const exit = () => {
+      if (exiting) return;
+      exiting = true;
+      window.removeEventListener("pointerdown", onSkip);
+      window.removeEventListener("keydown", onSkip);
+      const root = rootRef.current;
+      const arch = archRef.current;
+      if (!reduce && root && arch) {
+        // how far the doorway must grow to fill this screen (measured once)
+        const s = solveExitScale(window.innerWidth, window.innerHeight, arch.getBoundingClientRect().width);
+        root.style.setProperty("--exit-scale", String(s));
+      }
+      html.removeAttribute("data-loading"); // the site is painted now, ready to show through the arch
+      setPhase("exit");
+      timers.push(
+        window.setTimeout(
+          () => {
+            html.removeAttribute("data-loader"); // scrolling is back
+            setSmoothScrollPaused(false);
+            setPhase("done");
+          },
+          reduce ? EXIT_REDUCED_MS : EXIT_MS,
+        ),
+      );
+    };
+    const attempt = () => {
+      if (exiting) return;
+      const elapsed = now();
+      if (elapsed >= MAX_MS) return exit();
+      if (loadedAt === null) return;
+      const target = Math.min(MAX_MS, Math.max(minExit(), loadedAt));
+      if (elapsed >= target) return exit();
+      timers.push(window.setTimeout(attempt, target - elapsed)); // re-checked then, in case the greeting ran late
+    };
+    const onLoad = () => {
+      loadedAt = now();
+      attempt();
     };
 
-    if (document.readyState === "complete") finish();
-    else window.addEventListener("load", finish, { once: true });
-    const cap = window.setTimeout(finish, MAX_MS);
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad, { once: true });
+    window.addEventListener("pointerdown", onSkip);
+    window.addEventListener("keydown", onSkip);
+    timers.push(window.setTimeout(exit, Math.max(0, MAX_MS - now())));
 
     return () => {
-      window.removeEventListener("load", finish);
-      clearTimeout(cap);
-      clearTimeout(fadeTimer);
-      clearTimeout(doneTimer);
-      root.style.overflow = prevOverflow;
+      window.removeEventListener("load", onLoad);
+      window.removeEventListener("pointerdown", onSkip);
+      window.removeEventListener("keydown", onSkip);
+      timers.forEach(window.clearTimeout);
+      html.removeAttribute("data-loading");
+      html.removeAttribute("data-loader");
       setSmoothScrollPaused(false);
     };
   }, []);
 
   if (phase === "done") return null;
 
+  const draw = "1100ms linear 200ms backwards"; // the arch reveal: 0.20s to 1.30s
+
   return (
-    <div
-      role="status"
-      aria-label="Loading Damru"
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#2a0810] transition-opacity ease-out"
-      style={{ opacity: phase === "fade" ? 0 : 1, transitionDuration: `${FADE_MS}ms`, pointerEvents: phase === "fade" ? "none" : "auto" }}
-    >
-      <video
-        ref={videoRef}
-        src={SRC}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-        className="h-full w-full object-contain [@media(min-aspect-ratio:4/3)]:object-cover"
-      />
+    <div ref={rootRef} id="damru-loader" role="status" data-phase={phase} className={styles.root}>
+      <style dangerouslySetInnerHTML={{ __html: KEYFRAMES_CSS }} />
+      <span className="sr-only">Loading</span>
+
+      <div className={styles.bg} />
+
+      <div className={styles.group} aria-hidden="true">
+        <div ref={archRef} className={styles.arch}>
+          {/* arch artwork, drawn complete and revealed by the covers; it grows through the doorway at the exit */}
+          <div className={styles.scaler}>
+            <svg className={styles.layer} viewBox={`0 0 ${ARCH_W} ${ARCH_H}`}>
+              <path className={styles.overlay} d={HOLE_D} />
+            </svg>
+            <svg className={`${styles.layer} ${styles.glowLayer}`} viewBox={`0 0 ${ARCH_W} ${ARCH_H}`}>
+              <path className={styles.glow} d={LEFT_D} />
+              <path className={styles.glow} d={RIGHT_D} />
+            </svg>
+            <svg className={`${styles.layer} ${styles.strokeLayer}`} viewBox={`0 0 ${ARCH_W} ${ARCH_H}`}>
+              <path className={styles.stroke} d={LEFT_D} />
+              <path className={styles.stroke} d={RIGHT_D} />
+            </svg>
+
+            <div className={`${styles.wedge} ${styles.wedgeL}`}>
+              <div
+                className={`${styles.cover} ${styles.coverL}`}
+                style={{ top: `${PIVOT_Y_PCT}%`, animation: `damruWedgeL ${draw}` }}
+              />
+            </div>
+            <div className={`${styles.wedge} ${styles.wedgeR}`}>
+              <div
+                className={`${styles.cover} ${styles.coverR}`}
+                style={{ top: `${PIVOT_Y_PCT}%`, animation: `damruWedgeR ${draw}` }}
+              />
+            </div>
+
+            <i className={styles.spark} style={{ animation: `damruSparkL ${draw}` }} />
+            <i className={styles.spark} style={{ animation: `damruSparkR ${draw}` }} />
+            <i className={styles.sheen} style={{ animation: "damruSheen 600ms linear 1300ms backwards" }} />
+            {BURST.map((b, i) => (
+              <i key={i} className={`${styles.burst} ${styles.star}`} style={{ "--bx": b.bx, "--by": b.by } as CSSProperties} />
+            ))}
+          </div>
+
+          <div className={styles.content}>
+            <div className={styles.mascotOut}>
+              <div className={styles.mascotFloat}>
+                <div className={styles.mascotIn}>
+                  <div className={styles.mascotNod}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      className={styles.mascot}
+                      src="/assets/loader-mascot.webp"
+                      width={560}
+                      height={408}
+                      alt=""
+                      draggable={false}
+                      fetchPriority="high"
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.greetOut} data-greet>
+              <p lang="hi" data-text="खम्मा घणी" className={`${styles.greet} font-rozha`}>
+                खम्मा घणी
+              </p>
+            </div>
+
+            <div className={styles.subOut}>
+              <p className={`${styles.sub} font-cinzel`}>
+                {Array.from(SUB_TEXT).map((ch, i) => (
+                  <span key={i} className={styles.subLetter} style={{ "--i": i } as CSSProperties}>
+                    {ch}
+                  </span>
+                ))}
+              </p>
+            </div>
+
+            <div className={styles.motes}>
+              {MOTES.map(([left, top, size, rise, dur, delay], i) => (
+                <i
+                  key={i}
+                  className={`${styles.mote} ${styles.star}`}
+                  style={
+                    {
+                      left: `${left}%`,
+                      top: `${top}%`,
+                      width: size,
+                      height: size,
+                      "--rise": `-${rise}px`,
+                      "--dur": `${dur}s`,
+                      "--delay": `${delay}s`,
+                    } as CSSProperties
+                  }
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.deco} aria-hidden="true">
+        <div className={styles.pattern} />
+        <svg className={styles.skyline} viewBox={`0 0 ${SKY_W} ${SKY_H}`} preserveAspectRatio="xMidYMax slice">
+          <path d={SKYLINE_D} />
+        </svg>
+      </div>
+
+      <div className={styles.veil} aria-hidden="true" />
+
+      {/* without scripts the loader would sit there forever; hide it and show the page */}
+      <noscript>
+        <style>{"#damru-loader{display:none!important}html[data-loading] main{visibility:visible!important}html[data-loader]{overflow:visible!important}"}</style>
+      </noscript>
     </div>
   );
 }
