@@ -150,24 +150,18 @@
   }
 
   .pc:hover .frameBox {
-    /* No scale on hover; pure lighting and depth */
+    /* No scale and no glow: the stamp just lifts a little brighter */
     transform: none;
-    filter: drop-shadow(0 8px 20px rgba(4, 0, 16, 0.55)) drop-shadow(0 0 12px rgba(255, 220, 140, 0.18));
-  }
-
-  .pc:hover .photo {
-    /* Soft warm lighting around the photo opening */
-    filter: drop-shadow(0 0 8px rgba(255, 230, 165, 0.25));
+    filter: drop-shadow(0 8px 20px rgba(4, 0, 16, 0.55));
   }
 
   .pc:hover .photoImg {
-    /* Gentle photo illumination on hover */
-    filter: brightness(1.12) contrast(1.08) saturate(1.1);
+    filter: brightness(1.16) contrast(1.08) saturate(1.1);
   }
 
   .pc:hover .frameImg {
-    opacity: 0.92;
-    filter: brightness(1.0) contrast(0.98) saturate(0.98);
+    opacity: 1;
+    filter: brightness(1.14) contrast(1) saturate(1);
   }
 }
 
