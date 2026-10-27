@@ -116,8 +116,9 @@ export default function Footer() {
 
         {/* Subtle ambient lighting blend for text contrast */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#2a0c20]/80 via-[#210717]/50 to-[#170410]/80" />
+        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#2a0c20] to-transparent" />
         {/* top edge picks up the Contact page's dark floor, so the two pages run into each other with no seam */}
-        <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#12030b] via-[#12030b]/60 to-transparent" />
+        
       </div>
 
       {/* Main Content */}

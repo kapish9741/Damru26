@@ -112,9 +112,19 @@ export default function SponsorsSection() {
 
       <motion.div className={styles.content} style={{ y: reduce ? 0 : drift }}>
         <h2 id="sponsors-title" className={styles.title}>
-          {SPONSOR_COPY.title}
+          <span className="sr-only">{SPONSOR_COPY.title}</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/sponsors_heading.webp"
+            alt=""
+            aria-hidden="true"
+            width={1200}
+            height={562}
+            decoding="async"
+            draggable={false}
+            className={styles.titleImg}
+          />
         </h2>
-        <p className={styles.intro}>{SPONSOR_COPY.intro}</p>
 
         <svg className={styles.defs} aria-hidden="true" focusable="false">
           <defs>

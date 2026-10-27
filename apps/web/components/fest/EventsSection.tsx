@@ -110,8 +110,19 @@ export default function EventsSection() {
                 <Moon className="h-[clamp(38px,6vh,64px)] w-[clamp(38px,6vh,64px)] md:h-[clamp(84px,13vh,150px)] md:w-[clamp(84px,13vh,150px)]" />
                 <LineCloud className="animate-cloud-line absolute -bottom-2 -left-20 w-[100px] md:-bottom-3 md:-left-56 md:w-[260px]" />
               </div>
-              <h2 className="relative z-10 font-rozha text-[clamp(38px,6.5vh,58px)] leading-none tracking-[0.02em] text-[#f5d9b8] [text-shadow:3px_3px_0_#e0457b,6px_6px_0_rgba(58,8,56,0.55)] md:text-[clamp(64px,10vh,104px)] md:[text-shadow:4px_4px_0_#d6452f,7px_7px_0_rgba(58,10,14,0.55)]">
-                EVENTS
+              <h2 className="relative z-10 leading-none">
+                <span className="sr-only">EVENTS</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/assets/events.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={1400}
+                  height={539}
+                  decoding="async"
+                  draggable={false}
+                  className="pointer-events-none block h-[clamp(52px,8vh,80px)] w-auto max-w-[62vw] select-none object-contain drop-shadow-[0_4px_14px_rgba(20,5,5,0.55)] md:h-[clamp(84px,13vh,136px)]"
+                />
               </h2>
             </div>
             <LineCloud className="animate-cloud-line absolute -right-6 top-0 hidden w-[240px] md:block" />

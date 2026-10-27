@@ -490,7 +490,7 @@ export default function ContactSection() {
     <section
       id="contact"
       ref={rootSectionRef}
-      className="relative w-full overflow-x-clip bg-[#16040f] text-[#fff8f0] flex flex-col selection:bg-[#f0784e] selection:text-[#fff8eb]"
+      className="relative w-full overflow-x-clip bg-[#16040f] text-[#fcedcf] flex flex-col selection:bg-[#d4af37] selection:text-[#fcedcf]"
     >
       {/* Background image with gentle ambient overlay */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -500,8 +500,10 @@ export default function ContactSection() {
           className="w-full h-full object-cover object-bottom filter brightness-[0.92] contrast-[1.05]"
           draggable={false}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#4b2542]/80 via-[#4a0d14]/75 to-[#0b0108]/95" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#4b2542]/80 via-[#3a0d1c]/80 via-60% to-[#2a0c20]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(30,7,20,0.5)_75%,rgba(10,1,6,0.85)_100%)]" />
+        {/* the page settles into the footer's own colour, so the two read as one */}
+        <div className="absolute inset-x-0 bottom-0 h-[34rem] bg-gradient-to-b from-transparent via-[#2a0c20]/80 to-[#2a0c20]" />
         {/* the landing page's burnt-orange dusk glow low behind the door */}
         <div className="absolute inset-x-0 top-0 h-[100vh] max-h-[1020px] bg-[radial-gradient(ellipse_70%_34%_at_50%_72%,rgba(239,88,44,0.26),transparent_72%)]" />
       </div>
@@ -526,21 +528,32 @@ export default function ContactSection() {
           className="relative z-30 text-center flex flex-col items-center shrink-0"
         >
           {/* Eyebrow */}
-          <div className="flex items-center gap-2 text-[#f0784e] opacity-95 mb-1 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
-            <span className="h-[1px] w-5 sm:w-10 bg-gradient-to-r from-transparent to-[#f0784e]" />
-            <span className="font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.32em] uppercase text-[#f0784e]">
+          <div className="flex items-center gap-2 text-[#d4af37] opacity-95 mb-1 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+            <span className="h-[1px] w-5 sm:w-10 bg-gradient-to-r from-transparent to-[#d4af37]" />
+            <span className="font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.32em] uppercase text-[#d4af37]">
               GET IN TOUCH
             </span>
-            <span className="h-[1px] w-5 sm:w-10 bg-gradient-to-l from-transparent to-[#f0784e]" />
+            <span className="h-[1px] w-5 sm:w-10 bg-gradient-to-l from-transparent to-[#d4af37]" />
           </div>
 
           {/* Heading with Rozha One font and heritage 3D shadow matching Events heading size */}
-          <h2 className="font-rozha text-[clamp(38px,6.5vh,58px)] leading-none tracking-[0.02em] text-[#fde9cf] uppercase [text-shadow:3px_3px_0_#c24b22,5px_5px_0_rgba(24,4,6,0.85)] md:text-[clamp(64px,10vh,104px)] md:[text-shadow:4px_4px_0_#c24b22,7px_7px_0_rgba(24,4,6,0.85)]">
-            CONTACT US
+          <h2 className="leading-none">
+            <span className="sr-only">CONTACT US</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/contact_heading.webp"
+              alt=""
+              aria-hidden="true"
+              width={1400}
+              height={414}
+              decoding="async"
+              draggable={false}
+              className="pointer-events-none block h-[clamp(52px,8vh,76px)] w-auto max-w-[78vw] select-none object-contain drop-shadow-[0_4px_14px_rgba(20,5,5,0.6)] md:h-[clamp(80px,12.5vh,128px)]"
+            />
           </h2>
 
           {/* Subtitle */}
-          <p className="mt-1.5 font-cinzel text-[11px] sm:text-[12.5px] text-[#fff8eb] max-w-md leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+          <p className="mt-1.5 font-cinzel text-[11px] sm:text-[12.5px] text-[#fcedcf] max-w-md leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
             Have questions about our events? Want to partner with us? We&apos;d love to hear from you.
           </p>
         </div>
@@ -564,7 +577,7 @@ export default function ContactSection() {
             tabIndex={0}
             role="button"
             aria-label="Knock on door to open Contact Us"
-            className="relative cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#f0784e] group transition-all duration-300"
+            className="relative cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] group transition-all duration-300"
             style={{
               height: "clamp(320px, 52vh, 520px)",
               width: "calc(clamp(320px, 52vh, 520px) * 0.8616)",
@@ -649,9 +662,9 @@ export default function ContactSection() {
             ref={tapCueRef}
             type="button"
             onClick={handleKnock}
-            className="mt-2 sm:mt-2.5 z-30 group flex items-center justify-center rounded-full border border-[#f0784e]/60 bg-[#25091a]/95 px-5 py-1.5 sm:px-6 sm:py-2 shadow-[0_6px_24px_rgba(0,0,0,0.6),0_0_20px_rgba(240,120,78,0.25)] transition-all duration-300 hover:border-[#f0784e] hover:bg-[#340c24] hover:shadow-[0_8px_30px_rgba(240,120,78,0.4)] cursor-pointer"
+            className="mt-2 sm:mt-2.5 z-30 group flex items-center justify-center rounded-full border border-[#d4af37]/60 bg-[#25091a]/95 px-5 py-1.5 sm:px-6 sm:py-2 shadow-[0_6px_24px_rgba(0,0,0,0.6),0_0_20px_rgba(240,120,78,0.25)] transition-all duration-300 hover:border-[#d4af37] hover:bg-[#340c24] hover:shadow-[0_8px_30px_rgba(240,120,78,0.4)] cursor-pointer"
           >
-            <span className="font-cinzel text-[11px] sm:text-[12px] font-bold tracking-[0.24em] text-[#fde9cf] uppercase">
+            <span className="font-cinzel text-[11px] sm:text-[12px] font-bold tracking-[0.24em] text-[#fcedcf] uppercase">
               {isKnocking ? "KNOCKING..." : "TAP TO KNOCK"}
             </span>
           </button>
@@ -668,22 +681,22 @@ export default function ContactSection() {
           <button
             type="button"
             onClick={closeDoor}
-            className="group mb-3 sm:mb-4 inline-flex items-center gap-2 rounded-full border-2 border-[#f0784e] bg-[#29081e]/95 px-5 py-2 font-cinzel text-xs font-bold tracking-[0.24em] text-[#ffd16b] shadow-[0_4px_20px_rgba(0,0,0,0.7),0_0_18px_rgba(240,120,78,0.4)] transition-all duration-200 hover:border-[#ffd16b] hover:bg-[#3d0e2d] hover:text-[#fff] hover:shadow-[0_6px_26px_rgba(240,120,78,0.65)] hover:scale-105 active:scale-95 cursor-pointer"
+            className="group mb-3 sm:mb-4 inline-flex items-center gap-2 rounded-full border-2 border-[#d4af37] bg-[#29081e]/95 px-5 py-2 font-cinzel text-xs font-bold tracking-[0.24em] text-[#ffd16b] shadow-[0_4px_20px_rgba(0,0,0,0.7),0_0_18px_rgba(240,120,78,0.4)] transition-all duration-200 hover:border-[#ffd16b] hover:bg-[#3d0e2d] hover:text-[#fff] hover:shadow-[0_6px_26px_rgba(240,120,78,0.65)] hover:scale-105 active:scale-95 cursor-pointer"
             aria-label="Back to entrance"
             title="Return to entrance"
           >
-            <ArrowLeft className="h-4 w-4 text-[#f0784e] transition-transform duration-200 group-hover:-translate-x-1" />
+            <ArrowLeft className="h-4 w-4 text-[#d4af37] transition-transform duration-200 group-hover:-translate-x-1" />
             <span>BACK</span>
           </button>
 
-          <div className="w-full max-w-lg rounded-2xl border border-[#f0784e]/35 bg-[#1b0513]/95 p-4 sm:p-6 shadow-[0_20px_60px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(240,120,78,0.3)]">
+          <div className="w-full max-w-lg rounded-2xl border border-[#d4af37]/35 bg-[#1b0513]/95 p-4 sm:p-6 shadow-[0_20px_60px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(240,120,78,0.3)]">
             {/* Form Title Header (Clean and centered, back button moved to dedicated entrance button) */}
-            <div className="text-center pb-2.5 mb-3 sm:mb-4 border-b border-[#f0784e]/20">
-              <span className="font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.32em] text-[#f0784e] uppercase mb-0.5 block">
+            <div className="text-center pb-2.5 mb-3 sm:mb-4 border-b border-[#d4af37]/20">
+              <span className="font-cinzel text-[10px] sm:text-[11px] font-bold tracking-[0.32em] text-[#d4af37] uppercase mb-0.5 block">
                 ROYAL SANCTUM
               </span>
-              <h3 className="font-cinzel-decorative text-[19px] sm:text-[23px] font-bold tracking-wide text-[#fff8eb]">
-                SEND A <span className="text-[#f0784e]">MESSAGE</span>
+              <h3 className="font-cinzel-decorative text-[19px] sm:text-[23px] font-bold tracking-wide text-[#fcedcf]">
+                SEND A <span className="text-[#d4af37]">MESSAGE</span>
               </h3>
             </div>
 
@@ -692,7 +705,7 @@ export default function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-name"
-                  className="block font-cinzel text-[10px] sm:text-[10.5px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1"
+                  className="block font-cinzel text-[10px] sm:text-[10.5px] font-bold tracking-[0.24em] text-[#d4af37] uppercase mb-1"
                 >
                   NAME
                 </label>
@@ -703,7 +716,7 @@ export default function ContactSection() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Your Name"
-                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#12030d]/90 px-3.5 py-2 text-[13.5px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/60"
+                  className="w-full rounded-lg border border-[#d4af37]/25 bg-[#12030d]/90 px-3.5 py-2 text-[13.5px] font-serif text-[#fcedcf] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#d4af37] focus:outline-none focus:ring-1 focus:ring-[#d4af37]/60"
                 />
               </div>
 
@@ -711,7 +724,7 @@ export default function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-email"
-                  className="block font-cinzel text-[10px] sm:text-[10.5px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1"
+                  className="block font-cinzel text-[10px] sm:text-[10.5px] font-bold tracking-[0.24em] text-[#d4af37] uppercase mb-1"
                 >
                   EMAIL
                 </label>
@@ -722,7 +735,7 @@ export default function ContactSection() {
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="your@email.com"
-                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#12030d]/90 px-3.5 py-2 text-[13.5px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/60"
+                  className="w-full rounded-lg border border-[#d4af37]/25 bg-[#12030d]/90 px-3.5 py-2 text-[13.5px] font-serif text-[#fcedcf] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#d4af37] focus:outline-none focus:ring-1 focus:ring-[#d4af37]/60"
                 />
               </div>
 
@@ -730,7 +743,7 @@ export default function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-subject"
-                  className="block font-cinzel text-[10px] sm:text-[10.5px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1"
+                  className="block font-cinzel text-[10px] sm:text-[10.5px] font-bold tracking-[0.24em] text-[#d4af37] uppercase mb-1"
                 >
                   SUBJECT
                 </label>
@@ -741,7 +754,7 @@ export default function ContactSection() {
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                   placeholder="How can we help?"
-                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#12030d]/90 px-3.5 py-2 text-[13.5px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/60"
+                  className="w-full rounded-lg border border-[#d4af37]/25 bg-[#12030d]/90 px-3.5 py-2 text-[13.5px] font-serif text-[#fcedcf] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#d4af37] focus:outline-none focus:ring-1 focus:ring-[#d4af37]/60"
                 />
               </div>
 
@@ -749,7 +762,7 @@ export default function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-message"
-                  className="block font-cinzel text-[10px] sm:text-[10.5px] font-bold tracking-[0.24em] text-[#f0784e] uppercase mb-1"
+                  className="block font-cinzel text-[10px] sm:text-[10.5px] font-bold tracking-[0.24em] text-[#d4af37] uppercase mb-1"
                 >
                   MESSAGE
                 </label>
@@ -760,7 +773,7 @@ export default function ContactSection() {
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Your message..."
-                  className="w-full rounded-lg border border-[#f0784e]/25 bg-[#12030d]/90 px-3.5 py-2 text-[13.5px] font-serif text-[#fff8f0] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#f0784e] focus:outline-none focus:ring-1 focus:ring-[#f0784e]/60 resize-none min-h-[75px]"
+                  className="w-full rounded-lg border border-[#d4af37]/25 bg-[#12030d]/90 px-3.5 py-2 text-[13.5px] font-serif text-[#fcedcf] placeholder:text-[#f8c8bf]/35 transition-colors focus:border-[#d4af37] focus:outline-none focus:ring-1 focus:ring-[#d4af37]/60 resize-none min-h-[75px]"
                 />
               </div>
 
@@ -769,7 +782,7 @@ export default function ContactSection() {
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#f0784e] via-[#e85c2c] to-[#f0784e] py-2.5 font-cinzel text-[11.5px] sm:text-[12.5px] font-bold tracking-[0.22em] text-[#fff8eb] shadow-[0_4px_20px_rgba(240,120,78,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_6px_28px_rgba(240,120,78,0.45)] active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed uppercase cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#d4af37] via-[#e85c2c] to-[#d4af37] py-2.5 font-cinzel text-[11.5px] sm:text-[12.5px] font-bold tracking-[0.22em] text-[#fcedcf] shadow-[0_4px_20px_rgba(240,120,78,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_6px_28px_rgba(240,120,78,0.45)] active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed uppercase cursor-pointer"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>
@@ -781,7 +794,7 @@ export default function ContactSection() {
                   </span>
                 </button>
                 {status === "sent" && (
-                  <p className="mt-2 text-center text-xs font-serif italic text-[#f0784e]">
+                  <p className="mt-2 text-center text-xs font-serif italic text-[#d4af37]">
                     Thank you for reaching out! We will get back to you shortly.
                   </p>
                 )}
@@ -796,35 +809,35 @@ export default function ContactSection() {
       {/* ========================================================================= */}
       <div
         ref={footerRef}
-        className="relative z-20 mx-auto w-full max-w-6xl pt-10 sm:pt-14 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 border-t border-[#f0784e]/25 flex flex-col gap-10 sm:gap-14"
+        className="relative z-20 mx-auto w-full max-w-6xl pt-10 sm:pt-14 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 border-t border-[#d4af37]/25 flex flex-col gap-10 sm:gap-14"
       >
         {/* Two-Column Details: Let's Connect & Google Map */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Column: Let's Connect Contact Info */}
           <div className="lg:col-span-5 flex flex-col gap-5 sm:gap-6">
-            <h3 className="font-cinzel-decorative text-[24px] sm:text-[28px] font-bold tracking-wide text-[#fff8eb]">
-              LET&apos;S <span className="text-[#f0784e]">CONNECT</span>
+            <h3 className="font-cinzel-decorative text-[24px] sm:text-[28px] font-bold tracking-wide text-[#fcedcf]">
+              LET&apos;S <span className="text-[#d4af37]">CONNECT</span>
             </h3>
 
             <div className="flex flex-col gap-4 sm:gap-5">
               {/* Item 1: Email */}
               <div className="flex items-start gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#f0784e]/40 bg-[#25091a]/90 text-[#f0784e] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/40 bg-[#25091a]/90 text-[#d4af37] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
                   <Mail className="h-4.5 w-4.5" strokeWidth={1.8} />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-cinzel text-[13.5px] sm:text-[14.5px] font-bold text-[#fff8eb]">
+                  <span className="font-cinzel text-[13.5px] sm:text-[14.5px] font-bold text-[#fcedcf]">
                     Email
                   </span>
                   <a
                     href="mailto:damru@rishihood.edu.in"
-                    className="font-serif text-[12.5px] sm:text-[13.5px] text-[#fcd6cf]/85 hover:text-[#f0784e] transition-colors truncate"
+                    className="text-[12.5px] sm:text-[13.5px] text-[#e8d7a7]/85 hover:text-[#d4af37] transition-colors truncate"
                   >
                     damru@rishihood.edu.in
                   </a>
                   <a
                     href="mailto:support@rishihood.edu.in"
-                    className="font-serif text-[12.5px] sm:text-[13.5px] text-[#fcd6cf]/85 hover:text-[#f0784e] transition-colors truncate"
+                    className="text-[12.5px] sm:text-[13.5px] text-[#e8d7a7]/85 hover:text-[#d4af37] transition-colors truncate"
                   >
                     support@rishihood.edu.in
                   </a>
@@ -833,22 +846,22 @@ export default function ContactSection() {
 
               {/* Item 2: Phone */}
               <div className="flex items-start gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#f0784e]/40 bg-[#25091a]/90 text-[#f0784e] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/40 bg-[#25091a]/90 text-[#d4af37] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
                   <Phone className="h-4.5 w-4.5" strokeWidth={1.8} />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-cinzel text-[13.5px] sm:text-[14.5px] font-bold text-[#fff8eb]">
+                  <span className="font-cinzel text-[13.5px] sm:text-[14.5px] font-bold text-[#fcedcf]">
                     Phone
                   </span>
                   <a
                     href="tel:+919667216931"
-                    className="font-serif text-[12.5px] sm:text-[13.5px] text-[#fcd6cf]/85 hover:text-[#f0784e] transition-colors"
+                    className="text-[12.5px] sm:text-[13.5px] text-[#e8d7a7]/85 hover:text-[#d4af37] transition-colors"
                   >
                     +91 96672 16931
                   </a>
                   <a
                     href="tel:+919608026882"
-                    className="font-serif text-[12.5px] sm:text-[13.5px] text-[#fcd6cf]/85 hover:text-[#f0784e] transition-colors"
+                    className="text-[12.5px] sm:text-[13.5px] text-[#e8d7a7]/85 hover:text-[#d4af37] transition-colors"
                   >
                     +91 96080 26882
                   </a>
@@ -857,17 +870,17 @@ export default function ContactSection() {
 
               {/* Item 3: Location */}
               <div className="flex items-start gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#f0784e]/40 bg-[#25091a]/90 text-[#f0784e] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/40 bg-[#25091a]/90 text-[#d4af37] shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
                   <MapPin className="h-4.5 w-4.5" strokeWidth={1.8} />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-cinzel text-[13.5px] sm:text-[14.5px] font-bold text-[#fff8eb]">
+                  <span className="font-cinzel text-[13.5px] sm:text-[14.5px] font-bold text-[#fcedcf]">
                     Location
                   </span>
-                  <span className="font-serif text-[12.5px] sm:text-[13.5px] text-[#fcd6cf]/85">
+                  <span className="text-[12.5px] sm:text-[13.5px] text-[#e8d7a7]/85">
                     Rishihood University, Sonipat
                   </span>
-                  <span className="font-serif text-[12.5px] sm:text-[13.5px] text-[#fcd6cf]/85">
+                  <span className="text-[12.5px] sm:text-[13.5px] text-[#e8d7a7]/85">
                     Delhi NCR, Haryana, India - 131021
                   </span>
                 </div>
@@ -875,7 +888,7 @@ export default function ContactSection() {
 
               {/* Follow Us */}
               <div className="flex flex-col gap-2 pt-1">
-                <span className="font-cinzel text-[12.5px] sm:text-[13.5px] font-bold tracking-wider text-[#fff8eb]">
+                <span className="font-cinzel text-[12.5px] sm:text-[13.5px] font-bold tracking-wider text-[#fcedcf]">
                   Follow Us
                 </span>
                 <div className="flex items-center gap-2.5">
@@ -884,7 +897,7 @@ export default function ContactSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram"
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#f0784e]/40 bg-[#25091a]/90 text-[#f0784e] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#f0784e] hover:bg-[#380e28] hover:scale-105"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#d4af37]/40 bg-[#25091a]/90 text-[#d4af37] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#d4af37] hover:bg-[#380e28] hover:scale-105"
                   >
                     <InstagramIcon className="h-4.5 w-4.5" />
                   </a>
@@ -893,7 +906,7 @@ export default function ContactSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="YouTube"
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#f0784e]/40 bg-[#25091a]/90 text-[#f0784e] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#f0784e] hover:bg-[#380e28] hover:scale-105"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#d4af37]/40 bg-[#25091a]/90 text-[#d4af37] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#d4af37] hover:bg-[#380e28] hover:scale-105"
                   >
                     <YoutubeIcon className="h-4.5 w-4.5" />
                   </a>
@@ -904,11 +917,11 @@ export default function ContactSection() {
 
           {/* Right Column: Google Map with Heritage Styling */}
           <div className="lg:col-span-7 flex flex-col gap-3.5">
-            <h3 className="font-cinzel-decorative text-[24px] sm:text-[28px] font-bold tracking-wide text-[#fff8eb]">
-              FIND <span className="text-[#f0784e]">US</span>
+            <h3 className="font-cinzel-decorative text-[24px] sm:text-[28px] font-bold tracking-wide text-[#fcedcf]">
+              FIND <span className="text-[#d4af37]">US</span>
             </h3>
 
-            <div className="relative w-full rounded-2xl overflow-hidden border border-[#f0784e]/30 bg-[#230919]/80 p-2 shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
+            <div className="relative w-full rounded-2xl overflow-hidden border border-[#d4af37]/30 bg-[#230919]/80 p-2 shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
               <div
                 className="relative w-full h-[280px] sm:h-[320px] md:h-[360px] rounded-xl overflow-hidden group"
                 style={{ transform: "translateZ(0)" }}
@@ -924,7 +937,7 @@ export default function ContactSection() {
                   href={MAP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#f0784e]/45 bg-[#25091a]/90 px-3.5 py-1.5 text-[11px] sm:text-[12px] font-cinzel font-bold text-[#f0784e] shadow-lg transition-all duration-200 hover:bg-[#380e28] hover:border-[#f0784e]"
+                  className="absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/45 bg-[#25091a]/90 px-3.5 py-1.5 text-[11px] sm:text-[12px] font-cinzel font-bold text-[#d4af37] shadow-lg transition-all duration-200 hover:bg-[#380e28] hover:border-[#d4af37]"
                 >
                   <span>Open in Maps</span>
                   <ExternalLink className="h-3.5 w-3.5" />

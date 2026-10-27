@@ -222,7 +222,7 @@ export default function PostcardGallery() {
           />
           <div className={styles.logoContainer2025}>
             <img
-              src="/pastglory/TheDamruFest2025logo.webp"
+              src="/assets/image%20copy.png"
               alt="The Damru Fest 2025"
               className={styles.chamberLogo}
               loading="lazy"

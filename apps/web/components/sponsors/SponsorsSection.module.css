@@ -234,6 +234,18 @@
   }
 }
 
+.titleImg {
+  display: block;
+  height: clamp(88px, min(17svh, 25vw), 190px);
+  width: auto;
+  max-width: 88vw;
+  margin-inline: auto;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 4px 14px rgba(20, 5, 5, 0.55));
+}
+
 .intro {
   max-width: 52ch;
   margin: clamp(6px, 1.2svh, 12px) 0 0;
