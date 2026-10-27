@@ -84,21 +84,11 @@ export default function Footer() {
         {/* Soft atmospheric dusk base gradient */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#2a0c20] via-[#210717] to-[#170410]" />
 
-        {/* Sunset panoramic landscape spanning 100% edge-to-edge across the entire footer */}
-        <div className="absolute inset-0 w-full h-full opacity-40">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/SUNSETFOOTER.png"
-            alt=""
-            draggable={false}
-            style={{ objectPosition: "center 25%" }}
-            className="w-full h-full object-cover filter contrast-[1.05] brightness-[1.08]"
-          />
-        </div>
-
         {/* Subtle ambient lighting blend for text contrast */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#2a0c20]/80 via-[#210717]/50 to-[#170410]/80" />
-        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#2a0c20] to-transparent" />
+        {/* a fine gold line and soft glow set the footer apart from the page above */}
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d4af37] to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-[#d4af37]/10 to-transparent" />
       </div>
 
       {/* Main Content */}
@@ -253,7 +243,7 @@ export default function Footer() {
           <span className="hidden sm:block h-px w-12 bg-gradient-to-r from-transparent to-[#d4af37]/40" />
           <Star className="h-2.5 w-2.5 text-[#d4af37]/70" />
           <span className="font-cinzel text-[10.5px] sm:text-[11px] tracking-[0.25em] text-[#d4af37]/75 uppercase text-center">
-            Rajasthan’s Royal Splendour • Celebrating Culture & Youth
+            Celebrating Culture & Youth
           </span>
           <Star className="h-2.5 w-2.5 text-[#d4af37]/70" />
           <span className="hidden sm:block h-px w-12 bg-gradient-to-l from-transparent to-[#d4af37]/40" />

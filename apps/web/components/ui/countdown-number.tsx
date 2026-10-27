@@ -67,7 +67,7 @@ export default function AnimatedNumberCountdown({
       <div className="flex flex-col items-center">
         <MotionNumberFlow
           value={timeLeft.days}
-          className="text-[clamp(1.85rem,5.2vw,4.8rem)] font-semibold tracking-tighter leading-none"
+          className="font-pirata text-[clamp(1.85rem,5.2vw,4.8rem)] font-normal tracking-normal leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
         <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Days</span>
@@ -78,7 +78,7 @@ export default function AnimatedNumberCountdown({
       <div className="flex flex-col items-center">
         <MotionNumberFlow
           value={timeLeft.hours}
-          className="text-[clamp(1.85rem,5.2vw,4.8rem)] font-semibold tracking-tighter leading-none"
+          className="font-pirata text-[clamp(1.85rem,5.2vw,4.8rem)] font-normal tracking-normal leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
         <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Hours</span>
@@ -89,7 +89,7 @@ export default function AnimatedNumberCountdown({
       <div className="flex flex-col items-center">
         <MotionNumberFlow
           value={timeLeft.minutes}
-          className="text-[clamp(1.85rem,5.2vw,4.8rem)] font-semibold tracking-tighter leading-none"
+          className="font-pirata text-[clamp(1.85rem,5.2vw,4.8rem)] font-normal tracking-normal leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
         <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Minutes</span>
@@ -100,7 +100,7 @@ export default function AnimatedNumberCountdown({
       <div className="flex flex-col items-center">
         <MotionNumberFlow
           value={timeLeft.seconds}
-          className="text-[clamp(1.85rem,5.2vw,4.8rem)] font-semibold tracking-tighter leading-none"
+          className="font-pirata text-[clamp(1.85rem,5.2vw,4.8rem)] font-normal tracking-normal leading-none"
           format={{ minimumIntegerDigits: 2 }}
         />
         <span className="text-[0.66rem] sm:text-xs font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest relative -top-3.5 sm:-top-5 md:-top-7">Seconds</span>
