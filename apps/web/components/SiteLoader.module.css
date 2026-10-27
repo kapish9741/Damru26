@@ -1,0 +1,489 @@
+/*
+ * Intro loader. Plain CSS keyframes: they start on the first paint and keep running while the page's JavaScript loads.
+ * Every element's base style is its FINAL (settled) state; the intro animations use `backwards` fill to start from
+ * hidden. That keeps the server HTML identical to the first frame and lets the exit animations take over cleanly.
+ * Only transform and opacity animate, apart from the greeting's wipe (clip-path) and shimmer (background-position).
+ * The arch is drawn complete and revealed by rotating covers (see loaderGeometry.ts), so it never waits on the main thread.
+ *
+ * Timeline (t = first paint): 0-0.4 veil lifts, pattern settles | 0.1-1.0 skyline rises | 0.2-1.3 arch reveal + sparks |
+ * 1.3-1.7 tip burst, 1.3-1.9 sheen | 0.5-1.1 mascot in, 1.2-1.8 nod | 0.8-1.4 greeting wipe, 1.5-2.1 shimmer |
+ * 1.1-1.95 subline letters | from 0.9 motes | from 1.8 idle loops | exit 0.9s (doorway).
+ */
+.root {
+  --ld-bg: #29111c;
+  --ld-bg: color-mix(in srgb, var(--damru-plum) 38%, var(--damru-night));
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  /* if scripts never run, the loader still gets out of the way (JS normally removes it well before this) */
+  animation: autoHide 400ms ease 6.5s forwards;
+}
+@keyframes autoHide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* ---------- layers, bottom to top: bg(1) < scaler(2) < deco(3) < content(4) < veil(9) ---------- */
+.bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--ld-bg);
+}
+
+.group {
+  position: relative;
+}
+.arch {
+  position: relative;
+  /* wide enough to hold the mascot with padding; capped by height so it also fits a landscape phone */
+  width: min(78vw, 320px, 56svh);
+  aspect-ratio: 320 / 470;
+}
+
+/* arch artwork: grows as one piece through the doorway at the exit */
+.scaler {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: 50% 50%;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.overlay {
+  fill: var(--ld-bg);
+  fill-rule: evenodd;
+}
+.strokeLayer {
+  /* its own layer, so the exit can fade the whole crisp stroke on the compositor */
+  pointer-events: none;
+}
+.stroke,
+.glow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stroke {
+  stroke: var(--damru-gold);
+  stroke-opacity: 0.92;
+  stroke-width: 1.6;
+}
+.glow {
+  stroke: var(--damru-gold);
+  stroke-opacity: 0.2;
+  stroke-width: 6;
+}
+/* idle: the glow breathes while the page finishes loading; it starts at its settled value, so there is no jump */
+.glowLayer {
+  animation: glowPulse 2.5s ease-in-out 1.9s infinite;
+}
+@keyframes glowPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* two half-width windows; inside each, a flat cover the colour of the background rotates away to reveal its half */
+.wedge {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: calc(50% + 1px);
+  overflow: hidden;
+}
+.wedgeL {
+  left: 0;
+}
+.wedgeR {
+  left: calc(50% - 1px);
+}
+.cover {
+  position: absolute;
+  width: 4800px;
+  height: 4800px;
+  margin-top: -2400px;
+  background: var(--ld-bg);
+}
+.coverL {
+  left: 100%;
+  transform-origin: 0 50%;
+}
+.coverR {
+  right: 100%;
+  transform-origin: 100% 50%;
+}
+
+/* sparks and the sheen ride the same sampled path as the reveal (their keyframes are generated) */
+.spark,
+.sheen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.spark {
+  width: 4%;
+  background: radial-gradient(circle, #fff7d6 0%, rgba(255, 216, 128, 0.95) 24%, rgba(212, 175, 55, 0.35) 52%, transparent 72%);
+}
+.sheen {
+  width: 7%;
+  background: radial-gradient(circle, rgba(255, 250, 225, 0.95) 0%, rgba(245, 215, 127, 0.5) 38%, transparent 70%);
+}
+
+/* the tiny four-point stars: tip burst and drifting motes */
+.star {
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  background: #f5d77f;
+}
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 1.7%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  opacity: 0;
+  animation: burst 400ms ease-out 1.3s backwards;
+}
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--bx), var(--by)) scale(1);
+  }
+}
+
+/* ---------- decoration: faint pattern + palace skyline (translucent, over the arch) ---------- */
+.deco {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.pattern {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%23d4af37' fill-opacity='.04'%3E%3Cpath d='M32 21c3 4 3 8 0 11c-3-3-3-7 0-11zM32 43c3-4 3-8 0-11c-3 3-3 7 0 11zM21 32c4-3 8-3 11 0c-3 3-7 3-11 0zM43 32c-4 3-8 3-11 0c3-3 7-3 11 0z'/%3E%3Ccircle cx='32' cy='32' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+  animation: patternIn 400ms ease-out backwards;
+}
+@keyframes patternIn {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+.skyline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(110px, 24svh, 220px);
+  fill: var(--damru-gold);
+  opacity: 0.12;
+  animation: skylineIn 900ms cubic-bezier(0.22, 1, 0.36, 1) 100ms backwards;
+}
+@keyframes skylineIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* ---------- content: mascot, greeting, subline, motes ---------- */
+.content {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* the arch narrows toward its tip, so the stack sits in the straight-sided lower part */
+  padding: 30% 8% 11%;
+  text-align: center;
+}
+
+/* mascot: one wrapper per motion (exit > idle float > entrance > nod), each animating a single transform */
+.mascotFloat {
+  animation: float 3s ease-in-out 1.8s infinite;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-3px);
+  }
+  75% {
+    transform: translateY(3px);
+  }
+}
+.mascotIn {
+  animation: mascotIn 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 500ms backwards;
+}
+@keyframes mascotIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+}
+.mascotNod {
+  transform-origin: 50% 100%;
+  animation: nod 600ms ease-in-out 1.2s backwards;
+}
+@keyframes nod {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.mascot {
+  display: block;
+  /* "measured including the moustache"; also held to the arch width and, on short screens, to the viewport height */
+  width: min(clamp(140px, 18vw, 220px), 72cqw, 22svh);
+  height: auto;
+}
+
+/* the greeting is one word group: it is never split into characters, so the conjuncts and the headline stroke stay intact */
+.greet {
+  position: relative;
+  margin: 0.45em 0 0;
+  font-size: min(clamp(28px, 4vw, 44px), 12cqw, 6.2svh);
+  line-height: 1.15;
+  color: var(--damru-gold);
+  text-shadow: 0 1px 2px rgba(20, 5, 5, 0.55);
+  animation: greetIn 600ms cubic-bezier(0.22, 1, 0.36, 1) 0.8s backwards;
+}
+@keyframes greetIn {
+  from {
+    clip-path: inset(-25% 100% -25% 0);
+    transform: translateY(8px);
+  }
+  to {
+    clip-path: inset(-25% -3% -25% 0);
+    transform: translateY(0);
+  }
+}
+.greet::after {
+  /* one gold shimmer sweeps across the same text (same font and shaping, so it lines up exactly) */
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  text-shadow: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 244, 200, 0.95) 50%, transparent 62%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 0% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 600ms ease-in-out 1.5s backwards;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+}
+
+.sub {
+  margin: 0.9em 0 0;
+  font-size: min(clamp(12px, 3.8cqw, 14px), max(10px, 2.4svh));
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  white-space: pre;
+  color: color-mix(in srgb, var(--damru-gold) 70%, transparent);
+}
+.subLetter {
+  display: inline-block;
+  animation: subIn 325ms ease-out backwards;
+  animation-delay: calc(1100ms + var(--i) * 25ms);
+}
+@keyframes subIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mote {
+  position: absolute;
+  opacity: 0;
+  animation: mote var(--dur) ease-in-out var(--delay) infinite backwards;
+}
+@keyframes mote {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  15% {
+    opacity: 0.3;
+  }
+  35% {
+    opacity: 0.7;
+  }
+  55% {
+    opacity: 0.3;
+  }
+  78% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
+/* ---------- near-black veil at the very start ---------- */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: #0a0305;
+  opacity: 0;
+  pointer-events: none;
+  animation: veilOut 400ms ease-out backwards;
+}
+@keyframes veilOut {
+  from {
+    opacity: 1;
+  }
+}
+
+/* ---------- greeting font gate: nothing of the greeting shows (or runs) until its font is ready ---------- */
+:global(html[data-font-wait]) .greetOut {
+  visibility: hidden;
+}
+:global(html[data-font-wait]) .greetOut,
+:global(html[data-font-wait]) .greetOut * {
+  animation-play-state: paused !important;
+}
+
+/* ---------- exit: through the jharokha (0.9s) ---------- */
+.root[data-phase="exit"],
+:global(html[data-force-exit]) .root {
+  pointer-events: none;
+}
+/* 0-250ms: the content fades and rises 8px, each 40ms after the last */
+.root[data-phase="exit"] .mascotOut,
+:global(html[data-force-exit]) .root .mascotOut,
+.root[data-phase="exit"] .greetOut,
+:global(html[data-force-exit]) .root .greetOut,
+.root[data-phase="exit"] .subOut,
+:global(html[data-force-exit]) .root .subOut,
+.root[data-phase="exit"] .motes,
+:global(html[data-force-exit]) .root .motes {
+  animation: outUp 250ms ease-out forwards;
+}
+.root[data-phase="exit"] .greetOut,
+:global(html[data-force-exit]) .root .greetOut {
+  animation-delay: 40ms;
+}
+.root[data-phase="exit"] .subOut,
+:global(html[data-force-exit]) .root .subOut {
+  animation-delay: 80ms;
+}
+.root[data-phase="exit"] .motes,
+:global(html[data-force-exit]) .root .motes {
+  animation-delay: 120ms;
+}
+@keyframes outUp {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+/* 150-400ms: the inside of the arch fades from the loader colour to clear, showing the site through it */
+.root[data-phase="exit"] .bg,
+:global(html[data-force-exit]) .root .bg,
+.root[data-phase="exit"] .deco,
+:global(html[data-force-exit]) .root .deco {
+  animation: bgOut 250ms ease-out 150ms forwards;
+}
+@keyframes bgOut {
+  to {
+    opacity: 0;
+  }
+}
+/* 350-900ms: the opening grows from its centre until it fills the screen; the gold stroke fades over the last 40% */
+.root[data-phase="exit"] .scaler,
+:global(html[data-force-exit]) .root .scaler {
+  animation: doorway 550ms cubic-bezier(0.65, 0, 0.35, 1) 350ms forwards;
+}
+@keyframes doorway {
+  to {
+    transform: scale(var(--exit-scale, 8));
+  }
+}
+.root[data-phase="exit"] .strokeLayer,
+:global(html[data-force-exit]) .root .strokeLayer,
+.root[data-phase="exit"] .glowLayer,
+:global(html[data-force-exit]) .root .glowLayer {
+  animation: strokeOut 220ms ease-in 680ms forwards;
+}
+@keyframes strokeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- reduced motion: everything is shown at once; the loader only fades out (300ms) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::after {
+    animation: none !important;
+  }
+  .veil,
+  .cover,
+  .spark,
+  .sheen,
+  .burst,
+  .mote,
+  .overlay {
+    display: none;
+  }
+  .root[data-phase="exit"],
+  :global(html[data-force-exit]) .root {
+    animation: rmOut 300ms ease forwards;
+  }
+  @keyframes rmOut {
+    to {
+      opacity: 0;
+    }
+  }
+}
