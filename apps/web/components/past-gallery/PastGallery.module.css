@@ -36,6 +36,20 @@
   background: linear-gradient(to bottom, color-mix(in srgb, var(--damru-plum) 88%, transparent), transparent);
 }
 
+/* the gallery rises over the Sponsors page behind a row of pointed Rajasthani arches (plum, gold-edged), instead of a
+   straight cut; they stand on the page's top edge and the scroll transition's gold line runs along their feet */
+.board::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 28px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2264%22%20height%3D%2228%22%20viewBox%3D%220%200%2064%2028%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235a2745%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236c2e4c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M0%2028%20C0%2014%2020%2012%2032%201%20C44%2012%2064%2014%2064%2028%20Z%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M0%2028%20C0%2014%2020%2012%2032%201%20C44%2012%2064%2014%2064%2028%22%20fill%3D%22none%22%20stroke%3D%22%23d4af37%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%221.6%22%20r%3D%221.6%22%20fill%3D%22%23f2b84b%22/%3E%3C/svg%3E") repeat-x center bottom / 64px 28px;
+  filter: drop-shadow(0 -5px 9px rgba(0, 0, 0, 0.35));
+}
+
 .section {
   position: relative;
   display: grid;
@@ -90,24 +104,24 @@
   filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55));
 }
 
-.galleryHeadingPast {
+/* the heading's two words, in the footer headings' font and colours (cream, then gold) */
+.galleryHeadingPast,
+.galleryHeadingGallery {
   display: block;
-  height: calc(112 * var(--u));
-  width: auto;
-  max-width: none;
-  object-fit: contain;
+  font-family: var(--font-cinzel-decorative, "Cinzel Decorative", "Cinzel", serif);
+  font-weight: 700;
+  font-size: calc(92 * var(--u));
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
   user-select: none;
   pointer-events: none;
 }
-
+.galleryHeadingPast {
+  color: #fcedcf;
+}
 .galleryHeadingGallery {
-  display: block;
-  height: calc(156 * var(--u));
-  width: auto;
-  max-width: none;
-  object-fit: contain;
-  user-select: none;
-  pointer-events: none;
+  color: #d4af37;
 }
 
 /* ---------- cards ---------- */
@@ -281,9 +295,12 @@
 /* ---------- portrait screens: switch to the compact tall canvas ---------- */
 /* ---------- narrow screens: swipeable carousel ---------- */
 @media (max-width: 899px) {
+  /* on phones the section is only as tall as its content (heading, card, dots), not a full screen of empty space.
+     container-type: size would collapse an auto height, so it is relaxed to inline-size here. */
   .section {
-    height: 100svh;
-    min-height: 34rem;
+    height: auto;
+    min-height: 0;
+    container-type: inline-size;
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -291,12 +308,12 @@
     display: flex;
     width: 100%;
     min-width: 0;
-    height: 100%;
+    height: auto;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 1.25rem;
-    padding-block: 1.5rem;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    padding-block: 1rem 1.25rem;
     --u: 0.1rem;
   }
 
@@ -309,7 +326,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
-    margin: 1.25rem auto 0.25rem;
+    margin: 0.5rem auto 0;
     padding-inline: 1rem;
     filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
   }
@@ -318,14 +335,9 @@
     transform: none;
   }
 
-  .galleryHeadingPast {
-    height: clamp(62px, 15vw, 115px);
-    width: auto;
-  }
-
+  .galleryHeadingPast,
   .galleryHeadingGallery {
-    height: clamp(86px, 20vw, 160px);
-    width: auto;
+    font-size: clamp(30px, 8vw, 58px);
   }
 
   .sparkle {
@@ -339,7 +351,7 @@
     width: 100%;
     align-items: center;
     gap: 1rem;
-    padding: 1.5rem calc(50% - min(36vw, 12.5rem));
+    padding: 0.75rem calc(50% - min(36vw, 12.5rem));
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
@@ -449,7 +461,7 @@
   cursor: pointer;
   perspective: 1400px;
   -webkit-tap-highlight-color: transparent;
-    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
 }
 .doorButton:focus-visible {
   outline: 3px solid #f2b84b;
@@ -503,12 +515,14 @@
 }
 
 @media (max-width: 768px) {
+  /* the doors section is just the doors with some breathing room, not a whole screen */
   .pastGlorySection {
-    padding: 0 1rem;
+    height: auto;
+    padding: 1.25rem 1rem 2.5rem;
     column-gap: 0.75rem;
     row-gap: 1rem;
   }
   .doorButton {
-    width: min(100%, 42vw, calc(var(--h) * 0.4));
+    width: min(100%, 44vw);
   }
 }
