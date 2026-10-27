@@ -18,25 +18,27 @@
 }
 
 .text {
-  font-family: var(--font-yatra, "Yatra One", cursive);
   font-weight: 400;
 }
+/* the numbers: Bungee Shade, whose built-in shading gives them depth without a heavy stroke */
 .value {
-  font-size: 72px;
-  fill: #ffc84a;
-  filter: drop-shadow(0 0 6px rgba(255, 200, 74, 0.35));
+  font-family: "Bungee Shade", "Bungee", sans-serif;
+  font-size: 58px;
+  fill: #ffcf5a;
+  filter: drop-shadow(0 3px 8px rgba(30, 5, 20, 0.45));
 }
 .label {
-  font-size: 32px;
-  letter-spacing: 0.1em;
+  font-family: "Bungee", sans-serif;
+  font-size: 24px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  fill: #fff0d6;
+  fill: #fcedcf;
 }
 
 /* reduced motion: the stats stand still, a little smaller so every one fits */
 .still .value {
-  font-size: 45px;
+  font-size: 36px;
 }
 .still .label {
-  font-size: 20px;
+  font-size: 16px;
 }

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@700;900&family=Yatra+One&family=Rozha+One&family=Pirata+One&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@700;900&family=Yatra+One&family=Rozha+One&family=Manrope:wght@700;800&family=Bungee&family=Bungee+Shade&display=swap');
 @import "tailwindcss";
 
 @font-face {
@@ -86,8 +86,8 @@ html {
   font-family: var(--font-rozha), 'Rozha One', serif;
 }
 
-.font-pirata {
-  font-family: 'Pirata One', serif;
+.font-manrope {
+  font-family: 'Manrope', sans-serif;
 }
 
 .font-cinzel {
