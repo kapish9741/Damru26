@@ -1,0 +1,468 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import * as THREE from "three";
+
+/** Photographs from Damru 2025 hung along the corridor (1024px copies of public/assets/past gallery 2025). */
+const ART = Array.from({ length: 35 }, (_, i) => `/assets/corridor/corridor-${String(i + 1).padStart(2, "0")}.webp`);
+
+// corridor geometry, in world units (a portrait screen gets a narrower, taller corridor so the walls stay in frame)
+const WIDE = { w: 14, h: 8 };
+const TALL = { w: 7.5, h: 11 };
+const FOG_NEAR = 14;
+const FOG_FAR = 66;
+const SPAWN = 74; // panels and frames are (re)hung beyond the fog, so they always fade in out of the dark
+const RING_GAP = 7;
+const SPEED = 3.2;
+const RUSH = 2.8;
+const HOLD_MS = 180;
+
+type Surface = 0 | 1 | 2 | 3; // left wall, right wall, ceiling, floor
+
+type Panel = { mesh: THREE.Mesh; surface: Surface; len: number };
+
+function mulberry32(seed: number) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Knocking on a Past Glory door leads here: an endless dark corridor hung with photographs from past editions, walked
+ * through by a camera moving down its length. Tap to stop or resume, hold to rush ahead.
+ */
+export default function GloryCorridor({ onClose }: { onClose: () => void }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const control = useRef({ paused: false, rush: false });
+  const [shown, setShown] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  const leave = () => {
+    if (leaving) return;
+    setLeaving(true);
+    window.setTimeout(() => closeRef.current(), 450);
+  };
+  const leaveRef = useRef(leave);
+  leaveRef.current = leave;
+
+  // fade in, lock the page underneath, and close on Escape
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setShown(true));
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") leaveRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      cancelAnimationFrame(raf);
+      root.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  // the scene
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let alive = true;
+    const narrow = window.innerWidth < 768;
+    const { w: W, h: H } = window.innerWidth / window.innerHeight < 0.8 ? TALL : WIDE;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) control.current.paused = true;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 1.75));
+    renderer.setClearColor(0x000000, 1);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
+    const canvas = renderer.domElement;
+    canvas.style.display = "block";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    host.appendChild(canvas);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+    scene.fog = new THREE.Fog(0x000000, FOG_NEAR, FOG_FAR);
+    const camera = new THREE.PerspectiveCamera(62, 1, 0.5, 120);
+
+    let needsRender = true;
+    const disposables: { dispose: () => void }[] = [];
+    const keep = <T extends { dispose: () => void }>(d: T) => {
+      disposables.push(d);
+      return d;
+    };
+
+    // the tunnel: four near-black surfaces, each a slightly different tone so its orientation reads
+    const shellLen = SPAWN + 30;
+    const plane = keep(new THREE.PlaneGeometry(1, 1));
+    const shell: THREE.Mesh[] = [];
+    const addShell = (color: number, sx: number, sy: number, setup: (m: THREE.Mesh) => void) => {
+      const m = new THREE.Mesh(plane, keep(new THREE.MeshBasicMaterial({ color })));
+      m.scale.set(sx, sy, 1);
+      setup(m);
+      scene.add(m);
+      shell.push(m);
+    };
+    addShell(0x0b0a0e, shellLen, H, (m) => {
+      m.rotation.y = Math.PI / 2;
+      m.position.x = -W / 2;
+    });
+    addShell(0x0b0a0e, shellLen, H, (m) => {
+      m.rotation.y = -Math.PI / 2;
+      m.position.x = W / 2;
+    });
+    addShell(0x060509, W, shellLen, (m) => {
+      m.rotation.x = Math.PI / 2;
+      m.position.y = H / 2;
+    });
+    addShell(0x0d0b0f, W, shellLen, (m) => {
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = -H / 2;
+    });
+
+    // the long corner edges and the repeating rectangular frames that recede into the dark
+    const lineMat = keep(new THREE.LineBasicMaterial({ color: 0x2a2730 }));
+    const ex = W / 2 - 0.015;
+    const ey = H / 2 - 0.015;
+    const edgeGeo = keep(new THREE.BufferGeometry());
+    edgeGeo.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(
+        [-ex, -ey, 0, -ex, -ey, -shellLen, ex, -ey, 0, ex, -ey, -shellLen, -ex, ey, 0, -ex, ey, -shellLen, ex, ey, 0, ex, ey, -shellLen],
+        3,
+      ),
+    );
+    const edges = new THREE.LineSegments(edgeGeo, lineMat);
+    scene.add(edges);
+    const ringGeo = keep(new THREE.BufferGeometry());
+    ringGeo.setAttribute("position", new THREE.Float32BufferAttribute([-ex, -ey, 0, ex, -ey, 0, ex, ey, 0, -ex, ey, 0], 3));
+    const ringCount = Math.ceil(SPAWN / RING_GAP) + 2;
+    const rings: THREE.LineLoop[] = [];
+    for (let i = 0; i < ringCount; i++) {
+      const r = new THREE.LineLoop(ringGeo, lineMat);
+      r.position.z = -i * RING_GAP - 3;
+      scene.add(r);
+      rings.push(r);
+    }
+    const ringSpan = ringCount * RING_GAP;
+
+    // the artwork
+    const rand = mulberry32(2026);
+    const textures: THREE.Texture[] = [];
+    const materials: THREE.MeshBasicMaterial[] = [];
+    const aspects: number[] = [];
+    const order: number[] = [];
+    let cursor = 0;
+    const counts: Record<Surface, number> = narrow ? { 0: 17, 1: 17, 2: 10, 3: 10 } : { 0: 21, 1: 21, 2: 12, 3: 12 };
+    const tails: Record<Surface, number> = { 0: 2, 1: 0.5, 2: -4, 3: -1 };
+    // where each surface's latest panel hangs (height on a wall, x on the ceiling or floor), its size and its length
+    const recent: Record<Surface, { y: number; size: number; len: number }> = {
+      0: { y: 0, size: 0, len: 0 },
+      1: { y: 0, size: 0, len: 0 },
+      2: { y: 0, size: 0, len: 0 },
+      3: { y: 0, size: 0, len: 0 },
+    };
+    const panels: Panel[] = [];
+    let camZ = 0;
+
+    const hang = (p: Panel) => {
+      const t = order[cursor++ % order.length] ?? 0;
+      const aspect = aspects[t] ?? 1.5;
+      const material = materials[t];
+      const m = p.mesh;
+      if (material) m.material = material;
+      let len: number;
+      let gap: number;
+      const prev = recent[p.surface];
+      if (p.surface < 2) {
+        // wall panels: mostly modest, now and then a big one, hung at scattered heights with no fixed rhythm
+        let h = rand() < 0.15 ? 3 + rand() * 0.9 : 1.2 + rand() * 1.7;
+        len = h * aspect;
+        if (len > 4.4) {
+          len = 4.4;
+          h = len / aspect;
+        }
+        const ySpan = H / 2 - h / 2 - 0.35;
+        let y = (rand() * 2 - 1) * ySpan;
+        // keep clear of the previous panel's height, so neighbours step up and down instead of lining up
+        for (let i = 0; i < 4 && Math.abs(y - prev.y) < H * 0.22; i++) y = (rand() * 2 - 1) * ySpan;
+        m.scale.set(len, h, 1);
+        m.position.y = y;
+        gap = 0.8 + rand() * 2.4;
+        // a panel well above or below its neighbour may tuck in beside it along the wall
+        if (Math.abs(y - prev.y) > (h + prev.size) / 2 + 0.25 && rand() < 0.45) gap = -Math.min(len, prev.len) * (0.2 + rand() * 0.4);
+        prev.y = y;
+        prev.size = h;
+      } else {
+        let w = 2 + rand() * 2.2;
+        len = w / aspect;
+        if (len > 4.4) {
+          len = 4.4;
+          w = len * aspect;
+        }
+        const xSpan = W / 2 - w / 2 - 0.5;
+        let x = (rand() * 2 - 1) * xSpan;
+        for (let i = 0; i < 4 && Math.abs(x - prev.y) < W * 0.2; i++) x = (rand() * 2 - 1) * xSpan;
+        m.scale.set(w, len, 1);
+        m.position.x = x;
+        gap = 2.6 + rand() * 4.4;
+        prev.y = x;
+        prev.size = w;
+      }
+      prev.len = len;
+      const z = Math.min(tails[p.surface] - gap - len / 2, camZ - SPAWN);
+      m.position.z = z;
+      tails[p.surface] = z - len / 2;
+      p.len = len;
+    };
+
+    const buildPanels = () => {
+      if (!alive || textures.length === 0) return;
+      for (let i = textures.length - 1; i > 0; i--) order.push(i);
+      order.push(0);
+      // shuffle once, deterministically, so neighbours never share a photo in an obvious pattern
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        const swap = order[i] ?? 0;
+        order[i] = order[j] ?? 0;
+        order[j] = swap;
+      }
+      const inset = 0.05;
+      (Object.keys(counts) as unknown as Surface[]).forEach((key) => {
+        const s = Number(key) as Surface;
+        for (let i = 0; i < counts[s]; i++) {
+          const mesh = new THREE.Mesh(plane, materials[0]);
+          if (s === 0) {
+            mesh.rotation.y = Math.PI / 2;
+            mesh.position.x = -W / 2 + inset;
+          } else if (s === 1) {
+            mesh.rotation.y = -Math.PI / 2;
+            mesh.position.x = W / 2 - inset;
+          } else if (s === 2) {
+            mesh.rotation.x = Math.PI / 2;
+            mesh.position.y = H / 2 - inset;
+          } else {
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.y = -H / 2 + inset;
+          }
+          const p: Panel = { mesh, surface: s, len: 0 };
+          // the first hanging fills the corridor from just ahead of the camera into the distance
+          const saved = camZ;
+          camZ = 1e9;
+          hang(p);
+          camZ = saved;
+          scene.add(mesh);
+          panels.push(p);
+        }
+      });
+      needsRender = true;
+    };
+
+    const loader = new THREE.TextureLoader();
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    let settled = 0;
+    // phones hang a smaller set, to keep GPU memory modest
+    const art = narrow ? ART.filter((_, i) => i % 3 !== 2) : ART;
+    art.forEach((src) => {
+      loader.load(
+        src,
+        (tex) => {
+          if (!alive) {
+            tex.dispose();
+            return;
+          }
+          const img = tex.image as { width: number; height: number };
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = maxAniso;
+          textures.push(tex);
+          aspects.push(img.width / img.height || 1.5);
+          materials.push(new THREE.MeshBasicMaterial({ map: tex, color: 0xe8e8e8 }));
+          renderer.initTexture(tex); // upload now, one at a time, rather than all at once on the first frame
+          if (++settled === art.length) buildPanels();
+        },
+        undefined,
+        () => {
+          if (alive && ++settled === art.length) buildPanels();
+        },
+      );
+    });
+
+    // sizing
+    const resize = () => {
+      const w = host.clientWidth || window.innerWidth;
+      const h = host.clientHeight || window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      // a narrow screen needs a wider lens to keep both walls in frame
+      camera.fov = camera.aspect < 0.8 ? 72 : camera.aspect < 1.2 ? 68 : 62;
+      camera.updateProjectionMatrix();
+      needsRender = true;
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(host);
+
+    // one loop drives everything from a single travel distance
+    let speed = control.current.paused ? 0 : SPEED;
+    let last = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const { paused, rush } = control.current;
+      if (paused) speed = 0;
+      else speed += (SPEED * (rush ? RUSH : 1) - speed) * (1 - Math.exp(-dt * 4));
+      if (speed > 0.0005) {
+        camZ -= speed * dt;
+        camera.position.z = camZ;
+        needsRender = true;
+        for (const p of panels) {
+          if (p.mesh.position.z - p.len / 2 > camZ + 2) hang(p);
+        }
+        for (const r of rings) {
+          if (r.position.z > camZ + 1) r.position.z -= ringSpan;
+        }
+        const shellZ = camZ + 4 - shellLen / 2;
+        for (const m of shell) m.position.z = shellZ;
+        edges.position.z = camZ + 4;
+      }
+      if (needsRender) {
+        needsRender = false;
+        renderer.render(scene, camera);
+      }
+    };
+    for (const m of shell) m.position.z = 4 - shellLen / 2;
+    edges.position.z = 4;
+    frame = requestAnimationFrame(tick);
+
+    return () => {
+      alive = false;
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+      disposables.forEach((d) => d.dispose());
+      materials.forEach((m) => m.dispose());
+      textures.forEach((t) => t.dispose());
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();
+    };
+  }, []);
+
+  // tap toggles pause; holding past HOLD_MS rushes ahead until release (never while paused)
+  const hold = useRef<{ id: number; timer: number; rushing: boolean } | null>(null);
+  const endHold = (tap: boolean) => {
+    const h = hold.current;
+    if (!h) return;
+    window.clearTimeout(h.timer);
+    hold.current = null;
+    control.current.rush = false;
+    if (tap && !h.rushing) control.current.paused = !control.current.paused;
+  };
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0 || hold.current) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const h = {
+      id: e.pointerId,
+      rushing: false,
+      timer: window.setTimeout(() => {
+        if (hold.current !== h || control.current.paused) return;
+        h.rushing = true;
+        control.current.rush = true;
+      }, HOLD_MS),
+    };
+    hold.current = h;
+  };
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (hold.current?.id === e.pointerId) endHold(true);
+  };
+  const onPointerCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (hold.current?.id === e.pointerId) endHold(false);
+  };
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      if (!e.repeat) control.current.paused = !control.current.paused;
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!control.current.paused) control.current.rush = true;
+    }
+  };
+  const onKeyUp = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "ArrowUp") control.current.rush = false;
+  };
+  useEffect(() => {
+    const stop = () => {
+      control.current.rush = false;
+      endHoldRef.current(false);
+    };
+    window.addEventListener("blur", stop);
+    return () => {
+      window.removeEventListener("blur", stop);
+      const h = hold.current;
+      if (h) window.clearTimeout(h.timer);
+    };
+  }, []);
+  const endHoldRef = useRef(endHold);
+  endHoldRef.current = endHold;
+
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Past Glory corridor"
+      className="fixed inset-0 z-[10000] overflow-hidden bg-black transition-opacity duration-500 ease-out"
+      style={{ opacity: shown && !leaving ? 1 : 0 }}
+    >
+      <div ref={hostRef} className="absolute inset-0" aria-hidden="true" />
+      <div
+        className="absolute inset-0 cursor-pointer select-none outline-none [touch-action:none] [-webkit-tap-highlight-color:transparent]"
+        tabIndex={0}
+        role="button"
+        aria-label="Corridor: press Space to stop or resume, hold the Up arrow to rush ahead"
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        onLostPointerCapture={onPointerCancel}
+        onKeyDown={onKeyDown}
+        onKeyUp={onKeyUp}
+        onContextMenu={(e) => e.preventDefault()}
+      />
+      <div className="pointer-events-none absolute inset-0 flex select-none flex-col items-center justify-center px-4 text-center">
+        <div
+          className="absolute left-1/2 top-1/2 h-[150px] w-[min(360px,80vw)] -translate-x-1/2 -translate-y-1/2"
+          style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0.55), transparent 70%)" }}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/assets/corridor-logo.webp"
+          alt="Damru"
+          width={1200}
+          height={634}
+          decoding="async"
+          draggable={false}
+          className="relative h-auto w-[clamp(120px,12.5vw,200px)] select-none drop-shadow-[0_0_20px_rgba(255,214,160,0.2)] max-sm:w-[32vw]"
+        />
+      </div>
+      <button
+        type="button"
+        onClick={leave}
+        aria-label="Leave the corridor"
+        className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/65 text-xl leading-none text-white/75 transition-colors hover:border-white/50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/70"
+      >
+        ×
+      </button>
+    </div>,
+    document.body,
+  );
+}

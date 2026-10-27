@@ -1,24 +1,36 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { gsap } from "gsap";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import { GLORY_FLOOD_ID } from "@/lib/glory-entry";
+import GloryCorridor from "./GloryCorridor";
 import styles from "./PastGallery.module.css";
 
 /**
- * One edition's door. Knocking on it plays the knock, shudders the door, swings both leaves open onto a warm
- * glow that floods the screen, and then carries the glow into the /past-glory page, which fades out of it.
+ * One edition's door. Knocking on it plays the knock, shudders the door, swings both leaves open onto a
+ * dark doorway, walks the camera in until the dark fills the screen, and opens onto the corridor, which fades in out of it.
  */
 export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
-  const router = useRouter();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const fullRef = useRef<HTMLImageElement>(null);
   const leftRef = useRef<HTMLImageElement>(null);
   const rightRef = useRef<HTMLImageElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
+  const [inside, setInside] = useState(false);
+
+  // once the corridor is up, the door quietly closes again behind it, ready for the way back
+  const resetDoor = () => {
+    const parts = [buttonRef.current, fullRef.current, leftRef.current, rightRef.current, glowRef.current];
+    gsap.set(parts.filter(Boolean), { clearProps: "all" });
+  };
+
+  const leaveCorridor = () => {
+    setInside(false);
+    setBusy(false);
+    setSmoothScrollPaused(false);
+  };
 
   const enter = () => {
     const button = buttonRef.current;
@@ -30,19 +42,22 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
     setBusy(true);
 
     const go = () => {
-      router.push(`/past-glory?year=${year}`);
+      setInside(true);
+      window.setTimeout(() => {
+        document.getElementById(GLORY_FLOOD_ID)?.remove();
+        resetDoor();
+      }, 650);
     };
 
+    setSmoothScrollPaused(true);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       go();
       return;
     }
 
     new Audio("/assets/door_knock.wav").play().catch(() => {});
-    setSmoothScrollPaused(true);
 
-    // the flood: a warm disc that grows out of the door's own centre until it covers the screen
-    const rect = button.getBoundingClientRect();
+    // the flood: plain black that settles over the screen as the camera passes through the dark doorway
     const flood = document.createElement("div");
     flood.id = GLORY_FLOOD_ID;
     flood.setAttribute("aria-hidden", "true");
@@ -51,14 +66,14 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
       inset: "0",
       zIndex: "9999",
       pointerEvents: "none",
-      background: "radial-gradient(circle at 50% 50%, #ffe3a0 0%, #f2b84b 30%, #7a1840 70%, #2a0716 100%)",
-      clipPath: `circle(0px at ${rect.left + rect.width / 2}px ${rect.top + rect.height * 0.55}px)`,
+      background: "#000",
+      opacity: "0",
     });
     document.body.appendChild(flood);
-    const reach = Math.hypot(window.innerWidth, window.innerHeight);
 
-    gsap.set([left, right], { visibility: "visible" });
-    gsap.set(full, { autoAlpha: 0 });
+    // the frame (the full image) stays; the two clipped panels on top of it are what swing open
+    gsap.set([left, right], { visibility: "visible", filter: "brightness(1)" });
+    gsap.set(button, { transformOrigin: "50% 54%" });
 
     const tl = gsap.timeline({ onComplete: go });
     // three knocks: the whole door shudders
@@ -67,13 +82,15 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
         .to(button, { x: -1.5, rotate: -0.1, duration: 0.07, ease: "sine.inOut" }, at + 0.04)
         .to(button, { x: 0, rotate: 0, duration: 0.08, ease: "sine.out" }, at + 0.11);
     });
-    // the leaves swing outward onto the glow
-    tl.to(glow, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0.62)
-      .to(left, { rotateY: -100, duration: 0.8, ease: "power2.inOut" }, 0.62)
-      .to(right, { rotateY: 100, duration: 0.8, ease: "power2.inOut" }, 0.62)
-      // the camera dives through the doorway
-      .to(button, { scale: 2.6, duration: 0.9, ease: "power3.in" }, 1.15)
-      .to(flood, { clipPath: `circle(${reach}px at ${rect.left + rect.width / 2}px ${rect.top + rect.height * 0.55}px)`, duration: 0.85, ease: "power2.in" }, 1.3);
+    // the latch gives: both leaves creak ajar, then swing wide onto the dark, dimming as they turn from the light
+    tl.set(glow, { opacity: 1 }, 0.6)
+      .to(left, { rotateY: -7, duration: 0.2, ease: "power1.out" }, 0.62)
+      .to(right, { rotateY: 7, duration: 0.2, ease: "power1.out" }, 0.62)
+      .to(left, { rotateY: -84, filter: "brightness(0.55)", duration: 1, ease: "power3.inOut" }, 0.86)
+      .to(right, { rotateY: 84, filter: "brightness(0.55)", duration: 1, ease: "power3.inOut" }, 0.86)
+      // the camera walks in through the doorway, and the dark inside takes the whole screen
+      .to(button, { scale: 5, duration: 1.05, ease: "power2.in" }, 1.4)
+      .to(flood, { opacity: 1, duration: 0.7, ease: "power1.in" }, 1.75);
   };
 
   return (
@@ -117,6 +134,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
           draggable={false}
         />
       </button>
+      {inside && <GloryCorridor onClose={leaveCorridor} />}
     </div>
   );
 }

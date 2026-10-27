@@ -460,13 +460,14 @@
   cursor: default;
 }
 
+/* the doorway: the dark beyond the two leaves, cut exactly to the inside of the arch */
 .doorGlow {
   position: absolute;
-  inset: 8% 10% 2%;
-  border-radius: 50% 50% 8% 8%;
-  background: radial-gradient(ellipse at 50% 60%, #ffe3a0 0%, #f2b84b 38%, rgba(224, 48, 110, 0.55) 72%, transparent 100%);
+  inset: 0;
+  z-index: 1;
+  clip-path: polygon(13.4% 93.71%, 13.4% 35.38%, 16.32% 29.02%, 20.79% 26.05%, 24.4% 24.87%, 26.12% 23.09%, 30.41% 20.43%, 36.77% 18.36%, 39.0% 16.88%, 43.13% 15.77%, 50.0% 14.06%, 50.0% 14.06%, 56.87% 15.77%, 61.0% 16.88%, 63.23% 18.36%, 69.59% 20.43%, 73.88% 23.09%, 75.6% 24.87%, 79.21% 26.05%, 83.68% 29.02%, 86.6% 35.38%, 86.6% 93.71%);
+  background: radial-gradient(ellipse 70% 60% at 50% 58%, #000 0%, #040205 55%, #12090d 100%);
   opacity: 0;
-  filter: blur(6px);
 }
 
 .doorFull,
@@ -483,18 +484,22 @@
   width: 100%;
 }
 .doorLeaf {
+  z-index: 2;
   width: 50%;
   visibility: hidden;
   backface-visibility: hidden;
   will-change: transform;
 }
+/* only the door panels swing; the arch and pillars stay put in the full image beneath */
 .doorLeafLeft {
   left: 0;
-  transform-origin: 0% 50%;
+  transform-origin: 26.8% 50%;
+  clip-path: polygon(26.8% 93.71%, 26.8% 35.38%, 32.65% 29.02%, 41.58% 26.05%, 48.8% 24.87%, 52.23% 23.09%, 60.82% 20.43%, 73.54% 18.36%, 78.01% 16.88%, 86.25% 15.77%, 100.0% 14.06%, 100.0% 93.71%);
 }
 .doorLeafRight {
   left: 50%;
-  transform-origin: 100% 50%;
+  transform-origin: 73.2% 50%;
+  clip-path: polygon(73.2% 93.71%, 73.2% 35.38%, 67.35% 29.02%, 58.42% 26.05%, 51.2% 24.87%, 47.77% 23.09%, 39.18% 20.43%, 26.46% 18.36%, 21.99% 16.88%, 13.75% 15.77%, 0.0% 14.06%, 0.0% 93.71%);
 }
 
 @media (max-width: 768px) {
