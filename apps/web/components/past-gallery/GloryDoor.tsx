@@ -32,13 +32,14 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
   const leftRef = useRef<HTMLImageElement>(null);
   const rightRef = useRef<HTMLImageElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLImageElement>(null);
   const [busy, setBusy] = useState(false);
   const [inside, setInside] = useState(false);
 
   // once the corridor is up, the door quietly closes again behind it, ready for the way back
   const resetDoor = () => {
     const button = buttonRef.current;
-    const parts = [button, button?.parentElement, fullRef.current, leftRef.current, rightRef.current, glowRef.current];
+    const parts = [button, button?.parentElement, fullRef.current, leftRef.current, rightRef.current, glowRef.current, logoRef.current];
     gsap.set(parts.filter(Boolean), { clearProps: "all" });
     // and the other door and both captions, faded out while this one opened, are back for the way out
     gsap.set([...otherDoors(button), ...doorCaptions()], { clearProps: "opacity,visibility" });
@@ -56,7 +57,8 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
     const left = leftRef.current;
     const right = rightRef.current;
     const glow = glowRef.current;
-    if (busy || !button || !full || !left || !right || !glow) return;
+    const logo = logoRef.current;
+    if (busy || !button || !full || !left || !right || !glow || !logo) return;
     setBusy(true);
     void loadCorridor(); // start fetching the corridor now, while the door plays out
 
@@ -133,6 +135,8 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
         .to(button, { x: 0, rotate: 0, duration: 0.08, ease: "sine.out" }, k + at + 0.11);
     });
     // 4. the latch gives: both leaves creak ajar, then swing wide onto the dark, dimming as they turn from the light
+    // the logo gives way before the leaves swing, so it doesn't fly at the camera
+    tl.to(logo, { autoAlpha: 0, duration: 0.3, ease: "power1.out" }, k + 0.3);
     tl.set(glow, { opacity: 1 }, k + 0.6)
       .to(left, { rotateY: -7, duration: 0.2, ease: "power1.out" }, k + 0.62)
       .to(right, { rotateY: 7, duration: 0.2, ease: "power1.out" }, k + 0.62)
@@ -183,6 +187,17 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
           className={`${styles.doorLeaf} ${styles.doorLeafRight}`}
           width={582}
           height={1351}
+          draggable={false}
+        />
+        <img
+          ref={logoRef}
+          src={`/pastglory/${year === 2025 ? "TheDamruFest2025logo" : "ThedamruFest2024logo"}.webp`}
+          alt=""
+          className={styles.doorLogo}
+          width={1738}
+          height={905}
+          loading="lazy"
+          decoding="async"
           draggable={false}
         />
       </button>
