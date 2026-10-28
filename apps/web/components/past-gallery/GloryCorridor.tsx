@@ -18,6 +18,66 @@ const SPEED = 3.2;
 const RUSH = 2.8;
 const HOLD_MS = 180;
 
+/** The carved gold picture frame hung around every photograph (public/pastglory/photo-frame.webp, nine-sliced). */
+const FRAME_SRC = "/pastglory/photo-frame.webp";
+const FRAME_SLICE = 117; // px of the frame art that make up each corner and the width of each edge
+const FRAME_SHARE = 0.085; // frame width as a share of the photo's shorter side
+
+/** Draws `photo` inside the frame art onto a canvas: corners as they are, edges tiled so the carving isn't stretched. */
+function frameCanvas(photo: { width: number; height: number }, source: CanvasImageSource, frame: HTMLImageElement) {
+  const b = Math.max(24, Math.round(Math.min(photo.width, photo.height) * FRAME_SHARE));
+  const cw = photo.width + b * 2;
+  const ch = photo.height + b * 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = cw;
+  canvas.height = ch;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const S = FRAME_SLICE;
+  const fw = frame.naturalWidth;
+  const fh = frame.naturalHeight;
+  const k = b / S;
+  ctx.fillStyle = "#1a0a06";
+  ctx.fillRect(0, 0, cw, ch);
+  // the photo runs a little under the frame's inner lip, so no gap can show
+  const u = b * 0.72;
+  ctx.drawImage(source, u, u, cw - u * 2, ch - u * 2);
+  // edges, tiled along their length
+  const tileH = (sx: number, sy: number, sw: number, sh: number, dx: number, dy: number, len: number) => {
+    const tw = sw * k;
+    for (let x = 0; x < len; x += tw) {
+      const w = Math.min(tw, len - x);
+      ctx.drawImage(frame, sx, sy, (w / tw) * sw, sh, dx + x, dy, w, b);
+    }
+  };
+  const tileV = (sx: number, sy: number, sw: number, sh: number, dx: number, dy: number, len: number) => {
+    const th = sh * k;
+    for (let y = 0; y < len; y += th) {
+      const h = Math.min(th, len - y);
+      ctx.drawImage(frame, sx, sy, sw, (h / th) * sh, dx, dy + y, b, h);
+    }
+  };
+  tileH(S, 0, fw - S * 2, S, b, 0, cw - b * 2);
+  tileH(S, fh - S, fw - S * 2, S, b, ch - b, cw - b * 2);
+  tileV(0, S, S, fh - S * 2, 0, b, ch - b * 2);
+  tileV(fw - S, S, S, fh - S * 2, cw - b, b, ch - b * 2);
+  // corners
+  ctx.drawImage(frame, 0, 0, S, S, 0, 0, b, b);
+  ctx.drawImage(frame, fw - S, 0, S, S, cw - b, 0, b, b);
+  ctx.drawImage(frame, 0, fh - S, S, S, 0, ch - b, b, b);
+  ctx.drawImage(frame, fw - S, fh - S, S, S, cw - b, ch - b, b, b);
+  return canvas;
+}
+
+function loadFrame() {
+  return new Promise<HTMLImageElement | null>((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = FRAME_SRC;
+  });
+}
+
 type Surface = 0 | 1 | 2 | 3; // left wall, right wall, ceiling, floor
 
 type Panel = { mesh: THREE.Mesh; surface: Surface; len: number };
@@ -273,28 +333,42 @@ export default function GloryCorridor({ onClose }: { onClose: () => void }) {
     let settled = 0;
     // phones hang a smaller set, to keep GPU memory modest
     const art = narrow ? ART.filter((_, i) => i % 3 !== 2) : ART;
-    art.forEach((src) => {
-      loader.load(
-        src,
-        (tex) => {
-          if (!alive) {
-            tex.dispose();
-            return;
-          }
-          const img = tex.image as { width: number; height: number };
-          tex.colorSpace = THREE.SRGBColorSpace;
-          tex.anisotropy = maxAniso;
-          textures.push(tex);
-          aspects.push(img.width / img.height || 1.5);
-          materials.push(new THREE.MeshBasicMaterial({ map: tex }));
-          renderer.initTexture(tex); // upload now, one at a time, rather than all at once on the first frame
-          if (++settled === art.length) buildPanels();
-        },
-        undefined,
-        () => {
-          if (alive && ++settled === art.length) buildPanels();
-        },
-      );
+    const settle = () => {
+      if (alive && ++settled === art.length) buildPanels();
+    };
+    void loadFrame().then((frameImg) => {
+      if (!alive) return;
+      art.forEach((src) => {
+        loader.load(
+          src,
+          (loaded) => {
+            if (!alive) {
+              loaded.dispose();
+              return;
+            }
+            const img = loaded.image as HTMLImageElement;
+            let tex: THREE.Texture = loaded;
+            let w = img.width;
+            let h = img.height;
+            const canvas = frameImg ? frameCanvas(img, img, frameImg) : null;
+            if (canvas) {
+              tex = new THREE.CanvasTexture(canvas);
+              loaded.dispose();
+              w = canvas.width;
+              h = canvas.height;
+            }
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = maxAniso;
+            textures.push(tex);
+            aspects.push(w / h || 1.5);
+            materials.push(new THREE.MeshBasicMaterial({ map: tex }));
+            renderer.initTexture(tex); // upload now, one at a time, rather than all at once on the first frame
+            settle();
+          },
+          undefined,
+          settle,
+        );
+      });
     });
 
     // sizing
