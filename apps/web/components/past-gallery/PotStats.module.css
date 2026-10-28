@@ -7,6 +7,8 @@
   pointer-events: none;
   /* pulls the pot up toward the marquee above it, closing the empty band between them */
   margin-top: -4vw;
+  /* and the doors up under the stats, closing the empty band the artwork leaves below its ribbon */
+  margin-bottom: -2vw;
 }
 
 .stage {

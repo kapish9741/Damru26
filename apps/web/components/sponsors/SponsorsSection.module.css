@@ -417,10 +417,20 @@
   }
 }
 
+/* the phone-only logo marquees (hidden on larger screens, where the grid shows) */
+.marquees {
+  display: none;
+}
+@keyframes sponsorsRun {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 @media (max-width: 768px) {
   .section {
     height: auto;
-    min-height: 100svh;
+    min-height: 100svh; /* the scene always covers the whole screen */
     overflow: visible;
   }
 
@@ -430,13 +440,54 @@
     padding-bottom: 76px;
   }
 
+  /* a gentler sandstorm on phones: no wind streaks, dust puffs or sand streams, and half the grains */
+  .streak,
+  .puff,
+  .stream {
+    display: none;
+  }
+  .grain:nth-child(even) {
+    display: none;
+  }
+  .grain {
+    opacity: 0.6;
+  }
+
+  /* three moving rows instead of the two-column grid */
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: none;
+  }
+  .marquees {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 2.6svh, 24px);
     width: 100%;
-    padding: 0 16px;
-    box-sizing: border-box;
-    margin-top: 24px;
-    gap: 14px 12px;
+    margin-top: clamp(28px, 6svh, 56px);
+  }
+  .marquee {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .marqueeTrack {
+    display: flex;
+    width: max-content;
+    animation: sponsorsRun 64s linear infinite;
+    will-change: transform;
+  }
+  .marqueeReverse {
+    animation-direction: reverse;
+    animation-duration: 76s;
+  }
+  .marqueeSlow {
+    animation-duration: 70s;
+  }
+  .marqueeItem {
+    flex: 0 0 auto;
+    width: 210px;
+    margin-right: 16px; /* margin, not gap, so the two copies are exactly half the track each */
   }
 }
 
@@ -444,6 +495,12 @@
   .logoBox {
     animation: none;
     transition: none;
+  }
+  .marqueeTrack {
+    animation: none;
+  }
+  .marquee {
+    overflow-x: auto;
   }
 }
 

@@ -496,7 +496,7 @@ export default function GloryCorridor({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-label="Past Glory corridor"
-      className="fixed inset-0 z-[10000] overflow-hidden bg-[#0d0208] transition-opacity duration-500 ease-out"
+      className="fixed inset-0 z-[10000] overflow-hidden bg-[#0d0208] transition-opacity duration-[900ms] ease-in-out"
       style={{ opacity: shown && !leaving ? 1 : 0 }}
     >
       <div ref={hostRef} className="absolute inset-0" aria-hidden="true" />

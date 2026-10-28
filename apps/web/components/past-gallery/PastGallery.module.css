@@ -72,7 +72,7 @@
   list-style: none;
 }
 
-/* ---------- Past Gallery Heading: 3D Royal Logo Assets ---------- */
+/* ---------- Past Gallery heading: the 3D yellow lettering (past.png + Gallery.webp) ---------- */
 .galleryHeadingWrapper {
   position: absolute;
   z-index: 11;
@@ -407,17 +407,18 @@
 .pastGlorySection {
   position: relative;
   width: 100%;
-  /* exactly one screen under the navbar; every size below derives from it so nothing overflows */
+  /* the doors are sized from the screen height (so they never outgrow it), but the section is only as tall as the
+     doors plus a little air, so there is no big empty band between the stats marquee above and the doors */
   --h: calc(100vh - var(--nav-h, 68px));
   --h: calc(100svh - var(--nav-h, 68px));
-  height: var(--h);
+  height: auto;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: auto;
-  align-content: center;
-  align-items: center;
+  align-content: start;
+  align-items: start;
   justify-items: center;
-  padding: 0 6vw;
+  padding: 0 6vw calc(var(--h) * 0.1);
   box-sizing: border-box;
   overflow: hidden;
   isolation: isolate;
@@ -429,7 +430,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse 70% 40% at 50% 55%, rgba(239, 88, 44, 0.2), transparent 72%);
+  background: radial-gradient(ellipse 70% 40% at 50% 45%, rgba(239, 88, 44, 0.2), transparent 72%);
 }
 
 .doorSlot {
@@ -494,7 +495,8 @@
   inset: 0;
   z-index: 1;
   clip-path: polygon(13.4% 93.71%, 13.4% 35.38%, 16.32% 29.02%, 20.79% 26.05%, 24.4% 24.87%, 26.12% 23.09%, 30.41% 20.43%, 36.77% 18.36%, 39.0% 16.88%, 43.13% 15.77%, 50.0% 14.06%, 50.0% 14.06%, 56.87% 15.77%, 61.0% 16.88%, 63.23% 18.36%, 69.59% 20.43%, 73.88% 23.09%, 75.6% 24.87%, 79.21% 26.05%, 83.68% 29.02%, 86.6% 35.38%, 86.6% 93.71%);
-  background: radial-gradient(ellipse 70% 60% at 50% 58%, #0d0208 0%, #13030c 55%, #1f0614 100%);
+  /* inside the doorway: the page's own maroon and plum, no new colour */
+  background: radial-gradient(ellipse 70% 62% at 50% 62%, #4b2542 0%, #3a0a24 42%, #2a0c20 78%, #210717 100%);
   opacity: 0;
 }
 
@@ -530,23 +532,7 @@
   clip-path: polygon(73.2% 93.71%, 73.2% 35.38%, 67.35% 29.02%, 58.42% 26.05%, 51.2% 24.87%, 47.77% 23.09%, 39.18% 20.43%, 26.46% 18.36%, 21.99% 16.88%, 13.75% 15.77%, 0.0% 14.06%, 0.0% 93.71%);
 }
 
-/* the old Damru logo, sitting across the foot of the door; it drops a little when the door is hovered */
-.doorLogo {
-  position: absolute;
-  z-index: 3;
-  left: 8%;
-  bottom: 5%;
-  width: 84%;
-  height: auto;
-  display: block;
-  pointer-events: none;
-  user-select: none;
-  /* a thin deep-maroon edge and a wide soft halo lift the gold off the red door */
-  filter: drop-shadow(0 0 1.5px #2a0509) drop-shadow(0 0 1.5px #2a0509) drop-shadow(0 3px 14px rgba(20, 2, 6, 0.85))
-    brightness(1.08) saturate(1.1);
-  transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.64, 1);
-}
-/* hover: the leaves part a little onto the dark doorway and the logo settles down toward them */
+/* hover: the leaves part a little onto the dark doorway */
 .doorLeaf {
   transition:
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
@@ -563,31 +549,25 @@
   }
   .doorButton:hover:not(:disabled) .doorLeafLeft,
   .doorButton:focus-visible:not(:disabled) .doorLeafLeft {
-    transform: rotateY(-32deg);
+    transform: rotateY(32deg);
   }
   .doorButton:hover:not(:disabled) .doorLeafRight,
   .doorButton:focus-visible:not(:disabled) .doorLeafRight {
-    transform: rotateY(32deg);
+    transform: rotateY(-32deg);
   }
   .doorButton:hover:not(:disabled) .doorGlow,
   .doorButton:focus-visible:not(:disabled) .doorGlow {
     opacity: 1;
   }
-  .doorButton:hover:not(:disabled) .doorLogo,
-  .doorButton:focus-visible:not(:disabled) .doorLogo {
-    transform: translateY(10%);
-  }
 }
 /* once the door is knocked on, GSAP drives everything */
 .doorButton:disabled .doorLeaf,
-.doorButton:disabled .doorGlow,
-.doorButton:disabled .doorLogo {
+.doorButton:disabled .doorGlow {
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .doorLeaf,
-  .doorGlow,
-  .doorLogo {
+  .doorGlow {
     transition-duration: 0.01ms;
   }
 }

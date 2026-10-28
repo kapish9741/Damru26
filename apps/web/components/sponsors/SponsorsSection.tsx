@@ -178,6 +178,50 @@ export default function SponsorsSection() {
             </motion.li>
           ))}
         </motion.ul>
+
+        {/* phones: the same stickers as three rows drifting past, alternating direction (each row holds two copies, so
+            its loop has no seam) */}
+        <div className={styles.marquees}>
+          {[0, 1, 2].map((row) => {
+            // each row starts a third further round the list, so the rows never show the same logos together
+            const from = Math.floor((ENTRIES.length * row) / 3);
+            const order = [...ENTRIES.slice(from), ...ENTRIES.slice(0, from)];
+            return (
+              <div key={row} className={styles.marquee} aria-hidden={row > 0 ? true : undefined}>
+                <div className={`${styles.marqueeTrack} ${row === 1 ? styles.marqueeReverse : ""} ${row === 2 ? styles.marqueeSlow : ""}`}>
+                  {[0, 1].flatMap((copy) =>
+                    order.map(({ key, sponsor }, i) => (
+                      <div
+                        key={`${copy}-${key}`}
+                        className={styles.marqueeItem}
+                        aria-hidden={copy === 1 ? true : undefined}
+                      >
+                        <div
+                          className={styles.logoBox}
+                          style={{ "--delay": `${-((i * 0.9) % 5)}s`, "--dur": `${4.6 + (i % 4) * 0.5}s` } as CSSProperties}
+                        >
+                          <span className={styles.logoFrame}>
+                            {sponsor.logo ? (
+                              <img
+                                loading="lazy"
+                                className={styles.logo}
+                                src={sponsor.logo}
+                                alt={copy === 1 || row > 0 ? "" : sponsor.name}
+                                style={{ "--scale": sponsor.scale ?? 1 } as CSSProperties}
+                              />
+                            ) : (
+                              <span className={styles.logoName}>{sponsor.name}</span>
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    )),
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </motion.div>
 
       <Bunting />
