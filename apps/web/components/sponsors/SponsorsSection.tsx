@@ -115,6 +115,7 @@ export default function SponsorsSection() {
           <span className="sr-only">{SPONSOR_COPY.title}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            loading="lazy"
             src="/assets/past_sponsors_heading.webp"
             alt=""
             aria-hidden="true"
@@ -162,6 +163,7 @@ export default function SponsorsSection() {
                 <span className={styles.logoFrame}>
                   {sponsor.logo ? (
                     <img
+                      loading="lazy"
                       className={styles.logo}
                       src={sponsor.logo}
                       alt={sponsor.name}

@@ -25,6 +25,8 @@ const philippine = localFont({
   ],
   variable: "--font-philippine",
   display: "swap",
+  // only the events book's headings use it, so it is fetched when they render instead of preloaded with every visit
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
   description:
     "Experience the royal heritage, vibrant puppet theatre, music, and traditions of Rajasthan at Damru '26.",
   icons: {
-    icon: "/assets/new_favicon.png",
+    icon: "/assets/new_favicon-192.png",
   },
 };
 
@@ -50,8 +52,10 @@ export default function RootLayout({
           href="https://fonts.gstatic.com"
           crossOrigin="anonymous"
         />
+        {/* the site's Google fonts, linked here rather than @imported from globals.css, so the browser finds them with
+            the HTML instead of only after the page's own stylesheet has downloaded */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Yatra+One&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@700;900&family=Yatra+One&family=Rozha+One&family=Rakkas&family=Bungee&family=Bungee+Shade&display=swap"
           rel="stylesheet"
         />
         {/* the loader's two critical resources: the mascot, and the Devanagari subset of Rozha One (the greeting) */}

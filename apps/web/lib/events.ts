@@ -46,7 +46,7 @@ export const EVENTS: FestEvent[] = [
     day: 2,
     time: "5:30 PM",
     venue: "Central Courtyard",
-    image: "/assets/events/Sur%20darbar.png",
+    image: "/assets/events/Sur%20darbar.webp",
   },
   {
     id: "shabd-sangram",
@@ -56,7 +56,7 @@ export const EVENTS: FestEvent[] = [
     day: 3,
     time: "6:00 PM",
     venue: "Underground Stage",
-    image: "/assets/events/Shabd%20sangram.png",
+    image: "/assets/events/Shabd%20sangram.webp",
   },
   {
     id: "dharohar",
@@ -66,7 +66,7 @@ export const EVENTS: FestEvent[] = [
     day: 2,
     time: "6:30 PM",
     venue: "Open Air Arena",
-    image: "/assets/events/Dharohar.png",
+    image: "/assets/events/Dharohar.webp",
   },
   {
     id: "one-tak",
@@ -76,7 +76,7 @@ export const EVENTS: FestEvent[] = [
     day: 2,
     time: "4:00 PM",
     venue: "Open Air Arena",
-    image: "/assets/events/ONE%20TAKE.png",
+    image: "/assets/events/ONE%20TAKE.webp",
   },
   {
     id: "collision",
@@ -86,7 +86,7 @@ export const EVENTS: FestEvent[] = [
     day: 3,
     time: "7:30 PM",
     venue: "Central Plaza",
-    image: "/assets/events/Collision.png",
+    image: "/assets/events/Collision.webp",
   },
   {
     id: "kathputli",
@@ -96,7 +96,7 @@ export const EVENTS: FestEvent[] = [
     day: 2,
     time: "3:00 PM",
     venue: "Amphitheatre",
-    image: "/assets/events/kathputli.png",
+    image: "/assets/events/kathputli.webp",
   },
   {
     id: "banjare",
@@ -106,7 +106,7 @@ export const EVENTS: FestEvent[] = [
     day: 3,
     time: "5:00 PM",
     venue: "Main Auditorium",
-    image: "/assets/events/Banjare.png",
+    image: "/assets/events/Banjare.webp",
   },
   {
     id: "fashion-show",
@@ -116,7 +116,7 @@ export const EVENTS: FestEvent[] = [
     day: 3,
     time: "8:00 PM",
     venue: "Main Stage",
-    image: "/assets/events/FAshion%20Show.png",
+    image: "/assets/events/FAshion%20Show.webp",
   },
   {
     id: "draven",
@@ -126,7 +126,7 @@ export const EVENTS: FestEvent[] = [
     day: 2,
     time: "10:00 AM",
     venue: "Conference Hall",
-    image: "/assets/events/Draven.png",
+    image: "/assets/events/Draven.webp",
   },
   {
     id: "bgmi",
@@ -136,7 +136,7 @@ export const EVENTS: FestEvent[] = [
     day: 2,
     time: "11:00 AM",
     venue: "E-Sports Arena",
-    image: "/assets/events/BGMI.png",
+    image: "/assets/events/BGMI.webp",
   },
   {
     id: "fc26",
@@ -146,7 +146,7 @@ export const EVENTS: FestEvent[] = [
     day: 3,
     time: "1:00 PM",
     venue: "Gaming Hub",
-    image: "/assets/events/FC%2026.png",
+    image: "/assets/events/FC%2026.webp",
   },
   {
     id: "real-cricket",
@@ -156,7 +156,7 @@ export const EVENTS: FestEvent[] = [
     day: 2,
     time: "2:00 PM",
     venue: "Gaming Hub",
-    image: "/assets/events/Real%20Cricket.png",
+    image: "/assets/events/Real%20Cricket.webp",
   },
   {
     id: "tinder-startups",
@@ -166,6 +166,6 @@ export const EVENTS: FestEvent[] = [
     day: 3,
     time: "3:30 PM",
     venue: "Incubation Center",
-    image: "/assets/events/Tinder.png",
+    image: "/assets/events/Tinder.webp",
   },
 ];

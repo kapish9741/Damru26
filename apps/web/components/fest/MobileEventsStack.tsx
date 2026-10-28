@@ -197,6 +197,7 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
             <div className="relative h-full w-auto max-w-full flex items-center justify-center overflow-hidden rounded-[2px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+                loading="lazy"
                 src={event.image}
                 alt={event.title}
                 draggable={false}

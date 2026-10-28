@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./PotStats.module.css";
 
 /** Stage: the potmarquee artwork's grid (1623 wide). Only the band the ribbon and text use is shown (y 20 to 460, so the tall text is not cut off where the ribbon peaks). */
@@ -20,7 +20,7 @@ const FADE: [number, number][] = [
   [1330, 1], [1367, 0.84], [1404, 0.5], [1441, 0.16], [1478, 0],
 ];
 
-/** The pot (potfinal.svg, 1041 x 961 with some clear margin) on the stage grid, placed so its mouth sits where the ribbon ends. */
+/** The pot (potfinal.webp, rendered from potfinal.svg: 1041 x 961 with some clear margin) on the stage grid, placed so its mouth sits where the ribbon ends. */
 const POT = { x: 1400, y: 165, w: 250, h: 240 };
 
 /**
@@ -60,10 +60,30 @@ const BANDS = [
  */
 export default function PotStats() {
   const [still, setStill] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  // the pot artwork is fetched once the stats are within a screen of the window, not with the first page load
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
     setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || near) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) setNear(true);
+      },
+      { rootMargin: "100% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
 
   // reduced motion: smaller text laid end to end from the pot, so all of it fits along the line
   const STILL_SCALE = 0.62;
@@ -77,6 +97,7 @@ export default function PotStats() {
 
   return (
     <div
+      ref={wrapRef}
       className={styles.wrap}
       role="group"
       aria-label="Damru in numbers: 2000+ footfall, 25+ events, 50+ performances, 30+ colleges, 10+ sponsors"
@@ -93,7 +114,7 @@ export default function PotStats() {
             <rect x="0" y="0" width="1623" height="542" fill="url(#pot-stats-fade)" />
           </mask>
         </defs>
-        <image href="/pastgallery/potfinal.svg" x={POT.x} y={POT.y} width={POT.w} height={POT.h} />
+        {near && <image href="/pastgallery/potfinal.webp" x={POT.x} y={POT.y} width={POT.w} height={POT.h} />}
         <g mask="url(#pot-stats-mask)">
           <g fill="none" strokeLinecap="round">
             {BANDS.map((b) => (

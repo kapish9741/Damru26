@@ -4,8 +4,12 @@ import { useRef, useState } from "react";
 import { gsap } from "gsap";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import { GLORY_FLOOD_ID } from "@/lib/glory-entry";
-import GloryCorridor from "./GloryCorridor";
+import dynamic from "next/dynamic";
 import styles from "./PastGallery.module.css";
+
+// the corridor (and three.js with it) is only fetched once a door is knocked on, not with the page
+const loadCorridor = () => import("./GloryCorridor");
+const GloryCorridor = dynamic(loadCorridor, { ssr: false });
 
 /**
  * One edition's door. Knocking on it clears the other door away, brings this one to the centre of the screen, plays
@@ -49,6 +53,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
     const glow = glowRef.current;
     if (busy || !button || !full || !left || !right || !glow) return;
     setBusy(true);
+    void loadCorridor(); // start fetching the corridor now, while the door plays out
 
     const go = () => {
       setInside(true);
@@ -151,6 +156,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
           draggable={false}
         />
         <img
+          loading="lazy"
           ref={leftRef}
           src="/assets/contact_us_door_left.webp"
           alt=""
@@ -160,6 +166,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
           draggable={false}
         />
         <img
+          loading="lazy"
           ref={rightRef}
           src="/assets/contact_us_door_right.webp"
           alt=""

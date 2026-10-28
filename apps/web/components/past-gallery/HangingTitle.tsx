@@ -31,15 +31,15 @@ export default function HangingTitle({ text = "Past Gallery" }: HangingTitleProp
         className={styles.galleryHeadingPast}
         width={1700}
         height={1200}
-        loading="eager"
+        loading="lazy"
       />
       <img
-        src="/pastglory/Gallery.png"
+        src="/pastglory/Gallery.webp"
         alt="Gallery"
         className={styles.galleryHeadingGallery}
         width={2726}
         height={1814}
-        loading="eager"
+        loading="lazy"
       />
     </motion.div>
   );

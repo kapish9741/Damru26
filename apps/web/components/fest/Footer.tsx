@@ -85,7 +85,8 @@ export default function Footer() {
         <div className="absolute inset-0 w-full h-full opacity-40 [mask-image:linear-gradient(to_bottom,transparent_0%,#000_38%)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/assets/SUNSETFOOTER.png"
+            loading="lazy"
+            src="/assets/SUNSETFOOTER.webp"
             alt=""
             draggable={false}
             style={{ objectPosition: "center 25%" }}
@@ -215,6 +216,7 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-12 pt-8 border-t border-[#d4af37]/20">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            loading="lazy"
             src="/assets/Group 1.svg"
             alt="Damru '26"
             draggable={false}

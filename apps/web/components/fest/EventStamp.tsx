@@ -67,6 +67,7 @@ export function StampFace({
     <div className="absolute inset-0 select-none">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        fetchPriority="low"
         src={face.src}
         alt=""
         draggable={false}
@@ -86,6 +87,7 @@ export function StampFace({
         {event.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            fetchPriority="low"
             src={event.image}
             alt={`${event.title} poster`}
             draggable={false}

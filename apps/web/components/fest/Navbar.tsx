@@ -252,6 +252,7 @@ export default function Navbar() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            fetchPriority="high"
             src="/assets/Group 1.svg"
             alt="Damru '26"
             draggable={false}

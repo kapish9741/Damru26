@@ -21,6 +21,7 @@ function Moon({ className }: { className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      loading="lazy"
       src="/assets/events_moon.webp"
       alt=""
       draggable={false}
@@ -114,6 +115,7 @@ export default function EventsSection() {
                 <span className="sr-only">EVENTS</span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                  loading="lazy"
                   src="/assets/events.webp"
                   alt=""
                   aria-hidden="true"
@@ -141,6 +143,7 @@ export default function EventsSection() {
         aria-hidden="true"
       >
         <img
+          loading="lazy"
           src="/pinkcity-sun.webp"
           alt=""
           draggable={false}

@@ -28,6 +28,9 @@ const LAYERS = [
   { id: "campfire-flame-high-b", field: FIELD_B, strength: 0.14, mask: FLAME_HIGH_MASK },
 ];
 
+// the campfire is at most 130px wide on phones and 230px from md up (its wrapper below), far under the 1536px artwork
+const CAMPFIRE_SIZES = "(min-width: 768px) 230px, 130px";
+
 export default function Campfire() {
   const rootRef = useRef<HTMLDivElement>(null);
   const swayRef = useRef<HTMLDivElement>(null);
@@ -175,7 +178,9 @@ export default function Campfire() {
 
         {/* Solid Rocks, Embers, and Logs on the land (stationary; flames above are handed to the animated layers) */}
         <img
-          src="/assets/campfire_base.png"
+          src="/assets/campfire_base.webp"
+          srcSet="/assets/campfire_base-512.webp 512w, /assets/campfire_base-768.webp 768w, /assets/campfire_base.webp 1536w"
+          sizes={CAMPFIRE_SIZES}
           alt="Royal Festive Campfire"
           className="w-full h-auto object-contain filter drop-shadow-[0_0_18px_rgba(255,120,20,0.4)] drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)]"
           style={{ maskImage: BASE_MASK, WebkitMaskImage: BASE_MASK }}
@@ -201,7 +206,9 @@ export default function Campfire() {
               }}
             >
               <img
-                src="/assets/campfire_flames.png"
+                src="/assets/campfire_flames.webp"
+                srcSet="/assets/campfire_flames-512.webp 512w, /assets/campfire_flames-768.webp 768w, /assets/campfire_flames.webp 1536w"
+                sizes={CAMPFIRE_SIZES}
                 alt=""
                 className="w-full h-auto object-contain"
                 draggable={false}

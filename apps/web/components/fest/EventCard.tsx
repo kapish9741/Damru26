@@ -120,7 +120,7 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
           <div className="relative aspect-[4/3] overflow-hidden rounded-[3px] border border-[#8a6a3a]/40 bg-[#3a1048]">
             {event.image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={event.image} alt={event.title} draggable={false} className="h-full w-full object-cover" />
+              <img fetchPriority="low" src={event.image} alt={event.title} draggable={false} className="h-full w-full object-cover" />
             ) : (
               <div
                 className="relative flex h-full w-full items-start justify-center pt-[12%]"
@@ -144,6 +144,7 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
             {/* Block-print skyline over the bottom of the photo */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              fetchPriority="low"
               src={print}
               alt=""
               draggable={false}

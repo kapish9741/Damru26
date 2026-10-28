@@ -151,6 +151,7 @@ function PosterPage({ event, page }: { event: FestEvent; page: number }) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+                fetchPriority="low"
                 src={event.image}
                 alt={event.title}
                 draggable={false}
@@ -535,14 +536,33 @@ export default function EventsBook() {
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // Have every poster in the cache, so a page never turns onto a blank picture
+  // Have every poster in the cache, so a page never turns onto a blank picture. The fetching waits until the page
+  // itself has finished loading and the browser is idle, so the posters never compete with the first screen.
   useEffect(() => {
-    PAGES.forEach((e) => {
-      if (e.image) {
-        const img = new Image();
-        img.src = e.image;
-      }
-    });
+    let cancelled = false;
+    let idle = 0;
+    let timer = 0;
+    const warm = () => {
+      if (cancelled) return;
+      PAGES.forEach((e) => {
+        if (e.image) {
+          const img = new Image();
+          img.src = e.image;
+        }
+      });
+    };
+    const schedule = () => {
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(warm, { timeout: 3000 });
+      else timer = window.setTimeout(warm, 300); // Safari has no requestIdleCallback
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", schedule);
+      if (idle) window.cancelIdleCallback(idle);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   // page-flip redraws on every animation frame for as long as it lives. Only let it draw while the book
@@ -649,6 +669,7 @@ export default function EventsBook() {
 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              loading="lazy"
               src={SPREAD_SRC}
               alt=""
               draggable={false}

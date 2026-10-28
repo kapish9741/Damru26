@@ -154,6 +154,7 @@ export default function EventModal({
                   <div className="relative overflow-hidden border border-[#6b1043]/30">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
+                      loading="lazy"
                       src={event.image}
                       alt={`${event.title} poster`}
                       draggable={false}

@@ -7,6 +7,9 @@ import { shownChecker } from "@/lib/visibility";
 interface PuppetProps {
   id: number;
   src: string;
+  /** optional smaller versions of `src` for small screens (an <img> srcset), picked through `sizes` */
+  srcSet?: string;
+  sizes?: string;
   alt: string;
   className?: string;
   delay?: number;
@@ -22,6 +25,8 @@ interface StringConfig {
 export default function Puppet({
   id,
   src,
+  srcSet,
+  sizes,
   alt,
   className = "",
   delay = 0,
@@ -360,6 +365,8 @@ export default function Puppet({
         <img
           ref={imageRef}
           src={src}
+          srcSet={srcSet}
+          sizes={sizes}
           alt={alt}
           className={`w-full h-auto object-contain filter contrast-[1.08] brightness-[1.03] ${mirrored ? "-scale-x-100" : ""
             }`}

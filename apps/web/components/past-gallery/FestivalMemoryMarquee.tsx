@@ -268,7 +268,7 @@ export default function FestivalMemoryMarquee() {
         </ul>
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.art} src="/marqueefinal/potladyfinal2.webp" alt="" aria-hidden="true" width={DESIGN_W} height={DESIGN_H} decoding="async" draggable={false} />
+        <img loading="lazy" className={styles.art} src="/marqueefinal/potladyfinal2-web.webp" alt="" aria-hidden="true" width={DESIGN_W} height={DESIGN_H} decoding="async" draggable={false} />
       </div>
     </div>
   );

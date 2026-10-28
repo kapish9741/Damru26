@@ -1,6 +1,6 @@
 /* ---------- sponsors: the illustration is the backdrop, only the dunes and the air move ---------- */
 .section {
-  --scene: url("/assets/sponsors_new_bg.png");
+  --scene: url("/assets/sponsors_new_bg.webp");
   position: relative;
   isolation: isolate;
   width: 100%;
