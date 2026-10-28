@@ -134,11 +134,11 @@ export default function Footer() {
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className={DETAIL_LABEL}>Phone</span>
-                  <a href="tel:+910000000000" className={DETAIL_LINK}>
-                    +91 00000 00000
+                  <a href="tel:+919058407811" className={DETAIL_LINK}>
+                    +91 90584 07811
                   </a>
-                  <a href="tel:+910000000001" className={DETAIL_LINK}>
-                    +91 00000 00001
+                  <a href="tel:+919667216931" className={DETAIL_LINK}>
+                    +91 96672 16931
                   </a>
                 </div>
               </div>
@@ -172,7 +172,7 @@ export default function Footer() {
                     <InstagramIcon className="h-4.5 w-4.5" />
                   </a>
                   <a
-                    href="https://www.youtube.com/@rishihooduniversity"
+                    href="https://www.youtube.com/@Rishihood"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="YouTube"

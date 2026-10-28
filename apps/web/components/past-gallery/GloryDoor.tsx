@@ -8,9 +8,15 @@ import GloryCorridor from "./GloryCorridor";
 import styles from "./PastGallery.module.css";
 
 /**
- * One edition's door. Knocking on it plays the knock, shudders the door, swings both leaves open onto a
+ * One edition's door. Knocking on it clears the other door away, brings this one to the centre of the screen, plays
+ * the knock, shudders the door, swings both leaves open onto a
  * dark doorway, walks the camera in until the dark fills the screen, and opens onto the corridor, which fades in out of it.
  */
+/** Every other Past Glory door on the page. */
+function otherDoors(self: HTMLElement | null) {
+  return Array.from(document.querySelectorAll<HTMLElement>(`.${styles.doorButton}`)).filter((b) => b !== self);
+}
+
 export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const fullRef = useRef<HTMLImageElement>(null);
@@ -22,8 +28,11 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
 
   // once the corridor is up, the door quietly closes again behind it, ready for the way back
   const resetDoor = () => {
-    const parts = [buttonRef.current, fullRef.current, leftRef.current, rightRef.current, glowRef.current];
+    const button = buttonRef.current;
+    const parts = [button, button?.parentElement, fullRef.current, leftRef.current, rightRef.current, glowRef.current];
     gsap.set(parts.filter(Boolean), { clearProps: "all" });
+    // and the other door, faded out while this one opened, is back for the way out
+    gsap.set(otherDoors(button), { clearProps: "opacity,visibility" });
   };
 
   const leaveCorridor = () => {
@@ -55,7 +64,8 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
       return;
     }
 
-    new Audio("/assets/door_knock.wav").play().catch(() => {});
+    const knock = new Audio("/assets/door_knock.wav");
+    knock.preload = "auto";
 
     // the flood: the corridor's deep plum, settling over the screen as the camera passes through the dark doorway
     const flood = document.createElement("div");
@@ -71,26 +81,51 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
     });
     document.body.appendChild(flood);
 
+    // where the door has to travel to stand in the middle of what is on screen of its section (the section clips
+    // anything outside it, so the door is centred and sized inside that visible box, below the navbar)
+    const slot = button.parentElement;
+    const rect = button.getBoundingClientRect();
+    const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+    const sec = (slot?.closest(`.${styles.pastGlorySection}`) as HTMLElement | null)?.getBoundingClientRect();
+    const top = Math.max(navH, sec?.top ?? navH);
+    const bottom = Math.min(window.innerHeight, sec?.bottom ?? window.innerHeight);
+    const leftEdge = Math.max(0, sec?.left ?? 0);
+    const rightEdge = Math.min(window.innerWidth, sec?.right ?? window.innerWidth);
+    const boxH = Math.max(1, bottom - top);
+    const boxW = Math.max(1, rightEdge - leftEdge);
+    const grow = Math.max(0.5, Math.min(1.6, (boxH * 0.86) / rect.height, (boxW * 0.8) / rect.width));
+    const dx = (leftEdge + rightEdge) / 2 - (rect.left + rect.width / 2);
+    const dy = (top + bottom) / 2 - (rect.top + rect.height / 2);
+
     // the frame (the full image) stays; the two clipped panels on top of it are what swing open
     gsap.set([left, right], { visibility: "visible", filter: "brightness(1)" });
     gsap.set(button, { transformOrigin: "50% 54%" });
+    // the door being entered rises above everything around it, so nothing crosses it on its way to the centre
+    if (slot) gsap.set(slot, { position: "relative", zIndex: 50, transformOrigin: "50% 50%" });
+    const others = otherDoors(button);
 
     const tl = gsap.timeline({ onComplete: go });
-    // three knocks: the whole door shudders
+    // 1. the other door vanishes
+    tl.to(others, { autoAlpha: 0, duration: 0.35, ease: "power1.out" }, 0);
+    // 2. this door glides to the centre of the screen and steps a little closer
+    if (slot) tl.to(slot, { x: dx, y: dy, scale: grow, duration: 0.75, ease: "power3.inOut" }, 0.2);
+    // 3. three knocks: the whole door shudders
+    const k = 1.05;
+    tl.call(() => void knock.play().catch(() => {}), undefined, k);
     [0, 0.2, 0.38].forEach((at) => {
-      tl.to(button, { x: 3, rotate: 0.2, duration: 0.04, ease: "power2.out" }, at)
-        .to(button, { x: -1.5, rotate: -0.1, duration: 0.07, ease: "sine.inOut" }, at + 0.04)
-        .to(button, { x: 0, rotate: 0, duration: 0.08, ease: "sine.out" }, at + 0.11);
+      tl.to(button, { x: 3, rotate: 0.2, duration: 0.04, ease: "power2.out" }, k + at)
+        .to(button, { x: -1.5, rotate: -0.1, duration: 0.07, ease: "sine.inOut" }, k + at + 0.04)
+        .to(button, { x: 0, rotate: 0, duration: 0.08, ease: "sine.out" }, k + at + 0.11);
     });
-    // the latch gives: both leaves creak ajar, then swing wide onto the dark, dimming as they turn from the light
-    tl.set(glow, { opacity: 1 }, 0.6)
-      .to(left, { rotateY: -7, duration: 0.2, ease: "power1.out" }, 0.62)
-      .to(right, { rotateY: 7, duration: 0.2, ease: "power1.out" }, 0.62)
-      .to(left, { rotateY: -84, filter: "brightness(0.55)", duration: 1, ease: "power3.inOut" }, 0.86)
-      .to(right, { rotateY: 84, filter: "brightness(0.55)", duration: 1, ease: "power3.inOut" }, 0.86)
-      // the camera walks in through the doorway, and the dark inside takes the whole screen
-      .to(button, { scale: 5, duration: 1.05, ease: "power2.in" }, 1.4)
-      .to(flood, { opacity: 1, duration: 0.7, ease: "power1.in" }, 1.75);
+    // 4. the latch gives: both leaves creak ajar, then swing wide onto the dark, dimming as they turn from the light
+    tl.set(glow, { opacity: 1 }, k + 0.6)
+      .to(left, { rotateY: -7, duration: 0.2, ease: "power1.out" }, k + 0.62)
+      .to(right, { rotateY: 7, duration: 0.2, ease: "power1.out" }, k + 0.62)
+      .to(left, { rotateY: -84, filter: "brightness(0.55)", duration: 1, ease: "power3.inOut" }, k + 0.86)
+      .to(right, { rotateY: 84, filter: "brightness(0.55)", duration: 1, ease: "power3.inOut" }, k + 0.86)
+      // 5. the camera walks in through the doorway, and the dark inside takes the whole screen
+      .to(button, { scale: 5, duration: 1.05, ease: "power2.in" }, k + 1.4)
+      .to(flood, { opacity: 1, duration: 0.7, ease: "power1.in" }, k + 1.75);
   };
 
   return (
