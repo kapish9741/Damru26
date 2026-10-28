@@ -95,8 +95,8 @@ export default function PostcardGallery() {
       <FestivalMemoryMarquee />
       <PotStats />
       <div className={styles.pastGlorySection} aria-label="Past Glory editions">
-        <GloryDoor year={2024} />
         <GloryDoor year={2025} />
+        <GloryDoor year={2024} />
       </div>
     </div>
   );

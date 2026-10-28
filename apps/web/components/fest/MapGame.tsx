@@ -60,6 +60,18 @@ export default function MapGame() {
       if (done) return;
       done = true;
       const win = doc.defaultView;
+      // The game raises its resolution in 0.1 steps (every 2 s, up to the screen's pixel density) once play starts,
+      // and each step resizes its canvas right after a frame is drawn, which showed as a black flash (three or more
+      // on a Retina screen). Reporting a density no higher than its starting resolution (1.5) means it never needs to
+      // step up, so there are no resizes; its starting resolution and its slow-device step-down are unchanged.
+      if (win) {
+        try {
+          const real = win.devicePixelRatio || 1;
+          Object.defineProperty(win, "devicePixelRatio", { configurable: true, get: () => Math.min(real, 1.5) });
+        } catch {
+          // a browser that will not let it be redefined simply keeps the game's own behaviour
+        }
+      }
       if (win) win.requestAnimationFrame(() => win.requestAnimationFrame(() => setReady(true)));
       else setReady(true);
     };
@@ -121,7 +133,19 @@ export default function MapGame() {
   }, [open]);
 
   useEffect(() => {
-    if (ready) closeRef.current?.focus({ preventScroll: true });
+    if (!ready) return;
+    closeRef.current?.focus({ preventScroll: true });
+    // once the game has fully faded in, the page underneath stops painting, so nothing of it (the Find Us map, the
+    // footer) can ever show through the game; it is back before the game fades out again
+    const page = document.querySelector("main");
+    const prev = page?.style.visibility ?? "";
+    const hide = window.setTimeout(() => {
+      if (page) page.style.visibility = "hidden";
+    }, FADE_MS + 50);
+    return () => {
+      window.clearTimeout(hide);
+      if (page) page.style.visibility = prev;
+    };
   }, [ready]);
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);

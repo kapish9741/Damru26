@@ -1,6 +1,6 @@
 "use client";
 
-import React, { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import type HTMLFlipBookComponent from "react-pageflip";
 import {
@@ -279,43 +279,9 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
         — {two(page)} of {two(total)} —
       </div>
 
-      {/* Decorative day seal placed in the bottom-right corner */}
-      <div className="pointer-events-none absolute -bottom-[0.5cqw] right-[-0.5cqw] opacity-45">
-        <WaxSeal day={event.day} />
-      </div>
     </div>
   );
 }
-
-/** A pressed wax seal with the festival day. */
-function WaxSeal({ day }: { day: number }) {
-  // every page has a seal and most pages are hidden at any moment, so each needs its own gradient id
-  const gradient = `wax-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  return (
-    <svg viewBox="0 0 100 100" className="h-[max(54px,6.4cqw)] w-[max(54px,6.4cqw)] -rotate-12 drop-shadow-[0_0.3cqw_0.4cqw_rgba(60,10,15,0.45)]" aria-hidden="true">
-      <defs>
-        <radialGradient id={gradient} cx="38%" cy="32%" r="75%">
-          <stop offset="0%" stopColor="#8a3354" />
-          <stop offset="55%" stopColor="#681D3A" />
-          <stop offset="100%" stopColor="#481326" />
-        </radialGradient>
-      </defs>
-      <path
-        d="M50 3 C58 3 62 9 69 9 C76 10 80 16 85 21 C90 27 93 31 94 38 C96 45 99 50 97 57 C96 64 92 68 89 74 C85 80 81 85 74 89 C67 93 63 97 55 97 C47 98 42 94 35 92 C28 90 22 88 17 82 C12 76 8 72 6 64 C4 57 2 52 4 45 C6 38 7 32 12 26 C17 20 21 15 28 11 C35 7 42 3 50 3 Z"
-        fill={`url(#${gradient})`}
-      />
-      <circle cx="50" cy="50" r="30" fill="none" stroke="#D7AC68" strokeOpacity="0.7" strokeWidth="1.6" />
-      <circle cx="50" cy="50" r="25" fill="none" stroke="#3e0611" strokeOpacity="0.35" strokeWidth="1" />
-      <text x="50" y="45" textAnchor="middle" fontSize="11" fontWeight="700" fill="#D7AC68" letterSpacing="2" style={{ fontFamily: "var(--font-cinzel), Cinzel, serif" }}>
-        DAY
-      </text>
-      <text x="50" y="69" textAnchor="middle" fontSize="26" fill="#D7AC68" style={{ fontFamily: "var(--font-rozha), 'Rozha One', serif" }}>
-        {day}
-      </text>
-    </svg>
-  );
-}
-
 
 /* ------------------------------------------------------------------ bookmarks */
 function Bookmarks({

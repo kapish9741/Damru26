@@ -45,5 +45,28 @@ export default function SmoothScroll() {
     };
   }, []);
 
+  // Phones: while a finger is scrolling the page, the decorative particle animations (sand, wind, petals, embers...)
+  // hold still, and they carry on the moment the scroll settles. Each running animation costs a style update on every
+  // frame, and on a phone those updates are what made scrolling stutter; nothing is removed, they only pause.
+  useEffect(() => {
+    if (!window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+    const root = document.documentElement;
+    let timer = 0;
+    const onScroll = () => {
+      if (!timer) root.setAttribute("data-touch-scrolling", "");
+      else window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        timer = 0;
+        root.removeAttribute("data-touch-scrolling");
+      }, 140);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+      root.removeAttribute("data-touch-scrolling");
+    };
+  }, []);
+
   return null;
 }

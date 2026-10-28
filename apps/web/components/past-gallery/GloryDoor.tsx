@@ -16,6 +16,11 @@ const GloryCorridor = dynamic(loadCorridor, { ssr: false });
  * the knock, shudders the door, swings both leaves open onto a
  * dark doorway, walks the camera in until the dark fills the screen, and opens onto the corridor, which fades in out of it.
  */
+/** The "Damru 2024 / 2025" captions under the doors. */
+function doorCaptions() {
+  return Array.from(document.querySelectorAll<HTMLElement>(`.${styles.doorCaption}`));
+}
+
 /** Every other Past Glory door on the page. */
 function otherDoors(self: HTMLElement | null) {
   return Array.from(document.querySelectorAll<HTMLElement>(`.${styles.doorButton}`)).filter((b) => b !== self);
@@ -35,8 +40,8 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
     const button = buttonRef.current;
     const parts = [button, button?.parentElement, fullRef.current, leftRef.current, rightRef.current, glowRef.current];
     gsap.set(parts.filter(Boolean), { clearProps: "all" });
-    // and the other door, faded out while this one opened, is back for the way out
-    gsap.set(otherDoors(button), { clearProps: "opacity,visibility" });
+    // and the other door and both captions, faded out while this one opened, are back for the way out
+    gsap.set([...otherDoors(button), ...doorCaptions()], { clearProps: "opacity,visibility" });
   };
 
   const leaveCorridor = () => {
@@ -106,12 +111,17 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
     gsap.set([left, right], { visibility: "visible", filter: "brightness(1)" });
     gsap.set(button, { transformOrigin: "50% 54%" });
     // the door being entered rises above everything around it, so nothing crosses it on its way to the centre
-    if (slot) gsap.set(slot, { position: "relative", zIndex: 50, transformOrigin: "50% 50%" });
+    // it scales about the door itself (not the slot, which also holds the caption), so the door lands dead centre
+    const slotRect = slot?.getBoundingClientRect();
+    const origin = slotRect
+      ? `${rect.left + rect.width / 2 - slotRect.left}px ${rect.top + rect.height / 2 - slotRect.top}px`
+      : "50% 50%";
+    if (slot) gsap.set(slot, { position: "relative", zIndex: 50, transformOrigin: origin });
     const others = otherDoors(button);
 
     const tl = gsap.timeline({ onComplete: go });
     // 1. the other door vanishes
-    tl.to(others, { autoAlpha: 0, duration: 0.35, ease: "power1.out" }, 0);
+    tl.to([...others, ...doorCaptions()], { autoAlpha: 0, duration: 0.35, ease: "power1.out" }, 0);
     // 2. this door glides to the centre of the screen and steps a little closer
     if (slot) tl.to(slot, { x: dx, y: dy, scale: grow, duration: 0.75, ease: "power3.inOut" }, 0.2);
     // 3. three knocks: the whole door shudders
@@ -176,6 +186,9 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
           draggable={false}
         />
       </button>
+      <p className={styles.doorCaption} aria-hidden="true">
+        Damru {year}
+      </p>
       {inside && <GloryCorridor onClose={leaveCorridor} />}
     </div>
   );

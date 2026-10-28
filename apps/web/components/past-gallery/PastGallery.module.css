@@ -454,6 +454,31 @@
   -webkit-tap-highlight-color: transparent;
   filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
 }
+/* the edition under each door: small, widely spaced Cinzel in a soft gold, set between two fine gold rules */
+.doorCaption {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  margin: clamp(10px, 1.6vh, 18px) 0 0;
+  font-family: var(--font-cinzel), "Cinzel", serif;
+  font-weight: 500;
+  font-size: clamp(11px, 0.95vw, 15px);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(240, 214, 160, 0.82);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  user-select: none;
+}
+.doorCaption::before,
+.doorCaption::after {
+  content: "";
+  width: clamp(16px, 2.2vw, 34px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.7), transparent);
+}
+
 .doorButton:focus-visible {
   outline: 3px solid #f2b84b;
   outline-offset: 6px;

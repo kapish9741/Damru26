@@ -446,3 +446,15 @@
     transition: none;
   }
 }
+
+/* Phones: the dunes and the air hold still while a finger scrolls the page, and carry on when it settles (see
+   SmoothScroll). Every running animation costs a style update each frame, which made phone scrolling stutter. */
+:global(html[data-touch-scrolling]) .sand,
+:global(html[data-touch-scrolling]) .stream,
+:global(html[data-touch-scrolling]) .grain,
+:global(html[data-touch-scrolling]) .puff,
+:global(html[data-touch-scrolling]) .streak,
+:global(html[data-touch-scrolling]) .flag,
+:global(html[data-touch-scrolling]) .logoBox {
+  animation-play-state: paused;
+}
