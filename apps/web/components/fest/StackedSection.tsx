@@ -36,10 +36,58 @@ function run(y: number) {
   stacked.forEach((s) => s.update(y));
 }
 
+/**
+ * Where every page rests in the document, worked out from the sizes of the pages in front of it (one layout read, and
+ * nothing is changed or restored, so it costs one layout instead of three). Returns null if the pages are not plain
+ * stacked blocks (margins that could collapse, an unexpected parent), and the caller then measures the slow way.
+ */
+function restingTops(list: Stacked[]) {
+  const memo = new Map<Element, number>();
+  const top = (el: HTMLElement): number | null => {
+    const known = memo.get(el);
+    if (known !== undefined) return known;
+    const parent = el.parentElement;
+    if (!parent) return null;
+    let prev = el.previousElementSibling as HTMLElement | null;
+    while (prev && /^(fixed|absolute)$/.test(getComputedStyle(prev).position)) prev = prev.previousElementSibling as HTMLElement | null;
+    const own = getComputedStyle(el);
+    const marginTop = parseFloat(own.marginTop) || 0;
+    let value: number;
+    if (prev) {
+      const before = top(prev);
+      if (before === null) return null;
+      const marginBottom = parseFloat(getComputedStyle(prev).marginBottom) || 0;
+      if (marginTop !== 0 && marginBottom !== 0) return null; // these would collapse into one gap
+      value = before + prev.offsetHeight + marginBottom + marginTop;
+    } else {
+      if (marginTop !== 0) return null;
+      let base = 0;
+      for (let n: HTMLElement | null = parent; n; n = n.offsetParent as HTMLElement | null) base += n.offsetTop;
+      const inner = getComputedStyle(parent);
+      value = base + parent.clientTop + (parseFloat(inner.paddingTop) || 0);
+    }
+    memo.set(el, value);
+    return value;
+  };
+  const tops: number[] = [];
+  for (const s of list) {
+    const t = top(s.el);
+    if (t === null) return null;
+    tops.push(t);
+  }
+  return tops;
+}
+
 /** measures every page's resting place: lets the sticky ones sit in the flow for a moment, reads, puts them back */
 function measureAll() {
   const list = [...stacked.values()];
   list.forEach((s) => s.measure());
+  const fast = restingTops(list);
+  if (fast) {
+    list.forEach((s, i) => (s.natTop = fast[i] as number));
+    run(window.scrollY);
+    return;
+  }
   const saved = list.map((s) => [s.el.style.position, s.el.style.top] as const);
   list.forEach((s) => {
     s.el.style.position = "relative";
@@ -58,8 +106,23 @@ function measureAll() {
 }
 
 let remeasureFrame = 0;
+let remeasureTimer = 0;
+let lastScrollAt = -Infinity;
+const SETTLE_MS = 160;
 function remeasureSoon() {
-  if (remeasureFrame) return;
+  if (remeasureFrame || remeasureTimer) return;
+  // A phone's address bar sliding away changes the viewport height on every frame of the first scroll. Measuring
+  // sets every pinned page back into the flow and reads their positions, which re-lays out the whole document, so
+  // doing it mid-scroll is what made scrolling from the landing page stutter. While the page is being scrolled the
+  // measuring waits for the scroll to settle (the pages are only a few pixels off in the meantime).
+  const sinceScroll = performance.now() - lastScrollAt;
+  if (sinceScroll < SETTLE_MS) {
+    remeasureTimer = window.setTimeout(() => {
+      remeasureTimer = 0;
+      remeasureSoon();
+    }, SETTLE_MS - sinceScroll + 10);
+    return;
+  }
   remeasureFrame = requestAnimationFrame(() => {
     remeasureFrame = 0;
     measureAll();
@@ -75,9 +138,14 @@ function hookLenis() {
   unhook?.();
   unhook = null;
   hooked = lenis;
-  if (lenis) unhook = lenis.on("scroll", (l: { scroll: number }) => run(l.scroll));
+  if (lenis)
+    unhook = lenis.on("scroll", (l: { scroll: number }) => {
+      lastScrollAt = performance.now();
+      run(l.scroll);
+    });
 }
 const onNativeScroll = () => {
+  lastScrollAt = performance.now();
   hookLenis();
   if (!hooked) run(window.scrollY);
 };
@@ -120,6 +188,8 @@ function addStacked(s: Stacked) {
       hooked = null;
       cancelAnimationFrame(remeasureFrame);
       remeasureFrame = 0;
+      window.clearTimeout(remeasureTimer);
+      remeasureTimer = 0;
     }
   };
 }

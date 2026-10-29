@@ -34,6 +34,8 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
   const glowRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [inside, setInside] = useState(false);
+  // containers whose clipping was lifted for the zoom, with their own overflow value to put back
+  const unclipped = useRef<[HTMLElement, string][]>([]);
 
   // once the corridor is up, the door quietly closes again behind it, ready for the way back
   const resetDoor = () => {
@@ -42,6 +44,9 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
     gsap.set(parts.filter(Boolean), { clearProps: "all" });
     // and the other door and both captions, faded out while this one opened, are back for the way out
     gsap.set([...otherDoors(button), ...doorCaptions()], { clearProps: "opacity,visibility" });
+    // and the boxes that were opened up for the zoom clip their contents again
+    unclipped.current.forEach(([el, prev]) => (el.style.overflow = prev));
+    unclipped.current = [];
   };
 
   const leaveCorridor = () => {
@@ -118,6 +123,16 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
       ? `${rect.left + rect.width / 2 - slotRect.left}px ${rect.top + rect.height / 2 - slotRect.top}px`
       : "50% 50%";
     if (slot) gsap.set(slot, { position: "relative", zIndex: 50, transformOrigin: origin });
+    // the section (and anything around it that clips) would cut the door off in a hard rectangle as it zooms in,
+    // so that clipping is lifted for the walk-in and restored when the door resets
+    const unclip = () => {
+      for (let el = slot?.parentElement ?? null; el && el.tagName !== "MAIN"; el = el.parentElement) {
+        if (getComputedStyle(el).overflow !== "visible") {
+          unclipped.current.push([el, el.style.overflow]);
+          el.style.overflow = "visible";
+        }
+      }
+    };
     const others = otherDoors(button);
 
     const tl = gsap.timeline({ onComplete: go });
@@ -139,6 +154,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
       .to(left, { rotateY: 84, duration: 1.5, ease: "power2.inOut" }, k + 0.7)
       .to(right, { rotateY: -84, duration: 1.5, ease: "power2.inOut" }, k + 0.7)
       // 5. the camera walks in through the doorway, and the page's own background fills the screen
+      .call(unclip, undefined, k + 1.5)
       .to(button, { scale: 5, duration: 1.5, ease: "power2.inOut" }, k + 1.5)
       .to(flood, { opacity: 1, duration: 1.1, ease: "sine.inOut" }, k + 1.95);
   };
