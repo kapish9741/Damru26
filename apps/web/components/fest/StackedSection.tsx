@@ -227,6 +227,11 @@ export default function StackedSection({
     const el = ref.current;
     if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Phones scroll on the browser's own thread, ahead of the page's JavaScript, so a fade or shrink that JavaScript
+    // sets from the scroll position always trails the scroll by a frame or more, which reads as jitter. On touch
+    // devices the pages just slide over each other (native sticky, on the compositor); the scroll-driven fade, shrink
+    // and light effects are for devices with a mouse, where the scroll is smoothed in JavaScript and they stay in step.
+    const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     // GSAP easing curves for the scroll-scrubbed transition
     const easeIn = gsap.parseEase("power2.out");
     const easeBack = gsap.parseEase("power2.in");
@@ -263,7 +268,7 @@ export default function StackedSection({
     // write: the scroll-scrubbed transition between pages (style writes only, no reads)
     const write = (own: number, top: number | null) => {
       // ---- this page arriving: a dusk veil lifts, a rose glow fades and a gold light sweeps along its top edge
-      if (fx && veil && glow && line && streak && !reduce) {
+      if (fx && veil && glow && line && streak && !reduce && !touch) {
         const stick = belowNav ? cachedNavH : 0;
         const e = Math.min(1, Math.max(0, 1 - (own - stick) / (cachedVh - stick))); // 0 below the screen, 1 settled
         const entering = e > 0 && e < 1;
@@ -295,12 +300,12 @@ export default function StackedSection({
       const isCurrentlyHidden = el.style.visibility === "hidden";
       const shouldHide = isCurrentlyHidden ? top <= lineTop + 14 : top <= lineTop;
 
-      const targetOpacity = shouldHide ? "0" : covered > 0 ? (1 - covered * 0.75).toFixed(3) : "";
+      const targetOpacity = shouldHide ? "0" : covered > 0 && !touch ? (1 - covered * 0.75).toFixed(3) : "";
       if (el.style.opacity !== targetOpacity) {
         el.style.opacity = targetOpacity;
       }
       // the landing page (z=1) keeps its own look; later pages sink back into the dark as they are covered
-      if (z > 1 && !reduce) {
+      if (z > 1 && !reduce && !touch) {
         const target = covered > 0 && !shouldHide ? `translate3d(0,${(-covered * 2.4).toFixed(2)}vh,0) scale(${(1 - 0.07 * covered).toFixed(4)})` : "";
         if (el.style.transform !== target) el.style.transform = target;
       }

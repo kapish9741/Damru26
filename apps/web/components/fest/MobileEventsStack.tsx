@@ -35,18 +35,10 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Tech: Code,
 };
 
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 const PAGES: FestEvent[] = EVENT_CATEGORIES.flatMap((c) =>
   EVENTS.filter((e) => e.category === c)
 );
-
-const CHAPTERS = EVENT_CATEGORIES.map((c, i) => ({
-  category: c,
-  numeral: ROMAN[i] ?? String(i + 1),
-  start: PAGES.findIndex((e) => e.category === c),
-  count: PAGES.filter((e) => e.category === c).length,
-})).filter((c) => c.start >= 0);
 
 const dateOf = (e: FestEvent) => DAYS.find((d) => d.day === e.day)?.date ?? "";
 const two = (n: number) => String(n).padStart(2, "0");
@@ -109,41 +101,6 @@ function WaxSeal({ day }: { day: number }) {
         {day}
       </text>
     </svg>
-  );
-}
-
-/* ------------------------------------------------------------------ category ribbon */
-function MobileChapterRibbon({
-  active,
-  onPick,
-}: {
-  active: EventCategory;
-  onPick: (start: number) => void;
-}) {
-  return (
-    <div className="mb-2 flex w-full justify-center px-1">
-      <div className="flex max-w-full items-center gap-1.5 overflow-x-auto px-2 py-1 scrollbar-none">
-        {CHAPTERS.map((ch) => {
-          const Icon = CATEGORY_ICON[ch.category];
-          const on = ch.category === active;
-          return (
-            <button
-              key={ch.category}
-              type="button"
-              onClick={() => onPick(ch.start)}
-              className={`relative flex shrink-0 items-center gap-1 rounded-sm px-2.5 py-1 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.06em] transition-all duration-200 ${
-                on
-                  ? "bg-[#FED09B] text-[#5C122C] shadow-[0_2px_8px_rgba(40,6,12,0.45),inset_0_0_0_1px_rgba(215,172,104,0.9)] scale-[1.03]"
-                  : "bg-[#FED09B]/80 text-[#5C122C]/90 hover:bg-[#FED09B] shadow-[0_1px_3px_rgba(40,6,12,0.3)]"
-              }`}
-            >
-              <Icon className="h-3 w-3 shrink-0" strokeWidth={2} />
-              <span>{ch.category}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
   );
 }
 
@@ -336,16 +293,6 @@ export default function MobileEventsStack({
     }
   }, [safeIndex, total, onChangeIndex]);
 
-  const onPickChapter = useCallback(
-    (start: number) => {
-      if (start >= 0 && start < total) {
-        setDirection(start >= safeIndex ? 1 : -1);
-        onChangeIndex(start);
-      }
-    },
-    [safeIndex, total, onChangeIndex]
-  );
-
   if (total === 0 || !current) {
     return null;
   }
@@ -363,9 +310,6 @@ export default function MobileEventsStack({
 
   return (
     <div className="flex w-full flex-col items-center lg:hidden">
-      {/* Chapter Bookmark Ribbon bar */}
-      <MobileChapterRibbon active={current.category} onPick={onPickChapter} />
-
       {/* Stacked Cards Area */}
       <div className="relative mx-auto flex w-full justify-center px-4 pb-2 pt-1">
         {/* Responsive sizing container: guarantees card never overflows viewport or bottom skyline */}

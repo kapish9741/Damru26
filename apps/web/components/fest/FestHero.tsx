@@ -18,10 +18,10 @@ export default function FestHero() {
       {/* Royal Rajasthani Palace Stage Background */}
       <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
         <img
-          src="/assets/new_bg.webp"
+          src="/assets/new_bg-fx.webp"
           fetchPriority="high"
           alt="Royal Rajasthani Palace Stage"
-          className="w-full h-full object-cover object-center filter brightness-[0.92] contrast-[1.05]"
+          className="w-full h-full object-cover object-center"
           draggable={false}
         />
         <div className="absolute inset-0 bg-radial from-transparent via-[#250202]/25 to-[#120101]/70 pointer-events-none" />
@@ -36,10 +36,10 @@ export default function FestHero() {
       {/* Architectural Foreground Occluder Plate (z-[8]: Pillars, Eaves, Tree, Palace, Stage Floor, Bushes in front of clouds and river) */}
       <div className="absolute inset-0 w-full h-full z-[8] pointer-events-none select-none overflow-hidden">
         <img
-          src="/assets/new_fg_plate.webp"
+          src="/assets/new_fg_plate-fx.webp"
           fetchPriority="high"
           alt=""
-          className="w-full h-full object-cover object-center filter brightness-[0.92] contrast-[1.05]"
+          className="w-full h-full object-cover object-center"
           draggable={false}
         />
       </div>
