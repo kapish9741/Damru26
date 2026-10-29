@@ -532,46 +532,6 @@
   clip-path: polygon(73.2% 93.71%, 73.2% 35.38%, 67.35% 29.02%, 58.42% 26.05%, 51.2% 24.87%, 47.77% 23.09%, 39.18% 20.43%, 26.46% 18.36%, 21.99% 16.88%, 13.75% 15.77%, 0.0% 14.06%, 0.0% 93.71%);
 }
 
-/* hover: the leaves part a little onto the dark doorway */
-.doorLeaf {
-  transition:
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.55s;
-}
-.doorGlow {
-  transition: opacity 0.4s ease;
-}
-@media (hover: hover) {
-  .doorButton:hover:not(:disabled) .doorLeaf,
-  .doorButton:focus-visible:not(:disabled) .doorLeaf {
-    visibility: visible;
-    transition-delay: 0s;
-  }
-  .doorButton:hover:not(:disabled) .doorLeafLeft,
-  .doorButton:focus-visible:not(:disabled) .doorLeafLeft {
-    transform: rotateY(32deg);
-  }
-  .doorButton:hover:not(:disabled) .doorLeafRight,
-  .doorButton:focus-visible:not(:disabled) .doorLeafRight {
-    transform: rotateY(-32deg);
-  }
-  .doorButton:hover:not(:disabled) .doorGlow,
-  .doorButton:focus-visible:not(:disabled) .doorGlow {
-    opacity: 1;
-  }
-}
-/* once the door is knocked on, GSAP drives everything */
-.doorButton:disabled .doorLeaf,
-.doorButton:disabled .doorGlow {
-  transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .doorLeaf,
-  .doorGlow {
-    transition-duration: 0.01ms;
-  }
-}
-
 @media (max-width: 768px) {
   /* the doors section is just the doors with some breathing room, not a whole screen */
   .pastGlorySection {
