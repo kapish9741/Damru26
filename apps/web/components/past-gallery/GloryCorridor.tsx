@@ -92,11 +92,14 @@ function mulberry32(seed: number) {
   };
 }
 
+/** The 2024 corridor's logo (public/assets/corridor-logo-2024-v2.webp), for its width and height attributes. */
+const LOGO_2024 = { w: 1200, h: 680 };
+
 /**
  * Knocking on a Past Glory door leads here: an endless dark corridor hung with photographs from past editions, walked
  * through by a camera moving down its length. Tap to stop or resume, hold to rush ahead.
  */
-export default function GloryCorridor({ onClose }: { onClose: () => void }) {
+export default function GloryCorridor({ onClose, year }: { onClose: () => void; year?: number }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const control = useRef({ paused: false, rush: false });
   const [shown, setShown] = useState(false);
@@ -520,13 +523,16 @@ export default function GloryCorridor({ onClose }: { onClose: () => void }) {
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/corridor-logo.webp"
+          src={year === 2024 ? "/assets/corridor-logo-2024-v2.webp" : "/assets/corridor-logo.webp"}
           alt="Damru"
-          width={1200}
-          height={634}
+          width={year === 2024 ? LOGO_2024.w : 1200}
+          height={year === 2024 ? LOGO_2024.h : 634}
           decoding="async"
           draggable={false}
-          className="relative h-auto w-[clamp(120px,12.5vw,200px)] select-none drop-shadow-[0_0_20px_rgba(255,214,160,0.2)] max-sm:w-[32vw]"
+          // the 2024 logo is a stacked wordmark (taller for its width), so it is set a little narrower to keep the same footprint
+          className={`relative h-auto select-none drop-shadow-[0_0_20px_rgba(255,214,160,0.2)] ${
+            year === 2024 ? "w-[clamp(104px,10.5vw,170px)] max-sm:w-[27vw]" : "w-[clamp(120px,12.5vw,200px)] max-sm:w-[32vw]"
+          }`}
         />
       </div>
       <button

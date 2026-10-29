@@ -205,7 +205,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
       <p className={styles.doorCaption} aria-hidden="true">
         Damru {year}
       </p>
-      {inside && <GloryCorridor onClose={leaveCorridor} />}
+      {inside && <GloryCorridor onClose={leaveCorridor} year={year} />}
     </div>
   );
 }
