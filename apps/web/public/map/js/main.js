@@ -203,7 +203,7 @@ async function load() {
   G.C = world.C;
   // drop any tree that landed inside a building or on a wall
   const free = (t) => G.C.heightAt(t.x, t.z) === 0;
-  world.trees = world.trees.filter(free);
+  world.trees = world.trees.filter((t) => t.planter || free(t));   // trees in planters stand on their planter
   world.palms = world.palms.filter((p) => p.base || free(p));
 
   await step('Growing the trees…', 0.35);

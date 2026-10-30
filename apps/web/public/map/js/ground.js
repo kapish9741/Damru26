@@ -8,7 +8,8 @@ import { WALL } from './layout.js';
 export const SPLAT = { x0: -330, z0: -560, size: 800 }; // metres covered by the splat map
 
 /** paint(ctx, toPx) lets the world mark sand grounds, worn paths and construction dirt. */
-export function makeGround(scene, paint) {
+/** hole: optional {x0, z0, x1, z1} where the ground is left out (a sunken court is built there). */
+export function makeGround(scene, paint, hole = null) {
   const S = 1024;
   const c = document.createElement('canvas');
   c.width = c.height = S;
@@ -56,6 +57,7 @@ export function makeGround(scene, paint) {
     sh.uniforms.tDirt = { value: dirt };
     sh.uniforms.tSand = { value: sand };
     sh.uniforms.uRect = { value: new THREE.Vector3(SPLAT.x0, SPLAT.z0, SPLAT.size) };
+    sh.uniforms.uHole = { value: hole ? new THREE.Vector4(hole.x0, hole.z0, hole.x1, hole.z1) : new THREE.Vector4(1, 1, 0, 0) };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -64,10 +66,12 @@ export function makeGround(scene, paint) {
         varying vec3 vWPos;
         uniform sampler2D tSplat, tGrass, tDirt, tSand;
         uniform vec3 uRect;
+        uniform vec4 uHole;
         vec3 twoScale(sampler2D t, vec2 p, float a, float b) {
           return mix(texture2D(t, p / a).rgb, texture2D(t, p / b + 0.37).rgb, 0.4);
         }`)
       .replace('#include <map_fragment>', `
+        if (vWPos.x > uHole.x && vWPos.x < uHole.z && vWPos.z > uHole.y && vWPos.z < uHole.w) discard;
         vec2 suv = (vWPos.xz - uRect.xy) / uRect.z;
         vec3 w = texture2D(tSplat, clamp(suv, 0.001, 0.999)).rgb + 1e-3;
         w /= (w.r + w.g + w.b);

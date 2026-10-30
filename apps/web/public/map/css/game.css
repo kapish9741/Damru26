@@ -62,8 +62,8 @@ button { font: inherit; cursor: pointer; }
 .card-body { font-size: 13.5px; line-height: 1.42; color: var(--soft); }
 #toast { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); background: var(--glass); border-radius: 999px; padding: 8px 18px; font-size: 15px; }
 #bigmap { position: absolute; inset: 0; background: rgba(8, 6, 5, 0.78); display: grid; place-items: center; pointer-events: auto; }
-#bigmapcanvas { width: min(90vmin, 900px); height: min(90vmin, 900px); border-radius: 14px; }
-.bigmap-hint { position: absolute; bottom: 14px; font-size: 13px; color: var(--soft); }
+#bigmapcanvas { width: min(96vw, 1040px); height: min(calc(100vh - 56px), 920px); border-radius: 14px; }
+.bigmap-hint { position: absolute; bottom: 12px; font-size: 13px; color: var(--soft); }
 #finish { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8, 6, 5, 0.55); pointer-events: auto; }
 .finish-card { background: rgba(16, 12, 10, 0.9); border-radius: 16px; padding: 26px 34px; text-align: center; max-width: 92%; }
 #finishtext { font-size: 22px; margin: 10px 0 18px; }
@@ -95,6 +95,11 @@ button { font: inherit; cursor: pointer; }
   color: #4fd8ff; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.6); }
 #card.banner { border-left-color: #ffb030; }
 #card.banner .card-tag { color: #ffb030; }
+/* phones held sideways: a smaller mini-map, with the buttons under it, clear of the touch buttons */
+@media (max-height: 500px) {
+  #minimap { width: 132px; height: 132px; right: calc(12px + var(--sr)); top: calc(10px + var(--st)); }
+  #topbtns { right: calc(12px + var(--sr)); top: calc(150px + var(--st)); }
+}
 @media (max-width: 640px) {
   #mission { bottom: calc(176px + var(--sb)); left: calc(10px + var(--sl)); width: calc(100% - 140px); padding: 7px 10px; }
   #mtext { font-size: 12px; }

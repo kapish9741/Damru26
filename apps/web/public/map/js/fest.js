@@ -119,7 +119,7 @@ export function buildFest(ctx, quality) {
   B.box('stageBlack', S.w, S.h, S.d, sx, S.h / 2, sz);
   B.box('stageFloor', S.w - 0.2, 0.05, S.d - 0.2, sx, S.h + 0.025, sz);
   C.rect(sx - hw, back, sx + hw, front, S.h);
-  foot(sx - hw, back, sx + hw, front, '#222');
+  foot(sx - hw, back, sx + hw, front, '#222', 'stage');
   for (const s of [-1, 1]) for (let k = 0; k < 8; k++) B.box('stageBlack', 2.4, S.h * (k + 0.5) / 8, 0.4, sx + s * (hw + 1.4), S.h * (k + 0.5) / 16, back + 1 + k * 0.4);
   const TH = 13.5;
   const towers = [[sx - hw - 0.4, front - 0.4], [sx + hw + 0.4, front - 0.4], [sx - hw - 0.4, back + 0.4], [sx + hw + 0.4, back + 0.4]];
@@ -196,9 +196,9 @@ export function buildFest(ctx, quality) {
     B.box('black', 4.4, 0.9, 1.2, fx, 0.45, fz + 0.3);
     B.box('darkMetal', 4.0, 0.12, 1.0, fx, 1.0, fz + 0.2);
     C.rect(fx - 2.2, fz - 0.3, fx + 2.2, fz + 0.9, 1);
-    foot(fx - 3, fz - 2, fx + 3, fz + 2, '#eee');
+    foot(fx - 3, fz - 2, fx + 3, fz + 2, '#eee', 'canopy');
   }
-  for (const x of [sx - 38, sx + 38]) {
+  for (const x of [sx - 35, sx + 35]) {
     const z = -212;
     truss(V(x, 0, z), V(x, 10, z));
     B.box('truss', 2.4, 0.3, 0.4, x, 10, z);
@@ -207,7 +207,7 @@ export function buildFest(ctx, quality) {
   }
   // festoon poles and strings round the audience area
   {
-    const x0 = sx - 40, x1 = sx + 40, z0 = -244, z1 = -186;
+    const x0 = sx - 35, x1 = sx + 35, z0 = -244, z1 = -186;
     const poles = [];
     for (let x = x0; x <= x1; x += 10) poles.push(V(x, 6, z1), V(x, 6, z0 + 6));
     for (let z = z0 + 6; z <= z1; z += 10) poles.push(V(x0, 6, z), V(x1, 6, z));
@@ -220,7 +220,8 @@ export function buildFest(ctx, quality) {
     for (let x = x0; x < x1; x += 10) { lights(V(x, 5.9, z1), V(x + 10, 5.9, z1)); lights(V(x, 5.9, z0 + 6), V(x + 10, 5.9, z0 + 6)); }
     for (let z = z0 + 6; z < z1; z += 10) { lights(V(x0, 5.9, z), V(x0, 5.9, z + 10)); lights(V(x1, 5.9, z), V(x1, 5.9, z + 10)); }
     // criss-cross strings over the crowd
-    for (let x = x0; x < x1; x += 20) { lights(V(x, 5.9, z1), V(x + 20, 5.9, z0 + 6), { sag: 1.6 }); lights(V(x + 20, 5.9, z1), V(x, 5.9, z0 + 6), { sag: 1.6 }); }
+    const st = (x1 - x0) / 4;
+    for (let x = x0; x < x1 - 0.1; x += st) { lights(V(x, 5.9, z1), V(x + st, 5.9, z0 + 6), { sag: 1.6 }); lights(V(x + st, 5.9, z1), V(x, 5.9, z0 + 6), { sag: 1.6 }); }
   }
 
   // ---------------------------------------------------------------- food & game stalls
@@ -264,7 +265,7 @@ export function buildFest(ctx, quality) {
     // bulbs along the front edge of the roof
     lights(V(x - W / 2, H + 0.2, z + nz * (D / 2 + 0.05)), V(x + W / 2, H + 0.2, z + nz * (D / 2 + 0.05)), { sag: 0.25, step: 0.4 });
     C.rect(x - W / 2, z - D / 2, x + W / 2, z + D / 2, H);
-    foot(x - W / 2, z - D / 2, x + W / 2, z + D / 2, colour);
+    foot(x - W / 2, z - D / 2, x + W / 2, z + D / 2, colour, 'stall');
     stallFronts.push({ x, z: z + nz * (D / 2 + 1.2), name, kind, i });
     if (PASS_STALLS.includes(i)) {
       const card = solo(M.gold, boxGeo(0.5, 0.32, 0.03), x, 1.85, z + nz * (D / 2 - 0.4), 0, false);
@@ -282,7 +283,7 @@ export function buildFest(ctx, quality) {
       lights(V(x + 1, 3.4, zn), V(x + 5.5, 3.4, zs), { sag: 1.0, lanterns: 9 });
     }
     for (const [dx, dz] of [[-4, -3], [4, -3], [-4, 3], [4, 3], [0, 0]]) {
-      const x = -63 + dx, z = (zs + zn) / 2 + dz;
+      const x = (STALL_X[2] + STALL_X[3]) / 2 + dx, z = (zs + zn) / 2 + dz;
       B.add('tableTop', new THREE.CylinderGeometry(0.7, 0.7, 0.05, 16), x, 0.75, z);
       B.add('darkMetal', new THREE.CylinderGeometry(0.05, 0.05, 0.75, 6), x, 0.37, z);
       B.add('darkMetal', new THREE.CylinderGeometry(0.03, 0.03, 2.4, 6), x, 1.2, z);
@@ -329,18 +330,17 @@ export function buildFest(ctx, quality) {
 
   // ---------------------------------------------------------------- strings along the roads and the dhol circle
   const lampLine = (pts) => { for (let i = 0; i < pts.length - 1; i++) lights(pts[i], pts[i + 1], { sag: 0.9, lanterns: 14 }); };
-  { const p = []; for (let x = -191.5; x < -16; x += 18) p.push(V(x, 7.6, -6.3)); lampLine(p); }
-  { const p = []; for (let z = -30; z > -280; z -= 20) p.push(V(-7.2, 7.6, z)); lampLine(p); }
+  { const p = []; for (let x = -191.5; x < -48; x += 18) p.push(V(x, 7.6, -6.3)); lampLine(p); }
+  { const p = []; for (let z = -30; z > -280; z -= 20) p.push(V(-39.2, 7.6, z)); lampLine(p); }
   { const p = []; for (let z = -100; z > -270; z -= 26) p.push(V(-128.8, 7.6, z)); lampLine(p); }
-  // the plaza between Block B and Block C: warm bulbs zigzag between the staggered lamp posts, and a
-  // second zigzag higher up between the two blocks, beside the skybridges
+  // the passage between Block B and Block C, east of the skybridges: warm bulbs zigzag between the
+  // staggered lamp posts, and a second zigzag higher up between the two blocks
   {
     const posts = [];
-    for (let k = 0; k < 13; k++) posts.push(V(-116 + k * 4.5, 4.05, k % 2 ? -58.7 : -45.3));
-    // no strings under the skybridges between Block B and Block C (x -86.5 .. -81.5)
-    const clear = (p) => Math.abs(p.x - SKYBRIDGES[1].c) > SKYBRIDGES[1].w / 2 + 1;
+    for (const [x, z] of [[-103, -45.3], [-94, -58.7], [-85, -45.3], [-76, -58.7], [-67, -45.3], [-58, -58.7], [-52, -45.3]]) posts.push(V(x, 4.05, z));
+    const clear = (p) => p.x > SKYBRIDGES[1].c + SKYBRIDGES[1].w / 2 + 1;
     for (let k = 0; k < posts.length - 1; k++) if (clear(posts[k]) && clear(posts[k + 1])) lights(posts[k], posts[k + 1], { sag: 0.45, keys: ['bulbWarm', 'bulbAmber', 'bulbWarm'] });
-    for (let x = -80; x < -62; x += 6) lights(V(x, 6.6, -44.4), V(x + 3, 6.6, -59.6), { sag: 0.8, keys: ['bulbWarm', 'bulbPink', 'bulbAmber'] }), lights(V(x + 3, 6.6, -59.6), V(x + 6, 6.6, -44.4), { sag: 0.8, keys: ['bulbWarm', 'bulbBlue', 'bulbAmber'] });
+    for (let x = -104; x < -68; x += 6) lights(V(x, 6.6, -44.4), V(x + 3, 6.6, -59.6), { sag: 0.8, keys: ['bulbWarm', 'bulbPink', 'bulbAmber'] }), lights(V(x + 3, 6.6, -59.6), V(x + 6, 6.6, -44.4), { sag: 0.8, keys: ['bulbWarm', 'bulbBlue', 'bulbAmber'] });
   }
   // a string of bulbs along the edge of the Nescafé awning
   lights(V(-139.2, 2.9, -151.9), V(-131.3, 2.9, -151.9), { sag: 0.2, keys: ['bulbWarm', 'bulbAmber'] });
@@ -389,12 +389,12 @@ export function buildFest(ctx, quality) {
   const addLight = (c, i, d, x, y, z) => { const l = new THREE.PointLight(c, i, d, 2); l.position.set(x, y, z); dyn.add(l); plights.push(l); return l; };
   const stageLight = quality === 'low' ? null : addLight(0xff6ab0, 900, 60, sx, 10, front + 6);
   if (quality !== 'low') {
-    addLight(0xffb066, 90, 30, -88, 6, -121);
-    addLight(0xffb066, 90, 30, -38, 6, -121);
+    addLight(0xffb066, 90, 30, STALL_X[1], 6, -121);
+    addLight(0xffb066, 90, 30, STALL_X[4], 6, -121);
     addLight(0xffa040, 50, 18, DHOL[0], 7, DHOL[1]);
-    addLight(0xffb070, 40, 18, 0, 9, -2);
-    // the B-C plaza and the Nescafé store (browser only; Unreal lights the lamp heads instead)
-    for (const [x, z, i] of [[-102, -52, 60], [-70, -52, 60], [-135.3, -153, 30]]) {
+    addLight(0xffb070, 40, 18, (WALL.gateX0 + WALL.gateX1) / 2, 9, -2);
+    // the Atrium, the B-C passage and the Nescafé store (browser only; Unreal lights the lamp heads instead)
+    for (const [x, z, i] of [[-128, -56, 60], [-80, -52, 60], [-135.3, -153, 30]]) {
       const l = new THREE.PointLight(0xffc27a, i, 24, 2); l.position.set(x, 5, z); dyn.add(l);
     }
   }
@@ -505,7 +505,7 @@ class Fireworks {
     this.life[i] = life; this.max[i] = life;
   }
   launch() {
-    const x = -63 + (Math.random() - 0.5) * 90, z = -282 + Math.random() * 10;
+    const x = STAGE.x + (Math.random() - 0.5) * 70, z = -282 + Math.random() * 10;
     this.rockets.push({ x, y: 2, z, vy: 34 + Math.random() * 10, fuse: 1.4 + Math.random() * 0.7 });
   }
   burst(x, y, z) {
@@ -609,15 +609,15 @@ function concertCrowd(parent, R, quality, stageFront) {
     // more people close to the barrier; keep an aisle in the middle for walking to the stage
     let x, z;
     for (let tries = 0; tries < 20; tries++) {
-      x = -100 + R() * 74;
+      x = STAGE.x - 34 + R() * 68;
       z = stageFront + 6 + R() * 48;   // spread out, with room in front of the barrier
-      if (Math.abs(x + 63) > 2.6 && !(Math.abs(x + 50) < 4.5 && z > -209 && z < -201)) break;
+      if (Math.abs(x - STAGE.x) > 2.6 && !(Math.abs(x - STAGE.x - 13) < 4.5 && z > -209 && z < -201)) break;
     }
     // dance styles: 0 wave both arms, 1 clap, 2 fist pump, 3 groove, 4 film on a phone
     const rs = R();
     const style = rs < 0.24 ? 0 : rs < 0.46 ? 1 : rs < 0.64 ? 2 : rs < 0.92 ? 3 : 4;
     people.push({
-      x, z, yaw: Math.atan2(-63 - x, stageFront - z) + (R() - 0.5) * 0.6, s: 0.9 + R() * 0.16,
+      x, z, yaw: Math.atan2(STAGE.x - x, stageFront - z) + (R() - 0.5) * 0.6, s: 0.9 + R() * 0.16,
       ph: R() * 2, off: (R() - 0.5) * 0.18, energy: 0.7 + R() * 0.6, style, jump: R(),
       long: R() < 0.38, c: new THREE.Color(shirts[Math.floor(R() * shirts.length)]),
       tone: new THREE.Color(skinTones[Math.floor(R() * skinTones.length)]).multiplyScalar(1.45),
@@ -716,7 +716,7 @@ function concertCrowd(parent, R, quality, stageFront) {
     obstacles, people,
     update(t, level, camPos) {
       clock += 1;
-      const far = camPos && Math.hypot(camPos.x + 63, camPos.z + 215) > 180;
+      const far = camPos && Math.hypot(camPos.x - STAGE.x, camPos.z + 215) > 180;
       if (!far && clock % 2 === 0) place(level, t);
     },
   };
