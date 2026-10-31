@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import {
   ArrowUpRight,
   BookOpen,
-  Clock,
   Code,
   Drama,
   MapPin,
@@ -28,7 +27,6 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
 const PAPER = "#f4e6c0";
 const ROSE = "#c4254f";
 const PLUM = "#5b2a86";
-const DATES = ["27 Nov", "28 Nov", "29 Nov"];
 
 // Each stamp gets its own tilt, tape and ink so the board feels hand-pinned.
 const TILTS = [-3, 2.2, -1.6, 2.6, -2.2, 1.4, -2.8, 1.8, -1.2];
@@ -90,7 +88,6 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
   const ink = plum ? PLUM : ROSE;
   const useHawa = index % 3 === 0;
   const print = `/art/${useHawa ? "hawa" : "city"}-${plum ? "plum" : "red"}.png`;
-  const date = DATES[event.day - 1];
 
   return (
     <motion.article
@@ -157,10 +154,10 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
               style={{ background: PAPER }}
             >
               <div className="font-rozha text-[19px] leading-none" style={{ color: ink }}>
-                Day {event.day}
+                {event.category}
               </div>
               <div className="mt-0.5 font-cinzel text-[8.5px] font-semibold tracking-[0.14em] text-[#6b4a2a]">
-                {date} · {event.category}
+                DAMRU &apos;26
               </div>
             </div>
           </div>
@@ -173,9 +170,6 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
 
           <div className="mt-3 flex items-end justify-between gap-2">
             <div className="space-y-1 text-[12px] font-semibold text-[#4a3220]">
-              <div className="flex items-center gap-1.5">
-                <Clock size={12} /> {event.time}
-              </div>
               <div className="flex items-center gap-1.5">
                 <MapPin size={12} /> {event.venue}
               </div>
@@ -193,7 +187,7 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
 
         {/* Washi tape and postmark overhang the paper */}
         <div className={`tape absolute z-20 h-[26px] w-[86px] opacity-90 ${tape.pos}`} style={{ backgroundColor: tape.color }} aria-hidden="true" />
-        <Postmark ink={ink} day={event.day} />
+        <Postmark ink={ink} day={index + 1} />
       </div>
     </motion.article>
   );

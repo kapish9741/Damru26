@@ -10,7 +10,7 @@ interface CountdownWrapperProps {
 }
 
 export default function Countdown({
-  targetDate = new Date("2026-11-27T10:00:00"),
+  targetDate = new Date("2026-11-28T10:00:00"),
   className = "",
 }: CountdownWrapperProps) {
   return (
@@ -42,7 +42,7 @@ export default function Countdown({
       <div className="mt-1 sm:mt-2 md:mt-2.5 flex items-center justify-center gap-1.5 sm:gap-2 px-2">
         <span className="h-px w-3 sm:w-6 md:w-8 bg-gradient-to-r from-transparent to-[#d4af37]/70" />
         <span className="font-yatra text-[10.5px] min-[360px]:text-xs sm:text-sm md:text-base text-[#f5d77f] tracking-widest uppercase drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-          27th of november 2026
+          28th of november 2026
         </span>
         <span className="h-px w-3 sm:w-6 md:w-8 bg-gradient-to-l from-transparent to-[#d4af37]/70" />
       </div>

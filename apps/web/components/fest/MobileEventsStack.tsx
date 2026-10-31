@@ -5,10 +5,8 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   BookOpen,
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Code,
   Drama,
   MapPin,
@@ -18,7 +16,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
-  DAYS,
   EVENT_CATEGORIES,
   EVENTS,
   type EventCategory,
@@ -40,7 +37,6 @@ const PAGES: FestEvent[] = EVENT_CATEGORIES.flatMap((c) =>
   EVENTS.filter((e) => e.category === c)
 );
 
-const dateOf = (e: FestEvent) => DAYS.find((d) => d.day === e.day)?.date ?? "";
 const two = (n: number) => String(n).padStart(2, "0");
 
 const CARD_BG = "/assets/events-card-bg.webp";
@@ -142,7 +138,7 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
         <Flourish className="mx-auto mt-[0.6cqw] w-[40%] text-[#c9933f] opacity-85" />
 
         {/* Blurb */}
-        <p className="mx-auto mt-[1.2cqw] max-w-[94%] font-serif text-[clamp(10px,2.9cqw,12px)] font-medium italic leading-[1.36] text-[#2e0513] line-clamp-2">
+        <p className="mx-auto mt-[1.2cqw] max-w-[94%] font-serif text-[clamp(11.5px,3.1cqw,13px)] font-medium italic leading-[1.38] text-[#2e0513] line-clamp-2">
           “{event.blurb}”
         </p>
       </div>
@@ -181,20 +177,10 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
         )}
       </div>
 
-      {/* 3. Structured Details Card (Schedule, Timing, Venue) */}
-      <div className="relative z-10 w-full rounded-[3px] border border-[#681D3A]/25 bg-[#681D3A]/[0.035] px-[2.8cqw] py-[1.6cqw] shadow-[inset_0_0_10px_rgba(104,29,58,0.03)]">
+      {/* 3. Structured Details Card (Venue) */}
+      <div className="relative z-10 w-full rounded-[3px] border border-[#681D3A]/25 bg-[#681D3A]/[0.035] px-[2.8cqw] py-[1.2cqw] shadow-[inset_0_0_10px_rgba(104,29,58,0.03)]">
         <dl className="flex flex-col gap-[1.1cqw]">
           {[
-            {
-              Icon: CalendarDays,
-              label: "Schedule",
-              value: `Day ${event.day} · ${dateOf(event)}`,
-            },
-            {
-              Icon: Clock,
-              label: "Timing",
-              value: event.time,
-            },
             {
               Icon: MapPin,
               label: "Venue",
@@ -240,9 +226,9 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
         </div>
       </div>
 
-      {/* 5. Decorative Day Seal pinned in bottom-right corner */}
+      {/* 5. Decorative Seal pinned in bottom-right corner */}
       <div className="pointer-events-none absolute -bottom-[0.5cqw] right-[-0.2cqw] opacity-35">
-        <WaxSeal day={event.day} />
+        <WaxSeal day={page} />
       </div>
     </div>
   );

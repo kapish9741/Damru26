@@ -60,7 +60,7 @@ export default function FestHero() {
             className="invisible w-[45vw] min-w-[140px] max-w-[195px] sm:w-56 md:w-[280px] lg:w-[305px] xl:w-[340px] md:max-w-[55vw] aspect-[4968/2701] object-contain filter drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] drop-shadow-[0_1px_8px_rgba(254,230,182,0.35)] translate-x-[2%]"
             draggable={false}
           />
-          <Countdown targetDate={new Date("2026-11-27T10:00:00")} />
+          <Countdown targetDate={new Date("2026-11-28T10:00:00")} />
         </motion.div>
       </div>
 

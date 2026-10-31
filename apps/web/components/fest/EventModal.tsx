@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Calendar, Clock, MapPin, X } from "lucide-react";
+import { ArrowUpRight, MapPin, X } from "lucide-react";
 import type { FestEvent } from "@/lib/events";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import {
@@ -163,19 +163,13 @@ export default function EventModal({
                   </div>
                 )}
                 <div className="mt-4 font-cinzel text-[11px] font-bold uppercase tracking-[0.22em] text-[#8e3566]">
-                  {event.category} · Day {event.day} · {date}
+                  {event.category}
                 </div>
                 <div className="mt-1 font-philippine font-bold text-[30px] leading-[1.05] text-[#6b1043] sm:text-[36px]">
                   {event.title}
                 </div>
                 <p className="mt-2 font-serif text-[15px] italic leading-snug text-[#5a1838]">{event.blurb}</p>
                 <ul className="mt-4 space-y-1.5 font-cinzel text-[13px] font-semibold text-[#4a0f30]">
-                  <li className="flex items-center gap-2">
-                    <Calendar size={14} className="text-[#8e3566]" /> Day {event.day} · {date}
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Clock size={14} className="text-[#8e3566]" /> {event.time}
-                  </li>
                   <li className="flex items-center gap-2">
                     <MapPin size={14} className="text-[#8e3566]" /> {event.venue}
                   </li>
