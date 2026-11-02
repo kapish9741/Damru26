@@ -7,7 +7,8 @@ export type EventCategory =
   | "Theatre"
   | "Art"
   | "Literary"
-  | "Tech";
+  | "Tech"
+  | "Esports";
 
 export interface FestEvent {
   id: string;
@@ -27,6 +28,7 @@ export const EVENT_CATEGORIES: EventCategory[] = [
   "Art",
   "Literary",
   "Tech",
+  "Esports",
 ];
 
 export const EVENTS: FestEvent[] = [
@@ -148,7 +150,7 @@ export const EVENTS: FestEvent[] = [
     image: "/assets/events%202/tinder%20for%20startups.png",
   },
 
-  // ── Tech / Gaming ─────────────────────────────────────────────────
+  // ── Tech ──────────────────────────────────────────────────────────
   {
     id: "caffeine-code",
     title: "Caffeine Code: Hackathon",
@@ -167,10 +169,12 @@ export const EVENTS: FestEvent[] = [
     prizePool: "₹15,000",
     image: "/assets/events%202/clone%20and%20conq.png",
   },
+
+  // ── Esports ───────────────────────────────────────────────────────
   {
     id: "bgmi",
     title: "BGMI",
-    category: "Tech",
+    category: "Esports",
     blurb: "The ultimate Battlegrounds Mobile India squad showdown battling for zone dominance and campus supremacy.",
     venue: "4th + 5th Floor, A Block",
     prizePool: "₹40,000",
@@ -179,7 +183,7 @@ export const EVENTS: FestEvent[] = [
   {
     id: "real-cricket",
     title: "Real Cricket",
-    category: "Tech",
+    category: "Esports",
     blurb: "Premier virtual cricket tournament bringing tactical masterclasses and thrilling finishes.",
     venue: "4th + 5th Floor, A Block",
     prizePool: "₹5,000",
@@ -188,7 +192,7 @@ export const EVENTS: FestEvent[] = [
   {
     id: "eafc-26",
     title: "EAFC 26",
-    category: "Tech",
+    category: "Esports",
     blurb: "Head-to-head EA Sports FC tournament testing tactical precision, skill moves, and nerves of steel.",
     venue: "4th + 5th Floor, A Block",
     prizePool: "₹10,000",
