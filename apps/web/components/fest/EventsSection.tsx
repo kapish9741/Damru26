@@ -1,5 +1,6 @@
 "use client";
 
+import { cld } from "@/lib/cloudinary";
 import React from "react";
 import EventsBook from "./EventsBook";
 import SkyLife from "./SkyLife";
@@ -15,20 +16,6 @@ const SPARKLES = [
   { x: 83, y: 8, s: 14, d: 2.4 },
   { x: 93, y: 24, s: 10, d: 1.1 },
 ];
-
-/** Moon with authentic, realistic lunar surface textures (maria, craters, Tycho rays). */
-function Moon({ className }: { className?: string }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      loading="lazy"
-      src="/assets/events_moon.webp"
-      alt=""
-      draggable={false}
-      className={`${className ?? ""} select-none pointer-events-none drop-shadow-[0_0_16px_rgba(255,180,120,0.22)]`}
-    />
-  );
-}
 
 /** Pink hatched cloud with trailing lines, as on the printed reference. */
 function LineCloud({ className }: { className?: string }) {
@@ -103,12 +90,13 @@ export default function EventsSection() {
           aria-hidden="true"
         />
 
-        {/* Title: moon, hatched clouds and the retro lettering */}
+        {/* Title: hatched clouds and the retro lettering */}
         <div className="relative z-20 mx-auto w-full max-w-[1100px] shrink-0 px-3 pb-[0.5vh] pt-[max(10px,2vh)] md:px-5 md:pb-[1vh] md:pt-[max(16px,3.2vh)]">
           <div className="relative flex items-center justify-center">
             <div className="relative inline-flex items-center justify-center translate-x-3 md:translate-x-8">
               <div className="pointer-events-none absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 shrink-0 select-none md:right-[calc(100%+20px)]">
-                <Moon className="h-[clamp(38px,6vh,64px)] w-[clamp(38px,6vh,64px)] md:h-[clamp(84px,13vh,150px)] md:w-[clamp(84px,13vh,150px)]" />
+                {/* the moon's old slot, kept empty so the hatched cloud anchored to it stays where it was */}
+                <span className="inline-block h-[clamp(38px,6vh,64px)] w-[clamp(38px,6vh,64px)] md:h-[clamp(84px,13vh,150px)] md:w-[clamp(84px,13vh,150px)]" />
                 <LineCloud className="animate-cloud-line absolute -bottom-2 -left-20 w-[100px] md:-bottom-3 md:-left-56 md:w-[260px]" />
               </div>
               <h2 className="relative z-10 leading-none">
@@ -116,7 +104,7 @@ export default function EventsSection() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   loading="lazy"
-                  src="/assets/events.webp"
+                  src={cld("/assets/events.webp")}
                   alt=""
                   aria-hidden="true"
                   width={1400}
@@ -144,7 +132,7 @@ export default function EventsSection() {
       >
         <img
           loading="lazy"
-          src="/pinkcity-sun.webp"
+          src={cld("/pinkcity-sun.webp")}
           alt=""
           draggable={false}
           className="block h-auto w-[max(100%,820px)] max-w-none shrink-0 select-none [filter:contrast(1.08)_saturate(1.12)_drop-shadow(0_-2px_0_rgba(101,11,16,0.4))]"

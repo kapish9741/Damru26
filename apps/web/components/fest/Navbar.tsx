@@ -1,5 +1,6 @@
 "use client";
 
+import { cld } from "@/lib/cloudinary";
 import React, { useEffect, useRef, useState } from "react";
 import {
   motion,
@@ -253,7 +254,7 @@ export default function Navbar() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             fetchPriority="high"
-            src="/assets/Group 1.svg"
+            src={cld("/assets/Group 1.svg")}
             alt="Damru '26"
             draggable={false}
             className="h-full w-full object-contain"

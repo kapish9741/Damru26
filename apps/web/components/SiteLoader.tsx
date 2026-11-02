@@ -1,5 +1,6 @@
 "use client";
 
+import { cld } from "@/lib/cloudinary";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import {
@@ -191,7 +192,7 @@ export default function SiteLoader() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       className={styles.mascot}
-                      src="/assets/loader-mascot.webp"
+                      src={cld("/assets/loader-mascot.webp")}
                       width={560}
                       height={408}
                       alt=""

@@ -1,11 +1,12 @@
 "use client";
 
+import { cld } from "@/lib/cloudinary";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import * as THREE from "three";
 
 /** Photographs from Damru 2025 hung along the corridor (1024px copies of public/assets/past gallery 2025). */
-const ART = Array.from({ length: 35 }, (_, i) => `/assets/corridor/corridor-${String(i + 1).padStart(2, "0")}.webp`);
+const ART = Array.from({ length: 35 }, (_, i) => cld(`/assets/corridor/corridor-${String(i + 1).padStart(2, "0")}.webp`));
 
 // corridor geometry, in world units (a portrait screen gets a narrower, taller corridor so the walls stay in frame)
 const WIDE = { w: 14, h: 8 };
@@ -19,7 +20,7 @@ const RUSH = 2.8;
 const HOLD_MS = 180;
 
 /** The carved gold picture frame hung around every photograph (public/pastglory/photo-frame.webp, nine-sliced). */
-const FRAME_SRC = "/pastglory/photo-frame.webp";
+const FRAME_SRC = cld("/pastglory/photo-frame.webp");
 const FRAME_SLICE = 117; // px of the frame art that make up each corner and the width of each edge
 const FRAME_SHARE = 0.085; // frame width as a share of the photo's shorter side
 
@@ -72,6 +73,7 @@ function frameCanvas(photo: { width: number; height: number }, source: CanvasIma
 function loadFrame() {
   return new Promise<HTMLImageElement | null>((resolve) => {
     const img = new Image();
+    img.crossOrigin = "anonymous"; // it is drawn into a WebGL texture, which a cross-origin image would otherwise taint
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
     img.src = FRAME_SRC;
@@ -523,7 +525,7 @@ export default function GloryCorridor({ onClose, year }: { onClose: () => void; 
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={year === 2024 ? "/assets/corridor-logo-2024-v2.webp" : "/assets/corridor-logo.webp"}
+          src={cld(year === 2024 ? "/assets/corridor-logo-2024-v2.webp" : "/assets/corridor-logo.webp")}
           alt="Damru"
           width={year === 2024 ? LOGO_2024.w : 1200}
           height={year === 2024 ? LOGO_2024.h : 634}

@@ -1,5 +1,6 @@
 "use client";
 
+import { cld } from "@/lib/cloudinary";
 import React, { useCallback, useId, useMemo, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
@@ -42,7 +43,7 @@ const PAGES: FestEvent[] = EVENT_CATEGORIES.flatMap((c) =>
 
 const two = (n: number) => String(n).padStart(2, "0");
 
-const CARD_BG = "/assets/events-card-bg.webp";
+const CARD_BG = cld("/assets/events-card-bg.webp");
 
 /* ------------------------------------------------------------------ flourishes */
 function Flourish({ className }: { className?: string }) {

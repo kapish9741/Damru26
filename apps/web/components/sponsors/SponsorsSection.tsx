@@ -1,5 +1,6 @@
 "use client";
 
+import { cld } from "@/lib/cloudinary";
 import { useRef, type CSSProperties } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
@@ -38,7 +39,7 @@ export default function SponsorsSection() {
   const drift = useTransform(scrollYProgress, [0, 1], [0, 140]);
 
   return (
-    <section ref={ref} id="sponsors" className={styles.section} aria-labelledby="sponsors-title">
+    <section ref={ref} id="sponsors" className={styles.section} aria-labelledby="sponsors-title" style={{ "--scene": `url("${cld("/assets/sponsors_new_bg.webp")}")` } as CSSProperties}>
       {/* Static scene: sky and castle stay exactly as drawn */}
       <div className={styles.scene} aria-hidden="true" />
 
@@ -116,7 +117,7 @@ export default function SponsorsSection() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             loading="lazy"
-            src="/assets/past_sponsors_heading.webp"
+            src={cld("/assets/past_sponsors_heading.webp")}
             alt=""
             aria-hidden="true"
             width={1600}

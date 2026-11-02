@@ -1,5 +1,6 @@
 "use client";
 
+import { cld } from "@/lib/cloudinary";
 import { useEffect } from "react";
 import { gsap } from "gsap";
 import { GLORY_FLOOD_ID } from "@/lib/glory-entry";
@@ -36,7 +37,7 @@ export default function GloryPage({ year }: { year: 2024 | 2025 }) {
           style={{ width: "max(100vw, calc((100svh + 4px) * 1.7778))", aspectRatio: "1082 / 609", containerType: "inline-size" }}
         >
           <img
-            src="/pastgallery/doorpage/pastgloryinsidedoorbg.svg"
+            src={cld("/pastgallery/doorpage/pastgloryinsidedoorbg.svg")}
             alt=""
             className="absolute inset-0 h-full w-full select-none"
             draggable={false}

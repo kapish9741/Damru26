@@ -1,5 +1,6 @@
 "use client";
 
+import { cld } from "@/lib/cloudinary";
 import { motion } from "framer-motion";
 import styles from "./PastGallery.module.css";
 
@@ -25,7 +26,7 @@ export default function HangingTitle({ text = "Past Gallery" }: HangingTitleProp
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
     >
       <img
-        src="/pastglory/past.png"
+        src={cld("/pastglory/past.png")}
         alt="Past"
         className={styles.galleryHeadingPast}
         width={1585}
@@ -33,7 +34,7 @@ export default function HangingTitle({ text = "Past Gallery" }: HangingTitleProp
         loading="lazy"
       />
       <img
-        src="/pastglory/Gallery.webp"
+        src={cld("/pastglory/Gallery.webp")}
         alt="Gallery"
         className={styles.galleryHeadingGallery}
         width={2726}

@@ -1,5 +1,6 @@
 "use client";
 
+import { cld } from "@/lib/cloudinary";
 import React from "react";
 
 export default function RiverLayer() {
@@ -7,8 +8,8 @@ export default function RiverLayer() {
     <div
       className="absolute inset-0 z-[7] pointer-events-none select-none overflow-hidden"
       style={{
-        maskImage: "url('/assets/river_mask.png')",
-        WebkitMaskImage: "url('/assets/river_mask.png')",
+        maskImage: `url('${cld("/assets/river_mask.png")}')`,
+        WebkitMaskImage: `url('${cld("/assets/river_mask.png")}')`,
         maskSize: "cover",
         WebkitMaskSize: "cover",
         maskPosition: "center",
@@ -23,7 +24,7 @@ export default function RiverLayer() {
         <div
           className="absolute top-0 left-0 w-[calc(100%+640px)] h-full animate-river-flow mix-blend-overlay opacity-80 pointer-events-none"
           style={{
-            backgroundImage: "url('/assets/water_ripples.png')",
+            backgroundImage: `url('${cld("/assets/water_ripples.png")}')`,
             backgroundRepeat: "repeat-x",
             backgroundSize: "640px 100%",
           }}
@@ -33,7 +34,7 @@ export default function RiverLayer() {
         <div
           className="absolute top-0 left-0 w-[calc(100%+640px)] h-full animate-river-flow-slow mix-blend-soft-light opacity-55 animate-river-glimmer pointer-events-none"
           style={{
-            backgroundImage: "url('/assets/water_ripples_fine.png')",
+            backgroundImage: `url('${cld("/assets/water_ripples_fine.png")}')`,
             backgroundRepeat: "repeat-x",
             backgroundSize: "640px 100%",
           }}

@@ -1,3 +1,4 @@
+import { cld } from "@/lib/cloudinary";
 import type { Metadata } from "next";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
   description:
     "Experience the royal heritage, vibrant puppet theatre, music, and traditions of Rajasthan at Damru '26.",
   icons: {
-    icon: "/assets/new_favicon-192.png",
+    icon: cld("/assets/new_favicon-192.png"),
   },
 };
 
@@ -59,7 +60,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
         {/* the loader's two critical resources: the mascot, and the Devanagari subset of Rozha One (the greeting) */}
-        <link rel="preload" as="image" href="/assets/loader-mascot.webp" type="image/webp" fetchPriority="high" />
+        <link rel="preload" as="image" href={cld("/assets/loader-mascot.webp")} type="image/webp" fetchPriority="high" />
         <link
           rel="preload"
           as="font"

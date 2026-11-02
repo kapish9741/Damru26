@@ -1,5 +1,6 @@
 "use client";
 
+import { cld } from "@/lib/cloudinary";
 import { useRef, useState } from "react";
 import { GALLERY_COPY, POSTCARDS, SPARKLES } from "@/data/pastGallery";
 import Postcard from "./Postcard";
@@ -43,7 +44,7 @@ export default function PostcardGallery() {
 
   return (
     <div className={styles.board}>
-      <div className={styles.art} aria-hidden="true" />
+      <div className={styles.art} aria-hidden="true" style={{ "--art-img": `url("${cld("/assets/image copy 4.webp")}")` } as CSSVars} />
       <section
         id="gallery"
         className={styles.section}

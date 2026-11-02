@@ -1,5 +1,6 @@
 "use client";
 
+import { cld } from "@/lib/cloudinary";
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { shownChecker } from "@/lib/visibility";
@@ -178,8 +179,8 @@ export default function Campfire() {
 
         {/* Solid Rocks, Embers, and Logs on the land (stationary; flames above are handed to the animated layers) */}
         <img
-          src="/assets/campfire_base.webp"
-          srcSet="/assets/campfire_base-512.webp 512w, /assets/campfire_base-768.webp 768w, /assets/campfire_base.webp 1536w"
+          src={cld("/assets/campfire_base.webp")}
+          srcSet={`${cld("/assets/campfire_base-512.webp")} 512w, ${cld("/assets/campfire_base-768.webp")} 768w, ${cld("/assets/campfire_base.webp")} 1536w`}
           sizes={CAMPFIRE_SIZES}
           alt="Royal Festive Campfire"
           className="w-full h-auto object-contain filter drop-shadow-[0_0_18px_rgba(255,120,20,0.4)] drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)]"
@@ -206,8 +207,8 @@ export default function Campfire() {
               }}
             >
               <img
-                src="/assets/campfire_flames.webp"
-                srcSet="/assets/campfire_flames-512.webp 512w, /assets/campfire_flames-768.webp 768w, /assets/campfire_flames.webp 1536w"
+                src={cld("/assets/campfire_flames.webp")}
+                srcSet={`${cld("/assets/campfire_flames-512.webp")} 512w, ${cld("/assets/campfire_flames-768.webp")} 768w, ${cld("/assets/campfire_flames.webp")} 1536w`}
                 sizes={CAMPFIRE_SIZES}
                 alt=""
                 className="w-full h-auto object-contain"

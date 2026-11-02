@@ -45,11 +45,11 @@
 .corridor {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: url("/marqueefinal/corridor.webp");
+  -webkit-mask-image: var(--corridor-mask, url("/marqueefinal/corridor.webp"));
   -webkit-mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-position: 0 0;
-  mask-image: url("/marqueefinal/corridor.webp");
+  mask-image: var(--corridor-mask, url("/marqueefinal/corridor.webp"));
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
   mask-position: 0 0;

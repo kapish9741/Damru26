@@ -1,5 +1,6 @@
 "use client";
 
+import { cld } from "@/lib/cloudinary";
 import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import type HTMLFlipBookComponent from "react-pageflip";
@@ -27,7 +28,7 @@ import MobileEventsStack from "./MobileEventsStack";
  */
 const BOOK_W = 1536;
 const BOOK_H = 1024;
-const SPREAD_SRC = "/assets/events-book.webp";
+const SPREAD_SRC = cld("/assets/events-book.webp");
 
 interface Rect {
   x0: number;

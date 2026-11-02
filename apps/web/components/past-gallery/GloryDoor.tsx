@@ -1,5 +1,6 @@
 "use client";
 
+import { cld } from "@/lib/cloudinary";
 import { useRef, useState } from "react";
 import { gsap } from "gsap";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
@@ -172,7 +173,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
         <div ref={glowRef} className={styles.doorGlow} />
         <img
           ref={fullRef}
-          src="/assets/contact_us_door.webp"
+          src={cld("/assets/contact_us_door.webp")}
           alt=""
           className={styles.doorFull}
           width={1164}
@@ -184,7 +185,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
         <img
           loading="lazy"
           ref={leftRef}
-          src="/assets/contact_us_door_left.webp"
+          src={cld("/assets/contact_us_door_left.webp")}
           alt=""
           className={`${styles.doorLeaf} ${styles.doorLeafLeft}`}
           width={582}
@@ -194,7 +195,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
         <img
           loading="lazy"
           ref={rightRef}
-          src="/assets/contact_us_door_right.webp"
+          src={cld("/assets/contact_us_door_right.webp")}
           alt=""
           className={`${styles.doorLeaf} ${styles.doorLeafRight}`}
           width={582}
