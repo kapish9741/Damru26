@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Code,
   Drama,
+  Gamepad2,
   MapPin,
   Music,
   Palette,
@@ -31,6 +32,7 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Art: Palette,
   Literary: BookOpen,
   Tech: Code,
+  Esports: Gamepad2,
 };
 
 
