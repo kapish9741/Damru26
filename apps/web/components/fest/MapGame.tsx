@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Map as MapIcon, X } from "lucide-react";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
+import ShinyText from "@/components/ui/ShinyText";
 
 /** The Fest Ride campus game (public/map), self-contained, so it runs in its own frame. */
 const GAME_SRC = "/map/index.html";
@@ -166,7 +167,15 @@ export default function MapGame() {
         className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-[#d4af37]/45 bg-[#25091a]/90 px-4 py-2 font-cinzel text-[12px] sm:text-[13px] font-bold tracking-wider text-[#d4af37] shadow-[0_4px_16px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#d4af37] hover:bg-[#380e28] hover:text-[#fcedcf] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] disabled:cursor-wait"
       >
         <MapIcon className={`h-4 w-4 ${loading ? "animate-pulse" : ""}`} strokeWidth={1.8} />
-        <span>{loading ? "Opening the Campus Map…" : "Explore the Campus Map"}</span>
+        <ShinyText
+          text={loading ? "Opening 3D Campus Map…" : "Explore 3D Campus Map"}
+          color="#d4af37"
+          shineColor="#ffffff"
+          speed={2}
+          shineWidth={40}
+          softness={0.8}
+          trigger="loop"
+        />
       </button>
 
       {mounted &&
