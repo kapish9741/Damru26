@@ -1,6 +1,6 @@
 "use client";
 
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 import { useRef, useState } from "react";
 import { gsap } from "gsap";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
@@ -36,7 +36,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
   const [busy, setBusy] = useState(false);
   const [inside, setInside] = useState(false);
   // containers whose clipping was lifted for the zoom, with their own overflow value to put back
-  const unclipped = useRef<[HTMLElement, string][]>([]);
+  const unclipped = useRef<[HTMLElement, string, string][]>([]);
 
   // once the corridor is up, the door quietly closes again behind it, ready for the way back
   const resetDoor = () => {
@@ -46,7 +46,10 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
     // and the other door and both captions, faded out while this one opened, are back for the way out
     gsap.set([...otherDoors(button), ...doorCaptions()], { clearProps: "opacity,visibility" });
     // and the boxes that were opened up for the zoom clip their contents again
-    unclipped.current.forEach(([el, prev]) => (el.style.overflow = prev));
+    unclipped.current.forEach(([el, overflow, zIndex]) => {
+      el.style.overflow = overflow;
+      el.style.zIndex = zIndex;
+    });
     unclipped.current = [];
   };
 
@@ -64,7 +67,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
     const glow = glowRef.current;
     if (busy || !button || !full || !left || !right || !glow) return;
     setBusy(true);
-    void loadCorridor(); // start fetching the corridor now, while the door plays out
+    void loadCorridor().then((m) => m.preloadCorridor()); // start fetching the corridor and its photos now, while the door plays out
 
     const go = () => {
       setInside(true);
@@ -126,12 +129,19 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
     if (slot) gsap.set(slot, { position: "relative", zIndex: 50, transformOrigin: origin });
     // the section (and anything around it that clips) would cut the door off in a hard rectangle as it zooms in,
     // so that clipping is lifted for the walk-in and restored when the door resets
+    // ...and the growing door is lifted above the rest of its page: otherwise the footer's headings, which come later
+    // in the page's stacking order, drew over it as it grew and flickered in and out of view. Only
+    // boxes that are already positioned take the z-index, so nothing is re-laid out; all of it is put back on reset.
     const unclip = () => {
       for (let el = slot?.parentElement ?? null; el && el.tagName !== "MAIN"; el = el.parentElement) {
-        if (getComputedStyle(el).overflow !== "visible") {
-          unclipped.current.push([el, el.style.overflow]);
-          el.style.overflow = "visible";
-        }
+        const cs = getComputedStyle(el);
+        const clips = cs.overflow !== "visible";
+        // (not the page wrapper itself, the child of <main>: lifting that would also put the page above the navbar)
+        const positioned = cs.position !== "static" && el.parentElement?.tagName !== "MAIN";
+        if (!clips && !positioned) continue;
+        unclipped.current.push([el, el.style.overflow, el.style.zIndex]);
+        if (clips) el.style.overflow = "visible";
+        if (positioned) el.style.zIndex = "97";
       }
     };
     const others = otherDoors(button);
@@ -173,7 +183,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
         <div ref={glowRef} className={styles.doorGlow} />
         <img
           ref={fullRef}
-          src={cld("/assets/contact_us_door.webp")}
+          src={r2("/assets/contact_us_door.webp")}
           alt=""
           className={styles.doorFull}
           width={1164}
@@ -185,7 +195,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
         <img
           loading="lazy"
           ref={leftRef}
-          src={cld("/assets/contact_us_door_left.webp")}
+          src={r2("/assets/contact_us_door_left.webp")}
           alt=""
           className={`${styles.doorLeaf} ${styles.doorLeafLeft}`}
           width={582}
@@ -195,7 +205,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
         <img
           loading="lazy"
           ref={rightRef}
-          src={cld("/assets/contact_us_door_right.webp")}
+          src={r2("/assets/contact_us_door_right.webp")}
           alt=""
           className={`${styles.doorLeaf} ${styles.doorLeafRight}`}
           width={582}

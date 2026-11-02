@@ -53,6 +53,8 @@
   inset: 0;
   z-index: 2;
   transform-origin: 50% 50%;
+  /* its own layer from the start, so the doorway zoom does not hitch while the layer is first set up */
+  will-change: transform;
 }
 .layer {
   position: absolute;
@@ -394,7 +396,7 @@
   animation-play-state: paused !important;
 }
 
-/* ---------- exit: through the jharokha (0.9s) ---------- */
+/* ---------- exit: through the jharokha (1.05s) ---------- */
 .root[data-phase="exit"],
 :global(html[data-force-exit]) .root {
   pointer-events: none;
@@ -440,10 +442,11 @@
     opacity: 0;
   }
 }
-/* 350-900ms: the opening grows from its centre until it fills the screen; the gold stroke fades over the last 40% */
+/* 350-1050ms: the opening grows from its centre until it fills the screen (a gentle start and a long, soft landing);
+   the gold stroke fades over the last stretch */
 .root[data-phase="exit"] .scaler,
 :global(html[data-force-exit]) .root .scaler {
-  animation: doorway 550ms cubic-bezier(0.65, 0, 0.35, 1) 350ms forwards;
+  animation: doorway 700ms cubic-bezier(0.5, 0, 0.2, 1) 350ms forwards;
 }
 @keyframes doorway {
   to {
@@ -454,7 +457,7 @@
 :global(html[data-force-exit]) .root .strokeLayer,
 .root[data-phase="exit"] .glowLayer,
 :global(html[data-force-exit]) .root .glowLayer {
-  animation: strokeOut 220ms ease-in 680ms forwards;
+  animation: strokeOut 260ms ease-in 790ms forwards;
 }
 @keyframes strokeOut {
   to {

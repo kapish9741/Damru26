@@ -1,6 +1,6 @@
 "use client";
 
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 import React from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import MapGame from "./MapGame";
@@ -87,7 +87,7 @@ export default function Footer() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             loading="lazy"
-            src={cld("/assets/SUNSETFOOTER.webp")}
+            src={r2("/assets/SUNSETFOOTER.webp")}
             alt=""
             draggable={false}
             style={{ objectPosition: "center 25%" }}
@@ -218,7 +218,7 @@ export default function Footer() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             loading="lazy"
-            src={cld("/assets/Group 1.svg")}
+            src={r2("/assets/Group 1.svg")}
             alt="Damru '26"
             draggable={false}
             className="h-14 sm:h-16 w-auto shrink-0 object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"

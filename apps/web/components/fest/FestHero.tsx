@@ -1,6 +1,6 @@
 "use client";
 
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 import React from "react";
 import { motion } from "framer-motion";
 import Puppet from "./Puppet";
@@ -19,7 +19,7 @@ export default function FestHero() {
       {/* Royal Rajasthani Palace Stage Background */}
       <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
         <img
-          src={cld("/assets/new_bg-fx.webp")}
+          src={r2("/assets/new_bg-fx.webp")}
           fetchPriority="high"
           alt="Royal Rajasthani Palace Stage"
           className="w-full h-full object-cover object-center"
@@ -37,7 +37,7 @@ export default function FestHero() {
       {/* Architectural Foreground Occluder Plate (z-[8]: Pillars, Eaves, Tree, Palace, Stage Floor, Bushes in front of clouds and river) */}
       <div className="absolute inset-0 w-full h-full z-[8] pointer-events-none select-none overflow-hidden">
         <img
-          src={cld("/assets/new_fg_plate-fx.webp")}
+          src={r2("/assets/new_fg_plate-fx.webp")}
           fetchPriority="high"
           alt=""
           className="w-full h-full object-cover object-center"
@@ -55,7 +55,7 @@ export default function FestHero() {
         >
           <img
             id="hero-logo-slot"
-            src={cld("/assets/Group 1.svg")}
+            src={r2("/assets/Group 1.svg")}
             alt=""
             aria-hidden="true"
             className="invisible w-[45vw] min-w-[140px] max-w-[195px] sm:w-56 md:w-[280px] lg:w-[305px] xl:w-[340px] md:max-w-[55vw] aspect-[4968/2701] object-contain filter drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] drop-shadow-[0_1px_8px_rgba(254,230,182,0.35)] translate-x-[2%]"
@@ -75,7 +75,7 @@ export default function FestHero() {
           className="absolute flex flex-col items-end z-10 bottom-[8%] min-[400px]:bottom-[11%] sm:bottom-[14%] left-[1.5%] w-[clamp(62px,17vw,94px)] md:bottom-[9.5%] md:left-[5%] md:w-[clamp(136px,14vw,238px)] transition-all duration-300"
         >
           <div className="w-full">
-            <Puppet id={1} src={cld("/assets/puppet-1.webp")} srcSet={`${cld("/assets/puppet-1-320.webp")} 320w, ${cld("/assets/puppet-1.webp")} 414w`} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Drummer" delay={0} />
+            <Puppet id={1} src={r2("/assets/puppet-1.webp")} srcSet={`${r2("/assets/puppet-1-320.webp")} 320w, ${r2("/assets/puppet-1.webp")} 414w`} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Drummer" delay={0} />
           </div>
         </div>
 
@@ -84,7 +84,7 @@ export default function FestHero() {
           className="absolute flex flex-col items-end z-20 bottom-[6.5%] min-[400px]:bottom-[9%] sm:bottom-[11.5%] left-[20%] w-[clamp(68px,18.5vw,102px)] md:bottom-[9%] md:left-[17.5%] md:w-[clamp(165px,17.5vw,298px)] transition-all duration-300"
         >
           <div className="w-full">
-            <Puppet id={2} src={cld("/assets/puppet-2.webp")} srcSet={`${cld("/assets/puppet-2-320.webp")} 320w, ${cld("/assets/puppet-2.webp")} 581w`} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Dancer" delay={1} />
+            <Puppet id={2} src={r2("/assets/puppet-2.webp")} srcSet={`${r2("/assets/puppet-2-320.webp")} 320w, ${r2("/assets/puppet-2.webp")} 581w`} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Dancer" delay={1} />
           </div>
         </div>
 
@@ -93,7 +93,7 @@ export default function FestHero() {
           className="absolute flex flex-col items-end z-20 bottom-[6.5%] min-[400px]:bottom-[9%] sm:bottom-[11.5%] right-[20%] w-[clamp(68px,18.5vw,102px)] md:bottom-[9%] md:right-[17.5%] md:w-[clamp(165px,17.5vw,298px)] transition-all duration-300"
         >
           <div className="w-full">
-            <Puppet id={3} src={cld("/assets/puppet-4.webp")} srcSet={`${cld("/assets/puppet-4-320.webp")} 320w, ${cld("/assets/puppet-4.webp")} 581w`} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Dancer" delay={2} />
+            <Puppet id={3} src={r2("/assets/puppet-4.webp")} srcSet={`${r2("/assets/puppet-4-320.webp")} 320w, ${r2("/assets/puppet-4.webp")} 581w`} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Dancer" delay={2} />
           </div>
         </div>
 
@@ -102,7 +102,7 @@ export default function FestHero() {
           className="absolute flex flex-col items-end z-10 bottom-[8%] min-[400px]:bottom-[11%] sm:bottom-[14%] right-[1.5%] w-[clamp(62px,17vw,94px)] md:bottom-[9.5%] md:right-[5%] md:w-[clamp(136px,14vw,238px)] transition-all duration-300"
         >
           <div className="w-full">
-            <Puppet id={4} src={cld("/assets/puppet-3.webp")} srcSet={`${cld("/assets/puppet-3-320.webp")} 320w, ${cld("/assets/puppet-3.webp")} 406w`} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Drummer" delay={3} mirrored={true} />
+            <Puppet id={4} src={r2("/assets/puppet-3.webp")} srcSet={`${r2("/assets/puppet-3-320.webp")} 320w, ${r2("/assets/puppet-3.webp")} 406w`} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Drummer" delay={3} mirrored={true} />
           </div>
         </div>
       </div>

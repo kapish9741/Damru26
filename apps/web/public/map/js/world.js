@@ -285,7 +285,7 @@ export function buildWorld(scene, M, quality) {
   // ------------------------------------------------------------ ground
   // the sunken court with steps down to the jali wall, between Block A and Block C, straight north
   // of the flag: the ground and the Atrium paving are left out there
-  const PIT = { x0: FLAG.c[0] - 8, x1: BUILDINGS.blockC.x0 - 1.5, z0: -79.5, z1: -65 };
+  const PIT = { x0: FLAG.c[0] - 7, x1: FLAG.c[0] + 7, z0: -79.5, z1: -65 };   // 5 m clear of Block A and Block C
   makeGround(scene, (g, toPx, px) => {
     const fill = (r, style) => {
       const [a, b] = toPx(r.x0, r.z0); const [c, d] = toPx(r.x1, r.z1);
@@ -564,7 +564,7 @@ export function buildWorld(scene, M, quality) {
   }
   for (const m of Object.values(M)) if (m && m.isMeshStandardMaterial && m.envMapIntensity > 0.7) m.envMapIntensity = 0.7;
   const meshes = B.build(group, M, { noCast: ['bulbWarm', 'bulbAmber', 'bulbPink', 'bulbBlue', 'bulbGreen', 'lanternOrange', 'lanternRed', 'lanternYellow', 'marigold', 'marigoldY', 'leafGreen', 'parGlow', 'headLens', 'winLit', 'downlight', 'lampGlow', 'kerb', 'pavers', 'plaza', 'atrium', 'checker', 'forecourt', 'striped', 'asphalt', 'court', 'courtGreen', 'courtLine', 'pitch', 'hatch', 'tennis', 'glass', 'bridgeGlass', 'frame', 'jali', 'cable', 'redSign', 'flowerWhite', 'flowerYellow', 'flowerPink', 'sand'] });
-  return { C, map, trees, palms, anims, group, meshes, fest, lampSpots };
+  return { C, map, trees, palms, anims, group, meshes, fest, lampSpots, pit: PIT };
 
   // ============================================================ building blocks
   function windowRow(f, y, opt = {}) {
@@ -1223,14 +1223,13 @@ export function buildWorld(scene, M, quality) {
       lampSpots.push({ x, z, r: 3.5, k: 0.6 });
     }
     // frangipani trees in granite planters, and low planters with shrubs
-    for (const [x, z] of [[ax0 + 5, -25.5], [ax0 + 5, -47], [ax0 + 5, -63], [ax0 + 4, -72]]) {
+    for (const [x, z] of [[ax0 + 5, -25.5], [ax0 + 5, -47]]) {   // none in front of the Dining Hall
       B.box('granite', 2.6, 0.7, 2.6, x, 0.35, z);
       B.add('dirt', groundGeo(2.3, 2.3), x, 0.71, z);
       for (let k = 0; k < 4; k++) B.add('hedge', bush(0.35), x + (k % 2 - 0.5) * 1.4, 0.85, z + (Math.floor(k / 2) - 0.5) * 1.4, R() * PI, 1, 0.7, 1);
       trees.push({ x, z, y: 0.7, s: 0.52 + R() * 0.08, kind: 'ash', planter: true });
       C.rect(x - 1.3, z - 1.3, x + 1.3, z + 1.3, 0.7);
     }
-    B.box('stone', 0.5, 1.6, 0.5, ax0 + 5.7, 1.5, -62.3);   // the small stone pillar in one of them
     for (const [x, z] of [[ax0 + 13, -33], [ax0 + 10, -63]]) {
       B.box('granite', 1.6, 0.45, 1.6, x, 0.22, z);
       B.add('hedge', bush(0.6), x, 0.65, z, R() * PI, 1.1, 0.6, 1.1);

@@ -1,4 +1,4 @@
-// Fest missions (wristband, five Damru passes, the dhol circle, reaching the stage before the
+// Fest missions (wristband, four Damru passes, the dhol circle, reaching the stage before the
 // concert) and the camel & e-cart race round the ring road.
 import * as THREE from 'three';
 import { REG_DESK, DHOL, STAGE_FRONT, RACE } from './layout.js';
@@ -92,7 +92,7 @@ export class Missions {
     if (this.step === 0 && near(t, 3.2)) {
       this.step = 1;
       for (const p of this.fest.passes) p.mesh.visible = true;
-      this.hud.banner('WRISTBAND ON', "Welcome to Damru '26", 'Five stalls are holding Damru passes for you. Look for the gold cards spinning on their counters.');
+      this.hud.banner('WRISTBAND ON', "Welcome to Damru '26", 'Four stalls are holding Damru passes for you. Look for the gold cards spinning on their counters.');
       this.audio.chime();
       this.show();
     } else if (this.step === 1) {

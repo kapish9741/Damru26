@@ -1,6 +1,6 @@
 "use client";
 
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 import React, { useCallback, useId, useMemo, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
@@ -21,6 +21,7 @@ import {
 import {
   EVENT_CATEGORIES,
   EVENTS,
+  registerLink,
   type EventCategory,
   type FestEvent,
 } from "@/lib/events";
@@ -43,7 +44,7 @@ const PAGES: FestEvent[] = EVENT_CATEGORIES.flatMap((c) =>
 
 const two = (n: number) => String(n).padStart(2, "0");
 
-const CARD_BG = cld("/assets/events-card-bg.webp");
+const CARD_BG = r2("/assets/events-card-bg.webp");
 
 /* ------------------------------------------------------------------ flourishes */
 function Flourish({ className }: { className?: string }) {
@@ -224,7 +225,7 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
       <div className="relative z-10 mt-[1.6cqw] flex flex-col items-center">
         {/* Register Button - stopPropagation prevents triggering card flip */}
         <a
-          href="#register"
+          {...registerLink(event)}
           onClick={(e) => e.stopPropagation()}
           tabIndex={isTop ? 0 : -1}
           className="group inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-[#681D3A] px-[4.5cqw] py-[1.4cqw] font-cinzel text-[clamp(9.5px,2.7cqw,11.5px)] font-bold tracking-[0.22em] text-[#F1DCC0] shadow-[0_3px_10px_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] transition-all duration-200 hover:bg-[#481326] hover:shadow-[0_4px_14px_rgba(70,10,20,0.5)] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A]"

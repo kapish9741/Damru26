@@ -1,6 +1,6 @@
 "use client";
 
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 import React from "react";
 import EventsBook from "./EventsBook";
 import SkyLife from "./SkyLife";
@@ -104,7 +104,7 @@ export default function EventsSection() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   loading="lazy"
-                  src={cld("/assets/events.webp")}
+                  src={r2("/assets/events.webp")}
                   alt=""
                   aria-hidden="true"
                   width={1400}
@@ -132,7 +132,7 @@ export default function EventsSection() {
       >
         <img
           loading="lazy"
-          src={cld("/pinkcity-sun.webp")}
+          src={r2("/pinkcity-sun.webp")}
           alt=""
           draggable={false}
           className="block h-auto w-[max(100%,820px)] max-w-none shrink-0 select-none [filter:contrast(1.08)_saturate(1.12)_drop-shadow(0_-2px_0_rgba(101,11,16,0.4))]"

@@ -1,6 +1,6 @@
 "use client";
 
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 import { useEffect, useRef } from "react";
 import styles from "./FestivalMemoryMarquee.module.css";
 import type { CSSVars } from "./cssVars";
@@ -32,11 +32,11 @@ const TRIM_BOTTOM = 125; // and from the bottom
 
 /** Photographs from past Damru editions curated with high-energy fest and dance highlights. */
 const PHOTOS = [
-  { src: cld("/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (2).webp"), alt: "Damru festival stage dance troupe in black" },
-  { src: cld("/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (15).webp"), alt: "Concert performer with purple confetti blast" },
-  { src: cld("/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (17).webp"), alt: "Traditional Rajasthani Nagada drum and flute artists" },
-  { src: cld("/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (4).webp"), alt: "Synchronized white costume dance troupe" },
-  { src: cld("/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (12).webp"), alt: "IKTARA live concert vocalist on stage" },
+  { src: r2("/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (2).webp"), alt: "Damru festival stage dance troupe in black" },
+  { src: r2("/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (15).webp"), alt: "Concert performer with purple confetti blast" },
+  { src: r2("/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (17).webp"), alt: "Traditional Rajasthani Nagada drum and flute artists" },
+  { src: r2("/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (4).webp"), alt: "Synchronized white costume dance troupe" },
+  { src: r2("/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (12).webp"), alt: "IKTARA live concert vocalist on stage" },
 ];
 
 
@@ -79,7 +79,7 @@ export default function FestivalMemoryMarquee() {
         worker = new Worker(new URL("./marquee.worker.ts", import.meta.url), { type: "module" });
         const offscreen = canvas.transferControlToOffscreen();
         worker.postMessage(
-          { type: "init", canvas: offscreen, urls: PHOTOS.map((p) => p.src), maskUrl: cld("/marqueefinal/corridor.webp"), reduce: reduceMotion },
+          { type: "init", canvas: offscreen, urls: PHOTOS.map((p) => p.src), maskUrl: r2("/marqueefinal/corridor.webp"), reduce: reduceMotion },
           [offscreen],
         );
       } catch {
@@ -259,7 +259,7 @@ export default function FestivalMemoryMarquee() {
       style={{ "--design-h": DESIGN_H } as CSSVars}
     >
       <div className={styles.stage}>
-        <div className={styles.corridor} style={{ "--corridor-mask": `url("${cld("/marqueefinal/corridor.webp")}")` } as CSSVars}>
+        <div className={styles.corridor} style={{ "--corridor-mask": `url("${r2("/marqueefinal/corridor.webp")}")` } as CSSVars}>
           <div ref={hostRef} className={styles.flow} />
         </div>
         <ul className="sr-only">
@@ -269,7 +269,7 @@ export default function FestivalMemoryMarquee() {
         </ul>
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img loading="lazy" className={styles.art} src={cld("/marqueefinal/potladyfinal2-web.webp")} alt="" aria-hidden="true" width={DESIGN_W} height={DESIGN_H} decoding="async" draggable={false} />
+        <img loading="lazy" className={styles.art} src={r2("/marqueefinal/potladyfinal2-web.webp")} alt="" aria-hidden="true" width={DESIGN_W} height={DESIGN_H} decoding="async" draggable={false} />
       </div>
     </div>
   );

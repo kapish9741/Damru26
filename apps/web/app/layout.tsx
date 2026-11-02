@@ -1,4 +1,4 @@
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 import type { Metadata } from "next";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   description:
     "Experience the royal heritage, vibrant puppet theatre, music, and traditions of Rajasthan at Damru '26.",
   icons: {
-    icon: cld("/assets/new_favicon-192.png"),
+    icon: r2("/assets/new_favicon-192.png"),
   },
 };
 
@@ -47,6 +47,14 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={philippine.variable} data-loading="" data-loader="">
       <head>
+        {/* the image host (Cloudflare R2): connect early, before the first image is asked for. crossOrigin matches the
+            images drawn into canvas/WebGL; the plain <img> requests get their own connection hint too */}
+        {process.env.NEXT_PUBLIC_R2_PUBLIC_URL && (
+          <>
+            <link rel="preconnect" href={new URL(process.env.NEXT_PUBLIC_R2_PUBLIC_URL).origin} />
+            <link rel="preconnect" href={new URL(process.env.NEXT_PUBLIC_R2_PUBLIC_URL).origin} crossOrigin="anonymous" />
+          </>
+        )}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -60,7 +68,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
         {/* the loader's two critical resources: the mascot, and the Devanagari subset of Rozha One (the greeting) */}
-        <link rel="preload" as="image" href={cld("/assets/loader-mascot.webp")} type="image/webp" fetchPriority="high" />
+        <link rel="preload" as="image" href={r2("/assets/loader-mascot.webp")} type="image/webp" fetchPriority="high" />
         <link
           rel="preload"
           as="font"

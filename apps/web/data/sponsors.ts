@@ -1,4 +1,4 @@
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 /**
  * Sponsors page configuration.
  *
@@ -38,8 +38,8 @@ export const SPONSOR_TIERS: SponsorTier[] = [
     label: "Title Partner",
     motif: "palace",
     sponsors: [
-      { name: "Google Cloud", logo: cld("/sponsors/googlecloud.webp"), scale: 1.75 },
-      { name: "Apple", logo: cld("/sponsors/apple.webp"), scale: 1.3 },
+      { name: "Google Cloud", logo: r2("/sponsors/googlecloud.webp"), scale: 1.75 },
+      { name: "Apple", logo: r2("/sponsors/apple.webp"), scale: 1.3 },
     ],
   },
   {
@@ -47,13 +47,13 @@ export const SPONSOR_TIERS: SponsorTier[] = [
     label: "Presenting Partner",
     motif: "sun",
     sponsors: [
-      { name: "Adobe", logo: cld("/sponsors/adobe.webp") },
-      { name: "Nestlé", logo: cld("/sponsors/nestle.webp") },
-      { name: "Red Bull", logo: cld("/sponsors/redbull.webp") },
-      { name: "Domino's", logo: cld("/sponsors/dominos.webp") },
-      { name: "Pizza Hut", logo: cld("/sponsors/pizzahut.webp") },
-      { name: "Zerodha", logo: cld("/sponsors/zerodha.webp"), scale: 2.1 },
-      { name: "LaPinoz", logo: cld("/sponsors/lapinoz.webp"), scale: 1.5 },
+      { name: "Adobe", logo: r2("/sponsors/adobe.webp") },
+      { name: "Nestlé", logo: r2("/sponsors/nestle.webp") },
+      { name: "Red Bull", logo: r2("/sponsors/redbull.webp") },
+      { name: "Domino's", logo: r2("/sponsors/dominos.webp") },
+      { name: "Pizza Hut", logo: r2("/sponsors/pizzahut.webp") },
+      { name: "Zerodha", logo: r2("/sponsors/zerodha.webp"), scale: 2.1 },
+      { name: "LaPinoz", logo: r2("/sponsors/lapinoz.webp"), scale: 1.5 },
     ],
   },
   {
@@ -61,17 +61,17 @@ export const SPONSOR_TIERS: SponsorTier[] = [
     label: "Supporting Partner",
     motif: "kite",
     sponsors: [
-      { name: "AbhiBus", logo: cld("/sponsors/abhibus.webp") },
-      { name: "Coolberg", logo: cld("/sponsors/coolberg.webp"), scale: 1.3 },
-      { name: "FastnUp", logo: cld("/sponsors/fastnup.webp") },
-      { name: "Haldiram's", logo: cld("/sponsors/haldirams.svg") },
-      { name: "KPMG", logo: cld("/sponsors/kpmg.webp"), scale: 1.3 },
-      { name: "Krafton", logo: cld("/sponsors/krafton.webp"), scale: 1.3 },
-      { name: "Baskin Robbins", logo: cld("/sponsors/baskinrobbins.webp") },
-      { name: "Plum", logo: cld("/sponsors/plum.webp") },
-      { name: "Ramada", logo: cld("/sponsors/ramada.webp") },
-      { name: "realme", logo: cld("/sponsors/realme.webp") },
-      { name: "Unstop", logo: cld("/sponsors/unstop.webp") },
+      { name: "AbhiBus", logo: r2("/sponsors/abhibus.webp") },
+      { name: "Coolberg", logo: r2("/sponsors/coolberg.webp"), scale: 1.3 },
+      { name: "FastnUp", logo: r2("/sponsors/fastnup.webp") },
+      { name: "Haldiram's", logo: r2("/sponsors/haldirams.svg") },
+      { name: "KPMG", logo: r2("/sponsors/kpmg.webp"), scale: 1.3 },
+      { name: "Krafton", logo: r2("/sponsors/krafton.webp"), scale: 1.3 },
+      { name: "Baskin Robbins", logo: r2("/sponsors/baskinrobbins.webp") },
+      { name: "Plum", logo: r2("/sponsors/plum.webp") },
+      { name: "Ramada", logo: r2("/sponsors/ramada.webp") },
+      { name: "realme", logo: r2("/sponsors/realme.webp") },
+      { name: "Unstop", logo: r2("/sponsors/unstop.webp") },
     ],
   },
 ];

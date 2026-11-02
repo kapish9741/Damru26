@@ -1,0 +1,159 @@
+// Longer notes for the "about this place" panel (press E at a place). The first paragraph says what
+// the place is in the game (from the campus photos and the ARAMBH campus map); the facts about the
+// university come from its official pages unless marked "reported" (one non-official source only).
+// Researched November 2026.
+
+const OFFICIAL = 'rishihood.edu.in, apply.rishihood.edu.in';
+const HOSTEL = [
+  'The campus is fully residential: every learner lives on campus.',
+  'Hostel rooms are air-conditioned and shared.',
+  'The mess serves vegetarian meals every day (reported).',
+];
+const SPORTS = [
+  'The university lists gyms and sports fields on campus; a learner on the official site mentions basketball courts and an indoor swimming pool.',
+  'Its sports fest Spardha (2024) had volleyball, basketball, football, tennis, badminton and swimming.',
+];
+const DAMRU = [
+  "Damru is Rishihood's annual cultural and innovation festival. The first edition ran on 29–30 November 2024 and the second on 29–30 November 2025.",
+  "Damru '26 is on 28 and 29 November, with 17 competitions on its posters, from hackathons and esports to a battle of bands, nukkad natak, a fashion show and an MUN.",
+];
+
+export const PLACE_INFO = {
+  gate: {
+    sub: 'MAIN GATE',
+    paras: [
+      "Gate 2 is the main way into the campus, with the small security guard cabin just inside it. For the fest it is wrapped in marigolds under the DAMRU '26 arch and the Rishihood University banner.",
+      'Rishihood University is on NH-44 (GT Road) in Sonipat, Haryana, in the Delhi NCR. The university says it is about 50 minutes from Jahangirpuri Metro Station in Delhi.',
+    ],
+    facts: [
+      'Address: NH-44 (GT Road), Delhi NCR, Sonipat, Haryana 131021.',
+      'Became a university under the Haryana Private Universities (Amendment) Act, 2020, and was formally inaugurated in 2021.',
+      'Motto: व्यक्ति | विचार | व्यवस्था (Vyakti | Vichar | Vyavastha).',
+      'Security on campus round the clock.',
+    ],
+    src: 'rishihood.edu.in/our-story, apply.rishihood.edu.in, PRS India (Haryana Bill 1 of 2020)',
+  },
+  entrance: {
+    sub: 'OUTSIDE THE CAMPUS',
+    paras: [
+      'The main entrance sign on the road outside the wall, where the road from Gate 1 turns in towards Gate 2.',
+      'The university runs on a 25-acre, Wi-Fi-enabled campus beside NH-44 in Sonipat.',
+    ],
+    facts: ['Campus: about 25 acres, Wi-Fi throughout.', 'Run by the Rishihood Foundation, a not-for-profit (Section 8) company.'],
+    src: OFFICIAL,
+  },
+  gate1: {
+    sub: 'OUTSIDE THE CAMPUS',
+    paras: [
+      'The far gate at the west end of the road outside the campus, with the parking beside it.',
+      'Rishihood grew out of the Vision India Foundation, started in 2014 with Suresh Prabhu, who is the university’s Founding Chancellor.',
+    ],
+    facts: ['Founding Chancellor: Suresh Prabhu.', 'Co-Founder & Vice Chancellor: Shobhit Mathur.', 'Co-Founder & CEO: Sahil Aggarwal.'],
+    src: 'rishihood.edu.in/our-story, rishihood.edu.in/board-of-founders',
+  },
+  res4: {
+    sub: 'BOYS HOSTEL',
+    paras: [
+      'Residency-4 is the boys hostel by Gate 2: ten storeys of grey panels between tall brick piers, with glass shopfronts under its long balcony. It faces the drop-off canopy of Blocks B and C across the road.',
+      ...HOSTEL,
+    ],
+    src: OFFICIAL + ', Collegedunia (mess)',
+  },
+  res1: { sub: 'RESIDENCE', paras: ['Residency 1 is the first of the three residencies up the west side: ten storeys of brick with grey concrete balconies. Pushpa Devi Dining Hall runs along its east side.', ...HOSTEL], src: OFFICIAL + ', Collegedunia (mess)' },
+  res2: { sub: 'GIRLS HOSTEL', paras: ['Residency 2 is the girls hostel: ten storeys of brick with grey concrete balconies, and its own drop-off point on the west road.', ...HOSTEL], src: OFFICIAL + ', Collegedunia (mess)' },
+  res3: { sub: 'RESIDENCE', paras: ['Residency 3 stands in the north-west corner of the campus, the last of the three residencies up the west side.', ...HOSTEL], src: OFFICIAL + ', Collegedunia (mess)' },
+  blockA: {
+    sub: 'CLASSROOMS · DINING',
+    paras: [
+      'Block A is seven storeys tall. The lower two are beige stone, with a colonnade of stone pillars and the big mountain painting on the Atrium side; brick above. The A-Block Dining Hall is at its north end, and its south end is for staff only.',
+      'Rishihood’s programmes include BBA Entrepreneurship, B.Design, B.Sc (Hons) Psychology, B.Tech CS & Data Science and B.Tech CS & AI, plus a Foundation year.',
+    ],
+    facts: ['A skybridge links Block A to Block B on the second floor.'],
+    src: OFFICIAL,
+  },
+  blockB: {
+    sub: 'LIBRARY & MAIN AUDITORIUM',
+    paras: [
+      'Block B holds the library and the main auditorium: four storeys of brick with big windows. Five flags stand at its Atrium corner, and the red #ApproachingRishihood sign faces Block C across the passage.',
+      'The library has journals, e-books and quiet study areas, with an indoor section and a balcony section (reported).',
+      'The campus has a 350-seat air-conditioned auditorium and three 120-seat seminar halls (reported).',
+    ],
+    facts: ['Two open skybridges link it to Block C, on the first and second floors.'],
+    src: 'Careers360 (library), Collegedunia and Pagalguy (auditorium)',
+  },
+  blockC: {
+    sub: 'CLASSROOMS · LABS',
+    paras: [
+      'Block C is four storeys of brick, with three tall stone jali panels on the Atrium side and brick towers above its roof. Beside it, stone steps with water channels go down into the sunken court.',
+      'The university lists an Immersive Media Lab (storytelling with AI, VR and AR), a Human Augmentation Lab, 3D printers and AR/VR setups.',
+    ],
+    facts: ['SASTech, the Sajjan Agarwal School of Technology, was launched in April 2026.', 'MaNaS is the Mahesh Navani School of Brain, Body and Behaviour.'],
+    src: OFFICIAL + ', The Tribune (SASTech launch)',
+  },
+  atrium: {
+    sub: 'THE COURTYARD',
+    paras: [
+      'The Atrium is the paved courtyard between Blocks A, B and C: the national flag, the Pillar of Rishihood, frangipani trees in granite planters, and stone steps with water channels going down into a sunken court to the stone jali wall.',
+      'Rishihood calls itself “India’s first impact university”. Its vision: “Reimagining higher education as a force for national transformation.”',
+    ],
+    facts: ['Motto: व्यक्ति | विचार | व्यवस्था (Vyakti | Vichar | Vyavastha).'],
+    src: 'rishihood.edu.in, rishihood.edu.in/board-of-founders',
+  },
+  flag: {
+    sub: 'THE ATRIUM',
+    paras: [
+      'The national flag flies on a tall white pole in a granite planter in the middle of the Atrium. Straight north of it, steps go down into the sunken court to the jali wall.',
+      'Each year learners and faculty take on the 100 Km Walk, a two-day endurance walk.',
+    ],
+    src: 'rishihood.edu.in',
+  },
+  dropoff: {
+    sub: 'BLOCKS B & C',
+    paras: [
+      'The drop-off canopy, on grey steel columns at the end of the passage between Block B and Block C, is where cars drop students. Residency-4 is across the road.',
+      'Full medical facilities and round-the-clock security are listed among the campus services.',
+    ],
+    src: OFFICIAL,
+  },
+  pdhall: {
+    sub: 'DINING HALL',
+    paras: [
+      'Pushpa Devi Dining Hall is the low brick dining hall along the east side of Residency 1, with its glass front on the inner road.',
+      'The mess serves vegetarian meals every day (reported), and a Student Mess Committee helps plan the menus (reported).',
+    ],
+    src: 'Collegedunia, Pagalguy',
+  },
+  nescafe: { sub: 'CAFÉ', paras: ['The red Nescafé store at the north-east corner of Residency 1, its counter facing Residency 2, with tables outside under the lights.'] },
+  chai: { sub: 'TEA STOP', paras: ['Chai Adda is the tea stop at the north-west corner of the Learners Arena, with tables out on the walk.'] },
+  arena: {
+    sub: 'SPORTS',
+    paras: ['The Learners Arena has brick reliefs of athletes across its walls and a black canopy with downlights over the stone ground floor. Chai Adda is at its north-west corner.', ...SPORTS],
+    src: OFFICIAL + ', Rishihood newsletter (April 2024)',
+  },
+  tennis: { sub: 'SPORTS', paras: ['The blue lawn tennis court on the east side, fenced and lit by floodlights for the evening.', ...SPORTS], src: OFFICIAL + ', Rishihood newsletter (April 2024)' },
+  basket: { sub: 'SPORTS', paras: ['The red basketball court next to the tennis court, with a hoop at each end.', ...SPORTS], src: OFFICIAL + ', Rishihood newsletter (April 2024)' },
+  football: { sub: 'SPORTS', paras: ['The football ground in the north-east corner, with goals at both ends and floodlights.', ...SPORTS], src: OFFICIAL + ', Rishihood newsletter (April 2024)' },
+  park: {
+    sub: 'DAMRU GROUNDS',
+    paras: ['Central Park is the two big lawns in the middle of the campus. Tonight the south lawn has the food street and the Balloon Fight, and the north lawn the main stage.', ...DAMRU],
+    src: 'damrufest.org, The Tribune',
+  },
+  neem: { sub: 'CENTRAL PARK', paras: ['The old neem tree in Central Park, with a round brick seat built round its trunk: a favourite place to sit.'] },
+  stalls: {
+    sub: "DAMRU '26",
+    paras: ['Six stalls under strings of lights on the south lawn of Central Park: pani puri, momos, chaat, kulfi, ring toss and Damru merch. Four of them hold Damru passes for the fest mission.', ...DAMRU],
+    src: 'damrufest.org, The Tribune',
+  },
+  balloon: {
+    sub: "DAMRU '26 GAME",
+    paras: [
+      'The Balloon Fight ring: students inside giant see-through balloons, only their legs sticking out, run at each other and bump each other over. The big Damru balloon floats above it.',
+      'How to play: press E at the arch to get into a balloon. Hold Shift and run into the others to knock them over; if someone runs into you, you go over. You have 60 seconds.',
+    ],
+  },
+  stage: {
+    sub: "DAMRU '26",
+    paras: ['The main stage on the north lawn of Central Park: LED screen, light towers and the crowd waiting for the concert. Event boards either side of the dhol circle show the music, dance, stage, fashion and MUN events.', ...DAMRU],
+    src: 'damrufest.org, The Tribune',
+  },
+};

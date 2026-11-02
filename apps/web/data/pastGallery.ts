@@ -1,4 +1,4 @@
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 /**
  * Past Gallery configuration.
  *
@@ -41,8 +41,8 @@ const frame = (
   height: number,
   window: FrameAsset["window"],
 ): FrameAsset => ({
-  src: cld(`/pastgallery/frames/${id}.webp`),
-  mask: cld(`/pastgallery/masks/${id}.webp`),
+  src: r2(`/pastgallery/frames/${id}.webp`),
+  mask: r2(`/pastgallery/masks/${id}.webp`),
   width,
   height,
   window,
@@ -62,7 +62,7 @@ export const FRAMES: Record<FrameId, FrameAsset> = {
 };
 
 /** Shown when a postcard photo fails to load. */
-export const FALLBACK_PHOTO = cld("/pastglory/pastgalleryimages/p/Damru Fest 2.0 Nov 29 2025 (1).webp");
+export const FALLBACK_PHOTO = r2("/pastglory/pastgalleryimages/p/Damru Fest 2.0 Nov 29 2025 (1).webp");
 
 /**
  * The gallery is drawn on a fixed 16:9 design canvas (1672 x 941) that CSS scales to fit one
@@ -107,7 +107,7 @@ export const POSTCARDS: PostcardData[] = [
     id: "2021",
     slot: "A",
     frame: "jaipur",
-    photo: { src: cld("/pastglory/pastgalleryimages/p/Damru Fest 2.0 Nov 29 2025 (19)_portrait.webp"), alt: "Damru festival live vocal performance" },
+    photo: { src: r2("/pastglory/pastgalleryimages/p/Damru Fest 2.0 Nov 29 2025 (19)_portrait.webp"), alt: "Damru festival live vocal performance" },
     year: "2021",
     tagline: "Pure Energy",
     ink: "pink",
@@ -119,7 +119,7 @@ export const POSTCARDS: PostcardData[] = [
     id: "2022",
     slot: "B",
     frame: "chhatri",
-    photo: { src: cld("/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025.webp"), alt: "Damru Day 2 grand stage celebration and audience" },
+    photo: { src: r2("/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025.webp"), alt: "Damru Day 2 grand stage celebration and audience" },
     year: "2022",
     tagline: "Where It All Began",
     ink: "amber",
@@ -131,7 +131,7 @@ export const POSTCARDS: PostcardData[] = [
     id: "2023",
     slot: "C",
     frame: "jaipur",
-    photo: { src: cld("/pastglory/pastgalleryimages/p/Damru Day 2 Photo Nov 30 2025_portrait.webp"), alt: "Gajendra Verma performing live on stage at Damru Fest" },
+    photo: { src: r2("/pastglory/pastgalleryimages/p/Damru Day 2 Photo Nov 30 2025_portrait.webp"), alt: "Gajendra Verma performing live on stage at Damru Fest" },
     year: "2023",
     tagline: "Bigger Louder Brighter",
     ink: "pink",
@@ -143,7 +143,7 @@ export const POSTCARDS: PostcardData[] = [
     id: "2024",
     slot: "D",
     frame: "peacock",
-    photo: { src: cld("/pastglory/pastgalleryimages/p/Damru Day 2 Photo Nov 30 2025 (2).webp"), alt: "The Damru Fest illuminated concert stage and crowd" },
+    photo: { src: r2("/pastglory/pastgalleryimages/p/Damru Day 2 Photo Nov 30 2025 (2).webp"), alt: "The Damru Fest illuminated concert stage and crowd" },
     year: "2024",
     tagline: "A Night to Remember",
     ink: "blue",
@@ -156,7 +156,7 @@ export const POSTCARDS: PostcardData[] = [
     id: "lanterns",
     slot: "E",
     frame: "elephant",
-    photo: { src: cld("/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025 (3).webp"), alt: "Festival excitement and live performance" },
+    photo: { src: r2("/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025 (3).webp"), alt: "Festival excitement and live performance" },
     ink: "blue",
     rotate: -1,
     z: 3,
@@ -166,7 +166,7 @@ export const POSTCARDS: PostcardData[] = [
     id: "palace",
     slot: "F",
     frame: "dancer",
-    photo: { src: cld("/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025 (10).webp"), alt: "Choreographed dance troupe on the Damru main stage" },
+    photo: { src: r2("/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025 (10).webp"), alt: "Choreographed dance troupe on the Damru main stage" },
     ink: "pink",
     rotate: 1,
     z: 2,
@@ -176,7 +176,7 @@ export const POSTCARDS: PostcardData[] = [
     id: "elephant",
     slot: "G",
     frame: "elephant",
-    photo: { src: cld("/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025 (2).webp"), alt: "Live concert energy and stage lighting" },
+    photo: { src: r2("/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025 (2).webp"), alt: "Live concert energy and stage lighting" },
     ink: "blue",
     rotate: 1,
     z: 4,
@@ -186,7 +186,7 @@ export const POSTCARDS: PostcardData[] = [
     id: "phones",
     slot: "H",
     frame: "camel",
-    photo: { src: cld("/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025 (12).webp"), alt: "Festival attendees celebrating together" },
+    photo: { src: r2("/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025 (12).webp"), alt: "Festival attendees celebrating together" },
     ink: "pink",
     rotate: 4,
     z: 8,
@@ -196,7 +196,7 @@ export const POSTCARDS: PostcardData[] = [
     id: "2025",
     slot: "I/J",
     frame: "jaipur",
-    photo: { src: cld("/pastglory/pastgalleryimages/p/Damru Fest 2.0 Nov 29 2025 (1)_portrait.webp"), alt: "Damru 2025 grand finale performance" },
+    photo: { src: r2("/pastglory/pastgalleryimages/p/Damru Fest 2.0 Nov 29 2025 (1)_portrait.webp"), alt: "Damru 2025 grand finale performance" },
     year: "2025",
     tagline: "Bolder Than Ever",
     ink: "amber",

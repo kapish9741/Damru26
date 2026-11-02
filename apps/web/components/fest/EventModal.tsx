@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, MapPin, Trophy, X } from "lucide-react";
-import type { FestEvent } from "@/lib/events";
+import { registerLink, type FestEvent } from "@/lib/events";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import {
   ARROW_HIT,
@@ -84,7 +84,7 @@ export default function EventModal({
 
   const register = (
     <a
-      href="#register"
+      {...registerLink(event)}
       onClick={onClose}
       aria-label={`Register for ${event.title}`}
       className={ARROW_HIT}
@@ -180,7 +180,7 @@ export default function EventModal({
                   )}
                 </ul>
                 <a
-                  href="#register"
+                  {...registerLink(event)}
                   onClick={onClose}
                   className="mt-5 flex w-full items-center justify-center gap-2 bg-[#6b1043] px-4 py-3 font-cinzel text-[13px] font-bold tracking-[0.2em] text-[#fbe3b4] transition-colors hover:bg-[#85184f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1043]"
                 >

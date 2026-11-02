@@ -1,6 +1,6 @@
 "use client";
 
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import type HTMLFlipBookComponent from "react-pageflip";
@@ -19,7 +19,7 @@ import {
   Trophy,
   type LucideIcon,
 } from "lucide-react";
-import { EVENT_CATEGORIES, EVENTS, type EventCategory, type FestEvent } from "@/lib/events";
+import { EVENT_CATEGORIES, EVENTS, registerLink, type EventCategory, type FestEvent } from "@/lib/events";
 import MobileEventsStack from "./MobileEventsStack";
 
 /* ------------------------------------------------------------------ geometry
@@ -28,7 +28,7 @@ import MobileEventsStack from "./MobileEventsStack";
  */
 const BOOK_W = 1536;
 const BOOK_H = 1024;
-const SPREAD_SRC = cld("/assets/events-book.webp");
+const SPREAD_SRC = r2("/assets/events-book.webp");
 
 interface Rect {
   x0: number;
@@ -257,7 +257,7 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
             el.addEventListener("touchend", stop);
             el.addEventListener("pointerdown", stop);
           }}
-          href="#register"
+          {...registerLink(event)}
           onClick={(e) => {
             e.stopPropagation();
             if (e.currentTarget.getAttribute("href") === "#register") {

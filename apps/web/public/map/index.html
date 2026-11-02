@@ -1,12 +1,16 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Damru '26 Fest Ride</title>
 <meta name="description" content="The Damru '26 fest at Rishihood University: collect passes at the stalls, follow the dhol to the concert, ride the camel and race the e-cart.">
 <link rel="stylesheet" href="css/game.css">
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/", "ez-tree": "https://cdn.jsdelivr.net/npm/@dgreenheck/ez-tree@1.1.0/build/ez-tree.es.js" } }
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/", "ez-tree": "./lib/ez-tree.js" } }
 </script>
+</head>
+<body>
 <div id="app">
   <canvas id="view"></canvas>
 
@@ -62,7 +66,6 @@
     <button id="tbtn-run" class="tbtn">Run</button>
   </div>
 </div>
-<script>window.RCR_EMBED_MODELS = true;</script>
 <script type="module" src="js/main.js"></script>
-
-</body></html>
+</body>
+</html>

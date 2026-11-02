@@ -1,12 +1,12 @@
 "use client";
 
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import * as THREE from "three";
 
 /** Photographs from Damru 2025 hung along the corridor (1024px copies of public/assets/past gallery 2025). */
-const ART = Array.from({ length: 35 }, (_, i) => cld(`/assets/corridor/corridor-${String(i + 1).padStart(2, "0")}.webp`));
+const ART = Array.from({ length: 35 }, (_, i) => r2(`/assets/corridor/corridor-${String(i + 1).padStart(2, "0")}.webp`));
 
 // corridor geometry, in world units (a portrait screen gets a narrower, taller corridor so the walls stay in frame)
 const WIDE = { w: 14, h: 8 };
@@ -20,7 +20,7 @@ const RUSH = 2.8;
 const HOLD_MS = 180;
 
 /** The carved gold picture frame hung around every photograph (public/pastglory/photo-frame.webp, nine-sliced). */
-const FRAME_SRC = cld("/pastglory/photo-frame.webp");
+const FRAME_SRC = r2("/pastglory/photo-frame.webp");
 const FRAME_SLICE = 117; // px of the frame art that make up each corner and the width of each edge
 const FRAME_SHARE = 0.085; // frame width as a share of the photo's shorter side
 
@@ -68,6 +68,21 @@ function frameCanvas(photo: { width: number; height: number }, source: CanvasIma
   ctx.drawImage(frame, 0, fh - S, S, S, 0, ch - b, b, b);
   ctx.drawImage(frame, fw - S, fh - S, S, S, cw - b, ch - b, b, b);
   return canvas;
+}
+
+// phones hang a smaller set, to keep GPU memory modest
+const artFor = (narrow: boolean) => (narrow ? ART.filter((_, i) => i % 3 !== 2) : ART);
+
+/**
+ * Starts downloading the frame and the photographs while the door is still opening, so the corridor's own loads come
+ * straight from the browser cache. Same CORS mode as the texture loader, so the cached copies are the ones it reuses.
+ */
+export function preloadCorridor() {
+  for (const src of [FRAME_SRC, ...artFor(window.innerWidth < 768)]) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.src = src;
+  }
 }
 
 function loadFrame() {
@@ -336,8 +351,7 @@ export default function GloryCorridor({ onClose, year }: { onClose: () => void; 
     const loader = new THREE.TextureLoader();
     const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     let settled = 0;
-    // phones hang a smaller set, to keep GPU memory modest
-    const art = narrow ? ART.filter((_, i) => i % 3 !== 2) : ART;
+    const art = artFor(narrow);
     const settle = () => {
       if (alive && ++settled === art.length) buildPanels();
     };
@@ -525,7 +539,7 @@ export default function GloryCorridor({ onClose, year }: { onClose: () => void; 
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={cld(year === 2024 ? "/assets/corridor-logo-2024-v2.webp" : "/assets/corridor-logo.webp")}
+          src={r2(year === 2024 ? "/assets/corridor-logo-2024-v2.webp" : "/assets/corridor-logo.webp")}
           alt="Damru"
           width={year === 2024 ? LOGO_2024.w : 1200}
           height={year === 2024 ? LOGO_2024.h : 634}

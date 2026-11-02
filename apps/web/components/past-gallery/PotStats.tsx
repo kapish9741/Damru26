@@ -1,6 +1,6 @@
 "use client";
 
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 import { useEffect, useRef, useState } from "react";
 import styles from "./PotStats.module.css";
 
@@ -115,7 +115,7 @@ export default function PotStats() {
             <rect x="0" y="0" width="1623" height="542" fill="url(#pot-stats-fade)" />
           </mask>
         </defs>
-        {near && <image href={cld("/pastgallery/potfinal.webp")} x={POT.x} y={POT.y} width={POT.w} height={POT.h} />}
+        {near && <image href={r2("/pastgallery/potfinal.webp")} x={POT.x} y={POT.y} width={POT.w} height={POT.h} />}
         <g mask="url(#pot-stats-mask)">
           <g fill="none" strokeLinecap="round">
             {BANDS.map((b) => (

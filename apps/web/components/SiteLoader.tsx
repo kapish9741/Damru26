@@ -1,6 +1,6 @@
 "use client";
 
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import {
@@ -28,9 +28,12 @@ declare global {
 // exit timing (ms from first paint)
 const MIN_EXIT_MS = 2200; // the intro has played out
 const MAX_MS = 5000; // hard cap
+// When the page opens on the campus game (components/fest/GameIntro), the loader keeps looping until the game is ready,
+// then lets its intro finish and opens onto it; this is only a safety net in case the game never reports in.
+const GAME_MAX_MS = 45000;
 const SKIP_AFTER_MS = 800; // a click, tap or key press after this skips straight to the exit
 const REDUCED_MIN_MS = 600;
-const EXIT_MS = 900;
+const EXIT_MS = 1050;
 const EXIT_REDUCED_MS = 300;
 
 const SUB_TEXT = "Damru · 27–28 Nov 2026";
@@ -77,12 +80,18 @@ export default function SiteLoader() {
     const shift = () => Number(html.getAttribute("data-greet-shift")) || 0;
     const minExit = () => (reduce ? REDUCED_MIN_MS : MIN_EXIT_MS + shift());
 
+    // the home page opens on the campus game: wait for it (see GAME_MAX_MS), and no skipping half way
+    const gameMode = !!document.querySelector("[data-game-intro]");
+    const maxMs = gameMode ? GAME_MAX_MS : MAX_MS;
+    if (gameMode) html.setAttribute("data-game-wait", ""); // tells the inline safety net in layout.tsx to stand down
+
     const onSkip = () => {
-      if (now() >= SKIP_AFTER_MS) exit();
+      if (!gameMode && now() >= SKIP_AFTER_MS) exit();
     };
     const exit = () => {
       if (exiting) return;
       exiting = true;
+      gameWatch?.disconnect();
       window.removeEventListener("pointerdown", onSkip);
       window.removeEventListener("keydown", onSkip);
       const root = rootRef.current;
@@ -98,6 +107,7 @@ export default function SiteLoader() {
         window.setTimeout(
           () => {
             html.removeAttribute("data-loader"); // scrolling is back
+            html.removeAttribute("data-game-wait");
             setSmoothScrollPaused(false);
             setPhase("done");
           },
@@ -108,9 +118,9 @@ export default function SiteLoader() {
     const attempt = () => {
       if (exiting) return;
       const elapsed = now();
-      if (elapsed >= MAX_MS) return exit();
+      if (elapsed >= maxMs) return exit();
       if (loadedAt === null) return;
-      const target = Math.min(MAX_MS, Math.max(minExit(), loadedAt));
+      const target = Math.min(maxMs, Math.max(minExit(), loadedAt));
       if (elapsed >= target) return exit();
       timers.push(window.setTimeout(attempt, target - elapsed)); // re-checked then, in case the greeting ran late
     };
@@ -119,17 +129,28 @@ export default function SiteLoader() {
       attempt();
     };
 
-    if (document.readyState === "complete") onLoad();
+    // ready to leave: the page has loaded, or on the home page, the campus game is ready to play
+    let gameWatch: MutationObserver | null = null;
+    if (gameMode) {
+      const check = () => {
+        if (loadedAt === null && html.hasAttribute("data-game-ready")) onLoad();
+      };
+      gameWatch = new MutationObserver(check);
+      gameWatch.observe(html, { attributes: true, attributeFilter: ["data-game-ready"] });
+      check();
+    } else if (document.readyState === "complete") onLoad();
     else window.addEventListener("load", onLoad, { once: true });
     window.addEventListener("pointerdown", onSkip);
     window.addEventListener("keydown", onSkip);
-    timers.push(window.setTimeout(exit, Math.max(0, MAX_MS - now())));
+    timers.push(window.setTimeout(exit, Math.max(0, maxMs - now())));
 
     return () => {
       window.removeEventListener("load", onLoad);
       window.removeEventListener("pointerdown", onSkip);
       window.removeEventListener("keydown", onSkip);
       timers.forEach(window.clearTimeout);
+      gameWatch?.disconnect();
+      html.removeAttribute("data-game-wait");
       html.removeAttribute("data-loading");
       html.removeAttribute("data-loader");
       setSmoothScrollPaused(false);
@@ -192,7 +213,7 @@ export default function SiteLoader() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       className={styles.mascot}
-                      src={cld("/assets/loader-mascot.webp")}
+                      src={r2("/assets/loader-mascot.webp")}
                       width={560}
                       height={408}
                       alt=""

@@ -102,6 +102,33 @@ export class GameAudio {
     o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.3);
   }
 
+  /** Two fight balloons bouncing off each other (k 0..1: how hard). */
+  boing(k = 0.5) {
+    if (!this.ready || (this._boingT && this.ctx.currentTime - this._boingT < 0.12)) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    this._boingT = t;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(140 + k * 60, t); o.frequency.exponentialRampToValueAtTime(320 + k * 140, t + 0.09); o.frequency.exponentialRampToValueAtTime(110, t + 0.3);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25 + k * 0.25, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.34);
+  }
+
+  /** A balloon bursting. */
+  pop() {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const s = ctx.createBufferSource(); s.buffer = this.noise;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1600 + Math.random() * 1200; f.Q.value = 0.7;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    s.connect(f); f.connect(g); g.connect(this.master); s.start(t, Math.random() * 0.3, 0.15);
+    const o = ctx.createOscillator(), og = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.08);
+    og.gain.setValueAtTime(0.25, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    o.connect(og); og.connect(this.master); o.start(t); o.stop(t + 0.12);
+  }
+
   /** A firework going off `dist` metres away (sound arrives later). */
   bang(dist) {
     if (!this.ready || dist > 600) return;

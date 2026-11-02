@@ -1,11 +1,13 @@
 // The Damru '26 fest: main stage with LED wall, trusses, speakers and moving-head beams on the
-// north ground; twelve food and game stalls on the middle ground; strings of fairy lights,
+// north ground; six food and game stalls and the Balloon Fight ring on the middle ground; strings of fairy lights,
 // paper lanterns and marigold garlands; the DAMRU '26 arch with the Damru logo on Gate 2; the dhol circle; the
 // concert crowd; and fireworks. Static parts go into the shared StaticBuilder.
 import * as THREE from 'three';
 import { boxGeo, quadGeo, barGeo, groundGeo } from './builder.js';
 import { canvasMaterial, logoSign, logoImage } from './materials.js';
-import { STAGE, STALL_ROWS, STALL_X, STALLS, PASS_STALLS, DHOL, REG_DESK, WALL, SKYBRIDGES } from './layout.js';
+import { STAGE, STALL_ROWS, STALL_X, STALLS, PASS_STALLS, DHOL, REG_DESK, WALL, SKYBRIDGES, BALLOON_GAME } from './layout.js';
+import { buildBalloonFight } from './fight.js';
+import { tex } from './assets.js';
 
 const PI = Math.PI;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -274,7 +276,7 @@ export function buildFest(ctx, quality) {
       passes.push({ x, z: z + nz * (D / 2 + 1.0), mesh: card, name, got: false, i });
     }
   });
-  // zig-zag strings and lanterns over the aisle, tables in the middle
+  // zig-zag strings and lanterns over the aisle, tables at the east end of it
   {
     const zs = STALL_ROWS[0].z - 1.85 - 0.2, zn = STALL_ROWS[1].z + 1.85 + 0.2;
     for (let k = 0; k < STALL_X.length; k++) {
@@ -283,7 +285,7 @@ export function buildFest(ctx, quality) {
       lights(V(x + 1, 3.4, zn), V(x + 5.5, 3.4, zs), { sag: 1.0, lanterns: 9 });
     }
     for (const [dx, dz] of [[-4, -3], [4, -3], [-4, 3], [4, 3], [0, 0]]) {
-      const x = (STALL_X[2] + STALL_X[3]) / 2 + dx, z = (zs + zn) / 2 + dz;
+      const x = STALL_X[STALL_X.length - 1] + 9 + dx, z = (zs + zn) / 2 + dz;
       B.add('tableTop', new THREE.CylinderGeometry(0.7, 0.7, 0.05, 16), x, 0.75, z);
       B.add('darkMetal', new THREE.CylinderGeometry(0.05, 0.05, 0.75, 6), x, 0.37, z);
       B.add('darkMetal', new THREE.CylinderGeometry(0.03, 0.03, 2.4, 6), x, 1.2, z);
@@ -296,26 +298,104 @@ export function buildFest(ctx, quality) {
   // ---------------------------------------------------------------- DAMRU '26 arch on Gate 2
   // marigold-wrapped pillars round the two brick gate posts, the banner across the gate above them
   {
-    const z = 0, x0 = WALL.gateX0 - 0.7, x1 = WALL.gateX1 + 0.7;
+    const z = 0, x0 = WALL.gateX0 - 0.7, x1 = WALL.gateX1 + 0.7, cx = (x0 + x1) / 2;   // everything centred on the gate
     for (const x of [x0, x1]) {
       B.box('marigold', 1.5, 7.5, 1.5, x, 3.75, z);
       for (let y = 0.4; y < 7.4; y += 0.5) B.add('marigoldY', new THREE.TorusGeometry(0.82, 0.09, 6, 16).rotateX(PI / 2), x, y, z);
       C.rect(x - 0.75, z - 0.75, x + 0.75, z + 0.75, 7.5);
     }
-    B.box('marigold', x1 - x0 + 1.5, 1.6, 0.6, 0, 8.0, z);
+    B.box('marigold', x1 - x0 + 1.5, 1.6, 0.6, cx, 8.0, z);
     const sign = signMaterial('RISHIHOOD UNIVERSITY', { w: 1024, h: 140, bg: '#7d1a22', fg: '#ffd27a', font: 'bold 84px "Avenir Next", Arial', emissive: 1.0 });
-    solo(sign, quadGeo(13.6, 1.5), 0, 8.0, z + 0.32, 0, false);       // seen from the road outside
-    solo(sign, quadGeo(13.6, 1.5), 0, 8.0, z - 0.32, PI, false);      // seen from inside the campus
+    solo(sign, quadGeo(13.6, 1.5), cx, 8.0, z + 0.32, 0, false);       // seen from the road outside
+    solo(sign, quadGeo(13.6, 1.5), cx, 8.0, z - 0.32, PI, false);      // seen from inside the campus
     // the Damru logo on a crest above the beam, both sides
     const logo = logoSign({ w: 1024, h: 600, bg: '#fee6b6', logo: 'damru_logo_maroon.png', emissive: 0.45, box: [0.05, 0.05, 0.9, 0.9] });
-    B.box('marigold', 8.3, 5.0, 0.5, 0, 11.25, z);
-    for (const [dz, yaw] of [[0.27, 0], [-0.27, PI]]) solo(logo, quadGeo(7.8, 4.55), 0, 11.25, z + dz, yaw, false);
-    lights(V(-4.15, 13.75, z), V(4.15, 13.75, z), { sag: 0.04, step: 0.3 });
+    B.box('marigold', 8.3, 5.0, 0.5, cx, 11.25, z);
+    for (const [dz, yaw] of [[0.27, 0], [-0.27, PI]]) solo(logo, quadGeo(7.8, 4.55), cx, 11.25, z + dz, yaw, false);
+    lights(V(cx - 4.15, 13.75, z), V(cx + 4.15, 13.75, z), { sag: 0.04, step: 0.3 });
     strands(V(x0 + 0.8, 7.1, z + 0.4), V(x1 - 0.8, 7.1, z + 0.4), 0.4, 1.1);
     strands(V(x0 + 0.8, 7.1, z - 0.4), V(x1 - 0.8, 7.1, z - 0.4), 0.4, 1.1);
     lights(V(x0, 8.85, z), V(x1, 8.85, z), { sag: 0.05, step: 0.3 });
-    garland(V(-6.6, 3.3, -0.3), V(6.6, 3.3, -0.3), 0.6);
+    garland(V(cx - 6.6, 3.3, -0.3), V(cx + 6.6, 3.3, -0.3), 0.6);
   }
+  // ---------------------------------------------------------------- Damru event posters
+  const boards = [];
+  // the 17 event posters (one texture, 6 x 3): big banners on the buildings and event boards on the lawns
+  {
+    const tx = tex('damru_posters.jpg', { repeat: false });
+    M.posters = new THREE.MeshStandardMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.5, roughness: 0.55 });
+    const NP = 17, PW = 1.4, PH = PW * 411 / 255;
+    let next = 0;
+    const posterGeo = (i, w = PW, h = PH) => {
+      const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv;
+      const c = i % 6, r = Math.floor(i / 6), u0 = c / 6 + 0.5 / 1536, u1 = (c + 1) / 6 - 0.5 / 1536;
+      const v1 = 1 - r / 3 - 0.5 / 1236, v0 = 1 - (r + 1) / 3 + 0.5 / 1236;
+      for (let k = 0; k < uv.count; k++) uv.setXY(k, u0 + uv.getX(k) * (u1 - u0), v0 + uv.getY(k) * (v1 - v0));
+      return g;
+    };
+    // local (dx, dz) in front of / along a board turned by yaw (the board faces +z before turning)
+    const at = (x, z, yaw, dx, dz) => [x + dx * Math.cos(yaw) + dz * Math.sin(yaw), z - dx * Math.sin(yaw) + dz * Math.cos(yaw)];
+    const block = (x, z, yaw, hw, hd, h) => {
+      const c = Math.abs(Math.cos(yaw)), s = Math.abs(Math.sin(yaw));
+      const ex = hw * c + hd * s, ez = hw * s + hd * c;
+      C.rect(x - ex, z - ez, x + ex, z + ez, h);
+    };
+    /**
+     * An event board on the grass: a lit wall of posters under a DAMRU '26 header with the board's
+     * title. front / back: poster numbers on each side (back may be null). Walk up and press E to
+     * open the event viewer (see panels.js).
+     */
+    const eventBoard = (x, z, yaw, title, front, back = null) => {
+      const n = front.length, w = 1.3, h = w * 411 / 255, gap = 0.22, L = n * w + (n + 1) * gap, y = 0.45 + h / 2;
+      B.add('stageBlack', boxGeo(L, h + 0.5, 0.12), x, y + 0.05, z, yaw);
+      for (const s of [-1, 1]) {
+        const [lx, lz] = at(x, z, yaw, s * (L / 2 - 0.15), 0);
+        B.add('darkMetal', boxGeo(0.12, y + h / 2 + 1.0, 0.25), lx, (y + h / 2 + 1.0) / 2, lz, yaw);
+      }
+      const header = signMaterial(`DAMRU '26 · ${title}`, { w: 2048, h: 160, bg: '#7d1a22', fg: '#ffd27a', font: 'bold 92px "Avenir Next", Arial', emissive: 0.9 });
+      const points = [];
+      for (const [side, list] of back ? [[1, front], [-1, back]] : [[1, front]]) {
+        list.forEach((ev, k) => {
+          const [px, pz] = at(x, z, yaw, (k - (n - 1) / 2) * (w + gap) * side, side * 0.065);
+          B.add('posters', posterGeo(ev, w, h), px, y, pz, yaw + (side < 0 ? PI : 0));
+        });
+        const [hx, hz] = at(x, z, yaw, 0, side * 0.065);
+        solo(header, quadGeo(L - 0.2, (L - 0.2) * 160 / 2048), hx, y + h / 2 + 0.55, hz, yaw + (side < 0 ? PI : 0), false);
+        const [ix, iz] = at(x, z, yaw, 0, side * 2.4);
+        points.push({ x: ix, z: iz });
+      }
+      const hy = y + h / 2 + 0.55, hh = (L - 0.2) * 160 / 2048;
+      B.add('stageBlack', boxGeo(L, hh + 0.1, 0.1), x, hy, z, yaw);
+      const [ax, az] = at(x, z, yaw, -L / 2, 0.2), [bx, bz] = at(x, z, yaw, L / 2, 0.2);
+      lights(V(ax, hy + hh / 2 + 0.12, az), V(bx, hy + hh / 2 + 0.12, bz), { sag: 0.12, step: 0.35 });
+      block(x, z, yaw, L / 2, 0.16, hy + 0.5);
+      foot(...at(x, z, yaw, -L / 2, -0.3), ...at(x, z, yaw, L / 2, 0.3), '#7d1a22', 'stall');
+      boards.push({ title, list: back ? front.concat(back) : front, points, x, z, r: L / 2 + 2.6 });
+    };
+    /** A big banner hung on a building face: (x, z) on the face plane, facing yaw, w wide, centred at height y. */
+    const banner = (x, z, yaw, w, y) => {
+      const h = w * 411 / 255;
+      const [fx, fz] = at(x, z, yaw, 0, -0.05);
+      B.add('darkMetal', boxGeo(w + 0.3, h + 0.3, 0.06), fx, y, fz, yaw);
+      for (const s of [-1, 1]) {                       // the steel rods it hangs from
+        const [rx, rz] = at(x, z, yaw, s * w / 2, -0.25);
+        B.add('steel', boxGeo(0.08, 0.08, 0.5), rx, y + h / 2 + 0.1, rz, yaw);
+      }
+      B.add('posters', posterGeo(next++ % NP, w, h), x, y, z, yaw);
+    };
+    // on the buildings: Block B over the avenue, Block C over the food street, Block A, Residency-4
+    for (const x of [-106, -89, -72]) banner(x, -23.7, 0, 3.2, 9.0);
+    for (const x of [-106, -89, -72]) banner(x, -83.3, PI, 3.2, 9.0);
+    for (const x of [-174, -158]) banner(x, -25.7, 0, 3.6, 14.5);
+    for (const z of [-30, -46, -62]) banner(-20.8, z, -PI / 2, 4.0, 16);
+    // event boards on the lawns (press E at one to see its events)
+    eventBoard(-75, -2.5, PI, 'HIGHLIGHTS', [14, 0, 7, 15]);                   // on the lawn by Gate 2, facing the avenue
+    eventBoard(-97, -97.5, 0, 'TECH & STARTUPS', [0, 3, 4, 5]);               // Central Park, across from Block C
+    eventBoard(-42.5, -142, PI / 2, 'ESPORTS', [2, 6, 12]);                   // Central Park, by the east road
+    eventBoard(STAGE.x - 22, -181, 0, 'MUSIC & DANCE', [1, 11, 16], [10, 7, 13]);   // the way into the concert
+    eventBoard(STAGE.x + 22, -181, 0, 'STAGE, FASHION & MUN', [9, 8, 14, 15], [15, 14, 8, 9]);
+  }
+
   // registration desk for the wristbands
   {
     const [x, z] = REG_DESK;
@@ -390,7 +470,7 @@ export function buildFest(ctx, quality) {
   const stageLight = quality === 'low' ? null : addLight(0xff6ab0, 900, 60, sx, 10, front + 6);
   if (quality !== 'low') {
     addLight(0xffb066, 90, 30, STALL_X[1], 6, -121);
-    addLight(0xffb066, 90, 30, STALL_X[4], 6, -121);
+    addLight(0xffc0d8, 110, 34, BALLOON_GAME.x, 9, BALLOON_GAME.z);
     addLight(0xffa040, 50, 18, DHOL[0], 7, DHOL[1]);
     addLight(0xffb070, 40, 18, (WALL.gateX0 + WALL.gateX1) / 2, 9, -2);
     // the Atrium, the B-C passage and the Nescafé store (browser only; Unreal lights the lamp heads instead)
@@ -398,6 +478,9 @@ export function buildFest(ctx, quality) {
       const l = new THREE.PointLight(0xffc27a, i, 24, 2); l.position.set(x, 5, z); dyn.add(l);
     }
   }
+  // the balloon fight ring next to the stalls
+  const fight = buildBalloonFight({ B, C, M, solo, foot, R, signMaterial }, dyn, quality);
+
   // fireworks
   const fireworks = new Fireworks(dyn, quality);
   // concert crowd: simple instanced figures, densest at the barrier, with an aisle to the stage
@@ -441,7 +524,7 @@ export function buildFest(ctx, quality) {
   const bulbMats = ['bulbWarm', 'bulbAmber', 'bulbPink', 'bulbBlue', 'bulbGreen'].map((k) => M[k]);
   const lanternMats = lanternKeys.map((k) => M[k]);
   return {
-    passes, stallFronts, crowd, fireworks, heads, lights: plights,
+    passes, stallFronts, crowd, fireworks, heads, lights: plights, fight, boards,
     stageFront: { x: sx, z: front + 8 },
     /** level: 0 quiet .. 1 full concert */
     update(t, dt, level, camPos) {
@@ -464,6 +547,7 @@ export function buildFest(ctx, quality) {
       if (ledClock > 1 / 15) { ledClock = 0; ledFrame++; if (!camPos || Math.hypot(camPos.x - sx, camPos.z - sz) < 260) drawLed(t, level); }
       fireworks.update(dt, level);
       crowd.update(t, level, camPos);
+      fight.animate(t, dt, camPos);
     },
   };
 }

@@ -14,7 +14,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
-import type { EventCategory, FestEvent } from "@/lib/events";
+import { registerLink, type EventCategory, type FestEvent } from "@/lib/events";
 
 const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Music,
@@ -177,7 +177,7 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
               </div>
             </div>
             <a
-              href="#register"
+              {...registerLink(event)}
               aria-label={`Register for ${event.title}`}
               className="flex -rotate-2 items-center gap-1 border-2 px-3 py-1 font-cinzel text-[12px] font-bold tracking-[0.14em] transition-colors hover:bg-[#c4254f] hover:text-[#f4e6c0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5b2a86]"
               style={{ color: ink, borderColor: ink }}

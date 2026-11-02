@@ -115,8 +115,23 @@ export default function Puppet({
     };
 
     measureMetrics();
-    window.addEventListener("resize", measureMetrics);
-    window.addEventListener("orientationchange", measureMetrics);
+    // Resizing the window makes the puppet's wrapper animate to its new size (a 300ms transition), so a reading taken
+    // on the resize event itself catches it half way and the strings are then drawn for a size it never ends up at.
+    // So it is measured again whenever its size changes, and once more after the transition has finished.
+    let settle1 = 0;
+    let settle2 = 0;
+    const onResize = () => {
+      measureMetrics();
+      window.clearTimeout(settle1);
+      window.clearTimeout(settle2);
+      settle1 = window.setTimeout(measureMetrics, 150);
+      settle2 = window.setTimeout(measureMetrics, 450);
+    };
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+    const sizeWatch = new ResizeObserver(measureMetrics);
+    if (containerRef.current) sizeWatch.observe(containerRef.current);
+    if (imageRef.current) sizeWatch.observe(imageRef.current);
 
     // If image loads slightly after mount, recalculate exact height & top offset
     const imgEl = imageRef.current;
@@ -146,14 +161,21 @@ export default function Puppet({
 
     // skip the frame's work while the hero is covered and hidden by a later stacked page
     const isShown = shownChecker(containerRef.current);
+    // The animation's own clock: it stops while a finger is scrolling the page (phones; see SmoothScroll) and carries
+    // on from where it was, so the puppets do not jump when the scroll ends.
+    let clock = 0;
+    let lastTime = -1;
     const animate = (time: number) => {
       if (!isRunning) return;
-      if (!isShown(time)) {
+      const dt = lastTime < 0 ? 0 : Math.min(100, time - lastTime);
+      lastTime = time;
+      if (!isShown(time) || document.documentElement.hasAttribute("data-touch-scrolling")) {
         rafId = requestAnimationFrame(animate);
         return;
       }
+      clock += dt;
 
-      const t = time * 0.001; // seconds
+      const t = clock * 0.001; // seconds
 
       // Accessibility: respect reduced motion preferences
       const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -259,8 +281,11 @@ export default function Puppet({
     return () => {
       isRunning = false;
       cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", measureMetrics);
-      window.removeEventListener("orientationchange", measureMetrics);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+      window.clearTimeout(settle1);
+      window.clearTimeout(settle2);
+      sizeWatch.disconnect();
       if (imgEl) {
         imgEl.removeEventListener("load", measureMetrics);
       }

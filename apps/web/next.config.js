@@ -1,9 +1,14 @@
+/* global process */
+// the site's images are served from the Cloudflare R2 bucket (lib/r2.ts); next/image may optimize them from there
+const R2_URL = process.env.NEXT_PUBLIC_R2_PUBLIC_URL;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
   images: {
     // next/image (the hero clouds) serves AVIF where the browser takes it, WebP otherwise
     formats: ["image/avif", "image/webp"],
+    remotePatterns: R2_URL ? [{ protocol: "https", hostname: new URL(R2_URL).hostname, pathname: "/damru/**" }] : [],
   },
   async headers() {
     return [

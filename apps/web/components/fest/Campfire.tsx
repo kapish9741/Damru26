@@ -1,6 +1,6 @@
 "use client";
 
-import { cld } from "@/lib/cloudinary";
+import { r2 } from "@/lib/r2";
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { shownChecker } from "@/lib/visibility";
@@ -63,16 +63,22 @@ export default function Campfire() {
     observer.observe(root);
 
     let frame = 0;
-    const start = performance.now();
 
     // skip the frame's work while the hero is covered and hidden by a later stacked page
     const isShown = shownChecker(root);
+    // The fire's own clock: it holds still while a finger is scrolling the page (phones; see SmoothScroll), because
+    // its SVG distortion filters are re-drawn on the CPU every frame, and carries on from where it was afterwards.
+    let clock = 0;
+    let lastNow = -1;
     const tick = (now: number) => {
-      if (!isShown(now)) {
+      const dt = lastNow < 0 ? 0 : Math.min(100, now - lastNow);
+      lastNow = now;
+      if (!isShown(now) || document.documentElement.hasAttribute("data-touch-scrolling")) {
         frame = requestAnimationFrame(tick);
         return;
       }
-      const t = (now - start) / 1000;
+      clock += dt;
+      const t = clock / 1000;
       const k = 230 / width;
 
       LAYERS.forEach((layer, i) => {
@@ -179,8 +185,8 @@ export default function Campfire() {
 
         {/* Solid Rocks, Embers, and Logs on the land (stationary; flames above are handed to the animated layers) */}
         <img
-          src={cld("/assets/campfire_base.webp")}
-          srcSet={`${cld("/assets/campfire_base-512.webp")} 512w, ${cld("/assets/campfire_base-768.webp")} 768w, ${cld("/assets/campfire_base.webp")} 1536w`}
+          src={r2("/assets/campfire_base.webp")}
+          srcSet={`${r2("/assets/campfire_base-512.webp")} 512w, ${r2("/assets/campfire_base-768.webp")} 768w, ${r2("/assets/campfire_base.webp")} 1536w`}
           sizes={CAMPFIRE_SIZES}
           alt="Royal Festive Campfire"
           className="w-full h-auto object-contain filter drop-shadow-[0_0_18px_rgba(255,120,20,0.4)] drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)]"
@@ -207,8 +213,8 @@ export default function Campfire() {
               }}
             >
               <img
-                src={cld("/assets/campfire_flames.webp")}
-                srcSet={`${cld("/assets/campfire_flames-512.webp")} 512w, ${cld("/assets/campfire_flames-768.webp")} 768w, ${cld("/assets/campfire_flames.webp")} 1536w`}
+                src={r2("/assets/campfire_flames.webp")}
+                srcSet={`${r2("/assets/campfire_flames-512.webp")} 512w, ${r2("/assets/campfire_flames-768.webp")} 768w, ${r2("/assets/campfire_flames.webp")} 1536w`}
                 sizes={CAMPFIRE_SIZES}
                 alt=""
                 className="w-full h-auto object-contain"

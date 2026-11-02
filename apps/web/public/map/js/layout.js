@@ -81,7 +81,7 @@ export const PAVING = [
 
 // the national flag stands on a granite planter in the Atrium, in front of the skybridges between
 // Block B and Block C; straight north of it stone steps go down into a sunken court to the stone jali wall
-export const FLAG = { c: P(-124, 52), h: 28 };
+export const FLAG = { c: P(-128, 52), h: 28 };
 export const COURTS = R(-18, 98, 28, 156);         // both courts together (outline)
 export const TENNIS = R(-18, 98, 28, 125);         // lawn tennis
 export const BASKETBALL = R(-18, 129, 28, 156);    // basketball
@@ -109,14 +109,14 @@ export const STALL_ROWS = [
   { z: -108, face: 1 },    // south row, counters face north (towards the aisle)
   { z: -134, face: -1 },   // north row, counters face south
 ];
-export const STALL_X = [-108, -100, -92, -66, -58, -50];   // gap in the middle for the tables
+export const STALL_X = [-106, -96, -86];   // three a side; tables east of them, then the balloon game
 export const STALLS = [
   // [name, kind, colour] in order along the south row then the north row
   ['Pani Puri', 'food', '#f2b632'], ['Momos', 'food', '#e45b2a'], ['Ring Toss', 'game', '#2d8fd8'],
-  ['Chaat Corner', 'food', '#d93b5a'], ['Balloon Darts', 'game', '#26a65b'], ['Kulfi', 'food', '#8e5bd8'],
-  ['Vada Pav', 'food', '#e85d3f'], ['Tin Can Knock', 'game', '#1e88e5'], ['Maggi Point', 'food', '#f2c200'],
-  ['Photo Booth', 'game', '#ab47bc'], ['Jalebi', 'food', '#ffa000'], ['Merch', 'game', '#c62828'],
+  ['Chaat Corner', 'food', '#d93b5a'], ['Kulfi', 'food', '#8e5bd8'], ['Merch', 'game', '#c62828'],
 ];
+// the balloon fight ring on the east half of the middle ground: people inside giant balloons bump each other over
+export const BALLOON_GAME = { x: -58, z: -121, w: 22, d: 26, secs: 60 };
 export const DHOL = P(-79, 176);          // dhol troupe and dance circle at the way into the north ground
 export const REG_DESK = P(-43, 26);       // wristband desk on the forecourt
 
@@ -141,11 +141,11 @@ export const PLACES = [
     info: 'The canopy on grey steel columns at the end of the passage between Block B and Block C, where the cars drop students, across the road from Residency-4.' },
   { id: 'blockC', name: 'Block C', x: -60, z: -87, r: 8,
     info: 'Four storeys of brick. On the Atrium side it has three tall stone jali panels, and brick towers rise above its roof. Next to it, stone steps with water channels go down into a sunken court to the jali wall.' },
-  { id: 'flag', name: 'National Flag', x: -124, z: -52, r: 7,
+  { id: 'flag', name: 'National Flag', x: -128, z: -57, r: 7,
     info: 'The tall white flagpole with the national flag, on its granite planter in the Atrium, in front of the skybridges to Block C.' },
   { id: 'blockA', name: 'Block A', x: -137, z: -30, r: 8,
     info: 'Seven storeys. The lower two are beige stone, with a colonnade of stone pillars and the mountain painting on the Atrium side; brick above. The A-Block Dining Hall is inside, and its south end is restricted to staff.' },
-  { id: 'atrium', name: 'Atrium', x: -132, z: -56, r: 9,
+  { id: 'atrium', name: 'Atrium', x: -131, z: -36, r: 9,
     info: 'The paved courtyard between Blocks A, B and C: the national flag, the Pillar of Rishihood, frangipani trees in granite planters, and stone steps with water channels going down into a sunken court to the stone jali wall.' },
   { id: 'pdhall', name: 'Pushpa Devi Dining Hall', x: -126, z: -112, r: 8,
     info: 'The dining hall along the east side of Residency 1, its glass front on the inner road.' },
@@ -161,8 +161,10 @@ export const PLACES = [
     info: 'The old neem tree in Central Park, with a round brick seat built round its trunk.' },
   { id: 'park', name: 'Central Park', x: -86, z: -154, r: 10,
     info: 'The two big lawns in the middle of the campus. Tonight the south lawn holds the food & game street and the north lawn the main stage.' },
-  { id: 'stalls', name: 'Damru Food & Game Street', x: -79, z: -121, r: 13,
-    info: 'Twelve stalls on the south lawn of Central Park under strings of lights: pani puri, momos, chaat, ring toss, darts and more.' },
+  { id: 'stalls', name: 'Damru Food & Game Street', x: -94, z: -121, r: 12,
+    info: 'Six stalls on the south lawn of Central Park under strings of lights: pani puri, momos, chaat, kulfi, ring toss and Damru merch.' },
+  { id: 'balloon', name: 'Balloon Fight', x: -58, z: -121, r: 11,
+    info: 'The balloon fight ring next to the food street, under the giant Damru balloon: students inside huge see-through balloons run and bump each other over. Press E at the arch to get in one.' },
   { id: 'stage', name: 'Damru Main Stage', x: -79, z: -226, r: 15,
     info: 'The main stage on the north lawn of Central Park: LED screen, light towers and the crowd waiting for the concert.' },
   { id: 'entrance', name: 'Main Entrance', x: -70, z: 12, r: 8,
@@ -172,7 +174,7 @@ export const PLACES = [
 ];
 
 // fest missions: the stalls that hand out Damru passes (indices into STALLS)
-export const PASS_STALLS = [1, 2, 4, 7, 9];
+export const PASS_STALLS = [1, 2, 3, 5];
 export const STAGE_FRONT = P(-79, 232);
 
 // camel & e-cart race round the ring road, clockwise from the gate
@@ -195,8 +197,8 @@ export const ROUTES = [
   [[-34, -40], [-34, -130], [-34, -260]],
   [[-30, -258], [-30, -150], [-30, -36]],
   [[-110, -277], [-70, -277], [-42, -277]],
-  [[-112, -121], [-79, -121], [-46, -121]],
-  [[-46, -120], [-79, -122], [-110, -120]],
+  [[-112, -121], [-92, -121], [-74, -121]],
+  [[-74, -120], [-92, -122], [-110, -120]],
   [[-134, -57], [-96, -53], [-60, -52], [-43, -52], [-34, -30]],
   [[-150, -88], [-80, -88], [-44, -88]],
 ];
@@ -210,8 +212,8 @@ export const GROUPS = [
   [6, -250, 4],       // a kickabout on the football ground
   [-127, -112, 2],     // outside Pushpa Devi Dining Hall
   [-206, -216, 3],     // at the kiosk on the west street
-  [-130, -48, 3],      // in the Atrium by Block A
+  [-122, -46, 3],      // in the Atrium by Block B
   [-54, -50, 3],       // drop-off canopy
-  [-129, -58, 3],      // in the Atrium by the flag
+  [-126, -58, 3],      // in the Atrium by the flag
   [-26, -196, 2],      // in front of the Arena
 ];

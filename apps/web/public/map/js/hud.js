@@ -26,7 +26,7 @@ const SHORT = {
   chai: 'Chai Adda', football: 'Football Ground', blockB: 'Block B · Library', dropoff: 'Drop-off', blockC: 'Block C',
   flag: 'National Flag', blockA: 'Block A', atrium: 'Atrium', pdhall: 'Pushpa Devi Dining Hall', res1: 'Residency 1',
   nescafe: 'Nescafé', res2: 'Residency 2 (Girls)', res3: 'Residency 3', neem: 'Neem Tree', park: 'Central Park',
-  stalls: 'Food & Game Street', stage: 'Main Stage', entrance: 'Main Entrance', gate1: 'Gate 1',
+  stalls: 'Food & Game Street', balloon: 'Balloon Fight', stage: 'Main Stage', entrance: 'Main Entrance', gate1: 'Gate 1',
 };
 const short = (p) => SHORT[p.id] || p.name;
 const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -171,7 +171,7 @@ export class Hud {
     this.el.card.classList.remove('banner');
     this.el.cardtag.textContent = isNew ? `NEW PLACE · ${this.found.size} OF ${PLACES.length}` : 'YOU ARE AT';
     this.el.cardtitle.textContent = place.name;
-    this.el.cardbody.textContent = place.info;
+    this.el.cardbody.textContent = place.info + (this.moreHint ? ' ' + this.moreHint : '');
     this.el.card.hidden = false;
     this.el.card.classList.remove('show'); void this.el.card.offsetWidth; this.el.card.classList.add('show');
     this.cardTimer = isNew ? 7 : 4;

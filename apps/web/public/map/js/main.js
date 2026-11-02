@@ -16,6 +16,7 @@ import { Camel, pushOut } from './camel.js';
 import { Cart } from './cart.js';
 import { Input } from './input.js';
 import { Hud } from './hud.js';
+import { Panels } from './panels.js';
 import { GameAudio } from './audio.js';
 import { Crowd } from './npc.js';
 import { SPAWN, PLACES, DHOL, STAGE, MIDDLE_GROUND } from './layout.js';
@@ -238,6 +239,9 @@ async function load() {
   G.input = new Input(canvas);
   G.fest = world.fest;
   G.missions = new Missions(scene, G.hud, world.fest, audio);
+  world.fest.fight.attach(G.hud, audio, G.people, G.player);
+  G.panels = new Panels();
+  G.hud.moreHint = touch ? '(Tap E for more.)' : '(Press E for more.)';
   // everyone the player and the vehicles bump into
   G.obstacles = G.crowd.obstacles.concat(world.fest.crowd.obstacles);
   world.fest.fireworks.onBang = (x, y, z) => { const p = playerPos(); audio.bang(Math.hypot(x - p.x, y, z - p.z)); };
@@ -433,7 +437,24 @@ function leaveCart() {
   G.hud.setMode('On foot');
 }
 
+/** On foot: the balloon fight, an event board, or the place the player is at — whichever is nearest. */
+function nearbyThing(p) {
+  const f = G.fest.fight.interaction(p, G.mode);
+  if (f) return f;
+  if (G.fest.fight.suited) return null;
+  let best = null, bd = 3.2;
+  for (const b of G.fest.boards) for (const q of b.points) {
+    const d = Math.hypot(p.x - q.x, p.z - q.z);
+    if (d < bd) { bd = d; best = b; }
+  }
+  if (best) return { label: `to see the Damru '26 events on this board`, act: () => G.panels.openEvents(best.title, best.list) };
+  const place = G.hud.current;
+  if (place) return { label: `· about ${place.name}`, act: () => G.panels.openPlace(place) };
+  return null;
+}
+
 function interact(dt) {
+  if (G.panels && G.panels.open) { G.hud.prompt(''); return; }
   const input = G.input, use = input.hit('KeyE') || input.hit('Enter');
   const key = touch ? 'Tap <kbd>E</kbd>' : 'Press <kbd>E</kbd>';
   let prompt = '';
@@ -441,12 +462,15 @@ function interact(dt) {
     const p = G.player.object.position;
     const dc = Math.hypot(p.x - G.camel.pos.x, p.z - G.camel.pos.z);
     const dk = Math.hypot(p.x - G.cart.pos.x, p.z - G.cart.pos.z);
-    if (dc < 3.8 && dc <= dk) {
+    if (dc < 3.8 && dc <= dk && !G.fest.fight.suited) {
       prompt = `${key} to ride the camel`;
       if (use) { G.pending = 'camel'; G.camel.kneelTarget = 1; }
-    } else if (dk < 3.4 && Math.abs(G.cart.speed) < 0.5) {
+    } else if (dk < 3.4 && Math.abs(G.cart.speed) < 0.5 && !G.fest.fight.suited) {
       prompt = `${key} to drive the e-cart`;
       if (use) enterCart();
+    } else {
+      const it = nearbyThing(p);
+      if (it) { prompt = `${key} ${it.label}`; if (use) it.act(); }
     }
   } else if (G.pending === 'camel') {
     prompt = 'The camel is sitting down for you…';
@@ -494,8 +518,9 @@ function tick(dt, raw, draw) {
     if (input.hit('KeyN')) toggleSound();
     if (input.hit('KeyC')) camScaleI = (camScaleI + 1) % camScales.length;
     if (input.hit('Escape') && G.mapOpen) toggleMap();
+    if (G.panels && G.panels.open) G.panels.keys(input);
   }
-  const active = G.started && !G.mapOpen;
+  const active = G.started && !G.mapOpen && !(G.panels && G.panels.open);
   const others = [{ ...G.player.object.getWorldPosition(new THREE.Vector3()), r: 0.4 }];
   // vehicles
   const drive = active ? input.drive : { fwd: 0, turn: 0, run: false };
@@ -504,7 +529,7 @@ function tick(dt, raw, draw) {
   others.push({ x: G.camel.pos.x, z: G.camel.pos.z, r: 1.2 }, { x: G.cart.pos.x, z: G.cart.pos.z, r: 1.6 });
   // player
   if (G.mode === 'foot') {
-    if (active && !G.pending) walk(dt);
+    if (active && !G.pending && !G.fest.fight.locked()) walk(dt);
     else { G.speed = damp(G.speed, 0, 10, dt); G.player.locomote(G.speed); }
     G.player.update(dt);
   } else {
@@ -537,6 +562,7 @@ function tick(dt, raw, draw) {
       }
     }
     G.missions.update(dt, pos, G.mode);
+    G.fest.fight.play(dt, pos, G.mode);
     G.hud.update(dt);
     const things = [{ x: G.camel.pos.x, z: G.camel.pos.z, c: '#c58b4c', label: 'Camel' }, { x: G.cart.pos.x, z: G.cart.pos.z, c: '#f2f2f2', label: 'E-cart' }, ...G.missions.markers()];
     if (frames % 2 === 0) G.hud.drawMini(pos.x, pos.z, heading, things);

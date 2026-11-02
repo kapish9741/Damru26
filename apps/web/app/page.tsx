@@ -5,10 +5,13 @@ import SponsorsSection from "@/components/sponsors/SponsorsSection";
 import PostcardGallery from "@/components/past-gallery/PostcardGallery";
 import Footer from "@/components/fest/Footer";
 import StackedSection from "@/components/fest/StackedSection";
+import GameIntro from "@/components/fest/GameIntro";
 
 export default function Home() {
   return (
     <main className="w-full min-h-screen overflow-x-clip bg-[#140505]">
+      {/* the site opens on the campus game (after the intro loader), with Register Now and Skip to Website on top */}
+      <GameIntro />
       {/* fixed navbar: the Damru logo shrinks into it as you scroll away from the hero */}
       <Navbar />
       {/* one-screen pages are pinned and the next page slides up over them; the navbar is a solid-backed glass bar above them */}

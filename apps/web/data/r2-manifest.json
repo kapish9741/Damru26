@@ -1,0 +1,1432 @@
+{
+  "/assets/Group 1.svg": {
+    "key": "damru/logos/Group 1.svg",
+    "size": 48677,
+    "type": "image/svg+xml",
+    "opt": {
+      "key": "damru/logos/Group 1.b3f1ebf2.svg",
+      "size": 48677,
+      "type": "image/svg+xml"
+    }
+  },
+  "/assets/new_favicon-192.png": {
+    "key": "damru/logos/new_favicon-192.png",
+    "size": 21707,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/logos/new_favicon-192.c7c5a821.webp",
+      "size": 11762,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/googlecloud.webp": {
+    "key": "damru/logos/sponsors/googlecloud.webp",
+    "size": 28372,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/googlecloud.be9522e3.webp",
+      "size": 28372,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/apple.webp": {
+    "key": "damru/logos/sponsors/apple.webp",
+    "size": 4870,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/apple.a4b56aeb.webp",
+      "size": 4870,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/adobe.webp": {
+    "key": "damru/logos/sponsors/adobe.webp",
+    "size": 5252,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/adobe.e8806f1f.webp",
+      "size": 5252,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/nestle.webp": {
+    "key": "damru/logos/sponsors/nestle.webp",
+    "size": 41712,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/nestle.d778bbaa.webp",
+      "size": 41712,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/redbull.webp": {
+    "key": "damru/logos/sponsors/redbull.webp",
+    "size": 54370,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/redbull.a134f76e.webp",
+      "size": 54370,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/dominos.webp": {
+    "key": "damru/logos/sponsors/dominos.webp",
+    "size": 19082,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/dominos.51b027bb.webp",
+      "size": 19082,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/pizzahut.webp": {
+    "key": "damru/logos/sponsors/pizzahut.webp",
+    "size": 15864,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/pizzahut.2e008b29.webp",
+      "size": 15864,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/zerodha.webp": {
+    "key": "damru/logos/sponsors/zerodha.webp",
+    "size": 86728,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/zerodha.7dd12ad0.webp",
+      "size": 86728,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/lapinoz.webp": {
+    "key": "damru/logos/sponsors/lapinoz.webp",
+    "size": 15770,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/lapinoz.d886743f.webp",
+      "size": 15770,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/abhibus.webp": {
+    "key": "damru/logos/sponsors/abhibus.webp",
+    "size": 4526,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/abhibus.156e462d.webp",
+      "size": 4526,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/coolberg.webp": {
+    "key": "damru/logos/sponsors/coolberg.webp",
+    "size": 30190,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/coolberg.1c7e6839.webp",
+      "size": 30190,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/fastnup.webp": {
+    "key": "damru/logos/sponsors/fastnup.webp",
+    "size": 46048,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/fastnup.d6892e1f.webp",
+      "size": 46048,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/kpmg.webp": {
+    "key": "damru/logos/sponsors/kpmg.webp",
+    "size": 8566,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/kpmg.a57d2593.webp",
+      "size": 8566,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/krafton.webp": {
+    "key": "damru/logos/sponsors/krafton.webp",
+    "size": 2222,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/krafton.03e4fc2b.webp",
+      "size": 2222,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/baskinrobbins.webp": {
+    "key": "damru/logos/sponsors/baskinrobbins.webp",
+    "size": 4554,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/baskinrobbins.9d477b76.webp",
+      "size": 4554,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/plum.webp": {
+    "key": "damru/logos/sponsors/plum.webp",
+    "size": 5296,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/plum.e2d7efbc.webp",
+      "size": 5296,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/ramada.webp": {
+    "key": "damru/logos/sponsors/ramada.webp",
+    "size": 51102,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/ramada.963034f6.webp",
+      "size": 51102,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/realme.webp": {
+    "key": "damru/logos/sponsors/realme.webp",
+    "size": 17670,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/realme.5060e4d8.webp",
+      "size": 17670,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/unstop.webp": {
+    "key": "damru/logos/sponsors/unstop.webp",
+    "size": 21568,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/sponsors/unstop.7214e611.webp",
+      "size": 21568,
+      "type": "image/webp"
+    }
+  },
+  "/sponsors/haldirams.svg": {
+    "key": "damru/logos/sponsors/haldirams.svg",
+    "size": 9862,
+    "type": "image/svg+xml",
+    "opt": {
+      "key": "damru/logos/sponsors/haldirams.b75418aa.svg",
+      "size": 9862,
+      "type": "image/svg+xml"
+    }
+  },
+  "/assets/new_bg-fx.webp": {
+    "key": "damru/backgrounds/new_bg-fx.webp",
+    "size": 340886,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/backgrounds/new_bg-fx.69e57cc9.webp",
+      "size": 340886,
+      "type": "image/webp"
+    }
+  },
+  "/assets/new_fg_plate-fx.webp": {
+    "key": "damru/backgrounds/new_fg_plate-fx.webp",
+    "size": 351794,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/backgrounds/new_fg_plate-fx.5fd50b53.webp",
+      "size": 351794,
+      "type": "image/webp"
+    }
+  },
+  "/clouds2.png": {
+    "key": "damru/backgrounds/clouds2.png",
+    "size": 762851,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/backgrounds/clouds2.6e68be27.webp",
+      "size": 507030,
+      "type": "image/webp"
+    }
+  },
+  "/assets/water_ripples.png": {
+    "key": "damru/backgrounds/water_ripples.png",
+    "size": 24254,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/backgrounds/water_ripples.7c0e7aad.webp",
+      "size": 15478,
+      "type": "image/webp"
+    }
+  },
+  "/assets/water_ripples_fine.png": {
+    "key": "damru/backgrounds/water_ripples_fine.png",
+    "size": 17490,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/backgrounds/water_ripples_fine.5e833e91.webp",
+      "size": 10234,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events-book.webp": {
+    "key": "damru/backgrounds/events-book.webp",
+    "size": 401928,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/backgrounds/events-book.2412bc97.webp",
+      "size": 401928,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events-card-bg.webp": {
+    "key": "damru/backgrounds/events-card-bg.webp",
+    "size": 220148,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/backgrounds/events-card-bg.eafb27fe.webp",
+      "size": 220148,
+      "type": "image/webp"
+    }
+  },
+  "/assets/SUNSETFOOTER.webp": {
+    "key": "damru/backgrounds/SUNSETFOOTER.webp",
+    "size": 405494,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/backgrounds/SUNSETFOOTER.03efcc45.webp",
+      "size": 405494,
+      "type": "image/webp"
+    }
+  },
+  "/assets/sponsors_new_bg.webp": {
+    "key": "damru/backgrounds/sponsors_new_bg.webp",
+    "size": 45096,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/backgrounds/sponsors_new_bg.8ea23283.webp",
+      "size": 45096,
+      "type": "image/webp"
+    }
+  },
+  "/assets/image copy 4.webp": {
+    "key": "damru/backgrounds/image copy 4.webp",
+    "size": 41774,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/backgrounds/image copy 4.02a3b92c.webp",
+      "size": 41774,
+      "type": "image/webp"
+    }
+  },
+  "/pinkcity-sun.webp": {
+    "key": "damru/backgrounds/pinkcity-sun.webp",
+    "size": 90734,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/backgrounds/pinkcity-sun.fc257fd5.webp",
+      "size": 90734,
+      "type": "image/webp"
+    }
+  },
+  "/assets/cloud_mask_web.png": {
+    "key": "damru/general/masks/cloud_mask_web.png",
+    "size": 23348,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/general/masks/cloud_mask_web.32a64b6d.webp",
+      "size": 9670,
+      "type": "image/webp"
+    }
+  },
+  "/assets/river_mask.png": {
+    "key": "damru/general/masks/river_mask.png",
+    "size": 8492,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/general/masks/river_mask.29d017a7.webp",
+      "size": 498,
+      "type": "image/webp"
+    }
+  },
+  "/marqueefinal/corridor.webp": {
+    "key": "damru/general/masks/corridor.webp",
+    "size": 6200,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/masks/corridor.fd9e83cc.webp",
+      "size": 6200,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/masks/jaipur.webp": {
+    "key": "damru/general/masks/postcards/jaipur.webp",
+    "size": 1742,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/masks/postcards/jaipur.5886f2d9.webp",
+      "size": 1742,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/masks/chhatri.webp": {
+    "key": "damru/general/masks/postcards/chhatri.webp",
+    "size": 1942,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/masks/postcards/chhatri.c6118d5b.webp",
+      "size": 1942,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/masks/peacock.webp": {
+    "key": "damru/general/masks/postcards/peacock.webp",
+    "size": 1862,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/masks/postcards/peacock.8fd5a240.webp",
+      "size": 1862,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/masks/elephant.webp": {
+    "key": "damru/general/masks/postcards/elephant.webp",
+    "size": 1928,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/masks/postcards/elephant.58401b5a.webp",
+      "size": 1928,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/masks/dancer.webp": {
+    "key": "damru/general/masks/postcards/dancer.webp",
+    "size": 1432,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/masks/postcards/dancer.b564b9b3.webp",
+      "size": 1432,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/masks/camel.webp": {
+    "key": "damru/general/masks/postcards/camel.webp",
+    "size": 1392,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/masks/postcards/camel.2fd0708a.webp",
+      "size": 1392,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/sur darbar.png": {
+    "key": "damru/posters/sur darbar.png",
+    "size": 151854,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/sur darbar.d854866c.webp",
+      "size": 109382,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/shabd sangram.png": {
+    "key": "damru/posters/shabd sangram.png",
+    "size": 114500,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/shabd sangram.5c177bba.webp",
+      "size": 63972,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/bandish breakouts.png": {
+    "key": "damru/posters/bandish breakouts.png",
+    "size": 136526,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/bandish breakouts.0f4962f9.webp",
+      "size": 96566,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/one take solo dance.png": {
+    "key": "damru/posters/one take solo dance.png",
+    "size": 172989,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/one take solo dance.6021c9f2.webp",
+      "size": 129128,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/take over group dance.png": {
+    "key": "damru/posters/take over group dance.png",
+    "size": 167813,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/take over group dance.b25c79c7.webp",
+      "size": 122706,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/collition.png": {
+    "key": "damru/posters/collition.png",
+    "size": 143005,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/collition.7ee9f09d.webp",
+      "size": 85094,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/banjare.png": {
+    "key": "damru/posters/banjare.png",
+    "size": 133879,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/banjare.0fc44699.webp",
+      "size": 77106,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/kathputli.png": {
+    "key": "damru/posters/kathputli.png",
+    "size": 123969,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/kathputli.9a5033ce.webp",
+      "size": 72044,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/shahi libas.png": {
+    "key": "damru/posters/shahi libas.png",
+    "size": 127833,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/shahi libas.7a21692c.webp",
+      "size": 87216,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/draven.png": {
+    "key": "damru/posters/draven.png",
+    "size": 100980,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/draven.757efcbd.webp",
+      "size": 69850,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/founders on the loose.png": {
+    "key": "damru/posters/founders on the loose.png",
+    "size": 116153,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/founders on the loose.4f8398ad.webp",
+      "size": 76804,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/tinder for startups.png": {
+    "key": "damru/posters/tinder for startups.png",
+    "size": 107080,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/tinder for startups.ce780272.webp",
+      "size": 58550,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/caffeine.png": {
+    "key": "damru/posters/caffeine.png",
+    "size": 122762,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/caffeine.f9c03216.webp",
+      "size": 86628,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/clone and conq.png": {
+    "key": "damru/posters/clone and conq.png",
+    "size": 110268,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/clone and conq.9e774feb.webp",
+      "size": 78236,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/bgmi.png": {
+    "key": "damru/posters/bgmi.png",
+    "size": 128281,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/bgmi.1281bd47.webp",
+      "size": 72630,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/real cricket.png": {
+    "key": "damru/posters/real cricket.png",
+    "size": 143550,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/real cricket.6a005ded.webp",
+      "size": 79788,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events 2/eafc.png": {
+    "key": "damru/posters/eafc.png",
+    "size": 122980,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/posters/eafc.16c1c902.webp",
+      "size": 87026,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (2).webp": {
+    "key": "damru/gallery/marquee/Damru Day 2 Nov 30 2025 (2).webp",
+    "size": 84812,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/marquee/Damru Day 2 Nov 30 2025 (2).f825fe0f.webp",
+      "size": 84812,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (15).webp": {
+    "key": "damru/gallery/marquee/Damru Day 2 Nov 30 2025 (15).webp",
+    "size": 274278,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/marquee/Damru Day 2 Nov 30 2025 (15).e751910a.webp",
+      "size": 274278,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (17).webp": {
+    "key": "damru/gallery/marquee/Damru Fest 2.0 Nov 29 2025 (17).webp",
+    "size": 201772,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/marquee/Damru Fest 2.0 Nov 29 2025 (17).c7610bc2.webp",
+      "size": 201772,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/Damru Day 2 Nov 30 2025 (4).webp": {
+    "key": "damru/gallery/marquee/Damru Day 2 Nov 30 2025 (4).webp",
+    "size": 191066,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/marquee/Damru Day 2 Nov 30 2025 (4).81b407cc.webp",
+      "size": 191066,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/Damru Fest 2.0 Nov 29 2025 (12).webp": {
+    "key": "damru/gallery/marquee/Damru Fest 2.0 Nov 29 2025 (12).webp",
+    "size": 140824,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/marquee/Damru Fest 2.0 Nov 29 2025 (12).0a20a70b.webp",
+      "size": 140824,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/p/Damru Fest 2.0 Nov 29 2025 (1).webp": {
+    "key": "damru/gallery/postcards/Damru Fest 2.0 Nov 29 2025 (1).webp",
+    "size": 24754,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/postcards/Damru Fest 2.0 Nov 29 2025 (1).e45dd632.webp",
+      "size": 24754,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/p/Damru Fest 2.0 Nov 29 2025 (19)_portrait.webp": {
+    "key": "damru/gallery/postcards/Damru Fest 2.0 Nov 29 2025 (19)_portrait.webp",
+    "size": 23004,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/postcards/Damru Fest 2.0 Nov 29 2025 (19)_portrait.c7b4479b.webp",
+      "size": 23004,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025.webp": {
+    "key": "damru/gallery/postcards/Damru Day 2 Nov 30 2025.webp",
+    "size": 37888,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/postcards/Damru Day 2 Nov 30 2025.25bd9f84.webp",
+      "size": 37888,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/p/Damru Day 2 Photo Nov 30 2025_portrait.webp": {
+    "key": "damru/gallery/postcards/Damru Day 2 Photo Nov 30 2025_portrait.webp",
+    "size": 33118,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/postcards/Damru Day 2 Photo Nov 30 2025_portrait.70ab6d16.webp",
+      "size": 33118,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/p/Damru Day 2 Photo Nov 30 2025 (2).webp": {
+    "key": "damru/gallery/postcards/Damru Day 2 Photo Nov 30 2025 (2).webp",
+    "size": 25696,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/postcards/Damru Day 2 Photo Nov 30 2025 (2).0d02c6f1.webp",
+      "size": 25696,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025 (3).webp": {
+    "key": "damru/gallery/postcards/Damru Day 2 Nov 30 2025 (3).webp",
+    "size": 45438,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/postcards/Damru Day 2 Nov 30 2025 (3).cb2199f0.webp",
+      "size": 45438,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025 (10).webp": {
+    "key": "damru/gallery/postcards/Damru Day 2 Nov 30 2025 (10).webp",
+    "size": 94246,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/postcards/Damru Day 2 Nov 30 2025 (10).cb2799ff.webp",
+      "size": 94246,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025 (2).webp": {
+    "key": "damru/gallery/postcards/Damru Day 2 Nov 30 2025 (2).webp",
+    "size": 33982,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/postcards/Damru Day 2 Nov 30 2025 (2).4fcbf50a.webp",
+      "size": 33982,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/p/Damru Day 2 Nov 30 2025 (12).webp": {
+    "key": "damru/gallery/postcards/Damru Day 2 Nov 30 2025 (12).webp",
+    "size": 27156,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/postcards/Damru Day 2 Nov 30 2025 (12).ce7a3b73.webp",
+      "size": 27156,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/pastgalleryimages/p/Damru Fest 2.0 Nov 29 2025 (1)_portrait.webp": {
+    "key": "damru/gallery/postcards/Damru Fest 2.0 Nov 29 2025 (1)_portrait.webp",
+    "size": 46160,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/postcards/Damru Fest 2.0 Nov 29 2025 (1)_portrait.378e35cb.webp",
+      "size": 46160,
+      "type": "image/webp"
+    }
+  },
+  "/assets/loader-mascot.webp": {
+    "key": "damru/general/loader-mascot.webp",
+    "size": 36064,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/loader-mascot.619a5357.webp",
+      "size": 36064,
+      "type": "image/webp"
+    }
+  },
+  "/assets/events.webp": {
+    "key": "damru/general/events.webp",
+    "size": 39686,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/events.f421eca9.webp",
+      "size": 39686,
+      "type": "image/webp"
+    }
+  },
+  "/assets/past_sponsors_heading.webp": {
+    "key": "damru/general/past_sponsors_heading.webp",
+    "size": 83414,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/past_sponsors_heading.28ab7422.webp",
+      "size": 83414,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/past.png": {
+    "key": "damru/general/past.png",
+    "size": 43529,
+    "type": "image/png",
+    "opt": {
+      "key": "damru/general/past.d22c0ac2.webp",
+      "size": 16126,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/Gallery.webp": {
+    "key": "damru/general/Gallery.webp",
+    "size": 74152,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/Gallery.0a63f37c.webp",
+      "size": 74152,
+      "type": "image/webp"
+    }
+  },
+  "/marqueefinal/potladyfinal2-web.webp": {
+    "key": "damru/general/potladyfinal2-web.webp",
+    "size": 227366,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/potladyfinal2-web.2e4d333c.webp",
+      "size": 227366,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/potfinal.webp": {
+    "key": "damru/general/potfinal.webp",
+    "size": 169116,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/potfinal.af411aec.webp",
+      "size": 169116,
+      "type": "image/webp"
+    }
+  },
+  "/assets/contact_us_door.webp": {
+    "key": "damru/general/contact_us_door.webp",
+    "size": 143420,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/contact_us_door.3a6792f5.webp",
+      "size": 143420,
+      "type": "image/webp"
+    }
+  },
+  "/assets/contact_us_door_left.webp": {
+    "key": "damru/general/contact_us_door_left.webp",
+    "size": 73468,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/contact_us_door_left.74b14bab.webp",
+      "size": 73468,
+      "type": "image/webp"
+    }
+  },
+  "/assets/contact_us_door_right.webp": {
+    "key": "damru/general/contact_us_door_right.webp",
+    "size": 71984,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/contact_us_door_right.578fb03b.webp",
+      "size": 71984,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/frames/jaipur.webp": {
+    "key": "damru/general/postcard-frames/jaipur.webp",
+    "size": 352534,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/postcard-frames/jaipur.fda9e594.webp",
+      "size": 352534,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/frames/chhatri.webp": {
+    "key": "damru/general/postcard-frames/chhatri.webp",
+    "size": 436672,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/postcard-frames/chhatri.161b2c67.webp",
+      "size": 436672,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/frames/peacock.webp": {
+    "key": "damru/general/postcard-frames/peacock.webp",
+    "size": 273420,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/postcard-frames/peacock.f1f08714.webp",
+      "size": 273420,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/frames/elephant.webp": {
+    "key": "damru/general/postcard-frames/elephant.webp",
+    "size": 364434,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/postcard-frames/elephant.d3c6cd6b.webp",
+      "size": 364434,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/frames/dancer.webp": {
+    "key": "damru/general/postcard-frames/dancer.webp",
+    "size": 250208,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/postcard-frames/dancer.b2d98c0f.webp",
+      "size": 250208,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/frames/camel.webp": {
+    "key": "damru/general/postcard-frames/camel.webp",
+    "size": 298824,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/postcard-frames/camel.199b809e.webp",
+      "size": 298824,
+      "type": "image/webp"
+    }
+  },
+  "/assets/puppet-1.webp": {
+    "key": "damru/general/puppets/puppet-1.webp",
+    "size": 125818,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/puppets/puppet-1.ab8fa6fc.webp",
+      "size": 125818,
+      "type": "image/webp"
+    }
+  },
+  "/assets/puppet-1-320.webp": {
+    "key": "damru/general/puppets/puppet-1-320.webp",
+    "size": 83012,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/puppets/puppet-1-320.9b9e8fdf.webp",
+      "size": 83012,
+      "type": "image/webp"
+    }
+  },
+  "/assets/puppet-2.webp": {
+    "key": "damru/general/puppets/puppet-2.webp",
+    "size": 154614,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/puppets/puppet-2.4419d790.webp",
+      "size": 154614,
+      "type": "image/webp"
+    }
+  },
+  "/assets/puppet-2-320.webp": {
+    "key": "damru/general/puppets/puppet-2-320.webp",
+    "size": 59508,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/puppets/puppet-2-320.0a6fa89b.webp",
+      "size": 59508,
+      "type": "image/webp"
+    }
+  },
+  "/assets/puppet-3.webp": {
+    "key": "damru/general/puppets/puppet-3.webp",
+    "size": 125922,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/puppets/puppet-3.12d7d994.webp",
+      "size": 125922,
+      "type": "image/webp"
+    }
+  },
+  "/assets/puppet-3-320.webp": {
+    "key": "damru/general/puppets/puppet-3-320.webp",
+    "size": 85894,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/puppets/puppet-3-320.109704eb.webp",
+      "size": 85894,
+      "type": "image/webp"
+    }
+  },
+  "/assets/puppet-4.webp": {
+    "key": "damru/general/puppets/puppet-4.webp",
+    "size": 155052,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/puppets/puppet-4.edc3a3bd.webp",
+      "size": 155052,
+      "type": "image/webp"
+    }
+  },
+  "/assets/puppet-4-320.webp": {
+    "key": "damru/general/puppets/puppet-4-320.webp",
+    "size": 59506,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/puppets/puppet-4-320.3c686fcb.webp",
+      "size": 59506,
+      "type": "image/webp"
+    }
+  },
+  "/assets/campfire_base.webp": {
+    "key": "damru/general/campfire/campfire_base.webp",
+    "size": 298366,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/campfire/campfire_base.fae32d14.webp",
+      "size": 298366,
+      "type": "image/webp"
+    }
+  },
+  "/assets/campfire_base-512.webp": {
+    "key": "damru/general/campfire/campfire_base-512.webp",
+    "size": 50882,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/campfire/campfire_base-512.47195531.webp",
+      "size": 50882,
+      "type": "image/webp"
+    }
+  },
+  "/assets/campfire_base-768.webp": {
+    "key": "damru/general/campfire/campfire_base-768.webp",
+    "size": 97352,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/campfire/campfire_base-768.a55cea68.webp",
+      "size": 97352,
+      "type": "image/webp"
+    }
+  },
+  "/assets/campfire_flames.webp": {
+    "key": "damru/general/campfire/campfire_flames.webp",
+    "size": 205702,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/campfire/campfire_flames.75af4e0c.webp",
+      "size": 205702,
+      "type": "image/webp"
+    }
+  },
+  "/assets/campfire_flames-512.webp": {
+    "key": "damru/general/campfire/campfire_flames-512.webp",
+    "size": 29466,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/campfire/campfire_flames-512.c8fd71d5.webp",
+      "size": 29466,
+      "type": "image/webp"
+    }
+  },
+  "/assets/campfire_flames-768.webp": {
+    "key": "damru/general/campfire/campfire_flames-768.webp",
+    "size": 55154,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/campfire/campfire_flames-768.960ca52c.webp",
+      "size": 55154,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-01.webp": {
+    "key": "damru/gallery/corridor/corridor-01.webp",
+    "size": 47284,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-01.47c08443.webp",
+      "size": 47284,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-02.webp": {
+    "key": "damru/gallery/corridor/corridor-02.webp",
+    "size": 98756,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-02.2f913237.webp",
+      "size": 98756,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-03.webp": {
+    "key": "damru/gallery/corridor/corridor-03.webp",
+    "size": 32474,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-03.acc659e9.webp",
+      "size": 32474,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-04.webp": {
+    "key": "damru/gallery/corridor/corridor-04.webp",
+    "size": 27310,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-04.e5770a2b.webp",
+      "size": 27310,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-05.webp": {
+    "key": "damru/gallery/corridor/corridor-05.webp",
+    "size": 46812,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-05.33fbaeb9.webp",
+      "size": 46812,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-06.webp": {
+    "key": "damru/gallery/corridor/corridor-06.webp",
+    "size": 30202,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-06.5f90a612.webp",
+      "size": 30202,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-07.webp": {
+    "key": "damru/gallery/corridor/corridor-07.webp",
+    "size": 125116,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-07.e01204ff.webp",
+      "size": 125116,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-08.webp": {
+    "key": "damru/gallery/corridor/corridor-08.webp",
+    "size": 107032,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-08.2f5c5a75.webp",
+      "size": 107032,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-09.webp": {
+    "key": "damru/gallery/corridor/corridor-09.webp",
+    "size": 44532,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-09.8828d9ce.webp",
+      "size": 44532,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-10.webp": {
+    "key": "damru/gallery/corridor/corridor-10.webp",
+    "size": 118266,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-10.8875a732.webp",
+      "size": 118266,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-11.webp": {
+    "key": "damru/gallery/corridor/corridor-11.webp",
+    "size": 34794,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-11.3f8f058a.webp",
+      "size": 34794,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-12.webp": {
+    "key": "damru/gallery/corridor/corridor-12.webp",
+    "size": 45612,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-12.2f9e77ea.webp",
+      "size": 45612,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-13.webp": {
+    "key": "damru/gallery/corridor/corridor-13.webp",
+    "size": 73646,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-13.07a07c93.webp",
+      "size": 73646,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-14.webp": {
+    "key": "damru/gallery/corridor/corridor-14.webp",
+    "size": 43566,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-14.bc577012.webp",
+      "size": 43566,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-15.webp": {
+    "key": "damru/gallery/corridor/corridor-15.webp",
+    "size": 59878,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-15.f1641687.webp",
+      "size": 59878,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-16.webp": {
+    "key": "damru/gallery/corridor/corridor-16.webp",
+    "size": 63930,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-16.1b695ccf.webp",
+      "size": 63930,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-17.webp": {
+    "key": "damru/gallery/corridor/corridor-17.webp",
+    "size": 61892,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-17.261fe4fd.webp",
+      "size": 61892,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-18.webp": {
+    "key": "damru/gallery/corridor/corridor-18.webp",
+    "size": 47242,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-18.b3e8ad1e.webp",
+      "size": 47242,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-19.webp": {
+    "key": "damru/gallery/corridor/corridor-19.webp",
+    "size": 39452,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-19.45f05d9c.webp",
+      "size": 39452,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-20.webp": {
+    "key": "damru/gallery/corridor/corridor-20.webp",
+    "size": 22970,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-20.8ef237b6.webp",
+      "size": 22970,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-21.webp": {
+    "key": "damru/gallery/corridor/corridor-21.webp",
+    "size": 25284,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-21.b04ccb7f.webp",
+      "size": 25284,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-22.webp": {
+    "key": "damru/gallery/corridor/corridor-22.webp",
+    "size": 25540,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-22.8b3fac9c.webp",
+      "size": 25540,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-23.webp": {
+    "key": "damru/gallery/corridor/corridor-23.webp",
+    "size": 24156,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-23.712fffd7.webp",
+      "size": 24156,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-24.webp": {
+    "key": "damru/gallery/corridor/corridor-24.webp",
+    "size": 17792,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-24.7e66abe3.webp",
+      "size": 17792,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-25.webp": {
+    "key": "damru/gallery/corridor/corridor-25.webp",
+    "size": 57894,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-25.5c796fd1.webp",
+      "size": 57894,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-26.webp": {
+    "key": "damru/gallery/corridor/corridor-26.webp",
+    "size": 60556,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-26.48cd273f.webp",
+      "size": 60556,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-27.webp": {
+    "key": "damru/gallery/corridor/corridor-27.webp",
+    "size": 41936,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-27.d9b06f02.webp",
+      "size": 41936,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-28.webp": {
+    "key": "damru/gallery/corridor/corridor-28.webp",
+    "size": 54630,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-28.ae139aac.webp",
+      "size": 54630,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-29.webp": {
+    "key": "damru/gallery/corridor/corridor-29.webp",
+    "size": 81324,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-29.f84662cb.webp",
+      "size": 81324,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-30.webp": {
+    "key": "damru/gallery/corridor/corridor-30.webp",
+    "size": 112960,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-30.30897b1b.webp",
+      "size": 112960,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-31.webp": {
+    "key": "damru/gallery/corridor/corridor-31.webp",
+    "size": 60394,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-31.4c47d62e.webp",
+      "size": 60394,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-32.webp": {
+    "key": "damru/gallery/corridor/corridor-32.webp",
+    "size": 90622,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-32.96f88d23.webp",
+      "size": 90622,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-33.webp": {
+    "key": "damru/gallery/corridor/corridor-33.webp",
+    "size": 29028,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-33.e0bbb046.webp",
+      "size": 29028,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-34.webp": {
+    "key": "damru/gallery/corridor/corridor-34.webp",
+    "size": 54812,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-34.6710a2bb.webp",
+      "size": 54812,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor/corridor-35.webp": {
+    "key": "damru/gallery/corridor/corridor-35.webp",
+    "size": 100074,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/gallery/corridor/corridor-35.9d275219.webp",
+      "size": 100074,
+      "type": "image/webp"
+    }
+  },
+  "/pastglory/photo-frame.webp": {
+    "key": "damru/general/photo-frame.webp",
+    "size": 105136,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/general/photo-frame.1ed0d633.webp",
+      "size": 105136,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor-logo-2024-v2.webp": {
+    "key": "damru/logos/corridor-logo-2024-v2.webp",
+    "size": 130668,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/corridor-logo-2024-v2.726c5841.webp",
+      "size": 130668,
+      "type": "image/webp"
+    }
+  },
+  "/assets/corridor-logo.webp": {
+    "key": "damru/logos/corridor-logo.webp",
+    "size": 127846,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/logos/corridor-logo.197cd9b0.webp",
+      "size": 127846,
+      "type": "image/webp"
+    }
+  },
+  "/pastgallery/doorpage/pastgloryinsidedoorbg.svg": {
+    "key": "damru/backgrounds/pastgloryinsidedoorbg.svg",
+    "size": 1742605,
+    "type": "image/svg+xml",
+    "opt": {
+      "key": "damru/backgrounds/pastgloryinsidedoorbg.ed21ab36.svg",
+      "size": 1742605,
+      "type": "image/svg+xml"
+    }
+  }
+}
