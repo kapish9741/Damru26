@@ -7,6 +7,7 @@ import {
   BookOpen,
   Code,
   Drama,
+  Gamepad2,
   MapPin,
   Music,
   Palette,
@@ -22,6 +23,7 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Art: Palette,
   Literary: BookOpen,
   Tech: Code,
+  Esports: Gamepad2,
 };
 
 const PAPER = "#f4e6c0";
