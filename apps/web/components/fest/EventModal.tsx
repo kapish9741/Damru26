@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, MapPin, X } from "lucide-react";
+import { ArrowUpRight, MapPin, Trophy, X } from "lucide-react";
 import type { FestEvent } from "@/lib/events";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import {
@@ -173,6 +173,11 @@ export default function EventModal({
                   <li className="flex items-center gap-2">
                     <MapPin size={14} className="text-[#8e3566]" /> {event.venue}
                   </li>
+                  {event.prizePool && (
+                    <li className="flex items-center gap-2">
+                      <Trophy size={14} className="text-[#8e3566]" /> Prize Pool: {event.prizePool}
+                    </li>
+                  )}
                 </ul>
                 <a
                   href="#register"

@@ -14,6 +14,7 @@ import {
   Music,
   Palette,
   Sparkles,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 import { EVENT_CATEGORIES, EVENTS, type EventCategory, type FestEvent } from "@/lib/events";
@@ -212,24 +213,25 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
         </p>
       </div>
 
-      {/* 2. Structured Details Card (Venue Box) */}
+      {/* 2. Structured Details Card (Venue & Prize Pool Box) */}
       <div className="flex w-full justify-center">
-        <div className="w-[90%] rounded-[3px] border border-[#681D3A]/30 bg-[#681D3A]/[0.035] px-[2.4cqw] py-[1cqw] shadow-[inset_0_0_14px_rgba(104,29,58,0.04)]">
-          <dl className="flex flex-col gap-[1.2cqw]">
+        <div className="w-[90%] rounded-[3px] border border-[#681D3A]/30 bg-[#681D3A]/[0.035] px-[2.4cqw] py-[0.9cqw] shadow-[inset_0_0_14px_rgba(104,29,58,0.04)]">
+          <dl className="flex flex-col gap-[0.9cqw]">
             {[
               { Icon: MapPin, label: "Venue", value: event.venue },
+              ...(event.prizePool ? [{ Icon: Trophy, label: "Prize Pool", value: event.prizePool }] : []),
             ].map(({ Icon, label, value }, idx) => (
               <React.Fragment key={label}>
                 {idx > 0 && <div className="h-[1px] w-full bg-[#681D3A]/15" />}
                 <div className="flex items-center gap-[1.5cqw]">
-                  <div className="flex h-[max(24px,2cqw)] w-[max(24px,2cqw)] shrink-0 items-center justify-center rounded-full border border-[#681D3A]/25 bg-[#681D3A]/10 text-[#681D3A]">
+                  <div className="flex h-[max(22px,1.8cqw)] w-[max(22px,1.8cqw)] shrink-0 items-center justify-center rounded-full border border-[#681D3A]/25 bg-[#681D3A]/10 text-[#681D3A]">
                     <Icon className="h-[52%] w-[52%]" strokeWidth={1.8} />
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <dt className="font-cinzel text-[max(8.5px,0.7cqw)] font-bold uppercase tracking-[0.22em]" style={{ color: INK_SOFT }}>
+                    <dt className="font-cinzel text-[max(8px,0.66cqw)] font-bold uppercase tracking-[0.22em]" style={{ color: INK_SOFT }}>
                       {label}
                     </dt>
-                    <dd className="mt-[0.1cqw] font-cinzel text-[max(12.5px,1.15cqw)] font-semibold tracking-[0.03em] leading-tight" style={{ color: INK }}>
+                    <dd className="mt-[0.08cqw] font-cinzel text-[max(12px,1.1cqw)] font-semibold tracking-[0.03em] leading-tight" style={{ color: INK }}>
                       {value}
                     </dd>
                   </div>

@@ -13,6 +13,7 @@ import {
   Music,
   Palette,
   Sparkles,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -177,15 +178,24 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
         )}
       </div>
 
-      {/* 3. Structured Details Card (Venue) */}
-      <div className="relative z-10 w-full rounded-[3px] border border-[#681D3A]/25 bg-[#681D3A]/[0.035] px-[2.8cqw] py-[1.2cqw] shadow-[inset_0_0_10px_rgba(104,29,58,0.03)]">
-        <dl className="flex flex-col gap-[1.1cqw]">
+      {/* 3. Structured Details Card (Venue & Prize Pool) */}
+      <div className="relative z-10 w-full rounded-[3px] border border-[#681D3A]/25 bg-[#681D3A]/[0.035] px-[2.8cqw] py-[1.1cqw] shadow-[inset_0_0_10px_rgba(104,29,58,0.03)]">
+        <dl className="flex flex-col gap-[0.9cqw]">
           {[
             {
               Icon: MapPin,
               label: "Venue",
               value: event.venue,
             },
+            ...(event.prizePool
+              ? [
+                  {
+                    Icon: Trophy,
+                    label: "Prize Pool",
+                    value: event.prizePool,
+                  },
+                ]
+              : []),
           ].map(({ Icon: RowIcon, label, value }, idx) => (
             <React.Fragment key={label}>
               {idx > 0 && <div className="h-[1px] w-full bg-[#681D3A]/15" />}

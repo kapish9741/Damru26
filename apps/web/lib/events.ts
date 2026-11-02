@@ -1,4 +1,4 @@
-// Event data for DAMRU '26 — titles, venues, categories and poster images.
+// Event data for DAMRU '26 — titles, venues, categories, prize pools and poster images.
 // Dates and timings are NOT yet confirmed by the organisers; they are intentionally omitted.
 
 export type EventCategory =
@@ -15,7 +15,8 @@ export interface FestEvent {
   category: EventCategory;
   blurb: string;
   venue: string;
-  /** Path under /public, e.g. "/assets/events/BGMI.webp". Placeholder shown when omitted. */
+  prizePool?: string;
+  /** Path under /public, e.g. "/assets/events 2/bgmi.png". Placeholder shown when omitted. */
   image?: string;
 }
 
@@ -36,6 +37,7 @@ export const EVENTS: FestEvent[] = [
     category: "Music",
     blurb: "Soulful solo vocal performances spanning classical ragas, soulful ghazals, and timeless folk melodies.",
     venue: "Main Auditorium",
+    prizePool: "₹15,000",
     image: "/assets/events%202/sur%20darbar.png",
   },
   {
@@ -44,6 +46,7 @@ export const EVENTS: FestEvent[] = [
     category: "Music",
     blurb: "Hard-hitting bar-for-bar lyrical warfare, rhythm, and flow in the ultimate rap battle faceoff.",
     venue: "Basketball Court",
+    prizePool: "₹15,000",
     image: "/assets/events%202/shabd%20sangram.png",
   },
   {
@@ -52,6 +55,7 @@ export const EVENTS: FestEvent[] = [
     category: "Music",
     blurb: "Electrifying live band showdowns where rhythm, riffs, and raw energy collide on the main stage.",
     venue: "Main Stage",
+    prizePool: "₹40,000",
     image: "/assets/events%202/bandish%20breakouts.png",
   },
 
@@ -62,6 +66,7 @@ export const EVENTS: FestEvent[] = [
     category: "Dance",
     blurb: "One spotlight, one track, no second takes. High-energy solo dance performance across versatile styles.",
     venue: "Main Auditorium",
+    prizePool: "₹15,000",
     image: "/assets/events%202/one%20take%20solo%20dance.png",
   },
   {
@@ -70,6 +75,7 @@ export const EVENTS: FestEvent[] = [
     category: "Dance",
     blurb: "Crews take the stage with synchronised choreography, explosive energy, and jaw-dropping formations.",
     venue: "Main Auditorium",
+    prizePool: "₹35,000",
     image: "/assets/events%202/take%20over%20group%20dance.png",
   },
   {
@@ -78,6 +84,7 @@ export const EVENTS: FestEvent[] = [
     category: "Dance",
     blurb: "Fierce 1v1 and crew dance battles in popping, locking, breaking, and electric hip-hop cyphers.",
     venue: "Basketball Court",
+    prizePool: "₹25,000",
     image: "/assets/events%202/collition.png",
   },
 
@@ -88,6 +95,7 @@ export const EVENTS: FestEvent[] = [
     category: "Theatre",
     blurb: "An evocative street-theatre performance depicting nomadic spirit, folklore, and poignant tales.",
     venue: "Atrium",
+    prizePool: "₹25,000",
     image: "/assets/events%202/banjare.png",
   },
   {
@@ -96,58 +104,38 @@ export const EVENTS: FestEvent[] = [
     category: "Theatre",
     blurb: "A grand dramatic stage play weaving cultural stories and emotions through the art of theatre.",
     venue: "Main Auditorium",
+    prizePool: "₹15,000",
     image: "/assets/events%202/kathputli.png",
   },
 
-  // ── Tech / Gaming ─────────────────────────────────────────────────
+  // ── Art ────────────────────────────────────────────────────────────
   {
-    id: "bgmi",
-    title: "BGMI",
-    category: "Tech",
-    blurb: "The ultimate Battlegrounds Mobile India squad showdown battling for zone dominance and campus supremacy.",
-    venue: "4th + 5th Floor, A Block",
-    image: "/assets/events%202/bgmi.png",
-  },
-  {
-    id: "real-cricket-24",
-    title: "Real Cricket 24",
-    category: "Tech",
-    blurb: "Premier virtual cricket tournament bringing tactical masterclasses and thrilling finishes.",
-    venue: "4th + 5th Floor, A Block",
-    image: "/assets/events%202/real%20cricket.png",
-  },
-  {
-    id: "eafc-26",
-    title: "EAFC 26",
-    category: "Tech",
-    blurb: "Head-to-head EA Sports FC tournament testing tactical precision, skill moves, and nerves of steel.",
-    venue: "4th + 5th Floor, A Block",
-    image: "/assets/events%202/eafc.png",
-  },
-  {
-    id: "caffeine-code",
-    title: "Caffeine Code: Hackathon",
-    category: "Tech",
-    blurb: "An intense, caffeine-fuelled hackathon challenging teams to build, break, and ship under pressure.",
-    venue: "Library",
-    image: "/assets/events%202/caffeine.png",
-  },
-  {
-    id: "clone-and-conquer",
-    title: "Clone-and-Conquer Hackathon",
-    category: "Tech",
-    blurb: "Clone, customise, and conquer — teams race to replicate and improve real-world apps in record time.",
-    venue: "TBD",
-    image: "/assets/events%202/clone%20and%20conq.png",
+    id: "shahi-libaas",
+    title: "Shahi Libaas: Fashion Show",
+    category: "Art",
+    blurb: "Damru's signature runway spectacle blending royal Rajasthani heritage with modern haute couture.",
+    venue: "Main Stage",
+    prizePool: "₹50,000",
+    image: "/assets/events%202/shahi%20libas.png",
   },
 
   // ── Literary / Entrepreneurship ────────────────────────────────────
   {
-    id: "founder-on-the-loose",
-    title: "Founder on the Loose",
+    id: "draven",
+    title: "Draven: MUN",
+    category: "Literary",
+    blurb: "Model United Nations diplomacy simulation debating geopolitical crises and passing historic resolutions.",
+    venue: "Conference Hall",
+    prizePool: "₹40,000",
+    image: "/assets/events%202/draven.png",
+  },
+  {
+    id: "founders-on-the-loose",
+    title: "Founders on the Loose",
     category: "Literary",
     blurb: "Visionary founders take the stage to share untold stories, bold pivots, and hard-won entrepreneurial lessons.",
     venue: "Mini Auditorium",
+    prizePool: "₹10,000",
     image: "/assets/events%202/founders%20on%20the%20loose.png",
   },
   {
@@ -156,6 +144,54 @@ export const EVENTS: FestEvent[] = [
     category: "Literary",
     blurb: "Fast-paced networking and pitch deck speed-dating connecting budding founders and ideas.",
     venue: "Mini Auditorium",
+    prizePool: "₹10,000",
     image: "/assets/events%202/tinder%20for%20startups.png",
+  },
+
+  // ── Tech / Gaming ─────────────────────────────────────────────────
+  {
+    id: "caffeine-code",
+    title: "Caffeine Code: Hackathon",
+    category: "Tech",
+    blurb: "An intense, caffeine-fuelled hackathon challenging teams to build, break, and ship under pressure.",
+    venue: "Library",
+    prizePool: "₹40,000",
+    image: "/assets/events%202/caffeine.png",
+  },
+  {
+    id: "clone-and-conquer",
+    title: "Clone & Conquer: Hackathon",
+    category: "Tech",
+    blurb: "Clone, customise, and conquer — teams race to replicate and improve real-world apps in record time.",
+    venue: "TBD",
+    prizePool: "₹15,000",
+    image: "/assets/events%202/clone%20and%20conq.png",
+  },
+  {
+    id: "bgmi",
+    title: "BGMI",
+    category: "Tech",
+    blurb: "The ultimate Battlegrounds Mobile India squad showdown battling for zone dominance and campus supremacy.",
+    venue: "4th + 5th Floor, A Block",
+    prizePool: "₹40,000",
+    image: "/assets/events%202/bgmi.png",
+  },
+  {
+    id: "real-cricket",
+    title: "Real Cricket",
+    category: "Tech",
+    blurb: "Premier virtual cricket tournament bringing tactical masterclasses and thrilling finishes.",
+    venue: "4th + 5th Floor, A Block",
+    prizePool: "₹5,000",
+    image: "/assets/events%202/real%20cricket.png",
+  },
+  {
+    id: "eafc-26",
+    title: "EAFC 26",
+    category: "Tech",
+    blurb: "Head-to-head EA Sports FC tournament testing tactical precision, skill moves, and nerves of steel.",
+    venue: "4th + 5th Floor, A Block",
+    prizePool: "₹10,000",
+    image: "/assets/events%202/eafc.png",
   },
 ];
