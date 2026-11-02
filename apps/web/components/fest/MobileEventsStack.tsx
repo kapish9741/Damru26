@@ -151,15 +151,15 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
       {/* 2. The Fused Printed Artwork on Card - 100% Uncut and Maximized */}
       <div className="relative z-10 my-[0.8cqw] flex-1 min-h-0 w-full flex items-center justify-center">
         {event.image ? (
-          <div className="relative h-full w-auto max-w-[78%] flex items-center justify-center">
-            <div className="relative h-full w-auto max-w-full flex items-center justify-center overflow-hidden rounded-[2px]">
+          <div className="relative h-full w-[78%] flex items-center justify-center [container-type:size]">
+            <div className="relative flex items-center justify-center overflow-hidden rounded-[2px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 loading="lazy"
                 src={event.image}
                 alt={event.title}
                 draggable={false}
-                className="h-full w-auto max-w-full object-contain rounded-[2px] select-none block"
+                className="h-auto w-auto max-h-[100cqh] max-w-[100cqw] object-contain rounded-[2px] select-none block"
               />
               {/* Letterpress press hairline */}
               <div className="pointer-events-none absolute inset-0 rounded-[2px] ring-1 ring-inset ring-[#681D3A]/20" />

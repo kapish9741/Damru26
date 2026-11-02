@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, Ticket } from "lucide-react";
 import { scrollToTarget, setSmoothScrollPaused } from "@/lib/smooth-scroll";
+import { r2 } from "@/lib/r2";
 
 /** The Fest Ride campus game, served as it is from public/map (its files are never changed). */
 const GAME_SRC = "/map/index.html";
@@ -16,7 +17,41 @@ const START_SCREEN_TRIM = `
   #intro .intro-logo, #intro .kicker, #intro h1, #intro .lede,
   #intro #loadbar, #intro #loadtext, #intro .quality { display: none !important; }
   #intro .intro-controls { margin-top: 18px; }
+  #intro #damru-start-logo {
+    display: block; width: min(300px, 64vw); max-height: 26vh; height: auto; object-fit: contain;
+    margin: 0 auto 28px; pointer-events: none; user-select: none;
+    filter: drop-shadow(0 6px 26px rgba(0, 0, 0, 0.6)) drop-shadow(0 1px 8px rgba(254, 230, 182, 0.32));
+    animation: damru-start-logo-in 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes damru-start-logo-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+  /* a deeper backdrop on the start screen only, so the logo and Start read clearly; the game still shows faintly
+     behind it, and once play starts (this screen is hidden) it is fully visible */
+  #intro.panel-screen {
+    background: radial-gradient(ellipse at 50% 42%, rgba(52, 12, 28, 0.84), rgba(14, 4, 9, 0.95) 72%);
+  }
+  /* Start, in the site's gold: a gradient pill in Cinzel with a soft glow that breathes */
+  #intro #startbtn {
+    font-family: "Cinzel", Georgia, serif; font-weight: 700; font-size: 16px; letter-spacing: 0.24em;
+    text-transform: uppercase; color: #2a0716; padding: 15px 50px; border-radius: 999px;
+    border: 1px solid rgba(255, 236, 190, 0.7);
+    background: linear-gradient(180deg, #f6dc8c 0%, #d4af37 52%, #b38a24 100%);
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.14), 0 10px 32px rgba(212, 175, 55, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
+  }
+  #intro #startbtn:not(:disabled) { cursor: pointer; animation: damru-start-glow 2.8s ease-in-out infinite; }
+  #intro #startbtn:not(:disabled):hover {
+    transform: translateY(-2px); filter: brightness(1.06); animation: none;
+    box-shadow: 0 0 0 6px rgba(212, 175, 55, 0.2), 0 14px 40px rgba(212, 175, 55, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+  #intro #startbtn:not(:disabled):active { transform: translateY(0) scale(0.98); }
+  #intro #startbtn:focus-visible { outline: 2px solid #fcedcf; outline-offset: 4px; }
+  @keyframes damru-start-glow {
+    50% { box-shadow: 0 0 0 7px rgba(212, 175, 55, 0.08), 0 12px 38px rgba(212, 175, 55, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+  }
 `;
+
+/** The Damru logo shown above the game's Start button (added to its start screen from outside, like the trim). */
+const START_LOGO = r2("/assets/Group 1.svg");
 
 /** If the game never reports ready (a stalled download), it is shown anyway after this long. */
 const READY_FALLBACK_MS = 45000;
@@ -93,6 +128,11 @@ export default function GameIntro() {
       const doc = frameRef.current?.contentDocument;
       if (doc && doc.location.pathname === GAME_SRC && doc.head) {
         if (!doc.getElementById("damru-start-trim")) {
+          // the site's Cinzel, for the Start button
+          const font = doc.createElement("link");
+          font.rel = "stylesheet";
+          font.href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap";
+          doc.head.appendChild(font);
           const style = doc.createElement("style");
           style.id = "damru-start-trim";
           style.textContent = START_SCREEN_TRIM;
@@ -100,6 +140,18 @@ export default function GameIntro() {
         }
         // ready: Start is enabled (or the game has replaced "Loading…" with a message worth showing)
         const start = doc.getElementById("startbtn") as HTMLButtonElement | null;
+        // the Damru logo, right above the Start button (it goes away with the start screen when play begins)
+        if (start && !doc.getElementById("damru-start-logo")) {
+          const logo = doc.createElement("img");
+          logo.id = "damru-start-logo";
+          logo.src = START_LOGO;
+          logo.alt = "Damru '26";
+          logo.width = 4968;
+          logo.height = 2701;
+          logo.decoding = "async";
+          logo.draggable = false;
+          start.before(logo);
+        }
         if (start && (!start.disabled || !/^loading/i.test(start.textContent?.trim() ?? ""))) {
           reveal(doc);
           return;

@@ -1,7 +1,8 @@
 "use client";
 
 import { r2 } from "@/lib/r2";
-import { useRef, type CSSProperties } from "react";
+import { documentTop } from "@/lib/smooth-scroll";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   DUST_PUFFS,
@@ -37,6 +38,66 @@ export default function SponsorsSection() {
   // The content starts a little lower and keeps sliding down as the section scrolls through the viewport.
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const drift = useTransform(scrollYProgress, [0, 1], [0, 140]);
+  // Phones scroll on the browser's own thread, so a drift set from JavaScript scroll events trails the page and made
+  // the content jitter as this page slid up over the events. Where the browser can tie an animation to the page's
+  // scroll itself, phones get the very same drift that way instead, in step with the scroll. Its curve is worked out
+  // from the layout: 0 when the section's top reaches the bottom of the screen, rising until the page pins, holding
+  // while it is pinned, rising again once it is released, 140px when its bottom has left the top.
+  const [driftCss, setDriftCss] = useState<string | null>(null);
+  useEffect(() => {
+    const supported =
+      window.matchMedia("(hover: none) and (pointer: coarse)").matches &&
+      typeof CSS !== "undefined" &&
+      CSS.supports("animation-timeline", "scroll()") &&
+      CSS.supports("animation-range", "0px 100px");
+    const sec = ref.current;
+    if (!supported || reduce || !sec) return;
+    let wrapper: HTMLElement | null = sec.parentElement;
+    while (wrapper && getComputedStyle(wrapper).position !== "sticky") wrapper = wrapper.parentElement;
+    const main = wrapper?.parentElement;
+    if (!wrapper || !main) return;
+    const pin = wrapper;
+    const build = () => {
+      const vh = window.innerHeight;
+      const h = sec.offsetHeight;
+      const span = vh + h; // the scroll over which the drift would run 0 to 140px if nothing were pinned
+      const nat = documentTop(sec);
+      const wrapNat = documentTop(pin);
+      const inWrap = nat - wrapNat;
+      const pinCs = getComputedStyle(pin);
+      const stick = parseFloat(pinCs.top) || 0;
+      const marginBottom = parseFloat(pinCs.marginBottom) || 0;
+      const start = nat - vh; // top at the bottom of the screen
+      let pinAt = nat - stick - inWrap; // top reaches its sticky line
+      let release = documentTop(main) + main.offsetHeight - pin.offsetHeight - marginBottom - stick; // pushed off by the end of the page
+      if (release < pinAt) release = pinAt = start + span; // never pinned
+      const held = Math.min(1, Math.max(0, (pinAt - start) / span)); // progress while pinned
+      const end = release + (1 - held) * span;
+      const pct = (y: number) => (((y - start) / (end - start)) * 100).toFixed(3);
+      const px = (p: number) => (140 * p).toFixed(2);
+      setDriftCss(
+        `@keyframes damru-sponsors-drift{0%{transform:translateY(0)}${pct(pinAt)}%{transform:translateY(${px(held)}px)}` +
+          `${pct(release)}%{transform:translateY(${px(held)}px)}100%{transform:translateY(140px)}}` +
+          `.damru-sponsors-drift{animation:damru-sponsors-drift 1ms linear both;animation-timeline:scroll(root block);` +
+          `animation-range:${start.toFixed(1)}px ${end.toFixed(1)}px;animation-play-state:running!important}`,
+      );
+    };
+    let frame = 0;
+    const soon = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(build);
+    };
+    build();
+    // the page's height settles as images and fonts load, which moves where the section pins and is released
+    const watch = new ResizeObserver(soon);
+    watch.observe(main);
+    window.addEventListener("resize", soon);
+    return () => {
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+      window.removeEventListener("resize", soon);
+    };
+  }, [reduce]);
 
   return (
     <section ref={ref} id="sponsors" className={styles.section} aria-labelledby="sponsors-title" style={{ "--scene": `url("${r2("/assets/sponsors_new_bg.webp")}")` } as CSSProperties}>
@@ -111,7 +172,11 @@ export default function SponsorsSection() {
         ))}
       </div>
 
-      <motion.div className={styles.content} style={{ y: reduce ? 0 : drift }}>
+      {driftCss && <style>{driftCss}</style>}
+      <motion.div
+        className={`${styles.content}${driftCss ? " damru-sponsors-drift" : ""}`}
+        style={{ y: reduce || driftCss ? 0 : drift }}
+      >
         <h2 id="sponsors-title" className={styles.title}>
           <span className="sr-only">{SPONSOR_COPY.title}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}

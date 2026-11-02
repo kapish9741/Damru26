@@ -24,7 +24,7 @@ export function setSmoothScrollPaused(paused: boolean) {
  * position and the navbar link did nothing. Sticky ancestors are held in the flow for the moment of the reading
  * (nothing is painted in between) and put back exactly as they were.
  */
-function documentTop(el: HTMLElement) {
+export function documentTop(el: HTMLElement) {
   const held: [HTMLElement, string, string][] = [];
   for (let n: HTMLElement | null = el; n; n = n.parentElement) {
     if (getComputedStyle(n).position === "sticky") held.push([n, n.style.position, n.style.top]);

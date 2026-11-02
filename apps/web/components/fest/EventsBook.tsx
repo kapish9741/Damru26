@@ -231,10 +231,10 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
                     <Icon className="h-[52%] w-[52%]" strokeWidth={1.8} />
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <dt className="font-cinzel text-[max(8px,0.66cqw)] font-bold uppercase tracking-[0.22em]" style={{ color: INK_SOFT }}>
+                    <dt className="font-cinzel text-[max(9px,0.78cqw)] font-bold uppercase tracking-[0.22em]" style={{ color: INK_SOFT }}>
                       {label}
                     </dt>
-                    <dd className="mt-[0.08cqw] font-cinzel text-[max(12px,1.1cqw)] font-semibold tracking-[0.03em] leading-tight" style={{ color: INK }}>
+                    <dd className="mt-[0.08cqw] font-cinzel text-[max(13.5px,1.28cqw)] font-semibold tracking-[0.03em] leading-tight" style={{ color: INK }}>
                       {value}
                     </dd>
                   </div>

@@ -452,15 +452,14 @@ export default function GloryCorridor({ onClose, year }: { onClose: () => void; 
     };
   }, []);
 
-  // tap toggles pause; holding past HOLD_MS rushes ahead until release (never while paused)
+  // holding past HOLD_MS rushes ahead until release (never while paused); a tap does nothing
   const hold = useRef<{ id: number; timer: number; rushing: boolean } | null>(null);
-  const endHold = (tap: boolean) => {
+  const endHold = () => {
     const h = hold.current;
     if (!h) return;
     window.clearTimeout(h.timer);
     hold.current = null;
     control.current.rush = false;
-    if (tap && !h.rushing) control.current.paused = !control.current.paused;
   };
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!e.isPrimary || e.button !== 0 || hold.current) return;
@@ -477,10 +476,10 @@ export default function GloryCorridor({ onClose, year }: { onClose: () => void; 
     hold.current = h;
   };
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (hold.current?.id === e.pointerId) endHold(true);
+    if (hold.current?.id === e.pointerId) endHold();
   };
   const onPointerCancel = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (hold.current?.id === e.pointerId) endHold(false);
+    if (hold.current?.id === e.pointerId) endHold();
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === " " || e.key === "Enter") {
@@ -497,7 +496,7 @@ export default function GloryCorridor({ onClose, year }: { onClose: () => void; 
   useEffect(() => {
     const stop = () => {
       control.current.rush = false;
-      endHoldRef.current(false);
+      endHoldRef.current();
     };
     window.addEventListener("blur", stop);
     return () => {

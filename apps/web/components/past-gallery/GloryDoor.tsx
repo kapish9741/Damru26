@@ -164,6 +164,10 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
       .to([left, right], { filter: "brightness(0.6)", duration: 1.5, ease: "sine.inOut" }, k + 0.7)
       .to(left, { rotateY: 84, duration: 1.5, ease: "power2.inOut" }, k + 0.7)
       .to(right, { rotateY: -84, duration: 1.5, ease: "power2.inOut" }, k + 0.7)
+      // the door's drop shadow fades away before the walk-in: a filter on the growing door made the browser redraw the
+      // whole door through it on every frame of the zoom, which flickered; it comes back when the door resets
+      .to(button, { filter: "drop-shadow(0px 18px 30px rgba(0, 0, 0, 0))", duration: 0.3, ease: "sine.out" }, k + 1.2)
+      .set(button, { filter: "none" }, k + 1.5)
       // 5. the camera walks in through the doorway, and the page's own background fills the screen
       .call(unclip, undefined, k + 1.5)
       .to(button, { scale: 5, duration: 1.5, ease: "power2.inOut" }, k + 1.5)
