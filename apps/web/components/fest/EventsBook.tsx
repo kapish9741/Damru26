@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Code,
   Drama,
+  Gamepad2,
   MapPin,
   Music,
   Palette,
@@ -79,6 +80,7 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Art: Palette,
   Literary: BookOpen,
   Tech: Code,
+  Esports: Gamepad2,
 };
 
 // Chapter bookmark tabs: vibrant warm golden-peach (#FED09B) with deep royal burgundy ink (#5C122C)
@@ -298,8 +300,8 @@ function Bookmarks({
       className="absolute flex flex-col"
       style={
         compact
-          ? { right: "calc(100% - 2px)", top: "8%", bottom: "22%", width: "11%", gap: "2.8%" }
-          : { right: "96%", top: "11%", bottom: "26%", width: "max(12.5%, 120px)", gap: "2.4%" }
+          ? { right: "calc(100% - 2px)", top: "7%", bottom: "18%", width: "11%", gap: "2.2%" }
+          : { right: "96%", top: "9%", bottom: "20%", width: "max(12.5%, 120px)", gap: "1.8%" }
       }
     >
       {CHAPTERS.map((ch) => {
