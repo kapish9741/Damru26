@@ -98,7 +98,7 @@ export default function SiteLoader() {
     const minExit = () => (reduce ? REDUCED_MIN_MS : MIN_EXIT_MS + shift());
 
     // the home page opens on the campus game: wait for it (see GAME_MAX_MS), and no skipping half way
-    const gameMode = !!document.querySelector("[data-game-intro]");
+    const gameMode = !!document.querySelector("[data-game-intro]") && !html.hasAttribute("data-no-game"); // no game on iOS
     const maxMs = gameMode ? GAME_MAX_MS : MAX_MS;
     if (gameMode) html.setAttribute("data-game-wait", ""); // tells the inline safety net in layout.tsx to stand down
 

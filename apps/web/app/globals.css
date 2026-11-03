@@ -462,3 +462,8 @@ html[data-loader] {
     overflow: visible;
   }
 }
+
+/* iOS only (set by GameIntro's inline script): the campus game is not loaded there, so its layer never shows */
+html[data-no-game] [role="dialog"][aria-label^="Damru '26 Fest Ride"] {
+  display: none !important;
+}

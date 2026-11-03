@@ -75,6 +75,9 @@ const MOBILE_HUD = `
 /** The Damru logo shown above the game's Start button (added to its start screen from outside, like the trim). */
 const START_LOGO = r2("/assets/Group 1.svg");
 
+/** iOS only: stops the game frame from loading and marks the page, before the site's JavaScript runs (see the frame). */
+const IOS_NO_GAME = `(function(){var n=navigator;if(!(/iP(hone|od|ad)/.test(n.userAgent)||(n.platform==="MacIntel"&&n.maxTouchPoints>1)))return;document.documentElement.setAttribute("data-no-game","");var s=document.currentScript,d=s&&s.parentElement,f=d&&d.querySelector("iframe");if(f)f.src="about:blank";})();`;
+
 /** If the game never reports ready (a stalled download), it is shown anyway after this long. */
 const READY_FALLBACK_MS = 45000;
 const FADE_MS = 450;
@@ -87,6 +90,10 @@ const FADE_MS = 450;
  */
 export default function GameIntro() {
   const [active, setActive] = useState(true); // the game layer exists
+  // iOS: no game (see IOS_NO_GAME); the layer goes away straight after the page starts
+  useEffect(() => {
+    if (document.documentElement.hasAttribute("data-no-game")) setActive(false);
+  }, []);
   const [ready, setReady] = useState(false); // the game's world is built and its Start button works
   const [leaving, setLeaving] = useState(false); // fading out
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -339,7 +346,12 @@ export default function GameIntro() {
         style={{ opacity: ready ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
         allow="fullscreen; autoplay; gamepad"
         allowFullScreen
+        suppressHydrationWarning
       />
+      {/* iPhone and iPad only (every browser there is Apple's WebKit): the game and the site together need more memory than
+          iOS allows a tab (measured: about 1.3GB), so iOS closed the page ("Can't open this page"). There the game is
+          stopped before it loads and the site opens straight onto the website; every other device is unchanged. */}
+      <script dangerouslySetInnerHTML={{ __html: IOS_NO_GAME }} />
 
       {/* while the game is still building its world (only if the loader finished first) */}
       {!ready && (
