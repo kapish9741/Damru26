@@ -248,6 +248,35 @@ export default function GameIntro() {
     };
   }, [active]);
 
+  // The game's race timer (#race) appears centred near the top while a race is on, right where Register Now and Skip to
+  // Website sit, so while it shows they step down just below it, and go back when it hides. The game is only watched
+  // (the `hidden` attribute it toggles on the timer), never changed.
+  const [raceBottom, setRaceBottom] = useState<number | null>(null);
+  useEffect(() => {
+    if (!active || !ready) return;
+    const win = frameRef.current?.contentWindow;
+    const race = frameRef.current?.contentDocument?.getElementById("race");
+    if (!win || !race) return;
+    const update = () => {
+      const r = race.getBoundingClientRect();
+      setRaceBottom(race.hidden || r.height === 0 ? null : Math.ceil(r.bottom));
+    };
+    const watch = new MutationObserver(update);
+    watch.observe(race, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
+    win.addEventListener("resize", update);
+    update();
+    return () => {
+      watch.disconnect();
+      win.removeEventListener("resize", update);
+      setRaceBottom(null);
+    };
+  }, [active, ready]);
+  // the buttons' usual top (top-[72px], or max-sm:top-[178px] on phones), and where they go while the timer shows
+  const buttonsTop =
+    raceBottom === null
+      ? undefined
+      : Math.max(typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches ? 178 : 72, raceBottom + 10);
+
   // tell the intro loader the game is ready, so it can finish its animation and open onto it (see SiteLoader)
   useEffect(() => {
     if (!ready) return;
@@ -304,7 +333,9 @@ export default function GameIntro() {
 
       {/* always at the top: centred below the game's hint line on wider screens; on phones, on the right under the
           game's own Map / Sound / Full screen buttons, where its HUD leaves room */}
-      <div className="absolute left-1/2 top-[72px] z-10 flex -translate-x-1/2 items-center gap-2.5 max-sm:left-auto max-sm:right-2.5 max-sm:top-[178px] max-sm:translate-x-0 max-sm:flex-col max-sm:items-end max-sm:gap-2">
+      <div
+        style={buttonsTop === undefined ? undefined : { top: buttonsTop }}
+        className="absolute left-1/2 top-[72px] z-10 flex -translate-x-1/2 items-center gap-2.5 max-sm:left-auto max-sm:right-2.5 max-sm:top-[178px] max-sm:translate-x-0 max-sm:flex-col max-sm:items-end max-sm:gap-2">
         <button
           type="button"
           onClick={() => leave(REGISTER_TARGET)}
