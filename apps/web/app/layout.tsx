@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import SiteLoader from "@/components/SiteLoader";
@@ -123,8 +124,9 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico" },
-      { url: "/icon.png", sizes: "512x512", type: "image/png" },
+      { url: "/favicon.ico", sizes: "48x48 32x32 16x16", type: "image/x-icon" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon.png", sizes: "192x192", type: "image/png" },
     ],
     apple: [
       { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
@@ -162,6 +164,11 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: LOADER_SCRIPT }} />
         {children}
         <Analytics />
+        {process.env.NEXT_PUBLIC_GA_ID &&
+          (process.env.NEXT_PUBLIC_VERCEL_ENV === "production" ||
+            process.env.VERCEL_ENV === "production") && (
+            <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
+          )}
       </body>
     </html>
   );

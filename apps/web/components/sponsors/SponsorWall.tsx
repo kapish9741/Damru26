@@ -4,6 +4,7 @@ import { useRef, useState, type CSSProperties } from "react";
 import { motion } from "framer-motion";
 import type { Sponsor, SponsorTier } from "@/data/sponsors";
 import SponsorMotif from "./SponsorMotif";
+import { trackEvent } from "@/lib/analytics";
 import styles from "./SponsorWall.module.css";
 
 export interface WallEntry {
@@ -82,6 +83,11 @@ export default function SponsorWall({ entries, reduce }: { entries: WallEntry[];
                 className={styles.postcard}
                 title={sponsor.name}
                 aria-label={`${sponsor.name}, ${tier.label}`}
+                onClick={() => {
+                  trackEvent("sponsor_click", {
+                    sponsor_name: sponsor.name,
+                  });
+                }}
               >
                 <div className={styles.scene} aria-hidden="true">
                   <SponsorMotif motif={tier.motif} />

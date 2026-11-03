@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { gsap } from "gsap";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import { GLORY_FLOOD_ID } from "@/lib/glory-entry";
+import { trackEvent } from "@/lib/analytics";
 import dynamic from "next/dynamic";
 import styles from "./PastGallery.module.css";
 
@@ -66,6 +67,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
     const right = rightRef.current;
     const glow = glowRef.current;
     if (busy || !button || !full || !left || !right || !glow) return;
+    trackEvent("glory_door_open", { year });
     setBusy(true);
     void loadCorridor().then((m) => m.preloadCorridor()); // start fetching the corridor and its photos now, while the door plays out
 

@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, MapPin, Trophy, X } from "lucide-react";
 import { registerLink, type FestEvent } from "@/lib/events";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
+import { trackEvent } from "@/lib/analytics";
 import {
   ARROW_HIT,
   STAMP_FACES,
@@ -38,6 +39,13 @@ export default function EventModal({
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const titleId = `event-dialog-title-${event.id}`;
+
+  useEffect(() => {
+    trackEvent("event_open", {
+      event_name: event.title,
+      event_category: event.category,
+    });
+  }, [event.title, event.category]);
 
   // Lock page scroll (without the scrollbar jump) and wire up keyboard handling.
   // The lock goes on <html>, the real scroller: hiding <body> overflow would break the sticky skyline.
@@ -86,7 +94,14 @@ export default function EventModal({
   const register = (
     <a
       {...registerLink(event)}
-      onClick={onClose}
+      onClick={() => {
+        trackEvent("unstop_click", {
+          event_name: event.title,
+          event_category: event.category,
+          link_location: "modal",
+        });
+        onClose();
+      }}
       aria-label={`Register for ${event.title}`}
       className={ARROW_HIT}
       style={arrowBox(kind)}
@@ -183,7 +198,14 @@ export default function EventModal({
                 </ul>
                 <a
                   {...registerLink(event)}
-                  onClick={onClose}
+                  onClick={() => {
+                    trackEvent("unstop_click", {
+                      event_name: event.title,
+                      event_category: event.category,
+                      link_location: "modal",
+                    });
+                    onClose();
+                  }}
                   className="mt-5 flex w-full items-center justify-center gap-2 bg-[#6b1043] px-4 py-3 font-cinzel text-[13px] font-bold tracking-[0.2em] text-[#fbe3b4] transition-colors hover:bg-[#85184f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1043]"
                 >
                   REGISTER <ArrowUpRight size={15} />

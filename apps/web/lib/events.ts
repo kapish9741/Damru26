@@ -24,11 +24,31 @@ export interface FestEvent {
   register?: string;
 }
 
-/** The link props for an event's "Register Now": its registration page in a new tab, or the old placeholder. */
+/** The link props for an event's "Register Now": its registration page with UTM tracking in a new tab, or the old placeholder. */
 export function registerLink(event: FestEvent) {
-  return event.register
-    ? { href: event.register, target: "_blank", rel: "noopener noreferrer" }
-    : { href: "#register" };
+  if (!event.register) {
+    return { href: "#register" };
+  }
+
+  try {
+    const url = new URL(event.register);
+    url.searchParams.set("utm_source", "damrufest.in");
+    url.searchParams.set("utm_medium", "website");
+    url.searchParams.set("utm_campaign", "damru26");
+    url.searchParams.set("utm_content", event.id);
+
+    return {
+      href: url.toString(),
+      target: "_blank",
+      rel: "noopener noreferrer",
+    };
+  } catch {
+    return {
+      href: event.register,
+      target: "_blank",
+      rel: "noopener noreferrer",
+    };
+  }
 }
 
 export const EVENT_CATEGORIES: EventCategory[] = [

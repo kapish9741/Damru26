@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { EVENT_CATEGORIES, EVENTS, registerLink, type EventCategory, type FestEvent } from "@/lib/events";
+import { trackEvent } from "@/lib/analytics";
 import MobileEventsStack from "./MobileEventsStack";
 
 /* ------------------------------------------------------------------ geometry
@@ -265,6 +266,12 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
             e.stopPropagation();
             if (e.currentTarget.getAttribute("href") === "#register") {
               e.preventDefault();
+            } else {
+              trackEvent("unstop_click", {
+                event_name: event.title,
+                event_category: event.category,
+                link_location: "book",
+              });
             }
           }}
           onMouseDown={(e) => e.stopPropagation()}

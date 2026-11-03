@@ -12,6 +12,7 @@
     "gen:llms": "node scripts/generate-llms.mjs"
   },
   "dependencies": {
+    "@next/third-parties": "^16.4.3",
     "@number-flow/react": "^0.6.2",
     "@repo/ui": "workspace:*",
     "@vercel/analytics": "^2.0.1",

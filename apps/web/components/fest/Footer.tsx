@@ -5,6 +5,7 @@ import React from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import MapGame from "./MapGame";
 import { FEST_DATES } from "@/lib/fest";
+import { trackEvent } from "@/lib/analytics";
 
 function InstagramIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -124,10 +125,18 @@ export default function Footer() {
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className={DETAIL_LABEL}>Email</span>
-                  <a href="mailto:damru@rishihood.edu.in" className={DETAIL_LINK}>
+                  <a
+                    href="mailto:damru@rishihood.edu.in"
+                    onClick={() => trackEvent("contact_click", { method: "email" })}
+                    className={DETAIL_LINK}
+                  >
                     damru@rishihood.edu.in
                   </a>
-                  <a href="mailto:support@rishihood.edu.in" className={DETAIL_LINK}>
+                  <a
+                    href="mailto:support@rishihood.edu.in"
+                    onClick={() => trackEvent("contact_click", { method: "email" })}
+                    className={DETAIL_LINK}
+                  >
                     support@rishihood.edu.in
                   </a>
                 </div>
@@ -140,10 +149,18 @@ export default function Footer() {
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className={DETAIL_LABEL}>Phone</span>
-                  <a href="tel:+919058407811" className={DETAIL_LINK}>
+                  <a
+                    href="tel:+919058407811"
+                    onClick={() => trackEvent("contact_click", { method: "phone" })}
+                    className={DETAIL_LINK}
+                  >
                     +91 90584 07811
                   </a>
-                  <a href="tel:+919667216931" className={DETAIL_LINK}>
+                  <a
+                    href="tel:+919667216931"
+                    onClick={() => trackEvent("contact_click", { method: "phone" })}
+                    className={DETAIL_LINK}
+                  >
                     +91 96672 16931
                   </a>
                 </div>
@@ -173,6 +190,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram"
+                    onClick={() => trackEvent("instagram_click", { link_location: "footer" })}
                     className={SOCIAL_BUTTON}
                   >
                     <InstagramIcon className="h-4.5 w-4.5" />

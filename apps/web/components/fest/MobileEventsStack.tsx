@@ -26,6 +26,7 @@ import {
   type EventCategory,
   type FestEvent,
 } from "@/lib/events";
+import { trackEvent } from "@/lib/analytics";
 
 /* ------------------------------------------------------------------ helpers & data */
 const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
@@ -229,7 +230,14 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
         {/* Register Button - stopPropagation prevents triggering card flip */}
         <a
           {...registerLink(event)}
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            trackEvent("unstop_click", {
+              event_name: event.title,
+              event_category: event.category,
+              link_location: "mobile",
+            });
+          }}
           tabIndex={isTop ? 0 : -1}
           className="group inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-[#681D3A] px-[4.5cqw] py-[1.4cqw] font-cinzel text-[clamp(9.5px,2.7cqw,11.5px)] font-bold tracking-[0.22em] text-[#F1DCC0] shadow-[0_3px_10px_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] transition-all duration-200 hover:bg-[#481326] hover:shadow-[0_4px_14px_rgba(70,10,20,0.5)] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A]"
         >
