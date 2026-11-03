@@ -271,11 +271,31 @@ export default function GameIntro() {
       setRaceBottom(null);
     };
   }, [active, ready]);
+  // Phones: on the game's start screen the buttons' usual spot (178px down, clear of the in-game map and buttons, which
+  // the start screen does not show) ran into the Damru logo on shorter screens, so while the start screen is up they sit
+  // in the top corner instead. The game hides its start screen (#intro) by its `hidden` attribute; it is only watched.
+  const [onStartScreen, setOnStartScreen] = useState(false);
+  useEffect(() => {
+    if (!active || !ready) return;
+    const intro = frameRef.current?.contentDocument?.getElementById("intro");
+    if (!intro) return;
+    const update = () => setOnStartScreen(!intro.hidden);
+    const watch = new MutationObserver(update);
+    watch.observe(intro, { attributes: true, attributeFilter: ["hidden"] });
+    update();
+    return () => {
+      watch.disconnect();
+      setOnStartScreen(false);
+    };
+  }, [active, ready]);
+  const phone = typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches;
   // the buttons' usual top (top-[72px], or max-sm:top-[178px] on phones), and where they go while the timer shows
-  const buttonsTop =
-    raceBottom === null
-      ? undefined
-      : Math.max(typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches ? 178 : 72, raceBottom + 10);
+  const buttonsTop: number | string | undefined =
+    phone && onStartScreen
+      ? "calc(12px + env(safe-area-inset-top, 0px))"
+      : raceBottom === null
+        ? undefined
+        : Math.max(phone ? 178 : 72, raceBottom + 10);
 
   // tell the intro loader the game is ready, so it can finish its animation and open onto it (see SiteLoader)
   useEffect(() => {

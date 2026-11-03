@@ -40,7 +40,7 @@ const REDUCED_MIN_MS = 600;
 const EXIT_MS = 1050;
 const EXIT_REDUCED_MS = 300;
 
-const SUB_TEXT = "Damru · 27–28 Nov 2026";
+const SUB_TEXT = "Damru · 28–29 Nov 2026";
 
 // tip burst: seven small stars fly 24-38px out from the arch's tip
 const BURST = [-168, -128, -92, -52, -14, 24, 158].map((deg, i) => {

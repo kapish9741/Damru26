@@ -229,7 +229,7 @@ export default function Footer() {
               The Festival
             </h4>
             <div className="flex flex-col gap-1">
-              <span className="font-cinzel text-base font-semibold text-[#fde9cf]">27 — 28 Nov, 2026</span>
+              <span className="font-cinzel text-base font-semibold text-[#fde9cf]">28 — 29 Nov, 2026</span>
               <span className="text-xs sm:text-[13px] text-[#fcd6cf]/85">
                 Rishihood University • Sonipat, Delhi NCR
               </span>
