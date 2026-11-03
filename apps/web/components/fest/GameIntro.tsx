@@ -49,6 +49,27 @@ const START_SCREEN_TRIM = `
   }
 `;
 
+/**
+ * Phones only: the game's "New place" card (#card) and "Fest mission" box (#mission) are made more compact (the card
+ * starts below the game's status box and stops short of its Map / Sound buttons, which it used to cover) and its
+ * joystick (#stick) smaller, from outside like the trim above (the game's own phone rules are at max-width 640px). The
+ * joystick is scaled from its bottom-left corner: the game takes the stick's centre from its on-screen box, so steering
+ * stays exact.
+ */
+const MOBILE_HUD = `
+  @media (max-width: 640px) {
+    #card { top: calc(91px + var(--st, 0px)); width: min(230px, calc(100% - 191px)); padding: 5px 8px; }
+    #card .card-tag { font-size: 8.5px; }
+    #card .card-title { font-size: 13px; margin: 0 0 2px; }
+    #card .card-body { font-size: 10.5px; line-height: 1.32; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+    #mission { width: min(240px, calc(100% - 150px)); padding: 5px 8px; bottom: calc(150px + var(--sb, 0px)); }
+    #mission .m-tag { font-size: 9px; }
+    #mtext { font-size: 11px; line-height: 1.35; margin-top: 2px; }
+    #mtimer { font-size: 17px; margin-top: 2px; }
+    #stick { transform: scale(0.78); transform-origin: left bottom; }
+  }
+`;
+
 /** The Damru logo shown above the game's Start button (added to its start screen from outside, like the trim). */
 const START_LOGO = r2("/assets/Group 1.svg");
 
@@ -127,7 +148,7 @@ export default function GameIntro() {
           doc.head.appendChild(font);
           const style = doc.createElement("style");
           style.id = "damru-start-trim";
-          style.textContent = START_SCREEN_TRIM;
+          style.textContent = START_SCREEN_TRIM + MOBILE_HUD;
           doc.head.appendChild(style);
         }
         // ready: Start is enabled (or the game has replaced "Loading…" with a message worth showing)
@@ -241,6 +262,28 @@ export default function GameIntro() {
     };
   }, [active]);
 
+  // Phones: on the game's start screen the buttons' usual spot (178px down, clear of the in-game map and buttons, which
+  // the start screen does not show) ran into the Damru logo, so while the start screen is up they sit in the top corner.
+  // The game hides its start screen (#intro) by its `hidden` attribute; it is only watched.
+  const [onStartScreen, setOnStartScreen] = useState(false);
+  useEffect(() => {
+    if (!active || !ready) return;
+    const intro = frameRef.current?.contentDocument?.getElementById("intro");
+    if (!intro) return;
+    const update = () => setOnStartScreen(!intro.hidden);
+    const watch = new MutationObserver(update);
+    watch.observe(intro, { attributes: true, attributeFilter: ["hidden"] });
+    update();
+    return () => {
+      watch.disconnect();
+      setOnStartScreen(false);
+    };
+  }, [active, ready]);
+  const startScreenTop =
+    onStartScreen && typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches
+      ? "calc(12px + env(safe-area-inset-top, 0px))"
+      : undefined;
+
   // tell the intro loader the game is ready, so it can finish its animation and open onto it (see SiteLoader)
   useEffect(() => {
     if (!ready) return;
@@ -297,7 +340,9 @@ export default function GameIntro() {
 
       {/* always at the top: centred below the game's hint line on wider screens; on phones, on the right under the
           game's own Map / Sound / Full screen buttons, where its HUD leaves room */}
-      <div className="absolute left-1/2 top-[72px] z-10 flex -translate-x-1/2 items-center gap-2.5 max-sm:left-auto max-sm:right-2.5 max-sm:top-[178px] max-sm:translate-x-0 max-sm:flex-col max-sm:items-end max-sm:gap-2">
+      <div
+        style={startScreenTop === undefined ? undefined : { top: startScreenTop }}
+        className="absolute left-1/2 top-[72px] z-10 flex -translate-x-1/2 items-center gap-2.5 max-sm:left-auto max-sm:right-2.5 max-sm:top-[178px] max-sm:translate-x-0 max-sm:flex-col max-sm:items-end max-sm:gap-2">
         <button
           type="button"
           onClick={() => leave(REGISTER_TARGET)}
