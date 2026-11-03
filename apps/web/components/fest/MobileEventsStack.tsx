@@ -139,7 +139,7 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
         </div>
 
         {/* Event Title */}
-        <h3 className="mt-[1.2cqw] w-full font-philippine font-bold text-[clamp(17px,5.6cqw,23px)] leading-[1.12] text-[#3d0818] [text-shadow:0_1px_0_rgba(255,255,255,0.7)] line-clamp-2">
+        <h3 className="mt-[1.2cqw] w-full font-philippine font-bold text-[clamp(17px,5.6cqw,23px)] leading-[1.12] text-[#3d0818] [text-shadow:0_1px_0_rgba(255,255,255,0.7)]">
           {event.title}
         </h3>
         <Flourish className="mx-auto mt-[0.6cqw] w-[40%] text-[#c9933f] opacity-85" />
@@ -163,7 +163,7 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
                 loading="lazy"
                 sizes="(max-width: 640px) 70vw, 255px"
                 draggable={false}
-                className="h-auto w-auto max-h-[100cqh] max-w-[100cqw] object-contain rounded-[2px] select-none block"
+                className="h-auto w-[min(100cqw,calc(100cqh*255/411))] max-h-[100cqh] max-w-[100cqw] object-contain rounded-[2px] select-none block"
               />
               {/* Letterpress press hairline */}
               <div className="pointer-events-none absolute inset-0 rounded-[2px] ring-1 ring-inset ring-[#681D3A]/20" />
