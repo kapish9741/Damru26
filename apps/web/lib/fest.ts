@@ -6,13 +6,17 @@
  * loaders, countdowns, and metadata configurations to guarantee zero date/venue mismatch.
  */
 
+/** Canonical domain base URL without trailing slash (no www) */
+export const SITE_URL = "https://damrufest.in";
+
 export const FEST_CONFIG = {
   name: "Damru '26",
   fullName: "Damru '26 – The Royal Cultural Extravaganza",
   tagline: "The Royal Cultural Extravaganza",
   theme: "Rajasthani Royal Heritage",
   domain: "damrufest.in",
-  canonicalUrl: "https://damrufest.in",
+  canonicalUrl: SITE_URL,
+  siteUrl: SITE_URL,
   instagramUrl: "https://www.instagram.com/damru.fest/",
   description:
     "Damru '26: The Rajasthani royal cultural fest of Rishihood University, Sonipat on 28–29 Nov 2026. Featuring music, dance, theatre, fashion, literature, hackathons, and esports. Register on Unstop!",

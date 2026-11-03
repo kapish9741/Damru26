@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/fest";
 
 export default function robots(): MetadataRoute.Robots {
   // Disallow all indexing on Vercel preview or development environments
@@ -27,7 +28,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: "/api/",
       },
     ],
-    sitemap: "https://damrufest.in/sitemap.xml",
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }
 

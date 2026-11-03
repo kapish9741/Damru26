@@ -7,7 +7,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const eventsFilePath = path.resolve(__dirname, "../lib/events.ts");
+const festFilePath = path.resolve(__dirname, "../lib/fest.ts");
 const outputFilePath = path.resolve(__dirname, "../public/llms.txt");
+
+const festFileContent = fs.readFileSync(festFilePath, "utf8");
+const siteUrlMatch = festFileContent.match(/export\s+const\s+SITE_URL\s*=\s*["']([^"']+)["']/);
+const SITE_URL = siteUrlMatch ? siteUrlMatch[1] : "https://damrufest.in";
 
 const eventsFileContent = fs.readFileSync(eventsFilePath, "utf8");
 const match = eventsFileContent.match(
@@ -26,7 +31,7 @@ const events = parseEvents((x) => x);
 const eventsLines = events
   .map(
     (e) =>
-      `- [${e.title}](${e.register || "https://damrufest.in"}): ${e.category} — ${e.blurb} — ${e.prizePool || "TBD"}`,
+      `- [${e.title}](${e.register || SITE_URL}): ${e.category} — ${e.blurb} — ${e.prizePool || "TBD"}`,
   )
   .join("\n");
 
@@ -36,8 +41,8 @@ const content = `# Damru '26 – The Royal Cultural Extravaganza
 
 ## Key Links
 
-- [Official Website](https://damrufest.in/)
-- [Past Glory Editions](https://damrufest.in/past-glory)
+- [Official Website](${SITE_URL}/)
+- [Past Glory Editions](${SITE_URL}/past-glory)
 - [Instagram (@damru.fest)](https://www.instagram.com/damru.fest/)
 
 ## Events
