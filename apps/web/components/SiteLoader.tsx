@@ -34,6 +34,11 @@ const MAX_MS = 5000; // hard cap
 // game's own "Preparing the campus…" screen, where Register Now and Skip to Website already work, and the game fades in
 // the moment it is ready.
 const GAME_MAX_MS = 15000;
+// ...but it only holds the site back for the game this long: the game builds its 3D world while the page itself starts
+// up, and on many devices that takes far longer than the page (8-10s live). Past this, once the page is ready the
+// loader opens onto the game's own "Preparing the campus…" screen, where Register Now and Skip to Website already work,
+// and the game fades in the moment it is ready. A fast device still opens straight onto the playable game.
+const GAME_WAIT_MS = 4000;
 // the longest the loader waits for the landing page's images, counted from the start (see heroReady)
 const HERO_MAX_MS = 10000;
 const SKIP_AFTER_MS = 800; // a click, tap or key press after this skips straight to the exit
@@ -144,7 +149,7 @@ export default function SiteLoader() {
     // and the fonts are in, so skipping the game (or finishing it) never opens onto a half-drawn page. A broken image
     // counts as done, and the caps above (maxMs) still apply whatever happens.
     let heroReady = false;
-    const hero = document.getElementById("home");
+    const hero = document.getElementById("hero") ?? document.getElementById("home"); // the landing page (FestHero)
     if (hero) {
       const imgDone = (img: HTMLImageElement) =>
         new Promise<void>((resolve) => {
@@ -175,13 +180,14 @@ export default function SiteLoader() {
     // behind it, see heroReady)
     let gameWatch: MutationObserver | null = null;
     const checkGame = () => {
-      if (loadedAt === null && heroReady && html.hasAttribute("data-game-ready")) onLoad();
+      if (loadedAt === null && heroReady && (html.hasAttribute("data-game-ready") || now() >= GAME_WAIT_MS)) onLoad();
     };
     if (gameMode) {
       const check = checkGame;
       gameWatch = new MutationObserver(check);
       gameWatch.observe(html, { attributes: true, attributeFilter: ["data-game-ready"] });
       check();
+      timers.push(window.setTimeout(check, Math.max(0, GAME_WAIT_MS - now()))); // stop waiting for the game (see GAME_WAIT_MS)
     } else if (document.readyState === "complete") onLoad();
     else window.addEventListener("load", onLoad, { once: true });
     window.addEventListener("pointerdown", onSkip);
