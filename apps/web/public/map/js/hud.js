@@ -26,7 +26,7 @@ const SHORT = {
   chai: 'Chai Adda', football: 'Football Ground', blockB: 'Block B · Library', dropoff: 'Drop-off', blockC: 'Block C',
   flag: 'National Flag', blockA: 'Block A', atrium: 'Atrium', pdhall: 'Pushpa Devi Dining Hall', res1: 'Residency 1',
   nescafe: 'Nescafé', res2: 'Residency 2 (Girls)', res3: 'Residency 3', neem: 'Neem Tree', park: 'Central Park',
-  stalls: 'Food & Game Street', balloon: 'Balloon Fight', stage: 'Main Stage', entrance: 'Main Entrance', gate1: 'Gate 1',
+  stalls: 'Food & Game Street', stage: 'Main Stage', entrance: 'Main Entrance', gate1: 'Gate 1',
 };
 const short = (p) => SHORT[p.id] || p.name;
 const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';

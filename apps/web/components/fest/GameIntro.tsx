@@ -67,6 +67,8 @@ const MOBILE_HUD = `
     #mtext { font-size: 11px; line-height: 1.35; margin-top: 2px; }
     #mtimer { font-size: 17px; margin-top: 2px; }
     #stick { transform: scale(0.78); transform-origin: left bottom; }
+    /* the "Tap E ..." pill (the game marks the key with <kbd>); its other status lines still show */
+    #prompt:has(kbd) { display: none !important; }
   }
 `;
 

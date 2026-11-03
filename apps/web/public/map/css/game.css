@@ -91,11 +91,6 @@ button { font: inherit; cursor: pointer; }
 .r-tag { font-size: 10px; letter-spacing: 0.22em; color: #4fd8ff; font-weight: 800; }
 #rtime { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
 #rinfo { font-size: 12px; color: var(--soft); }
-#bgame { position: absolute; left: 50%; top: calc(66px + var(--st)); transform: translateX(-50%); text-align: center;
-  background: rgba(40, 10, 24, 0.72); border: 1px solid rgba(255, 79, 154, 0.7); border-radius: 12px; padding: 6px 18px; }
-#bgame .b-tag { font-size: 10px; letter-spacing: 0.22em; color: #ff7ab4; font-weight: 800; }
-#bgame .b-time { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
-#bgame .b-info { font-size: 12px; color: var(--soft); }
 #countdown { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 120px; font-weight: 900;
   color: #4fd8ff; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.6); }
 #card.banner { border-left-color: #ffb030; }
@@ -152,4 +147,20 @@ button { font: inherit; cursor: pointer; }
   .pn-card { padding: 16px 14px 10px; }
   .pn-card h2 { font-size: 22px; }
   .pn-hint { display: none; }
+}
+
+/* "Now on stage" card with the official YouTube player (shown near the main stage) */
+#song { position: absolute; right: calc(16px + var(--sr)); bottom: calc(16px + var(--sb)); width: 372px; pointer-events: auto;
+  background: rgba(22, 15, 13, 0.92); border: 1px solid rgba(255, 210, 122, 0.3); border-radius: 12px; padding: 8px 8px 6px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); animation: cardin 0.3s ease-out; z-index: 12; }
+.sg-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 2px 4px 6px; }
+.sg-tag { font-size: 10px; letter-spacing: 0.18em; color: #ffb030; font-weight: 800; }
+.sg-title { font-size: 15px; font-weight: 800; color: var(--cream); }
+.sg-x { background: none; border: 0; color: var(--soft); font-size: 16px; padding: 2px 6px; }
+.sg-frame iframe { display: block; width: 356px; height: 200px; border: 0; border-radius: 8px; background: #000; }
+.sg-foot { font-size: 10.5px; color: var(--soft); padding: 5px 4px 0; }
+.sg-foot a { color: #ffd27a; }
+@media (max-width: 640px) {
+  #song { right: calc(8px + var(--sr)); bottom: auto; top: calc(178px + var(--st)); width: 236px; }
+  .sg-frame iframe { width: 220px; height: 200px; }
 }
