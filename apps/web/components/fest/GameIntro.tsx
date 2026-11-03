@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { ArrowRight, Ticket } from "lucide-react";
 import { scrollToTarget, setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import { r2 } from "@/lib/r2";
@@ -64,7 +63,6 @@ const FADE_MS = 450;
  * and render loop stop) and hands the page back, exactly as it was, at the top or at the events.
  */
 export default function GameIntro() {
-  const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(true); // the game layer exists
   const [ready, setReady] = useState(false); // the game's world is built and its Start button works
   const [leaving, setLeaving] = useState(false); // fading out
@@ -72,8 +70,6 @@ export default function GameIntro() {
   const leaveTimer = useRef(0);
   // where to go once the game is gone and the page scrolls again (Register Now)
   const goTo = useRef<string | null>(null);
-
-  useEffect(() => setMounted(true), []);
 
   // While the game is up the page behind holds still: no scrolling (the same lock the loader uses), smooth scrolling
   // paused, and the page itself not painted (it is fully covered, and this keeps it from ever showing through).
@@ -262,7 +258,7 @@ export default function GameIntro() {
 
   // in the server HTML too, so the intro loader knows from the first moment that the page opens on the game
   const marker = <span hidden data-game-intro="" />;
-  if (!mounted || !active) return active ? marker : null;
+  if (!active) return null;
 
   const pill =
     "inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 font-cinzel text-[14px] font-bold tracking-wider shadow-[0_4px_16px_rgba(0,0,0,0.55)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] max-sm:px-3 max-sm:py-1.5 max-sm:text-[12.5px]";
@@ -270,14 +266,22 @@ export default function GameIntro() {
   return (
     <>
       {marker}
-      {createPortal(
+      {/* The game layer is in the server HTML, so the browser starts loading the game (about 11MB) while it is still
+          reading the page, instead of after the site's JavaScript has run (that waited about two seconds on a phone).
+          It sits in <main>, which is hidden while the game is up, so it is made visible itself (a visible child of a
+          hidden parent shows); being fixed and on z-300, it covers the screen exactly as before. */}
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Damru '26 Fest Ride: explore the campus"
       // above the site and its navbar, below the intro loader, whose doorway opens onto it
       className="fixed inset-0 z-[300] bg-[#140505] transition-opacity ease-out"
-      style={{ opacity: leaving ? 0 : 1, transitionDuration: `${FADE_MS}ms`, pointerEvents: leaving ? "none" : "auto" }}
+      style={{
+        visibility: "visible",
+        opacity: leaving ? 0 : 1,
+        transitionDuration: `${FADE_MS}ms`,
+        pointerEvents: leaving ? "none" : "auto",
+      }}
     >
       <iframe
         ref={frameRef}
@@ -318,9 +322,7 @@ export default function GameIntro() {
           <ArrowRight className="h-4 w-4 max-sm:h-3.5 max-sm:w-3.5" strokeWidth={2} />
         </button>
       </div>
-    </div>,
-        document.body,
-      )}
+    </div>
     </>
   );
 }

@@ -28,6 +28,11 @@
     pointer-events: none;
   }
 }
+/* ...but while the loader's script is running and waiting for the campus game (SiteLoader), the script decides when it
+   leaves: on a slow connection this fallback used to fade the loader out at 6.5s while the page stayed locked behind it */
+:global(html[data-game-wait]) .root {
+  animation: none;
+}
 
 /* ---------- layers, bottom to top: bg(1) < scaler(2) < deco(3) < content(4) < veil(9) ---------- */
 .bg {

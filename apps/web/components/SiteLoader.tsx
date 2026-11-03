@@ -29,8 +29,10 @@ declare global {
 const MIN_EXIT_MS = 2200; // the intro has played out
 const MAX_MS = 5000; // hard cap
 // When the page opens on the campus game (components/fest/GameIntro), the loader keeps looping until the game is ready,
-// then lets its intro finish and opens onto it; this is only a safety net in case the game never reports in.
-const GAME_MAX_MS = 45000;
+// then lets its intro finish and opens onto it. On a slow connection it does not wait longer than this: it opens onto the
+// game's own "Preparing the campus…" screen, where Register Now and Skip to Website already work, and the game fades in
+// the moment it is ready.
+const GAME_MAX_MS = 15000;
 // the longest the loader waits for the landing page's images, counted from the start (see heroReady)
 const HERO_MAX_MS = 10000;
 const SKIP_AFTER_MS = 800; // a click, tap or key press after this skips straight to the exit
@@ -71,6 +73,15 @@ export default function SiteLoader() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t0 = window.__damruT0 ?? performance.now();
     const now = () => performance.now() - t0;
+
+    // On a very slow device the script can start after the loader's no-script fallbacks have already taken it away
+    // (the inline safety net in layout.tsx at 5s, the CSS fade at 6.5s). It must not come back or lock the page again.
+    if (html.hasAttribute("data-force-exit") || now() > 6000) {
+      html.removeAttribute("data-loading");
+      html.removeAttribute("data-loader");
+      setPhase("done");
+      return;
+    }
 
     html.setAttribute("data-loader", ""); // locks scrolling (see globals.css)
     html.setAttribute("data-loading", ""); // keeps the page behind unpainted
