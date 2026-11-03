@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import NumberFlow from "@number-flow/react";
 import { motion } from "framer-motion";
 
@@ -31,8 +31,19 @@ export default function AnimatedNumberCountdown({
     seconds: 0,
   });
 
+  const rootRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    const calculateTimeLeft = () => {
+    // The ticking digits re-render and re-measure themselves every second. That work is skipped while a finger is
+    // scrolling the page (phones; see SmoothScroll) and while the countdown is hidden (the hero covered by a later
+    // page), where it dropped scroll frames; the digits catch up on the next tick.
+    const skip = () => {
+      if (document.documentElement.hasAttribute("data-touch-scrolling")) return true;
+      const el = rootRef.current;
+      return !!el && typeof el.checkVisibility === "function" && !el.checkVisibility({ visibilityProperty: true });
+    };
+    const calculateTimeLeft = (first = false) => {
+      if (!first && skip()) return;
       const start = startDate ? new Date(startDate) : new Date();
       const end = new Date(endDate);
       const difference = end.getTime() - start.getTime();
@@ -54,7 +65,7 @@ export default function AnimatedNumberCountdown({
       }
     };
 
-    calculateTimeLeft();
+    calculateTimeLeft(true);
 
     const timer = setInterval(calculateTimeLeft, 1000);
 
@@ -63,7 +74,7 @@ export default function AnimatedNumberCountdown({
 
   return (
     
-    <div className={`flex items-center justify-center gap-2 sm:gap-4 md:gap-6 lg:gap-8 ${className}`}>
+    <div ref={rootRef} className={`flex items-center justify-center gap-2 sm:gap-4 md:gap-6 lg:gap-8 ${className}`}>
       <div className="flex flex-col items-center">
         <MotionNumberFlow
           value={timeLeft.days}

@@ -73,7 +73,9 @@ export default function Campfire() {
     const tick = (now: number) => {
       const dt = lastNow < 0 ? 0 : Math.min(100, now - lastNow);
       lastNow = now;
-      if (!isShown(now) || document.documentElement.hasAttribute("data-touch-scrolling")) {
+      // (the cheap attribute check first: the visibility check makes the browser bring styles up to date, which in the
+      // middle of a scroll forced a full restyle and dropped frames)
+      if (document.documentElement.hasAttribute("data-touch-scrolling") || !isShown(now)) {
         frame = requestAnimationFrame(tick);
         return;
       }

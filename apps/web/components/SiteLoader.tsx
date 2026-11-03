@@ -31,6 +31,8 @@ const MAX_MS = 5000; // hard cap
 // When the page opens on the campus game (components/fest/GameIntro), the loader keeps looping until the game is ready,
 // then lets its intro finish and opens onto it; this is only a safety net in case the game never reports in.
 const GAME_MAX_MS = 45000;
+// the longest the loader waits for the landing page's images, counted from the start (see heroReady)
+const HERO_MAX_MS = 10000;
 const SKIP_AFTER_MS = 800; // a click, tap or key press after this skips straight to the exit
 const REDUCED_MIN_MS = 600;
 const EXIT_MS = 1050;
@@ -129,12 +131,45 @@ export default function SiteLoader() {
       attempt();
     };
 
-    // ready to leave: the page has loaded, or on the home page, the campus game is ready to play
-    let gameWatch: MutationObserver | null = null;
-    if (gameMode) {
-      const check = () => {
-        if (loadedAt === null && html.hasAttribute("data-game-ready")) onLoad();
+    // the landing page behind the game is ready too: every image in the hero has loaded and is decoded, ready to paint,
+    // and the fonts are in, so skipping the game (or finishing it) never opens onto a half-drawn page. A broken image
+    // counts as done, and the caps above (maxMs) still apply whatever happens.
+    let heroReady = false;
+    const hero = document.getElementById("home");
+    if (hero) {
+      const imgDone = (img: HTMLImageElement) =>
+        new Promise<void>((resolve) => {
+          const decode = () => {
+            if (img.naturalWidth > 0) img.decode().then(resolve, () => resolve());
+            else resolve();
+          };
+          if (img.complete) decode();
+          else {
+            img.addEventListener("load", decode, { once: true });
+            img.addEventListener("error", () => resolve(), { once: true });
+          }
+        });
+      // (a lazy image that is not laid out, hidden on this screen size, would never load, so it is not waited for)
+      const imgs = Array.from(hero.querySelectorAll("img")).filter(
+        (img) => img.loading !== "lazy" || img.getClientRects().length > 0,
+      );
+      const ready = () => {
+        if (heroReady) return;
+        heroReady = true;
+        if (gameMode) checkGame();
       };
+      void Promise.all([...imgs.map(imgDone), document.fonts?.ready]).then(ready, ready);
+      timers.push(window.setTimeout(ready, HERO_MAX_MS)); // a slow image never holds the loader for long
+    } else heroReady = true;
+
+    // ready to leave: the page has loaded, or on the home page, the campus game is ready to play (and the landing page
+    // behind it, see heroReady)
+    let gameWatch: MutationObserver | null = null;
+    const checkGame = () => {
+      if (loadedAt === null && heroReady && html.hasAttribute("data-game-ready")) onLoad();
+    };
+    if (gameMode) {
+      const check = checkGame;
       gameWatch = new MutationObserver(check);
       gameWatch.observe(html, { attributes: true, attributeFilter: ["data-game-ready"] });
       check();

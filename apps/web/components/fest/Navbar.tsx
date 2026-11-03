@@ -100,10 +100,20 @@ export default function Navbar() {
     measure();
     // re-measure after the hero's entrance animation has settled (it starts slightly offset and scaled)
     const late = [1300, 2600].map((ms) => window.setTimeout(measure, ms));
-    window.addEventListener("resize", measure);
+    // Phones: the address bar sliding away (or back) as you scroll changes only the viewport's height, and re-measuring
+    // then rewrote the logo's path in the middle of its glide, so it jumped. On touch devices only a change of width
+    // (turning the phone) re-measures.
+    const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    let lastW = window.innerWidth;
+    const onResize = () => {
+      if (touch && window.innerWidth === lastW) return;
+      lastW = window.innerWidth;
+      measure();
+    };
+    window.addEventListener("resize", onResize);
     return () => {
       late.forEach(window.clearTimeout);
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 

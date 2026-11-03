@@ -17,7 +17,15 @@ export default function SmoothScroll() {
 
     gsap.registerPlugin(ScrollTrigger);
 
+    // Phones: Lenis leaves touch scrolling native, yet it still listens to every touchmove on the page with
+    // { passive: false }. Such a listener makes the browser wait for the page's JavaScript before it may move the page
+    // on each touch step, so any busy frame held the scroll back: that was the lag. On touch-only devices Lenis gets
+    // a target that never receives input, so the browser scrolls on its own; scrollTo, stop/start (which locks the
+    // page through the lenis-stopped class) and its scroll updates all work as before.
+    const touchOnly = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
     const lenis = new Lenis({
+      ...(touchOnly ? { eventsTarget: document.createElement("div") } : {}),
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
