@@ -14,20 +14,19 @@ interface HangingTitleProps {
  */
 export default function HangingTitle({ text = "Past Gallery" }: HangingTitleProps) {
   return (
-    <motion.div
+    <motion.h2
       className={styles.galleryHeadingWrapper}
-      role="heading"
-      aria-level={2}
-      aria-label={text}
       initial={{ opacity: 0, y: -16 }}
       whileInView={{ opacity: 1, y: 0 }}
       whileHover={{ scale: 1.03 }}
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
     >
+      <span className="sr-only">{text}</span>
       <img
         src={r2("/pastglory/past.png")}
-        alt="Past"
+        alt=""
+        aria-hidden="true"
         className={styles.galleryHeadingPast}
         width={1585}
         height={933}
@@ -35,12 +34,13 @@ export default function HangingTitle({ text = "Past Gallery" }: HangingTitleProp
       />
       <img
         src={r2("/pastglory/Gallery.webp")}
-        alt="Gallery"
+        alt=""
+        aria-hidden="true"
         className={styles.galleryHeadingGallery}
         width={2726}
         height={1814}
         loading="lazy"
       />
-    </motion.div>
+    </motion.h2>
   );
 }

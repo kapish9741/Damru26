@@ -21,6 +21,8 @@ export default function FestHero() {
         <img
           src={r2("/assets/new_bg-fx.webp")}
           fetchPriority="high"
+          width={1740}
+          height={904}
           alt="Royal Rajasthani Palace Stage"
           className="w-full h-full object-cover object-center"
           draggable={false}
@@ -38,7 +40,9 @@ export default function FestHero() {
       <div className="absolute inset-0 w-full h-full z-[8] pointer-events-none select-none overflow-hidden">
         <img
           src={r2("/assets/new_fg_plate-fx.webp")}
-          fetchPriority="high"
+          loading="eager"
+          width={1740}
+          height={904}
           alt=""
           className="w-full h-full object-cover object-center"
           draggable={false}
@@ -53,15 +57,19 @@ export default function FestHero() {
           transition={{ duration: 0.9, delay: 0.2, ease: "easeOut" }}
           className="absolute top-[6%] min-[400px]:top-[9%] sm:top-[13.5%] md:top-[10%] lg:top-[11%] left-0 right-0 mx-auto flex flex-col items-center gap-1.5 sm:gap-3 md:gap-4 pointer-events-auto z-40 w-full px-2 sm:px-4 max-w-2xl"
         >
-          <img
-            id="hero-logo-slot"
-            src={r2("/assets/Group 1.svg")}
-            alt=""
-            aria-hidden="true"
-            className="invisible w-[45vw] min-w-[140px] max-w-[195px] sm:w-56 md:w-[280px] lg:w-[305px] xl:w-[340px] md:max-w-[55vw] aspect-[4968/2701] object-contain filter drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] drop-shadow-[0_1px_8px_rgba(254,230,182,0.35)] translate-x-[2%]"
-            draggable={false}
-          />
-          <Countdown targetDate={new Date("2026-11-28T10:00:00")} />
+          <h1 className="flex flex-col items-center">
+            <span className="sr-only">Damru &apos;26 — The Royal Cultural Extravaganza at Rishihood University, Sonipat</span>
+            <img
+              id="hero-logo-slot"
+              src={r2("/assets/Group 1.svg")}
+              width={4968}
+              height={2701}
+              alt="Damru '26 logo"
+              className="invisible w-[45vw] min-w-[140px] max-w-[195px] sm:w-56 md:w-[280px] lg:w-[305px] xl:w-[340px] md:max-w-[55vw] aspect-[4968/2701] object-contain filter drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] drop-shadow-[0_1px_8px_rgba(254,230,182,0.35)] translate-x-[2%]"
+              draggable={false}
+            />
+          </h1>
+          <Countdown />
         </motion.div>
       </div>
 

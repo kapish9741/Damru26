@@ -2,6 +2,7 @@
 
 import { r2 } from "@/lib/r2";
 import React, { useCallback, useId, useMemo, useState } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -153,11 +154,13 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
         {event.image ? (
           <div className="relative h-full w-[78%] flex items-center justify-center [container-type:size]">
             <div className="relative flex items-center justify-center overflow-hidden rounded-[2px]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                loading="lazy"
+              <Image
                 src={event.image}
                 alt={event.title}
+                width={255}
+                height={411}
+                loading="lazy"
+                sizes="(max-width: 640px) 70vw, 255px"
                 draggable={false}
                 className="h-auto w-auto max-h-[100cqh] max-w-[100cqw] object-contain rounded-[2px] select-none block"
               />

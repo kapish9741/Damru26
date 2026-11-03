@@ -74,30 +74,64 @@ export default function SponsorWall({ entries, reduce }: { entries: WallEntry[];
                   }
             }
           >
-            <div className={styles.postcard} tabIndex={0} title={sponsor.name} aria-label={`${sponsor.name}, ${tier.label}`}>
-              <div className={styles.scene} aria-hidden="true">
-                <SponsorMotif motif={tier.motif} />
-              </div>
+            {sponsor.href ? (
+              <a
+                href={sponsor.href}
+                target="_blank"
+                rel="noopener sponsored"
+                className={styles.postcard}
+                title={sponsor.name}
+                aria-label={`${sponsor.name}, ${tier.label}`}
+              >
+                <div className={styles.scene} aria-hidden="true">
+                  <SponsorMotif motif={tier.motif} />
+                </div>
 
-              <span className={styles.postmark} aria-hidden="true">
-                <span>Damru</span>
-                <span>’26</span>
-              </span>
-
-              <div className={styles.stamp}>
-                <span className={styles.frame}>
-                  {sponsor.logo ? (
-                    <img loading="lazy" className={styles.logo} src={sponsor.logo} alt="" />
-                  ) : (
-                    <span className={styles.mark} aria-hidden="true">
-                      {monogram(sponsor.name)}
-                    </span>
-                  )}
+                <span className={styles.postmark} aria-hidden="true">
+                  <span>Damru</span>
+                  <span>’26</span>
                 </span>
-              </div>
 
-              <span className={styles.tier}>{tier.label}</span>
-            </div>
+                <div className={styles.stamp}>
+                  <span className={styles.frame}>
+                    {sponsor.logo ? (
+                      <img loading="lazy" className={styles.logo} src={sponsor.logo} alt={sponsor.name} />
+                    ) : (
+                      <span className={styles.mark} aria-hidden="true">
+                        {monogram(sponsor.name)}
+                      </span>
+                    )}
+                  </span>
+                </div>
+
+                <span className={styles.tier}>{tier.label}</span>
+              </a>
+            ) : (
+              <div className={styles.postcard} tabIndex={0} title={sponsor.name} aria-label={`${sponsor.name}, ${tier.label}`}>
+                <div className={styles.scene} aria-hidden="true">
+                  <SponsorMotif motif={tier.motif} />
+                </div>
+
+                <span className={styles.postmark} aria-hidden="true">
+                  <span>Damru</span>
+                  <span>’26</span>
+                </span>
+
+                <div className={styles.stamp}>
+                  <span className={styles.frame}>
+                    {sponsor.logo ? (
+                      <img loading="lazy" className={styles.logo} src={sponsor.logo} alt={sponsor.name} />
+                    ) : (
+                      <span className={styles.mark} aria-hidden="true">
+                        {monogram(sponsor.name)}
+                      </span>
+                    )}
+                  </span>
+                </div>
+
+                <span className={styles.tier}>{tier.label}</span>
+              </div>
+            )}
           </motion.li>
         ))}
       </motion.ul>

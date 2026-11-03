@@ -1,4 +1,3 @@
-import { r2 } from "@/lib/r2";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
@@ -6,6 +5,16 @@ import SmoothScroll from "@/components/SmoothScroll";
 import SiteLoader from "@/components/SiteLoader";
 import { LOADER_SCRIPT } from "@/components/loaderGeometry";
 import localFont from "next/font/local";
+import {
+  Cinzel,
+  Cinzel_Decorative,
+  Yatra_One,
+  Rozha_One,
+  Rakkas,
+  Bungee,
+  Bungee_Shade,
+} from "next/font/google";
+import { FEST_CONFIG } from "@/lib/fest";
 
 const philippine = localFont({
   src: [
@@ -31,12 +40,95 @@ const philippine = localFont({
   preload: false,
 });
 
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-cinzel",
+  display: "swap",
+  preload: true,
+});
+
+const cinzelDecorative = Cinzel_Decorative({
+  subsets: ["latin"],
+  weight: ["700", "900"],
+  variable: "--font-cinzel-decorative",
+  display: "swap",
+  preload: false,
+});
+
+const yatraOne = Yatra_One({
+  subsets: ["devanagari", "latin"],
+  weight: "400",
+  variable: "--font-yatra",
+  display: "swap",
+  preload: false,
+});
+
+const rozhaOne = Rozha_One({
+  subsets: ["devanagari", "latin"],
+  weight: "400",
+  variable: "--font-rozha",
+  display: "swap",
+  preload: false,
+});
+
+const rakkas = Rakkas({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-rakkas",
+  display: "swap",
+  preload: false,
+});
+
+const bungee = Bungee({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-bungee",
+  display: "swap",
+  preload: false,
+});
+
+const bungeeShade = Bungee_Shade({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-bungee-shade",
+  display: "swap",
+  preload: false,
+});
+
+const fontVariables = `${cinzel.variable} ${cinzelDecorative.variable} ${yatraOne.variable} ${rozhaOne.variable} ${rakkas.variable} ${bungee.variable} ${bungeeShade.variable} ${philippine.variable}`;
+
 export const metadata: Metadata = {
-  title: "Damru '26 | The Royal Cultural Extravaganza",
-  description:
-    "Experience the royal heritage, vibrant puppet theatre, music, and traditions of Rajasthan at Damru '26.",
+  metadataBase: new URL(FEST_CONFIG.canonicalUrl),
+  title: {
+    default: `${FEST_CONFIG.name} | ${FEST_CONFIG.tagline}`,
+    template: `%s | ${FEST_CONFIG.name}`,
+  },
+  description: FEST_CONFIG.description,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: `${FEST_CONFIG.name} | ${FEST_CONFIG.tagline}`,
+    description: FEST_CONFIG.description,
+    url: FEST_CONFIG.canonicalUrl,
+    siteName: FEST_CONFIG.name,
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${FEST_CONFIG.name} | ${FEST_CONFIG.tagline}`,
+    description: FEST_CONFIG.description,
+  },
   icons: {
-    icon: r2("/assets/new_favicon-192.png"),
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/icon.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 
@@ -46,8 +138,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={philippine.variable} data-loading="" data-loader="">
+    <html lang="en" suppressHydrationWarning className={fontVariables} data-loader="">
       <head>
+        <noscript>
+          <style>{`#damru-loader, #damru-game-intro { display: none !important; } html[data-loader] { overflow: visible !important; }`}</style>
+        </noscript>
         {/* the image host (Cloudflare R2): connect early, before the first image is asked for. crossOrigin matches the
             images drawn into canvas/WebGL; the plain <img> requests get their own connection hint too */}
         {process.env.NEXT_PUBLIC_R2_PUBLIC_URL && (
@@ -56,31 +151,10 @@ export default function RootLayout({
             <link rel="preconnect" href={new URL(process.env.NEXT_PUBLIC_R2_PUBLIC_URL).origin} crossOrigin="anonymous" />
           </>
         )}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        {/* the site's Google fonts, linked here rather than @imported from globals.css, so the browser finds them with
-            the HTML instead of only after the page's own stylesheet has downloaded */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@700;900&family=Yatra+One&family=Rozha+One&family=Rakkas&family=Bungee&family=Bungee+Shade&display=swap"
-          rel="stylesheet"
-        />
-        {/* the loader's two critical resources: the mascot, and the Devanagari subset of Rozha One (the greeting) */}
-        <link rel="preload" as="image" href={r2("/assets/loader-mascot.webp")} type="image/webp" fetchPriority="high" />
-        <link
-          rel="preload"
-          as="font"
-          type="font/woff2"
-          href="https://fonts.gstatic.com/s/rozhaone/v17/AlZy_zVFtYP12Zncg2kRc335fh4DolH3.woff2"
-          crossOrigin="anonymous"
-        />
       </head>
       <body
         suppressHydrationWarning
-        className={`${philippine.variable} antialiased bg-[#140505] text-[#fcedcf] min-h-screen overflow-x-clip selection:bg-[#d4af37] selection:text-[#360202]`}
+        className={`${fontVariables} antialiased bg-[#140505] text-[#fcedcf] min-h-screen overflow-x-clip selection:bg-[#d4af37] selection:text-[#360202]`}
       >
         <SmoothScroll />
         <SiteLoader />

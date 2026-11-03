@@ -3,6 +3,7 @@
 import { r2 } from "@/lib/r2";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
+import { FEST_DATES } from "@/lib/fest";
 import {
   ARCH_H,
   ARCH_W,
@@ -40,7 +41,7 @@ const REDUCED_MIN_MS = 600;
 const EXIT_MS = 1050;
 const EXIT_REDUCED_MS = 300;
 
-const SUB_TEXT = "Damru · 27–28 Nov 2026";
+const SUB_TEXT = FEST_DATES.loaderSubText;
 
 // tip burst: seven small stars fly 24-38px out from the arch's tip
 const BURST = [-168, -128, -92, -52, -14, 24, 158].map((deg, i) => {
@@ -77,14 +78,12 @@ export default function SiteLoader() {
     // On a very slow device the script can start after the loader's no-script fallbacks have already taken it away
     // (the inline safety net in layout.tsx at 5s, the CSS fade at 6.5s). It must not come back or lock the page again.
     if (html.hasAttribute("data-force-exit") || now() > 6000) {
-      html.removeAttribute("data-loading");
       html.removeAttribute("data-loader");
       setPhase("done");
       return;
     }
 
     html.setAttribute("data-loader", ""); // locks scrolling (see globals.css)
-    html.setAttribute("data-loading", ""); // keeps the page behind unpainted
     setSmoothScrollPaused(true);
 
     const timers: number[] = [];
@@ -114,7 +113,6 @@ export default function SiteLoader() {
         const s = solveExitScale(window.innerWidth, window.innerHeight, arch.getBoundingClientRect().width);
         root.style.setProperty("--exit-scale", String(s));
       }
-      html.removeAttribute("data-loading"); // the site is painted now, ready to show through the arch
       setPhase("exit");
       timers.push(
         window.setTimeout(
@@ -197,7 +195,6 @@ export default function SiteLoader() {
       timers.forEach(window.clearTimeout);
       gameWatch?.disconnect();
       html.removeAttribute("data-game-wait");
-      html.removeAttribute("data-loading");
       html.removeAttribute("data-loader");
       setSmoothScrollPaused(false);
     };
@@ -320,9 +317,9 @@ export default function SiteLoader() {
 
       <div className={styles.veil} aria-hidden="true" />
 
-      {/* without scripts the loader would sit there forever; hide it and show the page */}
+      {/* without scripts the loader would sit there forever; hide it and unlock scrolling */}
       <noscript>
-        <style>{"#damru-loader{display:none!important}html[data-loading] main{visibility:visible!important}html[data-loader]{overflow:visible!important}"}</style>
+        <style>{"#damru-loader{display:none!important}html[data-loader]{overflow:visible!important}"}</style>
       </noscript>
     </div>
   );

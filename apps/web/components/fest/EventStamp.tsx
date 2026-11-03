@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import Image from "next/image";
 import { animate, motion, useMotionValue } from "framer-motion";
 import { type FestEvent } from "@/lib/events";
 
@@ -85,13 +86,14 @@ export function StampFace({
         }}
       >
         {event.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            fetchPriority="low"
+          <Image
             src={event.image}
             alt={`${event.title} poster`}
+            fill
+            loading="lazy"
+            sizes="(max-width: 768px) 50vw, 255px"
             draggable={false}
-            className={`h-full w-full object-cover ${mode === "card" ? "sepia-[0.18] saturate-[0.92]" : ""}`}
+            className={`object-cover ${mode === "card" ? "sepia-[0.18] saturate-[0.92]" : ""}`}
           />
         ) : (
           <div className="h-full w-full bg-gradient-to-br from-[#5b1f7a] via-[#d2457f] to-[#f8b080]" />

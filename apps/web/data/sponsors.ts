@@ -71,7 +71,7 @@ export const SPONSOR_TIERS: SponsorTier[] = [
       { name: "Plum", logo: r2("/sponsors/plum.webp") },
       { name: "Ramada", logo: r2("/sponsors/ramada.webp") },
       { name: "realme", logo: r2("/sponsors/realme.webp") },
-      { name: "Unstop", logo: r2("/sponsors/unstop.webp") },
+      { name: "Unstop", logo: r2("/sponsors/unstop.webp"), href: "https://unstop.com" },
     ],
   },
 ];

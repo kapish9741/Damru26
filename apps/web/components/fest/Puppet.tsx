@@ -393,6 +393,8 @@ export default function Puppet({
           srcSet={srcSet}
           sizes={sizes}
           alt={alt}
+          width={id === 1 ? 414 : id === 2 ? 581 : id === 3 ? 406 : 581}
+          height={773}
           className={`w-full h-auto object-contain filter contrast-[1.08] brightness-[1.03] ${mirrored ? "-scale-x-100" : ""
             }`}
           draggable={false}

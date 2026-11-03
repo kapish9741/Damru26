@@ -13,7 +13,8 @@ import { setLenis } from "@/lib/smooth-scroll";
  */
 export default function SmoothScroll() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (mediaQuery.matches) return;
 
     gsap.registerPlugin(ScrollTrigger);
 
@@ -46,7 +47,17 @@ export default function SmoothScroll() {
     // no lag smoothing: it makes the scroll clock jump after a slow frame, which shows as a stutter
     gsap.ticker.lagSmoothing(0);
 
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        gsap.ticker.remove(updateTicker);
+        lenis.destroy();
+        setLenis(null);
+      }
+    };
+    mediaQuery.addEventListener?.("change", onMotionChange);
+
     return () => {
+      mediaQuery.removeEventListener?.("change", onMotionChange);
       gsap.ticker.remove(updateTicker);
       lenis.destroy();
       setLenis(null);

@@ -25,11 +25,14 @@
 }
 
 @theme {
-  --font-yatra: 'Yatra One', cursive, system-ui, sans-serif;
-  --font-cinzel: 'Cinzel', serif;
-  --font-cinzel-decorative: 'Cinzel Decorative', 'Cinzel', serif;
-  --font-rozha: 'Rozha One', serif;
-  --font-philippine: 'Philippine', var(--font-philippine), 'Rozha One', serif;
+  --font-yatra: var(--font-yatra), 'Yatra One', cursive, system-ui, sans-serif;
+  --font-cinzel: var(--font-cinzel), 'Cinzel', serif;
+  --font-cinzel-decorative: var(--font-cinzel-decorative), 'Cinzel Decorative', 'Cinzel', serif;
+  --font-rozha: var(--font-rozha), 'Rozha One', serif;
+  --font-rakkas: var(--font-rakkas), 'Rakkas', serif;
+  --font-bungee: var(--font-bungee), 'Bungee', sans-serif;
+  --font-bungee-shade: var(--font-bungee-shade), 'Bungee Shade', 'Bungee', sans-serif;
+  --font-philippine: var(--font-philippine), 'Philippine', 'Rozha One', serif;
   --color-royal-gold: #d4af37;
   --color-royal-gold-light: #f5d77f;
   --color-royal-gold-dark: #8c7322;
@@ -50,10 +53,6 @@
   --damru-cream: #fcedcf;
   --background: #140505;
   --foreground: #fcedcf;
-  --font-yatra: 'Yatra One', cursive, system-ui, sans-serif;
-  --font-cinzel: 'Cinzel', serif;
-  --font-philippine: 'Philippine', 'Rozha One', serif;
-  --font-rozha: 'Rozha One', serif;
 }
 
 html,
@@ -86,7 +85,7 @@ html {
 }
 
 .font-rakkas {
-  font-family: 'Rakkas', serif;
+  font-family: var(--font-rakkas), 'Rakkas', serif;
 }
 
 .font-cinzel {
@@ -254,13 +253,7 @@ html {
   .animate-kite-bob,
   .animate-flock-travel,
   .animate-wing,
-  .animate-sway,
-  .animate-kite-hover,
-  .animate-flutter,
-  .animate-petal-fall,
-  .animate-petal-sway,
-  .animate-ember-rise,
-  .animate-glint {
+  .animate-sway {
     animation: none !important;
   }
 }
@@ -452,27 +445,20 @@ html.lenis body {
   animation-play-state: paused !important;
 }
 
-/*
- * Intro loader: while it is up, the page behind it is not painted (visibility only, so layout, image loading and
- * measurements are unaffected). Painting the hero under the loader starved the loader's own animation of frames.
- * SiteLoader removes data-loading just before it fades out; the keyframes are a no-script safety net.
- */
-html[data-loading] main {
-  visibility: hidden;
-  animation: damruRevealFallback 1ms linear 6s forwards;
-}
 /* scrolling is locked while the loader is up; the reserved gutter means nothing shifts when the scrollbar returns */
 html[data-loader] {
   overflow: hidden;
   scrollbar-gutter: stable;
+  /* CSS fallback: if JS fails to execute, unlock scrolling after the loader overlay's CSS autoHide (6.5s + 400ms) */
+  animation: damruUnlockScroll 1ms linear 6.9s forwards;
+}
+@keyframes damruUnlockScroll {
+  to {
+    overflow: visible;
+  }
 }
 @media (scripting: none) {
   html[data-loader] {
     overflow: visible;
-  }
-}
-@keyframes damruRevealFallback {
-  to {
-    visibility: visible;
   }
 }

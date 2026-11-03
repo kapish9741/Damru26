@@ -23,10 +23,9 @@ export default function CloudsLayerWeb() {
         {/* Set A */}
         <div className="relative w-[100vw] h-full flex-shrink-0">
           <Image
-            src={r2("/clouds2.png")}
-            alt="Drifting Rajasthani sunset clouds"
+            src={r2("/clouds2.webp")}
+            alt=""
             fill
-            priority
             className="object-contain object-top"
             draggable={false}
           />
@@ -35,10 +34,9 @@ export default function CloudsLayerWeb() {
         {/* Set B (Exact duplicate for seamless looping) */}
         <div className="relative w-[100vw] h-full flex-shrink-0" aria-hidden="true">
           <Image
-            src={r2("/clouds2.png")}
+            src={r2("/clouds2.webp")}
             alt=""
             fill
-            priority
             className="object-contain object-top"
             draggable={false}
           />

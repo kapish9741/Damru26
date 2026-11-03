@@ -2,6 +2,7 @@
 
 import { r2 } from "@/lib/r2";
 import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
 import type HTMLFlipBookComponent from "react-pageflip";
 import {
@@ -150,11 +151,13 @@ function PosterPage({ event, page }: { event: FestEvent; page: number }) {
                 maskComposite: "intersect",
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                fetchPriority="low"
+              <Image
                 src={event.image}
                 alt={event.title}
+                width={255}
+                height={411}
+                loading="lazy"
+                sizes="(max-width: 1024px) 40vw, 255px"
                 draggable={false}
                 className="h-full w-auto max-w-full object-contain rounded-[2px] select-none block"
               />
@@ -479,16 +482,36 @@ export default function EventsBook() {
   const frameRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
 
-  // page-flip touches `document` when it loads, so it is only ever loaded in the browser
+  // Only load react-pageflip when the book is in desktop spread mode and near the viewport
   useEffect(() => {
+    if (mode !== "spread") return;
     let alive = true;
-    import("react-pageflip").then((m) => {
-      if (alive) setFlipBook(() => m.default);
-    });
+    const el = frameRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      import("react-pageflip").then((m) => {
+        if (alive) setFlipBook(() => m.default);
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          import("react-pageflip").then((m) => {
+            if (alive) setFlipBook(() => m.default);
+          });
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+    observer.observe(el);
+
     return () => {
       alive = false;
+      observer.disconnect();
     };
-  }, []);
+  }, [mode]);
 
   // One book at a time: the open spread on large screens, stacked mobile cards below that
   useEffect(() => {
@@ -512,7 +535,7 @@ export default function EventsBook() {
       if (cancelled) return;
       PAGES.forEach((e) => {
         if (e.image) {
-          const img = new Image();
+          const img = new window.Image();
           img.src = e.image;
         }
       });

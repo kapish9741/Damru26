@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -118,8 +119,15 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
           {/* Photo window */}
           <div className="relative aspect-[4/3] overflow-hidden rounded-[3px] border border-[#8a6a3a]/40 bg-[#3a1048]">
             {event.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img fetchPriority="low" src={event.image} alt={event.title} draggable={false} className="h-full w-full object-cover" />
+              <Image
+                src={event.image}
+                alt={event.title}
+                fill
+                loading="lazy"
+                sizes="(max-width: 768px) 50vw, 255px"
+                draggable={false}
+                className="object-cover"
+              />
             ) : (
               <div
                 className="relative flex h-full w-full items-start justify-center pt-[12%]"

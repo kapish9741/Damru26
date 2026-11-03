@@ -136,17 +136,6 @@ export default function MapGame() {
   useEffect(() => {
     if (!ready) return;
     closeRef.current?.focus({ preventScroll: true });
-    // once the game has fully faded in, the page underneath stops painting, so nothing of it (the Find Us map, the
-    // footer) can ever show through the game; it is back before the game fades out again
-    const page = document.querySelector("main");
-    const prev = page?.style.visibility ?? "";
-    const hide = window.setTimeout(() => {
-      if (page) page.style.visibility = "hidden";
-    }, FADE_MS + 50);
-    return () => {
-      window.clearTimeout(hide);
-      if (page) page.style.visibility = prev;
-    };
   }, [ready]);
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);

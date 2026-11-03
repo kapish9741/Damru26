@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowUpRight, MapPin, Trophy, X } from "lucide-react";
 import { registerLink, type FestEvent } from "@/lib/events";
@@ -151,14 +152,15 @@ export default function EventModal({
               <div className="paper-grain pointer-events-none absolute inset-0 opacity-[0.2] mix-blend-multiply" />
               <div className="relative p-4 sm:p-6">
                 {event.image && (
-                  <div className="relative overflow-hidden border border-[#6b1043]/30">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      loading="lazy"
+                  <div className="relative overflow-hidden border border-[#6b1043]/30 aspect-[4/3] w-full sm:aspect-[16/9]">
+                    <Image
                       src={event.image}
                       alt={`${event.title} poster`}
+                      fill
+                      loading="lazy"
+                      sizes="(max-width: 640px) 90vw, 480px"
+                      className="object-cover"
                       draggable={false}
-                      className="aspect-[4/3] w-full object-cover sm:aspect-[16/9]"
                     />
                   </div>
                 )}

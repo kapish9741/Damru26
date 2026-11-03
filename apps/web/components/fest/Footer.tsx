@@ -2,8 +2,10 @@
 
 import { r2 } from "@/lib/r2";
 import React from "react";
+import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import MapGame from "./MapGame";
+import { FEST_DATES } from "@/lib/fest";
 
 function InstagramIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -89,6 +91,8 @@ export default function Footer() {
             loading="lazy"
             src={r2("/assets/SUNSETFOOTER.webp")}
             alt=""
+            width={1983}
+            height={793}
             draggable={false}
             style={{ objectPosition: "center 25%" }}
             className="w-full h-full object-cover filter contrast-[1.05] brightness-[1.08]"
@@ -101,6 +105,7 @@ export default function Footer() {
 
       {/* Main Content */}
       <div className="relative z-10 mx-auto w-full max-w-6xl px-6 sm:px-8 lg:px-12 flex flex-col gap-10 sm:gap-14">
+        <h2 className="sr-only">Contact and Festival Location</h2>
         {/* Row 1: Let's Connect + Find Us. The navbar's "Contact" link lands here. */}
         <div
           id="contact"
@@ -220,6 +225,8 @@ export default function Footer() {
             loading="lazy"
             src={r2("/assets/Group 1.svg")}
             alt="Damru '26"
+            width={4968}
+            height={2701}
             draggable={false}
             className="h-14 sm:h-16 w-auto shrink-0 object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
           />
@@ -229,7 +236,7 @@ export default function Footer() {
               The Festival
             </h4>
             <div className="flex flex-col gap-1">
-              <span className="font-cinzel text-base font-semibold text-[#fde9cf]">27 — 28 Nov, 2026</span>
+              <span className="font-cinzel text-base font-semibold text-[#fde9cf]">{FEST_DATES.footerDates}</span>
               <span className="text-xs sm:text-[13px] text-[#fcd6cf]/85">
                 Rishihood University • Sonipat, Delhi NCR
               </span>
@@ -238,6 +245,15 @@ export default function Footer() {
               Rishihood University’s flagship annual cultural extravaganza celebrating the timeless folk
               traditions, royal grandeur, performing arts, and creative youth spirit of Rajasthan.
             </p>
+            <div className="pt-0.5 flex items-center justify-center md:justify-start">
+              <Link
+                href="/past-glory"
+                className="inline-flex items-center gap-1.5 font-cinzel text-xs font-semibold text-[#f5d77f] hover:text-[#fff5db] transition-colors"
+              >
+                <span>Explore Past Glory Editions</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -252,10 +268,16 @@ export default function Footer() {
           <span className="hidden sm:block h-px w-12 bg-gradient-to-l from-transparent to-[#d4af37]/40" />
         </div>
 
-        {/* Bottom Line: Copyright & Location */}
+        {/* Bottom Line: Copyright, Links & Location */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#d4af37]/20 font-cinzel text-xs text-[#e8d7a7]/65 text-center sm:text-left">
           <span>© 2026 Damru Cultural Festival • Rishihood University</span>
-          <span className="text-[#e8d7a7]/50 tracking-wider">Sonipat, Delhi NCR, India</span>
+          <div className="flex items-center gap-3">
+            <Link href="/past-glory" className="hover:text-[#f5d77f] transition-colors">
+              Past Glory
+            </Link>
+            <span>•</span>
+            <span className="text-[#e8d7a7]/50 tracking-wider">Sonipat, Delhi NCR, India</span>
+          </div>
         </div>
       </div>
     </footer>

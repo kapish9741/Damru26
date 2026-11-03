@@ -71,6 +71,7 @@
   background: #fffaf0;
   box-shadow: 0 18px 28px -16px rgba(90, 8, 8, 0.6), 0 0 0 1px rgba(140, 90, 40, 0.18);
   color: var(--ink);
+  text-decoration: none;
   transform: rotate(var(--rot, 0deg));
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
   outline: none;

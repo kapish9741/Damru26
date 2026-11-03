@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint --max-warnings 0",
-    "check-types": "next typegen && tsc --noEmit"
+    "check-types": "next typegen && tsc --noEmit",
+    "gen:llms": "node scripts/generate-llms.mjs"
   },
   "dependencies": {
     "@number-flow/react": "^0.6.2",

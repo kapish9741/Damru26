@@ -24,13 +24,13 @@
 }
 /* the numbers: Bungee Shade, whose built-in shading gives them depth without a heavy stroke */
 .value {
-  font-family: "Bungee Shade", "Bungee", sans-serif;
+  font-family: var(--font-bungee-shade), "Bungee Shade", "Bungee", sans-serif;
   font-size: 58px;
   fill: #ffcf5a;
   filter: drop-shadow(0 3px 8px rgba(30, 5, 20, 0.45));
 }
 .label {
-  font-family: "Bungee", sans-serif;
+  font-family: var(--font-bungee), "Bungee", sans-serif;
   font-size: 24px;
   letter-spacing: 0.14em;
   text-transform: uppercase;

@@ -221,26 +221,50 @@ export default function SponsorsSection() {
                     }
               }
             >
-              {/* each sticker bobs on its own rhythm, so the grid never moves in step */}
-              <div
-                className={styles.logoBox}
-                style={{ "--delay": `${-((i * 0.9) % 5)}s`, "--dur": `${4.6 + (i % 4) * 0.5}s` } as CSSProperties}
-              >
-                <span className={styles.logoFrame}>
-                  {sponsor.logo ? (
-                    <img
-                      loading="lazy"
-                      className={styles.logo}
-                      src={sponsor.logo}
-                      alt={sponsor.name}
-                      title={sponsor.name}
-                      style={{ "--scale": sponsor.scale ?? 1 } as CSSProperties}
-                    />
-                  ) : (
-                    <span className={styles.logoName}>{sponsor.name}</span>
-                  )}
-                </span>
-              </div>
+              {sponsor.href ? (
+                <a
+                  href={sponsor.href}
+                  target="_blank"
+                  rel="noopener sponsored"
+                  className={styles.logoBox}
+                  style={{ "--delay": `${-((i * 0.9) % 5)}s`, "--dur": `${4.6 + (i % 4) * 0.5}s` } as CSSProperties}
+                >
+                  <span className={styles.logoFrame}>
+                    {sponsor.logo ? (
+                      <img
+                        loading="lazy"
+                        className={styles.logo}
+                        src={sponsor.logo}
+                        alt={sponsor.name}
+                        title={sponsor.name}
+                        style={{ "--scale": sponsor.scale ?? 1 } as CSSProperties}
+                      />
+                    ) : (
+                      <span className={styles.logoName}>{sponsor.name}</span>
+                    )}
+                  </span>
+                </a>
+              ) : (
+                <div
+                  className={styles.logoBox}
+                  style={{ "--delay": `${-((i * 0.9) % 5)}s`, "--dur": `${4.6 + (i % 4) * 0.5}s` } as CSSProperties}
+                >
+                  <span className={styles.logoFrame}>
+                    {sponsor.logo ? (
+                      <img
+                        loading="lazy"
+                        className={styles.logo}
+                        src={sponsor.logo}
+                        alt={sponsor.name}
+                        title={sponsor.name}
+                        style={{ "--scale": sponsor.scale ?? 1 } as CSSProperties}
+                      />
+                    ) : (
+                      <span className={styles.logoName}>{sponsor.name}</span>
+                    )}
+                  </span>
+                </div>
+              )}
             </motion.li>
           ))}
         </motion.ul>
@@ -262,24 +286,48 @@ export default function SponsorsSection() {
                         className={styles.marqueeItem}
                         aria-hidden={copy === 1 ? true : undefined}
                       >
-                        <div
-                          className={styles.logoBox}
-                          style={{ "--delay": `${-((i * 0.9) % 5)}s`, "--dur": `${4.6 + (i % 4) * 0.5}s` } as CSSProperties}
-                        >
-                          <span className={styles.logoFrame}>
-                            {sponsor.logo ? (
-                              <img
-                                loading="lazy"
-                                className={styles.logo}
-                                src={sponsor.logo}
-                                alt={copy === 1 || row > 0 ? "" : sponsor.name}
-                                style={{ "--scale": sponsor.scale ?? 1 } as CSSProperties}
-                              />
-                            ) : (
-                              <span className={styles.logoName}>{sponsor.name}</span>
-                            )}
-                          </span>
-                        </div>
+                        {sponsor.href ? (
+                          <a
+                            href={sponsor.href}
+                            target="_blank"
+                            rel="noopener sponsored"
+                            className={styles.logoBox}
+                            style={{ "--delay": `${-((i * 0.9) % 5)}s`, "--dur": `${4.6 + (i % 4) * 0.5}s` } as CSSProperties}
+                          >
+                            <span className={styles.logoFrame}>
+                              {sponsor.logo ? (
+                                <img
+                                  loading="lazy"
+                                  className={styles.logo}
+                                  src={sponsor.logo}
+                                  alt={copy === 1 || row > 0 ? "" : sponsor.name}
+                                  style={{ "--scale": sponsor.scale ?? 1 } as CSSProperties}
+                                />
+                              ) : (
+                                <span className={styles.logoName}>{sponsor.name}</span>
+                              )}
+                            </span>
+                          </a>
+                        ) : (
+                          <div
+                            className={styles.logoBox}
+                            style={{ "--delay": `${-((i * 0.9) % 5)}s`, "--dur": `${4.6 + (i % 4) * 0.5}s` } as CSSProperties}
+                          >
+                            <span className={styles.logoFrame}>
+                              {sponsor.logo ? (
+                                <img
+                                  loading="lazy"
+                                  className={styles.logo}
+                                  src={sponsor.logo}
+                                  alt={copy === 1 || row > 0 ? "" : sponsor.name}
+                                  style={{ "--scale": sponsor.scale ?? 1 } as CSSProperties}
+                                />
+                              ) : (
+                                <span className={styles.logoName}>{sponsor.name}</span>
+                              )}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     )),
                   )}

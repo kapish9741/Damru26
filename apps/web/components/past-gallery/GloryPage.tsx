@@ -28,6 +28,7 @@ export default function GloryPage({ year }: { year: 2024 | 2025 }) {
 
   return (
     <main aria-label={`Past Glory, Damru ${year}`} className="relative h-screen w-full overflow-hidden bg-[#f8c4a2]">
+      <h1 className="sr-only">Past Glory – Damru &apos;{year === 2025 ? "25" : "24"} Cultural Festival Editions</h1>
       {/* the backdrop fills the screen like "cover", anchored just past the bottom edge (so no line of page colour can
           show under the hills); its sun is dimmed by a sky-coloured wash laid on the artwork itself (same box, so it
           always lands on the sun) */}

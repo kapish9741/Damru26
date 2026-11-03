@@ -72,19 +72,16 @@ export default function GameIntro() {
   const goTo = useRef<string | null>(null);
 
   // While the game is up the page behind holds still: no scrolling (the same lock the loader uses), smooth scrolling
-  // paused, and the page itself not painted (it is fully covered, and this keeps it from ever showing through).
+  // paused, and the game overlay sits on top of the page at z-[300].
   useEffect(() => {
     if (!active) return;
     const root = document.documentElement;
-    const page = document.querySelector("main");
     const prev = {
       overflow: root.style.overflow,
       gutter: root.style.scrollbarGutter,
-      visibility: page?.style.visibility ?? "",
     };
     root.style.overflow = "hidden";
     root.style.scrollbarGutter = "stable";
-    if (page) page.style.visibility = "hidden";
     setSmoothScrollPaused(true);
     // the loader hands scrolling back when it finishes; while the game is up it stays paused
     const loaderWatch = new MutationObserver(() => setSmoothScrollPaused(true));
@@ -93,7 +90,6 @@ export default function GameIntro() {
       loaderWatch.disconnect();
       root.style.overflow = prev.overflow;
       root.style.scrollbarGutter = prev.gutter;
-      if (page) page.style.visibility = prev.visibility;
       setSmoothScrollPaused(false);
     };
   }, [active]);
@@ -172,9 +168,6 @@ export default function GameIntro() {
     if (leaving) return;
     setLeaving(true);
     goTo.current = target ?? null;
-    // the page is painted again first, so it is there underneath as the game fades away
-    const page = document.querySelector("main");
-    if (page) page.style.visibility = "";
     leaveTimer.current = window.setTimeout(() => setActive(false), FADE_MS);
   };
 
@@ -271,13 +264,13 @@ export default function GameIntro() {
           It sits in <main>, which is hidden while the game is up, so it is made visible itself (a visible child of a
           hidden parent shows); being fixed and on z-300, it covers the screen exactly as before. */}
     <div
+      id="damru-game-intro"
       role="dialog"
       aria-modal="true"
       aria-label="Damru '26 Fest Ride: explore the campus"
       // above the site and its navbar, below the intro loader, whose doorway opens onto it
       className="fixed inset-0 z-[300] bg-[#140505] transition-opacity ease-out"
       style={{
-        visibility: "visible",
         opacity: leaving ? 0 : 1,
         transitionDuration: `${FADE_MS}ms`,
         pointerEvents: leaving ? "none" : "auto",

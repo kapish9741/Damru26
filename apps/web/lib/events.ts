@@ -51,7 +51,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "Soulful solo vocal performances spanning classical ragas, soulful ghazals, and timeless folk melodies.",
     venue: "Main Auditorium",
     prizePool: "₹15,000",
-    image: r2("/assets/events%202/sur%20darbar.png"),
+    image: r2("/assets/events-2/sur darbar.webp"),
   },
   {
     id: "shabd-sangram",
@@ -61,7 +61,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "Hard-hitting bar-for-bar lyrical warfare, rhythm, and flow in the ultimate rap battle faceoff.",
     venue: "Basketball Court",
     prizePool: "₹15,000",
-    image: r2("/assets/events%202/shabd%20sangram.png"),
+    image: r2("/assets/events-2/shabd sangram.webp"),
   },
   {
     id: "bandish-breakouts",
@@ -71,7 +71,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "Electrifying live band showdowns where rhythm, riffs, and raw energy collide on the main stage.",
     venue: "Main Stage",
     prizePool: "₹40,000",
-    image: r2("/assets/events%202/bandish%20breakouts.png"),
+    image: r2("/assets/events-2/bandish breakouts.webp"),
   },
 
   // ── Dance ──────────────────────────────────────────────────────────
@@ -83,7 +83,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "One spotlight, one track, no second takes. High-energy solo dance performance across versatile styles.",
     venue: "Main Auditorium",
     prizePool: "₹15,000",
-    image: r2("/assets/events%202/one%20take%20solo%20dance.png"),
+    image: r2("/assets/events-2/one take solo dance.webp"),
   },
   {
     id: "take-over",
@@ -93,7 +93,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "Crews take the stage with synchronised choreography, explosive energy, and jaw-dropping formations.",
     venue: "Main Auditorium",
     prizePool: "₹35,000",
-    image: r2("/assets/events%202/take%20over%20group%20dance.png"),
+    image: r2("/assets/events-2/take over group dance.webp"),
   },
   {
     id: "collision",
@@ -103,7 +103,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "Fierce 1v1 and crew dance battles in popping, locking, breaking, and electric hip-hop cyphers.",
     venue: "Basketball Court",
     prizePool: "₹25,000",
-    image: r2("/assets/events%202/collition.png"),
+    image: r2("/assets/events-2/collition.webp"),
   },
 
   // ── Theatre ────────────────────────────────────────────────────────
@@ -115,7 +115,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "An evocative street-theatre performance depicting nomadic spirit, folklore, and poignant tales.",
     venue: "Atrium",
     prizePool: "₹25,000",
-    image: r2("/assets/events%202/banjare.png"),
+    image: r2("/assets/events-2/banjare.webp"),
   },
   {
     id: "kathputli",
@@ -125,7 +125,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "A grand dramatic stage play weaving cultural stories and emotions through the art of theatre.",
     venue: "Main Auditorium",
     prizePool: "₹15,000",
-    image: r2("/assets/events%202/kathputli.png"),
+    image: r2("/assets/events-2/kathputli.webp"),
   },
 
   // ── Art ────────────────────────────────────────────────────────────
@@ -137,7 +137,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "Damru's signature runway spectacle blending royal Rajasthani heritage with modern haute couture.",
     venue: "Main Stage",
     prizePool: "₹50,000",
-    image: r2("/assets/events%202/shahi%20libas.png"),
+    image: r2("/assets/events-2/shahi libas.webp"),
   },
 
   // ── Literary / Entrepreneurship ────────────────────────────────────
@@ -149,7 +149,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "Model United Nations diplomacy simulation debating geopolitical crises and passing historic resolutions.",
     venue: "Conference Hall",
     prizePool: "₹40,000",
-    image: r2("/assets/events%202/draven.png"),
+    image: r2("/assets/events-2/draven.webp"),
   },
   {
     id: "founders-on-the-loose",
@@ -159,7 +159,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "Visionary founders take the stage to share untold stories, bold pivots, and hard-won entrepreneurial lessons.",
     venue: "Mini Auditorium",
     prizePool: "₹10,000",
-    image: r2("/assets/events%202/founders%20on%20the%20loose.png"),
+    image: r2("/assets/events-2/founders on the loose.webp"),
   },
   {
     id: "tinder-startups",
@@ -169,7 +169,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "Fast-paced networking and pitch deck speed-dating connecting budding founders and ideas.",
     venue: "Mini Auditorium",
     prizePool: "₹10,000",
-    image: r2("/assets/events%202/tinder%20for%20startups.png"),
+    image: r2("/assets/events-2/tinder for startups.webp"),
   },
 
   // ── Tech ──────────────────────────────────────────────────────────
@@ -181,7 +181,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "An intense, caffeine-fuelled hackathon challenging teams to build, break, and ship under pressure.",
     venue: "Library",
     prizePool: "₹40,000",
-    image: r2("/assets/events%202/caffeine.png"),
+    image: r2("/assets/events-2/caffeine.webp"),
   },
   {
     id: "clone-and-conquer",
@@ -191,7 +191,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "Clone, customise, and conquer — teams race to replicate and improve real-world apps in record time.",
     venue: "TBD",
     prizePool: "₹15,000",
-    image: r2("/assets/events%202/clone%20and%20conq.png"),
+    image: r2("/assets/events-2/clone and conq.webp"),
   },
 
   // ── Esports ───────────────────────────────────────────────────────
@@ -203,7 +203,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "The ultimate Battlegrounds Mobile India squad showdown battling for zone dominance and campus supremacy.",
     venue: "4th + 5th Floor, A Block",
     prizePool: "₹40,000",
-    image: r2("/assets/events%202/bgmi.png"),
+    image: r2("/assets/events-2/bgmi.webp"),
   },
   {
     id: "real-cricket",
@@ -213,7 +213,7 @@ export const EVENTS: FestEvent[] = [
     blurb: "Premier virtual cricket tournament bringing tactical masterclasses and thrilling finishes.",
     venue: "4th + 5th Floor, A Block",
     prizePool: "₹5,000",
-    image: r2("/assets/events%202/real%20cricket.png"),
+    image: r2("/assets/events-2/real cricket.webp"),
   },
   {
     id: "eafc-26",
@@ -223,6 +223,6 @@ export const EVENTS: FestEvent[] = [
     blurb: "Head-to-head EA Sports FC tournament testing tactical precision, skill moves, and nerves of steel.",
     venue: "4th + 5th Floor, A Block",
     prizePool: "₹10,000",
-    image: r2("/assets/events%202/eafc.png"),
+    image: r2("/assets/events-2/eafc.webp"),
   },
 ];

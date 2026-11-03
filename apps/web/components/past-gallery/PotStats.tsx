@@ -103,6 +103,13 @@ export default function PotStats() {
       role="group"
       aria-label="Damru in numbers: 2000+ footfall, 25+ events, 50+ performances, 30+ colleges, 10+ sponsors"
     >
+      <ul className="sr-only">
+        {STATS.map((s) => (
+          <li key={s.label}>
+            <span>{s.value}</span> <span>{s.label}</span>
+          </li>
+        ))}
+      </ul>
       <svg className={`${styles.stage} ${still ? styles.still : ""}`} viewBox={VIEW} aria-hidden="true">
         <defs>
           <path id="pot-stats-line" d={LINE} />
