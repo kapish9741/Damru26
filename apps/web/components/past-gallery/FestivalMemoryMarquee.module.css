@@ -4,9 +4,13 @@
  */
 .wrap {
   --s: 0.66;
+  /* design rows trimmed off the top and bottom (set by the component on narrow screens, where the artwork's empty
+     bands would otherwise be tall gaps between sections) */
+  --trim-top: 0;
+  --trim-bottom: 0;
   position: relative;
   width: 100%;
-  height: calc(var(--design-h) * 1px * var(--s));
+  height: calc((var(--design-h) - var(--trim-top) - var(--trim-bottom)) * 1px * var(--s));
   overflow: hidden;
 }
 
@@ -28,7 +32,7 @@
 .stage {
   position: absolute;
   left: var(--ox, 0px);
-  top: 0;
+  top: calc(var(--trim-top) * -1px * var(--s));
   width: 2170px;
   height: 725px;
   transform: scale(var(--s));
@@ -41,16 +45,21 @@
 .corridor {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: url("/marqueefinal/corridor.webp");
+  -webkit-mask-image: var(--corridor-mask, url("/marqueefinal/corridor.webp"));
   -webkit-mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-position: 0 0;
-  mask-image: url("/marqueefinal/corridor.webp");
+  mask-image: var(--corridor-mask, url("/marqueefinal/corridor.webp"));
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
   mask-position: 0 0;
   mask-mode: alpha;
   pointer-events: none;
+}
+
+.wrap[data-premasked] .corridor {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .track {
@@ -113,7 +122,8 @@
   }
 }
 
-/* The photographs, drawn along the ribbon's curve (see FestivalMemoryMarquee.tsx); the corridor mask clips them. */
+/* The photographs, drawn along the ribbon's curve (see FestivalMemoryMarquee.tsx); the corridor mask clips them.
+   The component puts its canvas inside this host, and the canvas fills it. */
 .flow {
   position: absolute;
   inset: 0;
@@ -121,6 +131,11 @@
   height: 100%;
   display: block;
   pointer-events: none;
+}
+.flow canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* Women, pot and ribbons: stationary, above the photos. */

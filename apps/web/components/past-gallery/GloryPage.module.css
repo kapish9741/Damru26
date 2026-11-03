@@ -1,0 +1,409 @@
+/* The Past Glory timeline: a small narrator in the bottom-left corner, event cards along a spine. Tune the layout here. */
+.root {
+  --spine-x: 30vw;
+  --card-width: min(62vw, 980px);
+  --narrator-height: min(42vh, 380px);
+  --card-min-height: 380px;
+  --bubble-width: 340px;
+  --connector: 48px;
+  --maroon: #7a0e14;
+  --orange: #e8731a;
+  --cream: #fff6ec;
+  --ink: #3a2a24;
+  --peach: #f3d3b4;
+  --t-state: 300ms;
+  --t-reveal: 500ms;
+  --t-pulse: 2s;
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: #f8c4a2;
+  color: var(--ink);
+  font-family: var(--font-inter, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
+}
+
+.back {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 40;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--maroon);
+  text-decoration: none;
+}
+.back:hover {
+  color: #4a0f1c;
+}
+
+/* ---- the scroll column: the only thing that scrolls ---- */
+.scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(122, 14, 20, 0.35) transparent;
+}
+.timeline {
+  position: relative;
+  padding: 38vh 0;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.progress {
+  position: absolute;
+  top: 0;
+  left: var(--spine-x);
+  right: 0;
+  height: 2px;
+  z-index: 20;
+  pointer-events: none;
+}
+.progress > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--orange);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* ---- one event: node on the spine, connector, card ---- */
+.event {
+  position: relative;
+  z-index: 2;
+  margin-left: calc(var(--spine-x) + var(--connector));
+  width: var(--card-width);
+  opacity: 0;
+  transform: translateX(24px);
+  transition: opacity var(--t-reveal) ease, transform var(--t-reveal) ease;
+}
+.in {
+  opacity: 1;
+  transform: none;
+}
+.node {
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * var(--connector) + 1.5px - 9px);
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--maroon);
+  z-index: 2;
+  transition: border-color var(--t-state) ease, box-shadow var(--t-state) ease;
+}
+/* the spine, drawn by the events themselves so it runs only from the first card to the last: each event adds the
+   stretch from its own middle (or, for later events, from the gap above it) to the middle of the next */
+.event::after {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--connector));
+  width: 3px;
+  top: -56px;
+  bottom: -56px;
+  background: var(--maroon);
+  z-index: 0;
+  pointer-events: none;
+}
+.event:first-child::after {
+  top: 50%;
+}
+.event:last-child::after {
+  bottom: 50%;
+}
+.event:only-child::after {
+  display: none;
+}
+
+.event::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * var(--connector) + 1.5px);
+  width: calc(var(--connector) - 1.5px);
+  height: 3px;
+  margin-top: -1.5px;
+  background: var(--maroon);
+  opacity: 0.55;
+  transition: background var(--t-state) ease, opacity var(--t-state) ease;
+}
+.active .node {
+  border-color: var(--orange);
+  animation: pulse var(--t-pulse) ease-in-out infinite;
+}
+.active.event::before {
+  background: var(--orange);
+  opacity: 1;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 115, 26, 0.45), 0 0 6px rgba(232, 115, 26, 0.35); }
+  50% { box-shadow: 0 0 0 9px rgba(232, 115, 26, 0), 0 0 14px rgba(232, 115, 26, 0.55); }
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: var(--card-min-height);
+  padding: 44px 48px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #8b2a2a, #5a1419); /* shows if the photo is missing */
+  border: 2px solid var(--peach);
+  border-radius: 18px;
+  box-shadow: 0 8px 22px rgba(90, 20, 30, 0.14);
+  opacity: 0.5;
+  transform: scale(0.96);
+  transform-origin: 0 50%;
+  transition: opacity var(--t-state) ease, transform var(--t-state) ease, border-color var(--t-state) ease,
+    box-shadow var(--t-state) ease;
+}
+/* the event photo fills the whole card; a maroon wash, strongest on the text side, keeps the words readable */
+.cardBg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.6);
+  transition: filter var(--t-state) ease;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(58, 8, 14, 0.9) 0%, rgba(58, 8, 14, 0.72) 42%, rgba(58, 8, 14, 0.18) 100%);
+}
+.active .card {
+  opacity: 1;
+  transform: scale(1);
+  border-color: var(--orange);
+  box-shadow: 0 12px 40px rgba(232, 115, 26, 0.22);
+}
+.active .card .cardBg {
+  filter: none;
+}
+
+.text {
+  max-width: 60%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.year {
+  display: inline-block;
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.title {
+  margin: 14px 0 0;
+  font-family: var(--font-playfair, "Playfair Display", Georgia, "Times New Roman", serif);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1.12;
+  color: #fff6ec;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  align-self: stretch;
+  margin: 14px 0;
+  max-width: 300px;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 220, 160, 0.7), transparent);
+}
+.divider i {
+  width: 9px;
+  height: 9px;
+  background: #f2b84b;
+  transform: rotate(45deg);
+}
+.desc {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+  color: #fde9cf;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* ---- narrator: small, fixed in the bottom-left corner, feet on the edge ---- */
+.narrator {
+  position: fixed;
+  left: 0vw;
+  bottom: 0;
+  height: var(--narrator-height);
+  z-index: 30;
+  pointer-events: none;
+  animation: bob 4.2s ease-in-out infinite;
+}
+.lady {
+  display: block;
+  height: 100%;
+  width: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.nod {
+  animation: nod 400ms ease-in-out;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes nod {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-4px); }
+}
+
+/* her narration sits on a parchment scroll above her shoulder. The scroll's paper-edge is white, so the whole box is
+   multiplied into the scene: white drops out and the parchment takes on the sky's warmth. */
+.bubble {
+  position: fixed;
+  z-index: 31;
+  /* above and to the right of her head, but never across the spine (and so never over a node) */
+  left: max(0px, calc(var(--spine-x) - var(--bubble-width) - 14px));
+  bottom: calc(var(--narrator-height) * 0.94);
+  width: var(--bubble-width);
+  aspect-ratio: 811.5 / 405.75;
+  /* the scroll's art: left roll (to 17%), ornamental bands top and bottom */
+  padding: calc(var(--bubble-width) * 0.12) calc(var(--bubble-width) * 0.14) calc(var(--bubble-width) * 0.11)
+    calc(var(--bubble-width) * 0.17);
+  background: url("/pastgallery/doorpage/narratorbox.svg") center / 100% 100% no-repeat;
+  mix-blend-mode: multiply;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #4a1a14;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+.fade {
+  opacity: 0;
+}
+.bubbleText {
+  margin: 0;
+}
+
+.speak {
+  position: absolute;
+  right: 4%;
+  bottom: 7%;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--maroon);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+}
+.speak:hover {
+  transform: scale(1.08);
+}
+.speak:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+.speak svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.speaking {
+  background: var(--orange);
+}
+
+/* ---- phones and small tablets ---- */
+@media (max-width: 899px) {
+  .root {
+    --spine-x: 16px;
+    --connector: 24px;
+    --card-width: calc(100vw - 64px);
+    --narrator-height: 30vh;
+  }
+  .narrator {
+    left: 0;
+  }
+  .bubble {
+    --bubble-width: min(320px, calc(100vw - 16px));
+    left: 8px;
+  }
+  .progress {
+    left: 0;
+  }
+  .back {
+    display: none;
+  }
+  .card {
+    padding: 22px 20px;
+    min-height: 300px;
+    align-items: flex-end;
+  }
+  .card::after {
+    background: linear-gradient(0deg, rgba(58, 8, 14, 0.92) 0%, rgba(58, 8, 14, 0.7) 55%, rgba(58, 8, 14, 0.15) 100%);
+  }
+  .text {
+    max-width: none;
+  }
+  .title {
+    font-size: 30px;
+  }
+  .desc {
+    font-size: 16px;
+  }
+}
+@media (max-width: 480px) {
+  .bubble {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .narrator,
+  .nod,
+  .active .node {
+    animation: none !important;
+  }
+  .event {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+  .card,
+  .cardBg,
+  .node,
+  .event::before,
+  .bubble {
+    transition: none;
+  }
+}

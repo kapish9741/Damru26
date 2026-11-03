@@ -1,8 +1,9 @@
 "use client";
 
+import { r2 } from "@/lib/r2";
 import React from "react";
-import { ArrowUp } from "lucide-react";
-import { scrollToTarget } from "@/lib/smooth-scroll";
+import { Mail, MapPin, Phone } from "lucide-react";
+import MapGame from "./MapGame";
 
 function InstagramIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -60,53 +61,33 @@ function Star({ className = "" }: { className?: string }) {
   );
 }
 
-const TOP_NAV_BUTTONS = [
-  { label: "EVENTS", href: "#events" },
-  { label: "SPONSORS", href: "#sponsors" },
-  { label: "GALLERY", href: "#gallery" },
-  { label: "CONTACT", href: "#contact" },
-];
 
-const EXPLORE_BUTTONS = [
-  { label: "EVENTS & COMPETITIONS", href: "#events" },
-  { label: "SPONSORS & PARTNERS", href: "#sponsors" },
-  { label: "PAST GLORY GALLERY", href: "#gallery" },
-  { label: "CONTACT & LOCATION", href: "#contact" },
-];
+const MAP_EMBED_URL =
+  "https://maps.google.com/maps?width=100%25&height=600&hl=en&q=Rishihood%20University%20Sonipat+(Rishihood%20University)&t=&z=14&ie=UTF8&iwloc=B&output=embed";
 
-const CELEBRATIONS = [
-  { label: "Star Nights & Pronites", href: "#events" },
-  { label: "Sangeet (Folk & Fusion)", href: "#events" },
-  { label: "Nritya (Classical & Western)", href: "#events" },
-  { label: "Natyamanch (Theatrical Arts)", href: "#events" },
-  { label: "Heritage Haat & Bazaar", href: "#events" },
-];
+const ICON_BOX =
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/40 bg-[#25091a]/90 text-[#d4af37] shadow-[0_4px_16px_rgba(0,0,0,0.5)]";
+const DETAIL_LABEL = "font-cinzel text-[13.5px] sm:text-[14.5px] font-bold text-[#fcedcf]";
+const DETAIL_LINK =
+  "text-[12.5px] sm:text-[13.5px] text-[#e8d7a7]/85 hover:text-[#d4af37] transition-colors break-words";
+const SOCIAL_BUTTON =
+  "flex h-9 w-9 items-center justify-center rounded-lg border border-[#d4af37]/40 bg-[#25091a]/90 text-[#d4af37] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#d4af37] hover:bg-[#380e28] hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]";
 
 export default function Footer() {
-  const handleScrollTo = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    scrollToTarget(href);
-  };
-
-  const handleBackToTop = () => {
-    scrollToTarget(0, { duration: 1.6 });
-  };
-
   return (
     <footer
       id="footer"
-      className="relative w-full overflow-hidden bg-[#24091a] text-[#fcedcf] selection:bg-[#d4af37] selection:text-[#360202] border-t border-[#d4af37]/20 pt-10 sm:pt-14 pb-6 sm:pb-8"
+      className="relative w-full overflow-hidden text-[#fcedcf] selection:bg-[#d4af37] selection:text-[#360202] pt-8 sm:pt-12 pb-6 sm:pb-8"
     >
-      {/* Background Layer: Authentic Sunset Landscape Silhouette */}
+      {/* No background of its own: the page wrapper's gradient runs on from the gallery. Only the palace skyline
+          is drawn here, faded in from the top so it never starts on a hard edge. */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden select-none">
-        {/* Soft atmospheric dusk base gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#2a0c20] via-[#210717] to-[#170410]" />
-
         {/* Sunset panoramic landscape spanning 100% edge-to-edge across the entire footer */}
-        <div className="absolute inset-0 w-full h-full opacity-40">
+        <div className="absolute inset-0 w-full h-full opacity-40 [mask-image:linear-gradient(to_bottom,transparent_0%,#000_38%)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/assets/SUNSETFOOTER.png"
+            loading="lazy"
+            src={r2("/assets/SUNSETFOOTER.webp")}
             alt=""
             draggable={false}
             style={{ objectPosition: "center 25%" }}
@@ -114,209 +95,168 @@ export default function Footer() {
           />
         </div>
 
-        {/* Subtle ambient lighting blend for text contrast */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#2a0c20]/80 via-[#210717]/50 to-[#170410]/80" />
+        {/* Subtle ambient lighting blend for text contrast; starts clear so the top matches the gallery above */}
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#210717]/50 to-[#170410]/80" />
       </div>
 
       {/* Main Content */}
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-6 sm:px-8 lg:px-12 flex flex-col gap-10 sm:gap-12">
-        
-        {/* Top Bar: Brand Logo & Navigation Buttons as before */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-5 border-b border-[#d4af37]/15">
-          <a
-            href="#home"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToTarget(0, { duration: 1.6 });
-            }}
-            aria-label="Damru '26, back to top"
-            className="block transition-transform duration-200 hover:scale-105 cursor-pointer"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/Group 1.svg"
-              alt="Damru '26"
-              draggable={false}
-              className="h-11 sm:h-13 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
-            />
-          </a>
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-6 sm:px-8 lg:px-12 flex flex-col gap-10 sm:gap-14">
+        {/* Row 1: Let's Connect + Find Us. The navbar's "Contact" link lands here. */}
+        <div
+          id="contact"
+          className="scroll-mt-[var(--nav-h,0px)] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start"
+        >
+          {/* Left: Let's Connect */}
+          <div className="lg:col-span-5 flex flex-col gap-5 sm:gap-6">
+            <h3 className="font-cinzel-decorative text-[24px] sm:text-[28px] font-bold tracking-wide text-[#fcedcf]">
+              LET&apos;S <span className="text-[#d4af37]">CONNECT</span>
+            </h3>
 
-          {/* Navigation Buttons Row as before */}
-          <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-7">
-            <nav className="flex items-center gap-4 sm:gap-6">
-              {TOP_NAV_BUTTONS.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={(e) => handleScrollTo(e, link.href)}
-                  className="font-cinzel text-xs font-semibold tracking-wider text-[#e8d7a7]/90 transition-colors duration-200 hover:text-[#fff5db] cursor-pointer uppercase"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
+            <div className="flex flex-col gap-4 sm:gap-5">
+              {/* Email */}
+              <div className="flex items-start gap-3.5">
+                <div className={ICON_BOX}>
+                  <Mail className="h-4.5 w-4.5" strokeWidth={1.8} />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className={DETAIL_LABEL}>Email</span>
+                  <a href="mailto:damru@rishihood.edu.in" className={DETAIL_LINK}>
+                    damru@rishihood.edu.in
+                  </a>
+                  <a href="mailto:support@rishihood.edu.in" className={DETAIL_LINK}>
+                    support@rishihood.edu.in
+                  </a>
+                </div>
+              </div>
 
-            {/* Divider */}
-            <div className="hidden sm:block h-3.5 w-px bg-[#d4af37]/30" />
+              {/* Phone */}
+              <div className="flex items-start gap-3.5">
+                <div className={ICON_BOX}>
+                  <Phone className="h-4.5 w-4.5" strokeWidth={1.8} />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className={DETAIL_LABEL}>Phone</span>
+                  <a href="tel:+919058407811" className={DETAIL_LINK}>
+                    +91 90584 07811
+                  </a>
+                  <a href="tel:+919667216931" className={DETAIL_LINK}>
+                    +91 96672 16931
+                  </a>
+                </div>
+              </div>
 
-            {/* Social Links */}
-            <div className="flex items-center gap-3 text-[#e8d7a7]/90">
-              <a
-                href="https://www.instagram.com/damru.fest/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="transition-colors duration-200 hover:text-[#fff5db] hover:scale-105"
-              >
-                <InstagramIcon className="h-4.5 w-4.5" />
-              </a>
-              <a
-                href="https://www.youtube.com/@rishihooduniversity"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="YouTube"
-                className="transition-colors duration-200 hover:text-[#fff5db] hover:scale-105"
-              >
-                <YoutubeIcon className="h-4.5 w-4.5" />
-              </a>
-            </div>
-
-            {/* Back to top */}
-            <button
-              type="button"
-              onClick={handleBackToTop}
-              className="inline-flex items-center gap-1.5 font-cinzel text-xs font-semibold text-[#e8d7a7]/90 transition-colors duration-200 hover:text-[#fff5db] cursor-pointer uppercase"
-            >
-              <span>Back to top</span>
-              <ArrowUp className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Multi-Column Grid: Filling the empty space purposefully */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          
-          {/* Column 1: Festival Overview (4 cols) */}
-          <div className="lg:col-span-5 flex flex-col gap-3">
-            <h4 className="font-cinzel text-xs font-bold tracking-[0.25em] text-[#d4af37] uppercase">
-              The Festival
-            </h4>
-            <div className="flex flex-col gap-1">
-              <span className="font-cinzel text-base font-semibold text-[#fde9cf]">
-                27 — 28 Nov, 2026
-              </span>
-              <span className="text-xs sm:text-[13px] text-[#fcd6cf]/85">
-                Rishihood University • Sonipat, Delhi NCR
-              </span>
-            </div>
-            <p className="text-xs sm:text-[13px] text-[#fcd6cf]/75 leading-relaxed max-w-sm mt-1">
-              Rishihood University’s flagship annual cultural extravaganza celebrating the timeless folk
-              traditions, royal grandeur, performing arts, and creative youth spirit of Rajasthan.
-            </p>
-            <div className="pt-2">
-              <span className="inline-block font-cinzel text-[11px] font-medium tracking-wider text-[#d4af37]/90 px-3 py-1 rounded-full border border-[#d4af37]/30 bg-[#25091a]/70">
-                2 Days • 25+ Events • Live Pronites
-              </span>
-            </div>
-          </div>
-
-          {/* Column 2: Explore Buttons (4 cols) */}
-          <div className="lg:col-span-4 flex flex-col gap-3">
-            <h4 className="font-cinzel text-xs font-bold tracking-[0.25em] text-[#d4af37] uppercase">
-              Explore
-            </h4>
-            <div className="flex flex-col gap-2 pt-0.5">
-              {EXPLORE_BUTTONS.map((button) => (
-                <a
-                  key={button.label}
-                  href={button.href}
-                  onClick={(e) => handleScrollTo(e, button.href)}
-                  className="inline-flex items-center justify-between px-3.5 py-1.5 rounded-full border border-[#d4af37]/30 bg-[#25091a]/70 font-cinzel text-xs font-semibold tracking-wider text-[#e8d7a7] hover:border-[#d4af37] hover:bg-[#d4af37]/20 hover:text-[#fff5db] transition-all duration-200 group"
-                >
-                  <span>{button.label}</span>
-                  <span className="text-[#d4af37]/60 group-hover:text-[#d4af37] transition-colors text-[11px]">
-                    ↗
+              {/* Location */}
+              <div className="flex items-start gap-3.5">
+                <div className={ICON_BOX}>
+                  <MapPin className="h-4.5 w-4.5" strokeWidth={1.8} />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className={DETAIL_LABEL}>Location</span>
+                  <span className="text-[12.5px] sm:text-[13.5px] text-[#e8d7a7]/85">
+                    Rishihood University, Sonipat, Delhi NCR, Haryana, India - 131021
                   </span>
-                </a>
-              ))}
-            </div>
-          </div>
+                </div>
+              </div>
 
-          {/* Column 3: Reach Out & Connect (3 cols) */}
-          <div className="lg:col-span-3 flex flex-col gap-3">
-            <h4 className="font-cinzel text-xs font-bold tracking-[0.25em] text-[#d4af37] uppercase">
-              Connect
-            </h4>
-            
-            <div className="flex flex-col gap-1.5 text-xs sm:text-[13px] text-[#fcd6cf]/80">
-              <span className="text-[#fcd6cf]/90 font-medium">Inquiries & Partnerships:</span>
-              <a
-                href="mailto:damru@rishihood.edu.in"
-                className="hover:text-[#f0784e] transition-colors truncate"
-              >
-                damru@rishihood.edu.in
-              </a>
-              <a
-                href="tel:+91XXXXXXXXXX"
-                className="hover:text-[#f0784e] transition-colors mt-0.5"
-              >
-                +91 XXXXX XXXXX
-              </a>
-            </div>
-
-            {/* Social Links */}
-            <div className="flex flex-col gap-2 pt-2">
-              <span className="font-cinzel text-[11px] text-[#d4af37]/80 uppercase tracking-wider">
-                Follow The Beat
-              </span>
-              <div className="flex items-center gap-4 text-[#e8d7a7]/85">
-                <a
-                  href="https://www.instagram.com/damru.fest/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram"
-                  className="flex items-center gap-1.5 font-cinzel text-xs text-[#e8d7a7]/80 hover:text-[#fff5db] transition-colors group"
-                >
-                  <InstagramIcon className="h-4 w-4 transition-transform group-hover:scale-110" />
-                  <span>Instagram</span>
-                </a>
-                <a
-                  href="https://www.youtube.com/@rishihooduniversity"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="YouTube"
-                  className="flex items-center gap-1.5 font-cinzel text-xs text-[#e8d7a7]/80 hover:text-[#fff5db] transition-colors group"
-                >
-                  <YoutubeIcon className="h-4 w-4 transition-transform group-hover:scale-110" />
-                  <span>YouTube</span>
-                </a>
+              {/* Follow Us */}
+              <div className="flex flex-col gap-2 pt-1">
+                <span className="font-cinzel text-[12.5px] sm:text-[13.5px] font-bold tracking-wider text-[#fcedcf]">
+                  Follow Us
+                </span>
+                <div className="flex items-center gap-2.5">
+                  <a
+                    href="https://www.instagram.com/damru.fest/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram"
+                    className={SOCIAL_BUTTON}
+                  >
+                    <InstagramIcon className="h-4.5 w-4.5" />
+                  </a>
+                  <a
+                    href="https://www.youtube.com/@Rishihood"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="YouTube"
+                    className={SOCIAL_BUTTON}
+                  >
+                    <YoutubeIcon className="h-4.5 w-4.5" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>
 
+          {/* Right: Find Us (embedded map) */}
+          <div className="lg:col-span-7 flex flex-col gap-3.5 min-w-0">
+            <h3 className="font-cinzel-decorative text-[24px] sm:text-[28px] font-bold tracking-wide text-[#fcedcf]">
+              FIND <span className="text-[#d4af37]">US</span>
+            </h3>
+
+            <div className="relative w-full rounded-2xl overflow-hidden border border-[#d4af37]/30 bg-[#230919]/80 p-2 shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
+              <div
+                className="relative w-full h-[280px] sm:h-[320px] md:h-[360px] rounded-xl overflow-hidden group"
+                style={{ transform: "translateZ(0)" }}
+              >
+                <iframe
+                  title="Rishihood University Map Location"
+                  src={MAP_EMBED_URL}
+                  className="w-full h-full border-0 filter contrast-[1.15] brightness-[0.85] invert-[0.92] hue-rotate-[180deg] saturate-[0.75] transition-opacity duration-300"
+                  loading="lazy"
+                />
+
+              </div>
+            </div>
+
+            {/* the Fest Ride campus game, opened full screen over the site */}
+            <MapGame />
+          </div>
+        </div>
+
+        {/* Row 2: the logo and The Festival */}
+        <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-12 pt-8 border-t border-[#d4af37]/20">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            loading="lazy"
+            src={r2("/assets/Group 1.svg")}
+            alt="Damru '26"
+            draggable={false}
+            className="h-14 sm:h-16 w-auto shrink-0 object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+          />
+
+          <div className="flex flex-col gap-3 text-center md:text-left">
+            <h4 className="font-cinzel text-xs font-bold tracking-[0.25em] text-[#d4af37] uppercase">
+              The Festival
+            </h4>
+            <div className="flex flex-col gap-1">
+              <span className="font-cinzel text-base font-semibold text-[#fde9cf]">27 — 28 Nov, 2026</span>
+              <span className="text-xs sm:text-[13px] text-[#fcd6cf]/85">
+                Rishihood University • Sonipat, Delhi NCR
+              </span>
+            </div>
+            <p className="text-xs sm:text-[13px] text-[#fcd6cf]/75 leading-relaxed max-w-xl">
+              Rishihood University’s flagship annual cultural extravaganza celebrating the timeless folk
+              traditions, royal grandeur, performing arts, and creative youth spirit of Rajasthan.
+            </p>
+          </div>
         </div>
 
         {/* Heritage Motto Bar */}
         <div className="flex items-center justify-center gap-3 pt-2 text-[#d4af37]/60">
-          <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#d4af37]/40" />
+          <span className="hidden sm:block h-px w-12 bg-gradient-to-r from-transparent to-[#d4af37]/40" />
           <Star className="h-2.5 w-2.5 text-[#d4af37]/70" />
           <span className="font-cinzel text-[10.5px] sm:text-[11px] tracking-[0.25em] text-[#d4af37]/75 uppercase text-center">
-            Rajasthan’s Royal Splendour • Celebrating Culture & Youth
+            Celebrating Culture & Youth
           </span>
           <Star className="h-2.5 w-2.5 text-[#d4af37]/70" />
-          <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#d4af37]/40" />
+          <span className="hidden sm:block h-px w-12 bg-gradient-to-l from-transparent to-[#d4af37]/40" />
         </div>
 
         {/* Bottom Line: Copyright & Location */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#d4af37]/20 font-cinzel text-xs text-[#e8d7a7]/65 text-center sm:text-left">
-          <span>
-            © 2026 Damru Cultural Festival • Rishihood University
-          </span>
-          <span className="text-[#e8d7a7]/50 tracking-wider">
-            Sonipat, Delhi NCR, India
-          </span>
+          <span>© 2026 Damru Cultural Festival • Rishihood University</span>
+          <span className="text-[#e8d7a7]/50 tracking-wider">Sonipat, Delhi NCR, India</span>
         </div>
-
       </div>
     </footer>
   );

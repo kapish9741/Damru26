@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@700;900&family=Yatra+One&family=Rozha+One&display=swap');
 @import "tailwindcss";
 
 @font-face {
@@ -40,6 +39,15 @@
 }
 
 :root {
+  /* shared festival palette, sampled from the landing page's palace-at-dusk art (/assets/new_bg.png) */
+  --damru-night: #140505;
+  --damru-plum: #4b2542;
+  --damru-crimson: #9b3437;
+  --damru-orange: #ef582c;
+  --damru-rose: #ed5c6c;
+  --damru-maroon: #650b10;
+  --damru-gold: #d4af37;
+  --damru-cream: #fcedcf;
   --background: #140505;
   --foreground: #fcedcf;
   --font-yatra: 'Yatra One', cursive, system-ui, sans-serif;
@@ -75,6 +83,10 @@ html {
 
 .font-rozha {
   font-family: var(--font-rozha), 'Rozha One', serif;
+}
+
+.font-rakkas {
+  font-family: 'Rakkas', serif;
 }
 
 .font-cinzel {
@@ -320,7 +332,7 @@ html {
 @keyframes emberRise {
   0% { transform: translate3d(0, 0, 0); opacity: 0; }
   15% { opacity: 0.95; }
-  100% { transform: translate3d(var(--dx, 20px), -55vh, 0); opacity: 0; }
+  100% { transform: translate3d(0, -55vh, 0); opacity: 0; }
 }
 @keyframes glint {
   0%, 100% { opacity: 0; }
@@ -331,7 +343,8 @@ html {
 .animate-flutter { animation: flutter 4.5s ease-in-out infinite; }
 .animate-petal-fall { animation: petalFall linear infinite; will-change: transform; }
 .animate-petal-sway { animation: petalSway ease-in-out infinite; }
-.animate-ember-rise { animation: emberRise ease-out infinite; }
+/* the ember's sideways drift is a slight tilt of its (round) body, so the rise itself stays a plain move the GPU runs */
+.animate-ember-rise { animation: emberRise ease-out infinite; rotate: atan2(var(--dx, 20px), 55vh); }
 .animate-glint { animation: glint 5s ease-in-out infinite; opacity: 0; }
 
 
@@ -356,6 +369,32 @@ html {
   to { transform: translateX(14px); }
 }
 .animate-cloud-line { animation: cloudLine 9s ease-in-out infinite alternate; }
+
+/* Phones: the decorative motion (clouds, river, petals, embers, kites, birds...) holds still while a finger scrolls the
+   page and carries on when it settles (see SmoothScroll); each running animation costs a style update every frame,
+   which is what made phone scrolling stutter */
+html[data-touch-scrolling] .animate-cloud-drift-right,
+html[data-touch-scrolling] .animate-river-flow,
+html[data-touch-scrolling] .animate-river-flow-slow,
+html[data-touch-scrolling] .animate-river-glimmer,
+html[data-touch-scrolling] .animate-flame-smooth,
+html[data-touch-scrolling] .animate-ember-pulse,
+html[data-touch-scrolling] .animate-twinkle,
+html[data-touch-scrolling] .animate-kite-travel,
+html[data-touch-scrolling] .animate-kite-bob,
+html[data-touch-scrolling] .animate-flock-travel,
+html[data-touch-scrolling] .animate-wing,
+html[data-touch-scrolling] .animate-sway,
+html[data-touch-scrolling] .animate-kite-hover,
+html[data-touch-scrolling] .animate-flutter,
+html[data-touch-scrolling] .animate-petal-fall,
+html[data-touch-scrolling] .animate-petal-sway,
+html[data-touch-scrolling] .animate-ember-rise,
+html[data-touch-scrolling] .animate-glint,
+html[data-touch-scrolling] .animate-sheen,
+html[data-touch-scrolling] .animate-cloud-line {
+  animation-play-state: paused;
+}
 
 /* Events book: page-turn arrows breathe a soft gold glow so readers know where to click */
 .page-arrow__glow {
@@ -400,4 +439,40 @@ html.lenis body {
 }
 .lenis.lenis-smooth iframe {
   pointer-events: none;
+}
+
+/* Stacked pages: while a page is fully covered (and hidden) by the next one, or has not reached the screen yet, its
+   CSS animations pause, so they stop costing a style recalculation every frame; they resume the moment it shows */
+[data-stack-hidden] *,
+[data-stack-hidden] *::before,
+[data-stack-hidden] *::after,
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
+/*
+ * Intro loader: while it is up, the page behind it is not painted (visibility only, so layout, image loading and
+ * measurements are unaffected). Painting the hero under the loader starved the loader's own animation of frames.
+ * SiteLoader removes data-loading just before it fades out; the keyframes are a no-script safety net.
+ */
+html[data-loading] main {
+  visibility: hidden;
+  animation: damruRevealFallback 1ms linear 6s forwards;
+}
+/* scrolling is locked while the loader is up; the reserved gutter means nothing shifts when the scrollbar returns */
+html[data-loader] {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+@media (scripting: none) {
+  html[data-loader] {
+    overflow: visible;
+  }
+}
+@keyframes damruRevealFallback {
+  to {
+    visibility: visible;
+  }
 }

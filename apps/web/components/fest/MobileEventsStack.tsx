@@ -1,26 +1,27 @@
 "use client";
 
+import { r2 } from "@/lib/r2";
 import React, { useCallback, useId, useMemo, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   BookOpen,
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Code,
   Drama,
+  Gamepad2,
   MapPin,
   Music,
   Palette,
   Sparkles,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 import {
-  DAYS,
   EVENT_CATEGORIES,
   EVENTS,
+  registerLink,
   type EventCategory,
   type FestEvent,
 } from "@/lib/events";
@@ -33,25 +34,17 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Art: Palette,
   Literary: BookOpen,
   Tech: Code,
+  Esports: Gamepad2,
 };
 
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 const PAGES: FestEvent[] = EVENT_CATEGORIES.flatMap((c) =>
   EVENTS.filter((e) => e.category === c)
 );
 
-const CHAPTERS = EVENT_CATEGORIES.map((c, i) => ({
-  category: c,
-  numeral: ROMAN[i] ?? String(i + 1),
-  start: PAGES.findIndex((e) => e.category === c),
-  count: PAGES.filter((e) => e.category === c).length,
-})).filter((c) => c.start >= 0);
-
-const dateOf = (e: FestEvent) => DAYS.find((d) => d.day === e.day)?.date ?? "";
 const two = (n: number) => String(n).padStart(2, "0");
 
-const CARD_BG = "/assets/events-card-bg.webp";
+const CARD_BG = r2("/assets/events-card-bg.webp");
 
 /* ------------------------------------------------------------------ flourishes */
 function Flourish({ className }: { className?: string }) {
@@ -112,41 +105,6 @@ function WaxSeal({ day }: { day: number }) {
   );
 }
 
-/* ------------------------------------------------------------------ category ribbon */
-function MobileChapterRibbon({
-  active,
-  onPick,
-}: {
-  active: EventCategory;
-  onPick: (start: number) => void;
-}) {
-  return (
-    <div className="mb-2 flex w-full justify-center px-1">
-      <div className="flex max-w-full items-center gap-1.5 overflow-x-auto px-2 py-1 scrollbar-none">
-        {CHAPTERS.map((ch) => {
-          const Icon = CATEGORY_ICON[ch.category];
-          const on = ch.category === active;
-          return (
-            <button
-              key={ch.category}
-              type="button"
-              onClick={() => onPick(ch.start)}
-              className={`relative flex shrink-0 items-center gap-1 rounded-sm px-2.5 py-1 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.06em] transition-all duration-200 ${
-                on
-                  ? "bg-[#FED09B] text-[#5C122C] shadow-[0_2px_8px_rgba(40,6,12,0.45),inset_0_0_0_1px_rgba(215,172,104,0.9)] scale-[1.03]"
-                  : "bg-[#FED09B]/80 text-[#5C122C]/90 hover:bg-[#FED09B] shadow-[0_1px_3px_rgba(40,6,12,0.3)]"
-              }`}
-            >
-              <Icon className="h-3 w-3 shrink-0" strokeWidth={2} />
-              <span>{ch.category}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ single event card face */
 interface EventCardProps {
   event: FestEvent;
@@ -185,7 +143,7 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
         <Flourish className="mx-auto mt-[0.6cqw] w-[40%] text-[#c9933f] opacity-85" />
 
         {/* Blurb */}
-        <p className="mx-auto mt-[1.2cqw] max-w-[94%] font-serif text-[clamp(10px,2.9cqw,12px)] font-medium italic leading-[1.36] text-[#2e0513] line-clamp-2">
+        <p className="mx-auto mt-[1.2cqw] max-w-[94%] font-serif text-[clamp(11.5px,3.1cqw,13px)] font-medium italic leading-[1.38] text-[#2e0513] line-clamp-2">
           “{event.blurb}”
         </p>
       </div>
@@ -193,14 +151,15 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
       {/* 2. The Fused Printed Artwork on Card - 100% Uncut and Maximized */}
       <div className="relative z-10 my-[0.8cqw] flex-1 min-h-0 w-full flex items-center justify-center">
         {event.image ? (
-          <div className="relative h-full w-auto max-w-[78%] flex items-center justify-center">
-            <div className="relative h-full w-auto max-w-full flex items-center justify-center overflow-hidden rounded-[2px]">
+          <div className="relative h-full w-[78%] flex items-center justify-center [container-type:size]">
+            <div className="relative flex items-center justify-center overflow-hidden rounded-[2px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+                loading="lazy"
                 src={event.image}
                 alt={event.title}
                 draggable={false}
-                className="h-full w-auto max-w-full object-contain rounded-[2px] select-none block"
+                className="h-auto w-auto max-h-[100cqh] max-w-[100cqw] object-contain rounded-[2px] select-none block"
               />
               {/* Letterpress press hairline */}
               <div className="pointer-events-none absolute inset-0 rounded-[2px] ring-1 ring-inset ring-[#681D3A]/20" />
@@ -223,25 +182,24 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
         )}
       </div>
 
-      {/* 3. Structured Details Card (Schedule, Timing, Venue) */}
-      <div className="relative z-10 w-full rounded-[3px] border border-[#681D3A]/25 bg-[#681D3A]/[0.035] px-[2.8cqw] py-[1.6cqw] shadow-[inset_0_0_10px_rgba(104,29,58,0.03)]">
-        <dl className="flex flex-col gap-[1.1cqw]">
+      {/* 3. Structured Details Card (Venue & Prize Pool) */}
+      <div className="relative z-10 w-full rounded-[3px] border border-[#681D3A]/25 bg-[#681D3A]/[0.035] px-[2.8cqw] py-[1.1cqw] shadow-[inset_0_0_10px_rgba(104,29,58,0.03)]">
+        <dl className="flex flex-col gap-[0.9cqw]">
           {[
-            {
-              Icon: CalendarDays,
-              label: "Schedule",
-              value: `Day ${event.day} · ${dateOf(event)}`,
-            },
-            {
-              Icon: Clock,
-              label: "Timing",
-              value: event.time,
-            },
             {
               Icon: MapPin,
               label: "Venue",
               value: event.venue,
             },
+            ...(event.prizePool
+              ? [
+                  {
+                    Icon: Trophy,
+                    label: "Prize Pool",
+                    value: event.prizePool,
+                  },
+                ]
+              : []),
           ].map(({ Icon: RowIcon, label, value }, idx) => (
             <React.Fragment key={label}>
               {idx > 0 && <div className="h-[1px] w-full bg-[#681D3A]/15" />}
@@ -267,7 +225,7 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
       <div className="relative z-10 mt-[1.6cqw] flex flex-col items-center">
         {/* Register Button - stopPropagation prevents triggering card flip */}
         <a
-          href="#register"
+          {...registerLink(event)}
           onClick={(e) => e.stopPropagation()}
           tabIndex={isTop ? 0 : -1}
           className="group inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-[#681D3A] px-[4.5cqw] py-[1.4cqw] font-cinzel text-[clamp(9.5px,2.7cqw,11.5px)] font-bold tracking-[0.22em] text-[#F1DCC0] shadow-[0_3px_10px_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] transition-all duration-200 hover:bg-[#481326] hover:shadow-[0_4px_14px_rgba(70,10,20,0.5)] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A]"
@@ -282,9 +240,9 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
         </div>
       </div>
 
-      {/* 5. Decorative Day Seal pinned in bottom-right corner */}
+      {/* 5. Decorative Seal pinned in bottom-right corner */}
       <div className="pointer-events-none absolute -bottom-[0.5cqw] right-[-0.2cqw] opacity-35">
-        <WaxSeal day={event.day} />
+        <WaxSeal day={page} />
       </div>
     </div>
   );
@@ -335,16 +293,6 @@ export default function MobileEventsStack({
     }
   }, [safeIndex, total, onChangeIndex]);
 
-  const onPickChapter = useCallback(
-    (start: number) => {
-      if (start >= 0 && start < total) {
-        setDirection(start >= safeIndex ? 1 : -1);
-        onChangeIndex(start);
-      }
-    },
-    [safeIndex, total, onChangeIndex]
-  );
-
   if (total === 0 || !current) {
     return null;
   }
@@ -362,9 +310,6 @@ export default function MobileEventsStack({
 
   return (
     <div className="flex w-full flex-col items-center lg:hidden">
-      {/* Chapter Bookmark Ribbon bar */}
-      <MobileChapterRibbon active={current.category} onPick={onPickChapter} />
-
       {/* Stacked Cards Area */}
       <div className="relative mx-auto flex w-full justify-center px-4 pb-2 pt-1">
         {/* Responsive sizing container: guarantees card never overflows viewport or bottom skyline */}

@@ -1,5 +1,6 @@
 "use client";
 
+import { r2 } from "@/lib/r2";
 import React from "react";
 import EventsBook from "./EventsBook";
 import SkyLife from "./SkyLife";
@@ -16,36 +17,23 @@ const SPARKLES = [
   { x: 93, y: 24, s: 10, d: 1.1 },
 ];
 
-/** Moon with authentic, realistic lunar surface textures (maria, craters, Tycho rays). */
-function Moon({ className }: { className?: string }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src="/assets/events_moon.webp"
-      alt=""
-      draggable={false}
-      className={`${className ?? ""} select-none pointer-events-none drop-shadow-[0_0_16px_rgba(255,180,120,0.22)]`}
-    />
-  );
-}
-
 /** Pink hatched cloud with trailing lines, as on the printed reference. */
 function LineCloud({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 260 56" className={className} aria-hidden="true">
       <defs>
         <pattern id="cloudHatch" width="4" height="5" patternUnits="userSpaceOnUse">
-          <rect width="4" height="2.6" fill="#ff86b4" />
+          <rect width="4" height="2.6" fill="#f4896b" />
         </pattern>
       </defs>
       <path
         d="M70 44 Q70 30 86 30 Q90 14 110 18 Q122 4 142 14 Q164 6 174 24 Q196 22 196 44 Z"
         fill="url(#cloudHatch)"
-        stroke="#ff86b4"
+        stroke="#f4896b"
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      <path d="M0 48 H260 M30 53 H210" stroke="#ff86b4" strokeWidth="2" strokeLinecap="round" />
+      <path d="M0 48 H260 M30 53 H210" stroke="#f4896b" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -64,7 +52,7 @@ export default function EventsSection() {
         className="absolute inset-0 z-0 overflow-hidden [container-type:size]"
         style={{
           background:
-            "radial-gradient(ellipse 60% 45% at 18% 14%, rgba(214,96,170,0.35), transparent 70%), radial-gradient(ellipse 55% 45% at 88% 42%, rgba(60,10,70,0.5), transparent 70%), linear-gradient(to bottom, #2e0c3e 0%, #5a1a62 20%, #9a3a80 40%, #e0568a 60%, #f48a8c 72%, #f8b894 82%, #fbd2a6 100%)",
+            "radial-gradient(ellipse 60% 45% at 18% 14%, rgba(237,92,108,0.3), transparent 70%), radial-gradient(ellipse 55% 45% at 88% 42%, rgba(101,11,16,0.5), transparent 70%), linear-gradient(to bottom, #25091b 0%, #4b2542 20%, #8a2f45 40%, #c9402f 58%, #ef582c 70%, #f48a5a 82%, #fbc79a 100%)",
         }}
         aria-hidden="true"
       >
@@ -91,7 +79,7 @@ export default function EventsSection() {
 
         {/* Printed-paper grain over the whole night sky */}
         <div className="paper-grain absolute inset-0 opacity-[0.22] mix-blend-soft-light" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#24082e]/40 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1c0810]/40 via-transparent to-transparent" />
       </div>
 
       {/* 2. Content: exactly one screen, the book in front of the skyline */}
@@ -102,16 +90,29 @@ export default function EventsSection() {
           aria-hidden="true"
         />
 
-        {/* Title: moon, hatched clouds and the retro lettering */}
+        {/* Title: hatched clouds and the retro lettering */}
         <div className="relative z-20 mx-auto w-full max-w-[1100px] shrink-0 px-3 pb-[0.5vh] pt-[max(10px,2vh)] md:px-5 md:pb-[1vh] md:pt-[max(16px,3.2vh)]">
           <div className="relative flex items-center justify-center">
             <div className="relative inline-flex items-center justify-center translate-x-3 md:translate-x-8">
               <div className="pointer-events-none absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 shrink-0 select-none md:right-[calc(100%+20px)]">
-                <Moon className="h-[clamp(38px,6vh,64px)] w-[clamp(38px,6vh,64px)] md:h-[clamp(84px,13vh,150px)] md:w-[clamp(84px,13vh,150px)]" />
+                {/* the moon's old slot, kept empty so the hatched cloud anchored to it stays where it was */}
+                <span className="inline-block h-[clamp(38px,6vh,64px)] w-[clamp(38px,6vh,64px)] md:h-[clamp(84px,13vh,150px)] md:w-[clamp(84px,13vh,150px)]" />
                 <LineCloud className="animate-cloud-line absolute -bottom-2 -left-20 w-[100px] md:-bottom-3 md:-left-56 md:w-[260px]" />
               </div>
-              <h2 className="relative z-10 font-rozha text-[clamp(38px,6.5vh,58px)] leading-none tracking-[0.02em] text-[#f5d9b8] [text-shadow:3px_3px_0_#e0457b,6px_6px_0_rgba(58,8,56,0.55)] md:text-[clamp(64px,10vh,104px)] md:[text-shadow:4px_4px_0_#e0457b,7px_7px_0_rgba(58,8,56,0.55)]">
-                EVENTS
+              <h2 className="relative z-10 leading-none">
+                <span className="sr-only">EVENTS</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  loading="lazy"
+                  src={r2("/assets/events.webp")}
+                  alt=""
+                  aria-hidden="true"
+                  width={1400}
+                  height={539}
+                  decoding="async"
+                  draggable={false}
+                  className="pointer-events-none block h-[clamp(52px,8vh,80px)] w-auto max-w-[62vw] select-none object-contain drop-shadow-[0_4px_14px_rgba(20,5,5,0.55)] md:h-[clamp(84px,13vh,136px)]"
+                />
               </h2>
             </div>
             <LineCloud className="animate-cloud-line absolute -right-6 top-0 hidden w-[240px] md:block" />
@@ -130,10 +131,11 @@ export default function EventsSection() {
         aria-hidden="true"
       >
         <img
-          src="/pinkcity-sun.webp"
+          loading="lazy"
+          src={r2("/pinkcity-sun.webp")}
           alt=""
           draggable={false}
-          className="block h-auto w-[max(100%,820px)] max-w-none shrink-0 select-none [filter:contrast(1.08)_saturate(1.12)_drop-shadow(0_-2px_0_rgba(120,30,90,0.35))]"
+          className="block h-auto w-[max(100%,820px)] max-w-none shrink-0 select-none [filter:contrast(1.08)_saturate(1.12)_drop-shadow(0_-2px_0_rgba(101,11,16,0.4))]"
         />
       </div>
 

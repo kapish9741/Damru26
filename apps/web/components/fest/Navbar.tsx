@@ -1,5 +1,6 @@
 "use client";
 
+import { r2 } from "@/lib/r2";
 import React, { useEffect, useRef, useState } from "react";
 import {
   motion,
@@ -53,7 +54,7 @@ function NavLink({ label, href }: { label: string; href: string }) {
         e.preventDefault();
         scrollToTarget(href);
       }}
-      className="group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 min-[360px]:px-2.5 sm:px-3 sm:py-1 rounded-full font-semibold text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
+      className="group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 min-[360px]:px-1.5 sm:px-3 sm:py-1 rounded-full font-semibold text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
     >
       <span className="relative z-10">{label}</span>
     </a>
@@ -69,6 +70,20 @@ export default function Navbar() {
   const [rect, setRect] = useState<Rect | null>(null);
   const [vw, setVw] = useState(1280);
   const rangeRef = useRef(600);
+  const [range, setRange] = useState(600);
+  // Phones scroll on the browser's own thread, so a logo moved by JavaScript from scroll events trails the page by a
+  // frame or more (it jittered all the way from the landing page to the events). Where the browser can tie an
+  // animation to the scroll itself, phones get the very same move as a scroll-driven CSS animation instead.
+  const [scrollDriven, setScrollDriven] = useState(false);
+  useEffect(() => {
+    setScrollDriven(
+      window.matchMedia("(hover: none) and (pointer: coarse)").matches &&
+        typeof CSS !== "undefined" &&
+        CSS.supports("animation-timeline", "scroll()") &&
+        CSS.supports("animation-range", "0px 100px") &&
+        CSS.supports("animation-timing-function", "linear(0, 1)"),
+    );
+  }, []);
 
   // Scroll distance over which the transition plays, and the logo's start geometry (from its hero slot).
   useEffect(() => {
@@ -76,6 +91,7 @@ export default function Navbar() {
       const slot = document.getElementById("hero-logo-slot");
       setVw(document.documentElement.clientWidth);
       rangeRef.current = Math.max(320, window.innerHeight * 0.85);
+      setRange(rangeRef.current);
       if (!slot) return;
       const r = slot.getBoundingClientRect();
       // the hero is pinned at the top, so its slot never moves with scroll
@@ -84,10 +100,20 @@ export default function Navbar() {
     measure();
     // re-measure after the hero's entrance animation has settled (it starts slightly offset and scaled)
     const late = [1300, 2600].map((ms) => window.setTimeout(measure, ms));
-    window.addEventListener("resize", measure);
+    // Phones: the address bar sliding away (or back) as you scroll changes only the viewport's height, and re-measuring
+    // then rewrote the logo's path in the middle of its glide, so it jumped. On touch devices only a change of width
+    // (turning the phone) re-measures.
+    const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    let lastW = window.innerWidth;
+    const onResize = () => {
+      if (touch && window.innerWidth === lastW) return;
+      lastW = window.innerWidth;
+      measure();
+    };
+    window.addEventListener("resize", onResize);
     return () => {
       late.forEach(window.clearTimeout);
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 
@@ -171,10 +197,15 @@ export default function Navbar() {
     rect ? lerp(rect.cy - rect.h / 2, navH / 2 - rect.h / 2, e) : 0,
   );
   const logoScale = useTransform(progress, (e) => lerp(1, endScale, e));
-  // the soft glow around the big logo eases off as it becomes part of the bar
-  const logoShadow = useTransform(progress, (e) =>
-    `drop-shadow(0 4px ${lerp(24, 6, e).toFixed(1)}px rgba(0,0,0,0.65)) drop-shadow(0 1px 8px rgba(254,230,182,${lerp(0.35, 0.15, e).toFixed(2)}))`,
-  );
+  // the same start, end and smoothstep easing as above, as keyframes on the page's scroll (phones, see scrollDriven)
+  const dockCss =
+    scrollDriven && rect
+      ? `@keyframes damru-logo-dock{from{transform:translate(${(rect.cx - rect.w / 2).toFixed(2)}px,${(rect.cy - rect.h / 2).toFixed(2)}px) scale(1)}to{transform:translate(${(vw / 2 - rect.w / 2).toFixed(2)}px,${(navH / 2 - rect.h / 2).toFixed(2)}px) scale(${endScale.toFixed(5)})}}` +
+        `.damru-logo-dock{animation:damru-logo-dock 1ms both;animation-timing-function:linear(0,0.028 10%,0.104 20%,0.216 30%,0.352 40%,0.5 50%,0.648 60%,0.784 70%,0.896 80%,0.972 90%,1);animation-timeline:scroll(root block);animation-range:0px ${range.toFixed(1)}px}`
+      : null;
+  // the soft glow around the logo is fixed and shrinks with it (a filter that changed every frame would repaint the
+  // logo on every scroll frame); the layer is rasterised once and only scaled and moved while you scroll
+  const logoShadow = "drop-shadow(0 4px 24px rgba(0,0,0,0.65)) drop-shadow(0 1px 8px rgba(254,230,182,0.3))";
 
   return (
     <>
@@ -205,7 +236,7 @@ export default function Navbar() {
           aria-label="Festival Navigation"
         >
           {/* three columns: the middle one (the logo's gap) is always exactly centred, however long the words are */}
-          <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-1 min-[360px]:gap-x-1.5 sm:gap-x-3.5 md:gap-x-4 px-1.5 min-[360px]:px-2.5 sm:px-6 text-[11px] min-[360px]:text-[12px] tracking-[0.025em] sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
+          <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-1 min-[360px]:gap-x-1.5 sm:gap-x-3.5 md:gap-x-4 px-1.5 min-[360px]:px-2.5 sm:px-6 text-[10px] min-[360px]:text-[11px] tracking-[0.02em] sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
             <div className="pointer-events-auto flex items-center justify-end gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
               <NavLink {...LEFT[0]!} />
               <Star className="opacity-80 scale-90 sm:scale-100 sm:opacity-100" />
@@ -235,24 +266,25 @@ export default function Navbar() {
         transition={{ duration: 0.9, delay: 0.2, ease: "easeOut" }}
         className="pointer-events-none fixed left-0 top-0 z-[96]"
       >
+        {dockCss && <style>{dockCss}</style>}
         <motion.button
           type="button"
           onClick={() => scrollToTarget(0, { duration: 1.6 })}
           aria-label="Damru '26, back to top"
           style={{
-            x: logoX,
-            y: logoY,
-            scale: logoScale,
+            ...(dockCss ? {} : { x: logoX, y: logoY, scale: logoScale }),
             width: startW,
             height: rect?.h ?? startW / LOGO_RATIO,
             filter: logoShadow,
             transformOrigin: "50% 50%",
+            willChange: "transform",
           }}
-          className="pointer-events-auto block cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
+          className="pointer-events-auto block cursor-pointer damru-logo-dock focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/assets/Group 1.svg"
+            fetchPriority="high"
+            src={r2("/assets/Group 1.svg")}
             alt="Damru '26"
             draggable={false}
             className="h-full w-full object-contain"

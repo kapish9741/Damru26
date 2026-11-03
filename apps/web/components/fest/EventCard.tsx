@@ -5,16 +5,16 @@ import { motion } from "framer-motion";
 import {
   ArrowUpRight,
   BookOpen,
-  Clock,
   Code,
   Drama,
+  Gamepad2,
   MapPin,
   Music,
   Palette,
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
-import type { EventCategory, FestEvent } from "@/lib/events";
+import { registerLink, type EventCategory, type FestEvent } from "@/lib/events";
 
 const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Music,
@@ -23,12 +23,12 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Art: Palette,
   Literary: BookOpen,
   Tech: Code,
+  Esports: Gamepad2,
 };
 
 const PAPER = "#f4e6c0";
 const ROSE = "#c4254f";
 const PLUM = "#5b2a86";
-const DATES = ["27 Nov", "28 Nov", "29 Nov"];
 
 // Each stamp gets its own tilt, tape and ink so the board feels hand-pinned.
 const TILTS = [-3, 2.2, -1.6, 2.6, -2.2, 1.4, -2.8, 1.8, -1.2];
@@ -90,7 +90,6 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
   const ink = plum ? PLUM : ROSE;
   const useHawa = index % 3 === 0;
   const print = `/art/${useHawa ? "hawa" : "city"}-${plum ? "plum" : "red"}.png`;
-  const date = DATES[event.day - 1];
 
   return (
     <motion.article
@@ -120,7 +119,7 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
           <div className="relative aspect-[4/3] overflow-hidden rounded-[3px] border border-[#8a6a3a]/40 bg-[#3a1048]">
             {event.image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={event.image} alt={event.title} draggable={false} className="h-full w-full object-cover" />
+              <img fetchPriority="low" src={event.image} alt={event.title} draggable={false} className="h-full w-full object-cover" />
             ) : (
               <div
                 className="relative flex h-full w-full items-start justify-center pt-[12%]"
@@ -144,6 +143,7 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
             {/* Block-print skyline over the bottom of the photo */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              fetchPriority="low"
               src={print}
               alt=""
               draggable={false}
@@ -156,10 +156,10 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
               style={{ background: PAPER }}
             >
               <div className="font-rozha text-[19px] leading-none" style={{ color: ink }}>
-                Day {event.day}
+                {event.category}
               </div>
               <div className="mt-0.5 font-cinzel text-[8.5px] font-semibold tracking-[0.14em] text-[#6b4a2a]">
-                {date} · {event.category}
+                DAMRU &apos;26
               </div>
             </div>
           </div>
@@ -173,14 +173,11 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
           <div className="mt-3 flex items-end justify-between gap-2">
             <div className="space-y-1 text-[12px] font-semibold text-[#4a3220]">
               <div className="flex items-center gap-1.5">
-                <Clock size={12} /> {event.time}
-              </div>
-              <div className="flex items-center gap-1.5">
                 <MapPin size={12} /> {event.venue}
               </div>
             </div>
             <a
-              href="#register"
+              {...registerLink(event)}
               aria-label={`Register for ${event.title}`}
               className="flex -rotate-2 items-center gap-1 border-2 px-3 py-1 font-cinzel text-[12px] font-bold tracking-[0.14em] transition-colors hover:bg-[#c4254f] hover:text-[#f4e6c0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5b2a86]"
               style={{ color: ink, borderColor: ink }}
@@ -192,7 +189,7 @@ export default function EventCard({ event, index }: { event: FestEvent; index: n
 
         {/* Washi tape and postmark overhang the paper */}
         <div className={`tape absolute z-20 h-[26px] w-[86px] opacity-90 ${tape.pos}`} style={{ backgroundColor: tape.color }} aria-hidden="true" />
-        <Postmark ink={ink} day={event.day} />
+        <Postmark ink={ink} day={index + 1} />
       </div>
     </motion.article>
   );

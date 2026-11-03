@@ -1,6 +1,6 @@
 /* ---------- sponsors: the illustration is the backdrop, only the dunes and the air move ---------- */
 .section {
-  --scene: url("/assets/sponsors_new_bg.png");
+  --scene: url("/assets/sponsors_new_bg.webp");
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -8,6 +8,25 @@
   min-height: 600px;
   overflow: hidden;
   background: #180c14;
+}
+
+/* Sunset grade over the scene (behind the logo boxes): plum at the top, crimson through the middle and the
+   landing page's burnt-orange glow along the dunes, so this page reads as the same dusk as the hero */
+.section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 38% at 50% 94%, color-mix(in srgb, var(--damru-orange) 38%, transparent), transparent 72%),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--damru-plum) 64%, transparent) 0%,
+      color-mix(in srgb, var(--damru-crimson) 30%, transparent) 42%,
+      color-mix(in srgb, var(--damru-crimson) 18%, transparent) 70%,
+      color-mix(in srgb, var(--damru-orange) 16%, transparent) 100%
+    );
 }
 
 /* The art, drawn once, unchanged. */
@@ -108,6 +127,9 @@
   border-radius: 50%;
   background: var(--tone);
   opacity: 0.75;
+  /* the grain's gentle rise is a slight tilt of its path, so the drift itself is a plain sideways move the GPU can
+     run on its own (keyframes that read var(--rise) had to be recalculated on the main thread every frame) */
+  rotate: atan2(var(--rise), 108vw);
   animation: grainDrift var(--dur) linear var(--delay) infinite;
 }
 
@@ -119,14 +141,11 @@
   10% {
     opacity: 0.75;
   }
-  50% {
-    transform: translate3d(50vw, calc(var(--rise) * 0.5), 0);
-  }
   90% {
     opacity: 0.75;
   }
   100% {
-    transform: translate3d(104vw, var(--rise), 0);
+    transform: translate3d(104vw, 0, 0);
     opacity: 0;
   }
 }
@@ -213,6 +232,18 @@
       7px 7px 0 rgba(28, 8, 14, 0.8),
       0 6px 24px rgba(201, 132, 67, 0.32);
   }
+}
+
+.titleImg {
+  display: block;
+  height: clamp(88px, min(17svh, 25vw), 190px);
+  width: auto;
+  max-width: 88vw;
+  margin-inline: auto;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 4px 14px rgba(20, 5, 5, 0.55));
 }
 
 .intro {
@@ -386,10 +417,20 @@
   }
 }
 
+/* the phone-only logo marquees (hidden on larger screens, where the grid shows) */
+.marquees {
+  display: none;
+}
+@keyframes sponsorsRun {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 @media (max-width: 768px) {
   .section {
     height: auto;
-    min-height: 100svh;
+    min-height: 100svh; /* the scene always covers the whole screen */
     overflow: visible;
   }
 
@@ -399,13 +440,54 @@
     padding-bottom: 76px;
   }
 
+  /* a gentler sandstorm on phones: no wind streaks, dust puffs or sand streams, and half the grains */
+  .streak,
+  .puff,
+  .stream {
+    display: none;
+  }
+  .grain:nth-child(even) {
+    display: none;
+  }
+  .grain {
+    opacity: 0.6;
+  }
+
+  /* three moving rows instead of the two-column grid */
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: none;
+  }
+  .marquees {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 2.6svh, 24px);
     width: 100%;
-    padding: 0 16px;
-    box-sizing: border-box;
-    margin-top: 24px;
-    gap: 14px 12px;
+    margin-top: clamp(28px, 6svh, 56px);
+  }
+  .marquee {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .marqueeTrack {
+    display: flex;
+    width: max-content;
+    animation: sponsorsRun 64s linear infinite;
+    will-change: transform;
+  }
+  .marqueeReverse {
+    animation-direction: reverse;
+    animation-duration: 76s;
+  }
+  .marqueeSlow {
+    animation-duration: 70s;
+  }
+  .marqueeItem {
+    flex: 0 0 auto;
+    width: 210px;
+    margin-right: 16px; /* margin, not gap, so the two copies are exactly half the track each */
   }
 }
 
@@ -414,4 +496,23 @@
     animation: none;
     transition: none;
   }
+  .marqueeTrack {
+    animation: none;
+  }
+  .marquee {
+    overflow-x: auto;
+  }
 }
+
+/* Phones: the dunes and the air hold still while a finger scrolls the page, and carry on when it settles (see
+   SmoothScroll). Every running animation costs a style update each frame, which made phone scrolling stutter. */
+:global(html[data-touch-scrolling]) .sand,
+:global(html[data-touch-scrolling]) .stream,
+:global(html[data-touch-scrolling]) .grain,
+:global(html[data-touch-scrolling]) .puff,
+:global(html[data-touch-scrolling]) .streak,
+:global(html[data-touch-scrolling]) .flag,
+:global(html[data-touch-scrolling]) .logoBox {
+  animation-play-state: paused;
+}
+

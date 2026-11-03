@@ -1,7 +1,9 @@
 "use client";
 
+import { r2 } from "@/lib/r2";
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import { shownChecker } from "@/lib/visibility";
 
 // Vertical fades that hand the artwork over between the stationary base and the two animated flame layers.
 // Base keeps the rocks, logs and embers fixed; the flame layers own everything above them.
@@ -26,6 +28,9 @@ const LAYERS = [
   { id: "campfire-flame-high-a", field: FIELD_A, strength: 0.14, mask: FLAME_HIGH_MASK },
   { id: "campfire-flame-high-b", field: FIELD_B, strength: 0.14, mask: FLAME_HIGH_MASK },
 ];
+
+// the campfire is at most 130px wide on phones and 230px from md up (its wrapper below), far under the 1536px artwork
+const CAMPFIRE_SIZES = "(min-width: 768px) 230px, 130px";
 
 export default function Campfire() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -58,10 +63,24 @@ export default function Campfire() {
     observer.observe(root);
 
     let frame = 0;
-    const start = performance.now();
 
+    // skip the frame's work while the hero is covered and hidden by a later stacked page
+    const isShown = shownChecker(root);
+    // The fire's own clock: it holds still while a finger is scrolling the page (phones; see SmoothScroll), because
+    // its SVG distortion filters are re-drawn on the CPU every frame, and carries on from where it was afterwards.
+    let clock = 0;
+    let lastNow = -1;
     const tick = (now: number) => {
-      const t = (now - start) / 1000;
+      const dt = lastNow < 0 ? 0 : Math.min(100, now - lastNow);
+      lastNow = now;
+      // (the cheap attribute check first: the visibility check makes the browser bring styles up to date, which in the
+      // middle of a scroll forced a full restyle and dropped frames)
+      if (document.documentElement.hasAttribute("data-touch-scrolling") || !isShown(now)) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      clock += dt;
+      const t = clock / 1000;
       const k = 230 / width;
 
       LAYERS.forEach((layer, i) => {
@@ -168,7 +187,9 @@ export default function Campfire() {
 
         {/* Solid Rocks, Embers, and Logs on the land (stationary; flames above are handed to the animated layers) */}
         <img
-          src="/assets/campfire_base.png"
+          src={r2("/assets/campfire_base.webp")}
+          srcSet={`${r2("/assets/campfire_base-512.webp")} 512w, ${r2("/assets/campfire_base-768.webp")} 768w, ${r2("/assets/campfire_base.webp")} 1536w`}
+          sizes={CAMPFIRE_SIZES}
           alt="Royal Festive Campfire"
           className="w-full h-auto object-contain filter drop-shadow-[0_0_18px_rgba(255,120,20,0.4)] drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)]"
           style={{ maskImage: BASE_MASK, WebkitMaskImage: BASE_MASK }}
@@ -194,7 +215,9 @@ export default function Campfire() {
               }}
             >
               <img
-                src="/assets/campfire_flames.png"
+                src={r2("/assets/campfire_flames.webp")}
+                srcSet={`${r2("/assets/campfire_flames-512.webp")} 512w, ${r2("/assets/campfire_flames-768.webp")} 768w, ${r2("/assets/campfire_flames.webp")} 1536w`}
+                sizes={CAMPFIRE_SIZES}
                 alt=""
                 className="w-full h-auto object-contain"
                 draggable={false}

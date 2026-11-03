@@ -87,7 +87,7 @@ export default function SponsorWall({ entries, reduce }: { entries: WallEntry[];
               <div className={styles.stamp}>
                 <span className={styles.frame}>
                   {sponsor.logo ? (
-                    <img className={styles.logo} src={sponsor.logo} alt="" />
+                    <img loading="lazy" className={styles.logo} src={sponsor.logo} alt="" />
                   ) : (
                     <span className={styles.mark} aria-hidden="true">
                       {monogram(sponsor.name)}

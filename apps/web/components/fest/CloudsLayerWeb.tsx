@@ -1,14 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import { r2 } from "@/lib/r2";
 
 export default function CloudsLayerWeb() {
   return (
     <div
       className="absolute inset-0 z-[5] pointer-events-none select-none overflow-hidden"
       style={{
-        maskImage: "url('/assets/cloud_mask_web.png')",
-        WebkitMaskImage: "url('/assets/cloud_mask_web.png')",
+        maskImage: `url('${r2("/assets/cloud_mask_web.png")}')`,
+        WebkitMaskImage: `url('${r2("/assets/cloud_mask_web.png")}')`,
         maskSize: "cover",
         WebkitMaskSize: "cover",
         maskPosition: "center",
@@ -22,7 +23,7 @@ export default function CloudsLayerWeb() {
         {/* Set A */}
         <div className="relative w-[100vw] h-full flex-shrink-0">
           <Image
-            src="/clouds2.png"
+            src={r2("/clouds2.png")}
             alt="Drifting Rajasthani sunset clouds"
             fill
             priority
@@ -34,7 +35,7 @@ export default function CloudsLayerWeb() {
         {/* Set B (Exact duplicate for seamless looping) */}
         <div className="relative w-[100vw] h-full flex-shrink-0" aria-hidden="true">
           <Image
-            src="/clouds2.png"
+            src={r2("/clouds2.png")}
             alt=""
             fill
             priority

@@ -1,0 +1,46 @@
+/* the stats and pot share one svg grid; only the band they use is shown, and the pot sits a little higher */
+.wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1623 / 440;
+  overflow: hidden;
+  pointer-events: none;
+  /* pulls the pot up toward the marquee above it, closing the empty band between them */
+  margin-top: -4vw;
+  /* and the doors up under the stats, closing the empty band the artwork leaves below its ribbon */
+  margin-bottom: -2vw;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.text {
+  font-weight: 400;
+}
+/* the numbers: Bungee Shade, whose built-in shading gives them depth without a heavy stroke */
+.value {
+  font-family: "Bungee Shade", "Bungee", sans-serif;
+  font-size: 58px;
+  fill: #ffcf5a;
+  filter: drop-shadow(0 3px 8px rgba(30, 5, 20, 0.45));
+}
+.label {
+  font-family: "Bungee", sans-serif;
+  font-size: 24px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: #fcedcf;
+}
+
+/* reduced motion: the stats stand still, a little smaller so every one fits */
+.still .value {
+  font-size: 36px;
+}
+.still .label {
+  font-size: 16px;
+}

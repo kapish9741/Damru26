@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Past Glory · Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+/* ==========================================================================
+   EDIT HERE: colours, durations and the asset paths used by the CSS
+   ========================================================================== */
+:root {
+  /* colours */
+  --maroon: #7A0E14;
+  --orange: #E8731A;
+  --cream: #FFF6EC;
+  --ink: #3A2A24;
+  --gold: #C9A227;
+  --peach: #F3D3B4;
+
+  /* durations / speed */
+  --t-state: 300ms;      /* card + node switching to active */
+  --t-reveal: 500ms;     /* cards sliding in */
+  --t-pulse: 2s;         /* node glow pulse */
+
+  /* asset paths (relative to this file) */
+  --bg-image: url('pastgloryinsidedoorbg.svg');
+
+  /* layout */
+  --spine-x: 56px;       /* spine position inside the timeline column (desktop) */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  /* the artwork is 16:9; anchoring it to the bottom keeps the hills on the edge at any window shape */
+  background: #F8C4A2 var(--bg-image) center bottom / cover no-repeat fixed;
+  overflow-x: hidden;
+}
+
+/* ============================ page grid ================================== */
+.page {
+  display: grid;
+  grid-template-columns: 35% 65%;
+  min-height: 100vh;
+}
+
+/* ============================= narrator ================================== */
+.narrator {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 5;
+  pointer-events: none;
+  --lh: min(65vh, 44vw);   /* the lady's height: 65% of the screen, less on narrow windows */
+}
+.narrator > * { pointer-events: auto; }
+
+.lady-wrap {
+  position: absolute;
+  left: -2vh;
+  bottom: 0;
+  height: var(--lh);
+  animation: bob 4.2s ease-in-out infinite;
+}
+.lady {
+  display: block;
+  height: 100%;
+  width: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.lady.nod { animation: nod 400ms ease-in-out; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes nod { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px); } }
+
+/* speech bubble: to her upper right, its tail pointing back at her face */
+.bubble {
+  position: absolute;
+  left: calc(var(--lh) * 0.56);
+  top: calc(100vh - var(--lh) * 1.04);
+  width: min(300px, 22vw);
+  min-height: 150px;
+  padding: 22px 20px 44px;
+  background: var(--cream);
+  border: 2px solid var(--maroon);
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(90, 20, 30, 0.22);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink);
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+.bubble.fade { opacity: 0; }
+/* tail */
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: -14px;
+  bottom: 34px;
+  width: 22px;
+  height: 22px;
+  background: var(--cream);
+  border-left: 2px solid var(--maroon);
+  border-bottom: 2px solid var(--maroon);
+  transform: rotate(45deg);
+  border-bottom-left-radius: 4px;
+}
+/* small diamond ornament on the top edge */
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  width: 14px;
+  height: 14px;
+  background: var(--cream);
+  border-top: 2px solid var(--maroon);
+  border-left: 2px solid var(--maroon);
+  transform: translateX(-50%) rotate(45deg);
+}
+.bubble .diamond {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  background: var(--maroon);
+  transform: translateX(-50%) rotate(45deg);
+  z-index: 1;
+}
+.bubble-text { margin: 0; min-height: 4.4em; }
+
+.speak {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--maroon);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+}
+.speak:hover { transform: scale(1.08); }
+.speak:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.speak svg { width: 18px; height: 18px; fill: currentColor; }
+.speak .i-stop { display: none; }
+.speak.on { background: var(--orange); }
+.speak.on .i-play { display: none; }
+.speak.on .i-stop { display: block; }
+
+/* ============================== timeline ================================= */
+.timeline-col { position: relative; }
+
+.progress {
+  position: fixed;
+  top: 0;
+  left: 35%;
+  right: 0;
+  height: 3px;
+  background: rgba(122, 14, 20, 0.12);
+  z-index: 20;
+}
+.progress > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--orange), var(--maroon));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.timeline {
+  position: relative;
+  padding: 30vh 6vw 34vh 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14vh;
+}
+/* the spine: 4px, maroon, fading out at both ends */
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: var(--spine-x);
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--maroon);
+  border-radius: 2px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+
+.event {
+  position: relative;
+  margin-left: calc(var(--spine-x) + 46px);
+  opacity: 0;
+  transform: translateX(24px);
+  transition: opacity var(--t-reveal) ease, transform var(--t-reveal) ease;
+}
+.event.in { opacity: 1; transform: none; }
+
+/* node, centred on its card */
+.node {
+  position: absolute;
+  left: calc(-46px - 15px);
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid var(--maroon);
+  transition: border-color var(--t-state) ease, box-shadow var(--t-state) ease;
+}
+/* connector from the node to the card */
+.event::before {
+  content: "";
+  position: absolute;
+  left: -31px;
+  top: 50%;
+  width: 31px;
+  height: 3px;
+  margin-top: -1.5px;
+  background: var(--maroon);
+  opacity: 0.55;
+  transition: background var(--t-state) ease, opacity var(--t-state) ease;
+}
+.event.active .node {
+  border-color: var(--orange);
+  animation: pulse var(--t-pulse) ease-in-out infinite;
+}
+.event.active::before { background: var(--orange); opacity: 1; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 115, 26, 0.45), 0 0 8px rgba(232, 115, 26, 0.35); }
+  50%      { box-shadow: 0 0 0 10px rgba(232, 115, 26, 0), 0 0 18px rgba(232, 115, 26, 0.6); }
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 1fr 40%;
+  gap: 26px;
+  align-items: center;
+  padding: 24px 26px;
+  background: linear-gradient(135deg, var(--cream), #fff);
+  border: 1px solid var(--peach);
+  border-radius: 16px;
+  box-shadow: 0 8px 22px rgba(90, 20, 30, 0.14);
+  opacity: 0.55;
+  transform: scale(0.97);
+  transition: opacity var(--t-state) ease, transform var(--t-state) ease, border-color var(--t-state) ease, box-shadow var(--t-state) ease;
+}
+.card .media { filter: saturate(0.6); transition: filter var(--t-state) ease; }
+.event.active .card {
+  opacity: 1;
+  transform: scale(1.02);
+  border-color: var(--orange);
+  box-shadow: 0 0 0 1px var(--orange), 0 14px 34px rgba(232, 115, 26, 0.32);
+}
+.event.active .card .media { filter: none; }
+
+.year {
+  display: inline-block;
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: var(--maroon);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.title {
+  margin: 10px 0 0;
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: clamp(22px, 2.1vw, 32px);
+  line-height: 1.15;
+  color: var(--maroon);
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+  max-width: 340px;
+}
+.divider::before, .divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(122, 14, 20, 0.5), transparent);
+}
+.divider i {
+  width: 9px;
+  height: 9px;
+  background: var(--maroon);
+  transform: rotate(45deg);
+}
+.desc { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ink); }
+
+.media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #8d1a21, var(--maroon) 60%, #4a0a0e);
+}
+.media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* shown when an event image is missing or fails to load */
+.placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  text-align: center;
+  color: var(--cream);
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.2;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 220, 160, 0.22), transparent 55%),
+    linear-gradient(135deg, #8d1a21, var(--maroon) 60%, #4a0a0e);
+}
+
+/* scroll hint */
+.hint {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--maroon);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+.hint svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; animation: bounce 1.2s ease-in-out infinite; }
+.hint.gone { opacity: 0; }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+/* ============================== responsive =============================== */
+@media (max-width: 899px) {
+  .page { display: block; }
+  :root { --spine-x: 20px; }
+
+  .narrator {
+    position: sticky;
+    top: 0;
+    height: 35vh;
+    background: linear-gradient(to bottom, rgba(251, 217, 181, 0.97), rgba(251, 217, 181, 0.9));
+    -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--peach);
+  }
+  .lady-wrap { left: 0; height: 90%; }
+  .bubble {
+    left: calc(90% * 0.93 + 6px);
+    left: min(37vw, 230px);
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: auto;
+    min-height: 0;
+    padding: 14px 14px 40px;
+    font-size: 16px;
+  }
+  .bubble::before { display: none; }
+  .bubble .diamond { display: none; }
+  .bubble::after { left: -12px; bottom: auto; top: 50%; margin-top: -10px; width: 18px; height: 18px; }
+  .bubble-text { min-height: 0; }
+
+  .progress { left: 0; top: 35vh; }
+  .timeline { padding: 8vh 16px 40vh 0; gap: 7vh; }
+  .event { margin-left: calc(var(--spine-x) + 28px); }
+  .node { left: calc(-28px - 13px); width: 26px; height: 26px; margin-top: -13px; }
+  .event::before { left: -15px; width: 15px; }
+  .card { grid-template-columns: 1fr; gap: 14px; padding: 18px; }
+  .card .media { order: 2; }
+}
+@media (max-width: 480px) {
+  .bubble { font-size: 15px; }
+}
+
+/* ============================ reduced motion ============================= */
+@media (prefers-reduced-motion: reduce) {
+  .lady-wrap, .lady.nod, .event.active .node, .hint svg { animation: none !important; }
+  .event { transition: none; opacity: 1; transform: none; }
+  .card, .card .media, .node, .event::before, .bubble { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<div class="page">
+  <!-- narrator: sticky, only the timeline scrolls -->
+  <aside class="narrator" aria-label="Narrator">
+    <div class="lady-wrap">
+      <!-- EDIT: narrator artwork -->
+      <img class="lady" id="lady" src="pastglorylady.svg" alt="A narrator in a red and gold traditional outfit" draggable="false" />
+    </div>
+    <div class="bubble" id="bubble" role="status" aria-live="polite" title="Click to show the full text">
+      <span class="diamond" aria-hidden="true"></span>
+      <p class="bubble-text" id="bubbleText"></p>
+      <button class="speak" id="speak" type="button" aria-label="Read the narration aloud" hidden>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+        <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="timeline-col">
+    <div class="timeline" id="timeline"></div>
+  </main>
+</div>
+
+<div class="hint" id="hint" aria-hidden="true">
+  <span>Scroll to explore</span>
+  <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+/* ==========================================================================
+   EDIT HERE: events, speeds
+   ========================================================================== */
+const events = [
+  {
+    year: "1857",
+    title: "The First War of Independence",
+    description: "A major uprising against British rule, led by Indian soldiers and supported by many across the country.",
+    image: "event-1.jpg",
+    narration: "In 1857, a great uprising shook British rule. Soldiers and common people stood together against the empire."
+  },
+  {
+    year: "1885",
+    title: "Formation of the Indian National Congress",
+    description: "The Indian National Congress was founded, giving a unified platform to voice India's demand for self-rule.",
+    image: "event-2.jpg",
+    narration: "In 1885, the Indian National Congress was formed, giving a unified platform to voice India's demand for self-rule."
+  },
+  {
+    year: "1919",
+    title: "The Jallianwala Bagh Massacre",
+    description: "British troops fired on a peaceful gathering in Amritsar, killing hundreds of innocent people.",
+    image: "event-3.jpg",
+    narration: "In 1919, British troops fired on a peaceful gathering in Amritsar. Hundreds of innocent people lost their lives."
+  }
+];
+
+const TYPE_MS = 25;      // typewriter speed: milliseconds per character
+const FADE_MS = 150;     // speech bubble fade-out before the new text types in
+const NOD_MS = 400;      // lady nod
+const SPEECH_RATE = 0.95;
+
+/* ========================================================================== */
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const timeline = $("timeline");
+const bubble = $("bubble");
+const bubbleText = $("bubbleText");
+const lady = $("lady");
+const speakBtn = $("speak");
+const bar = $("progressBar");
+const hint = $("hint");
+
+/* ---- build the cards ---- */
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function placeholder(title) {
+  return el("div", "placeholder", title);
+}
+const items = events.map((ev, i) => {
+  const event = el("article", "event");
+  event.dataset.index = i;
+  event.appendChild(el("span", "node"));
+
+  const card = el("div", "card");
+  const text = el("div", "text");
+  text.appendChild(el("span", "year", ev.year));
+  text.appendChild(el("h2", "title", ev.title));
+  const div = el("div", "divider");
+  div.appendChild(el("i"));
+  text.appendChild(div);
+  text.appendChild(el("p", "desc", ev.description));
+
+  const media = el("div", "media");
+  const img = new Image();
+  img.alt = ev.title;
+  img.loading = "lazy";
+  // a missing or broken image becomes a styled maroon placeholder
+  img.onerror = () => { media.replaceChildren(placeholder(ev.title)); };
+  img.src = ev.image;
+  media.appendChild(img);
+
+  card.append(text, media);
+  event.appendChild(card);
+  timeline.appendChild(event);
+  return event;
+});
+
+/* ---- narration: fade, type, nod ---- */
+let typeTimer = 0;
+let fadeTimer = 0;
+let current = -1;
+
+function showFull() {
+  clearInterval(typeTimer);
+  bubbleText.textContent = events[current].narration;
+}
+function typeNarration(text) {
+  clearInterval(typeTimer);
+  if (reduced) { bubbleText.textContent = text; return; }
+  bubbleText.textContent = "";
+  let n = 0;
+  typeTimer = setInterval(() => {
+    n++;
+    bubbleText.textContent = text.slice(0, n);
+    if (n >= text.length) clearInterval(typeTimer);
+  }, TYPE_MS);
+}
+function nod() {
+  if (reduced) return;
+  lady.classList.remove("nod");
+  void lady.offsetWidth; // restart the animation
+  lady.classList.add("nod");
+  setTimeout(() => lady.classList.remove("nod"), NOD_MS);
+}
+function setActive(i) {
+  if (i === current) return;
+  const first = current === -1;
+  current = i;
+  items.forEach((it, k) => it.classList.toggle("active", k === i));
+  stopSpeaking();
+
+  clearTimeout(fadeTimer);
+  clearInterval(typeTimer);
+  if (first || reduced) {
+    bubbleText.textContent = reduced ? events[i].narration : "";
+    if (!reduced) typeNarration(events[i].narration);
+  } else {
+    bubble.classList.add("fade");
+    fadeTimer = setTimeout(() => {
+      bubble.classList.remove("fade");
+      typeNarration(events[i].narration);
+    }, FADE_MS);
+  }
+  if (!first) nod();
+}
+bubble.addEventListener("click", (e) => {
+  if (e.target.closest("#speak")) return;
+  if (current >= 0) showFull();
+});
+
+/* ---- read aloud ---- */
+const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
+function stopSpeaking() {
+  if (synth) synth.cancel();
+  speakBtn.classList.remove("on");
+}
+if (synth && typeof SpeechSynthesisUtterance !== "undefined") {
+  speakBtn.hidden = false;
+  speakBtn.addEventListener("click", () => {
+    if (speakBtn.classList.contains("on")) { stopSpeaking(); return; }
+    if (current < 0) return;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(events[current].narration);
+    u.rate = SPEECH_RATE;
+    u.lang = "en-US";
+    const en = synth.getVoices().find((v) => /^en/i.test(v.lang));
+    if (en) u.voice = en;
+    u.onend = u.onerror = () => speakBtn.classList.remove("on");
+    speakBtn.classList.add("on");
+    synth.speak(u);
+  });
+} // else: the button stays hidden
+
+/* ---- the card in the middle of the screen is the active one ---- */
+const midObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) setActive(Number(entry.target.dataset.index));
+  });
+}, { rootMargin: "-45% 0px -45% 0px" });
+items.forEach((it) => midObserver.observe(it));
+
+/* ---- cards slide in as they enter, staggered when several arrive together ---- */
+const revealObserver = new IntersectionObserver((entries) => {
+  let k = 0;
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    const t = entry.target;
+    revealObserver.unobserve(t);
+    if (reduced) { t.classList.add("in"); return; }
+    t.style.transitionDelay = `${k++ * 120}ms`;
+    t.classList.add("in");
+  });
+}, { threshold: 0.12 });
+items.forEach((it) => { reduced ? it.classList.add("in") : revealObserver.observe(it); });
+
+/* ---- progress bar and scroll hint ---- */
+let ticking = false;
+function onScroll() {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+    ticking = false;
+  });
+  hint.classList.add("gone");
+}
+window.addEventListener("scroll", onScroll, { passive: true });
+
+/* the first card is active before anyone scrolls */
+setActive(0);
+</script>
+</body>
+</html>

@@ -64,11 +64,11 @@ export default function HangingSponsor({
       >
         <div className={styles.art}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={PHOTOS[index % PHOTOS.length]} alt="" className={styles.photo} draggable={false} />
+          <img loading="lazy" src={PHOTOS[index % PHOTOS.length]} alt="" className={styles.photo} draggable={false} />
         </div>
         <div className={styles.caption}>
           {sponsor.logo ? (
-            <img src={sponsor.logo} alt={sponsor.name} className={styles.logo} />
+            <img loading="lazy" src={sponsor.logo} alt={sponsor.name} className={styles.logo} />
           ) : sponsor.href ? (
             <a href={sponsor.href} className={styles.name} target="_blank" rel="noopener noreferrer">
               {sponsor.name}

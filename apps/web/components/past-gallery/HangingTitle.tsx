@@ -1,5 +1,6 @@
 "use client";
 
+import { r2 } from "@/lib/r2";
 import { motion } from "framer-motion";
 import styles from "./PastGallery.module.css";
 
@@ -8,9 +9,8 @@ interface HangingTitleProps {
 }
 
 /**
- * Past Gallery heading displaying the authentic 3D yellow logo assets:
- * "पास्ट" (/pastglory/past.png) and "Gallery" (/pastglory/Gallery.png)
- * Seamlessly styled to match the royal theme and Past Glory section aesthetics.
+ * Past Gallery heading, built from the 3D yellow lettering in /public/pastglory:
+ * "पास्ट" (past.png) and "Gallery" (Gallery.webp).
  */
 export default function HangingTitle({ text = "Past Gallery" }: HangingTitleProps) {
   return (
@@ -26,20 +26,20 @@ export default function HangingTitle({ text = "Past Gallery" }: HangingTitleProp
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
     >
       <img
-        src="/pastglory/past.png"
+        src={r2("/pastglory/past.png")}
         alt="Past"
         className={styles.galleryHeadingPast}
-        width={1700}
-        height={1200}
-        loading="eager"
+        width={1585}
+        height={933}
+        loading="lazy"
       />
       <img
-        src="/pastglory/Gallery.png"
+        src={r2("/pastglory/Gallery.webp")}
         alt="Gallery"
         className={styles.galleryHeadingGallery}
         width={2726}
         height={1814}
-        loading="eager"
+        loading="lazy"
       />
     </motion.div>
   );

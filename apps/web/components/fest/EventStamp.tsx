@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { animate, motion, useMotionValue } from "framer-motion";
-import { DAYS, type FestEvent } from "@/lib/events";
+import { type FestEvent } from "@/lib/events";
 
 export type StampKind = "plum" | "rose";
 
@@ -40,7 +40,7 @@ export const STAMP_TILTS = [-2, 1.6, -1.2, 1.8, -1.6, 1.1, -1.4, 2, -0.8];
 
 export const stampKind = (index: number): StampKind => (index % 2 === 0 ? "plum" : "rose");
 export const stampTilt = (index: number) => STAMP_TILTS[index % STAMP_TILTS.length] ?? 0;
-export const dayDate = (event: FestEvent) => DAYS.find((d) => d.day === event.day)?.date ?? "";
+export const dayDate = (_event: FestEvent) => "";
 
 export const STAMP_LAYOUT_TRANSITION = { type: "spring", duration: 0.65, bounce: 0.16 } as const;
 
@@ -67,6 +67,7 @@ export function StampFace({
     <div className="absolute inset-0 select-none">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        fetchPriority="low"
         src={face.src}
         alt=""
         draggable={false}
@@ -86,6 +87,7 @@ export function StampFace({
         {event.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            fetchPriority="low"
             src={event.image}
             alt={`${event.title} poster`}
             draggable={false}
@@ -108,7 +110,7 @@ export function StampFace({
             className="mt-[0.9cqw] font-cinzel text-[max(8px,2.15cqw)] font-medium uppercase leading-tight tracking-[0.06em]"
             style={{ color: face.soft }}
           >
-            Day {event.day} · {date}
+            DAMRU &apos;26
           </div>
         </div>
         <div className="absolute bottom-[15%] left-[39.4%] w-[44%]">
@@ -119,7 +121,7 @@ export function StampFace({
             className="mt-[1cqw] truncate font-cinzel text-[max(8px,2.15cqw)] font-medium uppercase tracking-[0.06em]"
             style={{ color: face.soft }}
           >
-            {event.time} · {event.venue}
+            {event.venue}
           </div>
         </div>
       </div>
@@ -132,7 +134,7 @@ export function StampFace({
               className="font-cinzel text-[1.05cqw] font-bold uppercase tracking-[0.24em]"
               style={{ color: face.soft }}
             >
-              {event.category} · Day {event.day} · {date}
+              {event.category}
             </div>
             <div className="mt-[0.7cqw] font-rozha text-[3.3cqw] leading-[1.02]" style={{ color: face.ink }}>
               {event.title}
@@ -143,7 +145,6 @@ export function StampFace({
             </p>
             <dl className="mt-[1.6cqw] flex gap-[2.6cqw] font-cinzel" style={{ color: face.ink }}>
               {[
-                ["When", `${date} · ${event.time}`],
                 ["Where", event.venue],
               ].map(([label, value]) => (
                 <div key={label}>

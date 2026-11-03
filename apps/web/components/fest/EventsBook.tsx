@@ -1,6 +1,7 @@
 "use client";
 
-import React, { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { r2 } from "@/lib/r2";
+import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import type HTMLFlipBookComponent from "react-pageflip";
 import {
@@ -8,17 +9,17 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Code,
   Drama,
+  Gamepad2,
   MapPin,
   Music,
   Palette,
   Sparkles,
-  CalendarDays,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
-import { DAYS, EVENT_CATEGORIES, EVENTS, type EventCategory, type FestEvent } from "@/lib/events";
+import { EVENT_CATEGORIES, EVENTS, registerLink, type EventCategory, type FestEvent } from "@/lib/events";
 import MobileEventsStack from "./MobileEventsStack";
 
 /* ------------------------------------------------------------------ geometry
@@ -27,7 +28,7 @@ import MobileEventsStack from "./MobileEventsStack";
  */
 const BOOK_W = 1536;
 const BOOK_H = 1024;
-const SPREAD_SRC = "/assets/events-book.webp";
+const SPREAD_SRC = r2("/assets/events-book.webp");
 
 interface Rect {
   x0: number;
@@ -80,6 +81,7 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Art: Palette,
   Literary: BookOpen,
   Tech: Code,
+  Esports: Gamepad2,
 };
 
 // Chapter bookmark tabs: vibrant warm golden-peach (#FED09B) with deep royal burgundy ink (#5C122C)
@@ -96,7 +98,6 @@ const CHAPTERS = EVENT_CATEGORIES.map((c, i) => ({
   count: PAGES.filter((e) => e.category === c).length,
 })).filter((c) => c.start >= 0);
 
-const dateOf = (e: FestEvent) => DAYS.find((d) => d.day === e.day)?.date ?? "";
 const chapterOf = (e: FestEvent) => CHAPTERS.find((c) => c.category === e.category);
 const two = (n: number) => String(n).padStart(2, "0");
 
@@ -125,10 +126,10 @@ function PosterPage({ event, page }: { event: FestEvent; page: number }) {
   const Icon = CATEGORY_ICON[event.category];
   return (
     <div className="flex h-full flex-col items-center justify-between text-center" style={{ color: INK }}>
-      {/* Top Header - Compact and refined so maximum vertical height goes to the poster */}
+      {/* Top Header - Category label */}
       <div className="flex flex-col items-center shrink-0">
         <div className="font-cinzel text-[max(10px,0.85cqw)] font-bold uppercase tracking-[0.3em] text-[#681D3A]/90">
-          Day {event.day} · {dateOf(event)}
+          {event.category}
         </div>
         <div className="mt-[0.25cqw] h-[1px] w-[28%] bg-[#681D3A]/25" />
       </div>
@@ -151,6 +152,7 @@ function PosterPage({ event, page }: { event: FestEvent; page: number }) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+                fetchPriority="low"
                 src={event.image}
                 alt={event.title}
                 draggable={false}
@@ -194,7 +196,7 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
   const chapter = chapterOf(event);
   return (
     <div className="relative flex h-full flex-col justify-between" style={{ color: INK }}>
-      {/* 1. Header & Title Block */}
+      {/* 1. Header, Title & Description Block */}
       <div className="flex flex-col items-center text-center">
         {/* Chapter Header */}
         <div className="font-cinzel text-[max(11px,0.95cqw)] font-bold uppercase tracking-[0.3em]" style={{ color: INK_SOFT }}>
@@ -203,37 +205,36 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
         <div className="mt-[0.4cqw] h-[1px] w-[30%] bg-[#681D3A]/25" />
 
         {/* Event Title */}
-        <h3 className="mt-[2cqw] w-full font-philippine font-bold text-[max(28px,3.5cqw)] leading-[1.08]" style={{ color: INK }}>
+        <h3 className="mt-[1.5cqw] w-full font-philippine font-bold text-[clamp(19px,2.8cqw,24px)] leading-[1.1]" style={{ color: INK }}>
           {event.title}
         </h3>
         <Flourish className="mx-auto mt-[1cqw] w-[50%] opacity-80" />
 
-        {/* Blurb / Bio with just a bit of breathing space from heading */}
-        <p className="mx-auto mt-[4cqw] max-w-[94%] font-serif text-[max(15px,1.45cqw)] italic leading-[1.6]" style={{ color: BODY }}>
+        {/* Blurb / Bio */}
+        <p className="mx-auto mt-[3cqw] max-w-[94%] font-serif text-[clamp(14.5px,1.48cqw,16px)] italic leading-[1.5]" style={{ color: BODY }}>
           “{event.blurb}”
         </p>
       </div>
 
-      {/* 2. Structured Details Card & Register Button Group */}
-      <div className="flex flex-col items-center">
-        <div className="w-full rounded-[3px] border border-[#681D3A]/30 bg-[#681D3A]/[0.035] px-[2.8cqw] py-[2cqw] shadow-[inset_0_0_18px_rgba(104,29,58,0.04)]">
-          <dl className="flex flex-col gap-[1.5cqw]">
+      {/* 2. Structured Details Card (Venue & Prize Pool Box) */}
+      <div className="flex w-full justify-center">
+        <div className="w-[90%] rounded-[3px] border border-[#681D3A]/30 bg-[#681D3A]/[0.035] px-[2.4cqw] py-[0.9cqw] shadow-[inset_0_0_14px_rgba(104,29,58,0.04)]">
+          <dl className="flex flex-col gap-[0.9cqw]">
             {[
-              { Icon: CalendarDays, label: "Schedule", value: `Day ${event.day} · ${dateOf(event)}` },
-              { Icon: Clock, label: "Timing", value: event.time },
-              { Icon: MapPin, label: "Location", value: event.venue },
+              { Icon: MapPin, label: "Venue", value: event.venue },
+              ...(event.prizePool ? [{ Icon: Trophy, label: "Prize Pool", value: event.prizePool }] : []),
             ].map(({ Icon, label, value }, idx) => (
               <React.Fragment key={label}>
                 {idx > 0 && <div className="h-[1px] w-full bg-[#681D3A]/15" />}
                 <div className="flex items-center gap-[1.5cqw]">
-                  <div className="flex h-[max(30px,2.4cqw)] w-[max(30px,2.4cqw)] shrink-0 items-center justify-center rounded-full border border-[#681D3A]/25 bg-[#681D3A]/10 text-[#681D3A]">
+                  <div className="flex h-[max(22px,1.8cqw)] w-[max(22px,1.8cqw)] shrink-0 items-center justify-center rounded-full border border-[#681D3A]/25 bg-[#681D3A]/10 text-[#681D3A]">
                     <Icon className="h-[52%] w-[52%]" strokeWidth={1.8} />
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <dt className="font-cinzel text-[max(9px,0.74cqw)] font-bold uppercase tracking-[0.24em]" style={{ color: INK_SOFT }}>
+                    <dt className="font-cinzel text-[max(9px,0.78cqw)] font-bold uppercase tracking-[0.22em]" style={{ color: INK_SOFT }}>
                       {label}
                     </dt>
-                    <dd className="mt-[0.12cqw] font-cinzel text-[max(13.5px,1.25cqw)] font-semibold tracking-[0.03em] leading-tight" style={{ color: INK }}>
+                    <dd className="mt-[0.08cqw] font-cinzel text-[max(13.5px,1.28cqw)] font-semibold tracking-[0.03em] leading-tight" style={{ color: INK }}>
                       {value}
                     </dd>
                   </div>
@@ -242,79 +243,45 @@ function DetailsPage({ event, page, total, interactive }: { event: FestEvent; pa
             ))}
           </dl>
         </div>
-
-        {/* Register Button with just a bit of clean space below the card */}
-        <div className="mt-[3.2cqw]">
-          <a
-            ref={(el) => {
-              if (!el) return;
-              const stop = (e: Event) => e.stopPropagation();
-              el.addEventListener("mousedown", stop);
-              el.addEventListener("mouseup", stop);
-              el.addEventListener("touchstart", stop);
-              el.addEventListener("touchend", stop);
-              el.addEventListener("pointerdown", stop);
-            }}
-            href="#register"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (e.currentTarget.getAttribute("href") === "#register") {
-                e.preventDefault();
-              }
-            }}
-            onMouseDown={(e) => e.stopPropagation()}
-            onTouchStart={(e) => e.stopPropagation()}
-            tabIndex={interactive ? 0 : -1}
-            className="group inline-flex items-center gap-[0.8cqw] rounded-[2px] bg-[#681D3A] px-[3.6cqw] py-[1.15cqw] font-cinzel text-[max(12.5px,1.1cqw)] font-bold tracking-[0.22em] text-[#F1DCC0] shadow-[0_4px_16px_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] transition-all duration-200 hover:bg-[#481326] hover:shadow-[0_6px_20px_rgba(70,10,20,0.5),inset_0_0_0_1px_rgba(254,208,155,0.9)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A] [&>*]:pointer-events-none"
-          >
-            <span>REGISTER NOW</span>
-            <ArrowUpRight className="h-[1.15em] w-[1.15em] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
-        </div>
       </div>
 
-      {/* 3. Page Number Footer */}
+      {/* 3. Register Button */}
+      <div className="flex justify-center">
+        <a
+          ref={(el) => {
+            if (!el) return;
+            const stop = (e: Event) => e.stopPropagation();
+            el.addEventListener("mousedown", stop);
+            el.addEventListener("mouseup", stop);
+            el.addEventListener("touchstart", stop);
+            el.addEventListener("touchend", stop);
+            el.addEventListener("pointerdown", stop);
+          }}
+          {...registerLink(event)}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (e.currentTarget.getAttribute("href") === "#register") {
+              e.preventDefault();
+            }
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          tabIndex={interactive ? 0 : -1}
+          className="group inline-flex items-center gap-[0.8cqw] rounded-[2px] bg-[#681D3A] px-[3.6cqw] py-[1.15cqw] font-cinzel text-[max(12.5px,1.1cqw)] font-bold tracking-[0.22em] text-[#F1DCC0] shadow-[0_4px_16px_rgba(70,10,20,0.35),inset_0_0_0_1px_rgba(215,172,104,0.7)] transition-all duration-200 hover:bg-[#481326] hover:shadow-[0_6px_20px_rgba(70,10,20,0.5),inset_0_0_0_1px_rgba(254,208,155,0.9)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681D3A] [&>*]:pointer-events-none"
+        >
+          <span>REGISTER NOW</span>
+          <ArrowUpRight className="h-[1.15em] w-[1.15em] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </a>
+      </div>
+
+      {/* 4. Page Number Footer */}
       <div className="text-center font-cinzel text-[max(9.5px,0.8cqw)] font-semibold tracking-[0.3em]" style={{ color: INK_SOFT }}>
         — {two(page)} of {two(total)} —
       </div>
 
-      {/* Decorative day seal placed in the bottom-right corner */}
-      <div className="pointer-events-none absolute -bottom-[0.5cqw] right-[-0.5cqw] opacity-45">
-        <WaxSeal day={event.day} />
-      </div>
     </div>
   );
 }
-
-/** A pressed wax seal with the festival day. */
-function WaxSeal({ day }: { day: number }) {
-  // every page has a seal and most pages are hidden at any moment, so each needs its own gradient id
-  const gradient = `wax-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  return (
-    <svg viewBox="0 0 100 100" className="h-[max(54px,6.4cqw)] w-[max(54px,6.4cqw)] -rotate-12 drop-shadow-[0_0.3cqw_0.4cqw_rgba(60,10,15,0.45)]" aria-hidden="true">
-      <defs>
-        <radialGradient id={gradient} cx="38%" cy="32%" r="75%">
-          <stop offset="0%" stopColor="#8a3354" />
-          <stop offset="55%" stopColor="#681D3A" />
-          <stop offset="100%" stopColor="#481326" />
-        </radialGradient>
-      </defs>
-      <path
-        d="M50 3 C58 3 62 9 69 9 C76 10 80 16 85 21 C90 27 93 31 94 38 C96 45 99 50 97 57 C96 64 92 68 89 74 C85 80 81 85 74 89 C67 93 63 97 55 97 C47 98 42 94 35 92 C28 90 22 88 17 82 C12 76 8 72 6 64 C4 57 2 52 4 45 C6 38 7 32 12 26 C17 20 21 15 28 11 C35 7 42 3 50 3 Z"
-        fill={`url(#${gradient})`}
-      />
-      <circle cx="50" cy="50" r="30" fill="none" stroke="#D7AC68" strokeOpacity="0.7" strokeWidth="1.6" />
-      <circle cx="50" cy="50" r="25" fill="none" stroke="#3e0611" strokeOpacity="0.35" strokeWidth="1" />
-      <text x="50" y="45" textAnchor="middle" fontSize="11" fontWeight="700" fill="#D7AC68" letterSpacing="2" style={{ fontFamily: "var(--font-cinzel), Cinzel, serif" }}>
-        DAY
-      </text>
-      <text x="50" y="69" textAnchor="middle" fontSize="26" fill="#D7AC68" style={{ fontFamily: "var(--font-rozha), 'Rozha One', serif" }}>
-        {day}
-      </text>
-    </svg>
-  );
-}
-
 
 /* ------------------------------------------------------------------ bookmarks */
 function Bookmarks({
@@ -334,8 +301,8 @@ function Bookmarks({
       className="absolute flex flex-col"
       style={
         compact
-          ? { right: "calc(100% - 2px)", top: "8%", bottom: "22%", width: "11%", gap: "2.8%" }
-          : { right: "96%", top: "11%", bottom: "26%", width: "max(12.5%, 120px)", gap: "2.4%" }
+          ? { right: "calc(100% - 2px)", top: "7%", bottom: "18%", width: "11%", gap: "2.2%" }
+          : { right: "96%", top: "9%", bottom: "20%", width: "max(12.5%, 120px)", gap: "1.8%" }
       }
     >
       {CHAPTERS.map((ch) => {
@@ -535,14 +502,33 @@ export default function EventsBook() {
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // Have every poster in the cache, so a page never turns onto a blank picture
+  // Have every poster in the cache, so a page never turns onto a blank picture. The fetching waits until the page
+  // itself has finished loading and the browser is idle, so the posters never compete with the first screen.
   useEffect(() => {
-    PAGES.forEach((e) => {
-      if (e.image) {
-        const img = new Image();
-        img.src = e.image;
-      }
-    });
+    let cancelled = false;
+    let idle = 0;
+    let timer = 0;
+    const warm = () => {
+      if (cancelled) return;
+      PAGES.forEach((e) => {
+        if (e.image) {
+          const img = new Image();
+          img.src = e.image;
+        }
+      });
+    };
+    const schedule = () => {
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(warm, { timeout: 3000 });
+      else timer = window.setTimeout(warm, 300); // Safari has no requestIdleCallback
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", schedule);
+      if (idle) window.cancelIdleCallback(idle);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   // page-flip redraws on every animation frame for as long as it lives. Only let it draw while the book
@@ -649,6 +635,7 @@ export default function EventsBook() {
 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              loading="lazy"
               src={SPREAD_SRC}
               alt=""
               draggable={false}
