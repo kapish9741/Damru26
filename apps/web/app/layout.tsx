@@ -1,5 +1,6 @@
 import { r2 } from "@/lib/r2";
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import SiteLoader from "@/components/SiteLoader";
@@ -86,6 +87,7 @@ export default function RootLayout({
         {/* runs as soon as the loader's markup is parsed, before React: timeline start, greeting font gate, safety net */}
         <script dangerouslySetInnerHTML={{ __html: LOADER_SCRIPT }} />
         {children}
+        <Analytics />
       </body>
     </html>
   );
