@@ -12,7 +12,7 @@ const outputFilePath = path.resolve(__dirname, "../public/llms.txt");
 
 const festFileContent = fs.readFileSync(festFilePath, "utf8");
 const siteUrlMatch = festFileContent.match(/export\s+const\s+SITE_URL\s*=\s*["']([^"']+)["']/);
-const SITE_URL = siteUrlMatch ? siteUrlMatch[1] : "https://damrufest.in";
+const SITE_URL = siteUrlMatch ? siteUrlMatch[1] : "https://www.damrufest.in";
 
 const eventsFileContent = fs.readFileSync(eventsFilePath, "utf8");
 const match = eventsFileContent.match(
@@ -42,7 +42,6 @@ const content = `# Damru '26 – The Royal Cultural Extravaganza
 ## Key Links
 
 - [Official Website](${SITE_URL}/)
-- [Past Glory Editions](${SITE_URL}/past-glory)
 - [Instagram (@damru.fest)](https://www.instagram.com/damru.fest/)
 
 ## Events

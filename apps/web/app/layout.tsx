@@ -14,7 +14,7 @@ import {
   Bungee,
   Bungee_Shade,
 } from "next/font/google";
-import { FEST_CONFIG, SITE_URL } from "@/lib/fest";
+import { FEST_CONFIG } from "@/lib/fest";
 
 const philippine = localFont({
   src: [
@@ -99,7 +99,7 @@ const bungeeShade = Bungee_Shade({
 const fontVariables = `${cinzel.variable} ${cinzelDecorative.variable} ${yatraOne.variable} ${rozhaOne.variable} ${rakkas.variable} ${bungee.variable} ${bungeeShade.variable} ${philippine.variable}`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL(FEST_CONFIG.canonicalUrl),
   title: {
     default: `${FEST_CONFIG.name} | ${FEST_CONFIG.tagline}`,
     template: `%s | ${FEST_CONFIG.name}`,
@@ -111,7 +111,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${FEST_CONFIG.name} | ${FEST_CONFIG.tagline}`,
     description: FEST_CONFIG.description,
-    url: SITE_URL,
+    url: FEST_CONFIG.canonicalUrl,
     siteName: FEST_CONFIG.name,
     locale: "en_IN",
     type: "website",

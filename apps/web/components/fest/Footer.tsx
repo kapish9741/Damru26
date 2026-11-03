@@ -2,7 +2,6 @@
 
 import { r2 } from "@/lib/r2";
 import React from "react";
-import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import MapGame from "./MapGame";
 import { FEST_DATES } from "@/lib/fest";
@@ -245,15 +244,6 @@ export default function Footer() {
               Rishihood University’s flagship annual cultural extravaganza celebrating the timeless folk
               traditions, royal grandeur, performing arts, and creative youth spirit of Rajasthan.
             </p>
-            <div className="pt-0.5 flex items-center justify-center md:justify-start">
-              <Link
-                href="/past-glory"
-                className="inline-flex items-center gap-1.5 font-cinzel text-xs font-semibold text-[#f5d77f] hover:text-[#fff5db] transition-colors"
-              >
-                <span>Explore Past Glory Editions</span>
-                <span aria-hidden="true">→</span>
-              </Link>
-            </div>
           </div>
         </div>
 
@@ -268,16 +258,10 @@ export default function Footer() {
           <span className="hidden sm:block h-px w-12 bg-gradient-to-l from-transparent to-[#d4af37]/40" />
         </div>
 
-        {/* Bottom Line: Copyright, Links & Location */}
+        {/* Bottom Line: Copyright & Location */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#d4af37]/20 font-cinzel text-xs text-[#e8d7a7]/65 text-center sm:text-left">
           <span>© 2026 Damru Cultural Festival • Rishihood University</span>
-          <div className="flex items-center gap-3">
-            <Link href="/past-glory" className="hover:text-[#f5d77f] transition-colors">
-              Past Glory
-            </Link>
-            <span>•</span>
-            <span className="text-[#e8d7a7]/50 tracking-wider">Sonipat, Delhi NCR, India</span>
-          </div>
+          <span className="text-[#e8d7a7]/50 tracking-wider">Sonipat, Delhi NCR, India</span>
         </div>
       </div>
     </footer>

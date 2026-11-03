@@ -2,7 +2,6 @@
 
 import { r2 } from "@/lib/r2";
 import { useRef, useState } from "react";
-import Link from "next/link";
 import { GALLERY_COPY, POSTCARDS, SPARKLES } from "@/data/pastGallery";
 import Postcard from "./Postcard";
 import HangingTitle from "./HangingTitle";
@@ -99,15 +98,6 @@ export default function PostcardGallery() {
       <div className={styles.pastGlorySection} aria-label="Past Glory editions">
         <GloryDoor year={2025} />
         <GloryDoor year={2024} />
-      </div>
-      <div className="w-full flex justify-center -mt-6 sm:-mt-8 md:-mt-12 pb-14 relative z-10">
-        <Link
-          href="/past-glory"
-          className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-cinzel text-xs sm:text-sm font-semibold tracking-widest text-[#f5d77f] uppercase bg-[#230919]/90 border border-[#d4af37]/40 shadow-[0_4px_16px_rgba(0,0,0,0.5)] backdrop-blur-md transition-all duration-300 hover:text-[#fff5db] hover:border-[#f5d77f] hover:bg-[#340d25] hover:shadow-[0_0_20px_rgba(212,175,55,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f5d77f]"
-        >
-          <span>Explore past editions</span>
-          <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
-        </Link>
       </div>
     </div>
   );

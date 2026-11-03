@@ -10,6 +10,15 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
     remotePatterns: R2_URL ? [{ protocol: "https", hostname: new URL(R2_URL).hostname, pathname: "/damru/**" }] : [],
   },
+  async redirects() {
+    return [
+      {
+        source: "/past-glory",
+        destination: "/",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

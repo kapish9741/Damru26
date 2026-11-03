@@ -2,7 +2,6 @@
 
 import { r2 } from "@/lib/r2";
 import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import {
   motion,
   useMotionValue,
@@ -19,7 +18,6 @@ const LEFT = [
   { label: "Sponsors", href: "#sponsors" },
 ];
 const RIGHT = [
-  { label: "Past Glory", href: "/past-glory" },
   { label: "Gallery", href: "#gallery" },
   { label: "Contact", href: "#contact" },
 ];
@@ -49,16 +47,6 @@ function Star({ className = "" }: { className?: string }) {
 }
 
 function NavLink({ label, href }: { label: string; href: string }) {
-  if (href.startsWith("/")) {
-    return (
-      <Link
-        href={href}
-        className="group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 min-[360px]:px-1.5 sm:px-3 sm:py-1 rounded-full font-semibold whitespace-nowrap text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
-      >
-        <span className="relative z-10">{label}</span>
-      </Link>
-    );
-  }
   return (
     <a
       href={href}

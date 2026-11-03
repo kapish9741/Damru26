@@ -4,7 +4,6 @@ import {
   FEST_DATES,
   FEST_ORGANIZER,
   FEST_VENUE,
-  SITE_URL,
 } from "@/lib/fest";
 
 /**
@@ -33,7 +32,7 @@ export default function JsonLd() {
   };
 
   const subEvents = EVENTS.map((event) => {
-    const eventUrl = event.register || SITE_URL;
+    const eventUrl = event.register || FEST_CONFIG.canonicalUrl;
     const description = event.prizePool
       ? `${event.blurb} Prize pool: ${event.prizePool}.`
       : event.blurb;
@@ -41,12 +40,12 @@ export default function JsonLd() {
     const eventImage = event.image
       ? event.image.startsWith("http")
         ? event.image
-        : `${SITE_URL}${event.image.startsWith("/") ? "" : "/"}${event.image}`
-      : `${SITE_URL}/opengraph-image`;
+        : `${FEST_CONFIG.canonicalUrl}${event.image.startsWith("/") ? "" : "/"}${event.image}`
+      : `${FEST_CONFIG.canonicalUrl}/opengraph-image`;
 
     return {
       "@type": "Event",
-      "@id": `${SITE_URL}/#event-${event.id}`,
+      "@id": `${FEST_CONFIG.canonicalUrl}/#event-${event.id}`,
       name: event.title,
       description,
       url: eventUrl,
@@ -58,7 +57,7 @@ export default function JsonLd() {
       image: [eventImage],
       organizer,
       superEvent: {
-        "@id": `${SITE_URL}/#event`,
+        "@id": `${FEST_CONFIG.canonicalUrl}/#event`,
       },
       offers: {
         "@type": "Offer",
@@ -72,7 +71,7 @@ export default function JsonLd() {
 
   const mainEvent = {
     "@type": "Event",
-    "@id": `${SITE_URL}/#event`,
+    "@id": `${FEST_CONFIG.canonicalUrl}/#event`,
     name: FEST_CONFIG.name,
     description: FEST_CONFIG.description,
     startDate: FEST_DATES.startDate,
@@ -81,11 +80,11 @@ export default function JsonLd() {
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: place,
     image: [
-      `${SITE_URL}/opengraph-image`,
-      `${SITE_URL}/assets/Group%201.svg`,
+      `${FEST_CONFIG.canonicalUrl}/opengraph-image`,
+      `${FEST_CONFIG.canonicalUrl}/assets/Group%201.svg`,
     ],
     organizer,
-    url: SITE_URL,
+    url: FEST_CONFIG.canonicalUrl,
     subEvent: subEvents,
   };
 
@@ -93,16 +92,16 @@ export default function JsonLd() {
     "@type": "Organization",
     "@id": "#org",
     name: FEST_CONFIG.name,
-    url: SITE_URL,
-    logo: `${SITE_URL}/icon.png`,
+    url: FEST_CONFIG.canonicalUrl,
+    logo: `${FEST_CONFIG.canonicalUrl}/icon.png`,
     sameAs: [FEST_CONFIG.instagramUrl],
   };
 
   const website = {
     "@type": "WebSite",
-    "@id": `${SITE_URL}/#website`,
+    "@id": `${FEST_CONFIG.canonicalUrl}/#website`,
     name: FEST_CONFIG.name,
-    url: SITE_URL,
+    url: FEST_CONFIG.canonicalUrl,
   };
 
   const schema = {

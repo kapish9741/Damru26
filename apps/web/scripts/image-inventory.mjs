@@ -25,7 +25,7 @@ export const INVENTORY = [
   ...["jaipur", "chhatri", "peacock", "elephant", "dancer", "camel"].map((id) => [`/pastgallery/frames/${id}.webp`, "general/postcard-frames", AUTO]),
   ...[1, 2, 3, 4].flatMap((n) => [`/assets/puppet-${n}.webp`, `/assets/puppet-${n}-320.webp`]).map((p) => [p, "general/puppets", AUTO]),
   ...["base", "flames"].flatMap((k) => ["", "-512", "-768"].map((s) => `/assets/campfire_${k}${s}.webp`)).map((p) => [p, "general/campfire", AUTO]),
-  // past glory corridor (knocking on the gallery door) and the /past-glory page
+  // past glory corridor (knocking on the gallery door)
   ...Array.from({ length: 35 }, (_, i) => [`/assets/corridor/corridor-${String(i + 1).padStart(2, "0")}.webp`, "gallery/corridor", AUTO]),
   ["/pastglory/photo-frame.webp", "general", AUTO],
   ["/assets/corridor-logo-2024-v2.webp", "logos", AUTO],
