@@ -391,7 +391,7 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  padding: 12px 16px;
+  padding: 4px 6px; /* the logo files already carry their own margin */
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -401,7 +401,6 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transform: scale(var(--scale, 1));
 }
 
 .logoName {
@@ -489,6 +488,21 @@
     flex: 0 0 auto;
     width: 210px;
     margin-right: 16px; /* margin, not gap, so the two copies are exactly half the track each */
+  }
+
+  /* Marquee stickers are cheap: the row already moves, so no bobbing, no SVG wobble filter and no drop-shadows
+     (there are ~100 of them). A plain rounded edge and a static box-shadow stand in. */
+  .marqueeItem .logoBox {
+    animation: none;
+    filter: none;
+  }
+  .marqueeItem .logoBox::before,
+  .marqueeItem .logoBox::after {
+    filter: none;
+    border-radius: 10px;
+  }
+  .marqueeItem .logoBox::before {
+    box-shadow: 0 6px 14px rgba(32, 8, 16, 0.45);
   }
 }
 
