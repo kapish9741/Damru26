@@ -1,8 +1,9 @@
 // Sound. Three recorded loops (made by tools/render_audio.py):
 //   campus_night - a soft breeze and crickets, everywhere
-//   fest_music   - "Damru Nights": bansuri over tanpura, pad, bass and tabla, from the main stage;
-//                  it fades and gets muffled with distance, so it is only heard round the fest
-//   dhol_loop    - the dhol troupe at the way into the north ground
+//   khat_instrumental - the instrumental of Navjot Ahuja's "Khat", from the main stage; it fades and gets
+//                  muffled with distance, so it is only heard round the fest (it replaced the "Damru Nights"
+//                  loop, fest_music); the dhol troupe's loop (dhol_loop) is no longer played, so nothing
+//                  else plays over it
 // plus the e-cart motor, fireworks, and the small game sounds (chime, blip, balloon bounces).
 import { bytes } from './assets.js';
 import { clamp } from './util.js';
@@ -16,7 +17,7 @@ export class GameAudio {
     this.raw = {};
     this.ready = false;
     this.muted = false;
-    this.loading = Promise.all(['campus_night', 'fest_music', 'dhol_loop', 'cartmotor'].map((n) =>
+    this.loading = Promise.all(['campus_night', 'khat_instrumental', 'cartmotor'].map((n) =>
       bytes(`assets/audio/${n}.mp3`).then((b) => { this.raw[n] = b; }).catch(() => {})));
   }
 
@@ -61,8 +62,8 @@ export class GameAudio {
     };
     this.amb = loop('campus_night', 0.55);
     const mf = ctx.createBiquadFilter(); mf.type = 'lowpass'; mf.frequency.value = 900; mf.Q.value = 0.4;
-    this.music = loop('fest_music', 0, mf);
-    this.dhol = loop('dhol_loop', 0);
+    this.music = loop('khat_instrumental', 0, mf);
+    this.dhol = loop('dhol_loop', 0);   // not loaded: silent (kept so nothing else changes)
     this.motor = loop('cartmotor', 0);
     // a short noise buffer for fireworks and pops
     const n = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
@@ -73,7 +74,7 @@ export class GameAudio {
     if (ctx.state === 'suspended') ctx.resume();
   }
 
-  /** While the real song plays on the stage card, the stage loop steps back. */
+  /** While the real song (Khat) plays on the stage card it is the stage's music, so the stage loop goes quiet. */
   setSong(on) { this.songOn = on; }
 
   setMuted(m) {
@@ -167,13 +168,12 @@ export class GameAudio {
     // louder and clearer it gets, until it is full and crisp at the front of the stage
     const near = clamp(1 - (stageDist - 12) / 210, 0, 1);
     const mv = near * near;
-    const dv = clamp(1 - (dholDist - 6) / 60, 0, 1);
     const level = 0.6 + 0.35 * clamp((concert - 0.25) / 0.75, 0, 1);
-    this.music.g.gain.setTargetAtTime(mv * level * (1 - dv * 0.4) * (this.songOn ? 0.08 : 1), t, 0.6);
+    this.music.g.gain.setTargetAtTime(mv * level * (this.songOn ? 0 : 1), t, 0.6);
     this.music.filter.frequency.setTargetAtTime(450 + 17500 * Math.pow(near, 3), t, 0.4);
-    // the dhol troupe
-    this.dhol.g.gain.setTargetAtTime(dv * dv * 0.75, t, 0.3);
-    // the night: always there, quieter when the music or the dhol is loud
-    this.amb.g.gain.setTargetAtTime(0.55 * (1 - Math.max(mv, dv * dv) * 0.6), t, 0.5);
+    // the dhol troupe: silent, so only the song is heard
+    this.dhol.g.gain.setTargetAtTime(0, t, 0.3);
+    // the night: always there, quieter when the music is loud
+    this.amb.g.gain.setTargetAtTime(0.55 * (1 - mv * 0.6), t, 0.5);
   }
 }
