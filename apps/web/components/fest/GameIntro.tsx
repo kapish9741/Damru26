@@ -76,7 +76,11 @@ const MOBILE_HUD = `
 const START_LOGO = r2("/assets/Group 1.svg");
 
 /** iOS only: stops the game frame from loading and marks the page, before the site's JavaScript runs (see the frame). */
-const IOS_NO_GAME = `(function(){var n=navigator;if(!(/iP(hone|od|ad)/.test(n.userAgent)||(n.platform==="MacIntel"&&n.maxTouchPoints>1)))return;document.documentElement.setAttribute("data-no-game","");var s=document.currentScript,d=s&&s.parentElement,f=d&&d.querySelector("iframe");if(f)f.src="about:blank";})();`;
+// Everywhere else the game is waited for from the first moment (data-game-wait), so the loader's no-script fallbacks
+// (the 5s safety net and the 6.5s CSS fade) do not take the loader away before its script has started on a slow phone;
+// SiteLoader then decides when it leaves. Only if that script never runs does the loader give way here at 17s, onto
+// the website (past SiteLoader's own 15s cap, so it never cuts in on it).
+const IOS_NO_GAME = `(function(){var n=navigator,d=document,h=d.documentElement,s=d.currentScript;if(/iP(hone|od|ad)/.test(n.userAgent)||(n.platform==="MacIntel"&&n.maxTouchPoints>1)){h.setAttribute("data-no-game","");var p=s&&s.parentElement,f=p&&p.querySelector("iframe");if(f)f.src="about:blank";return;}h.setAttribute("data-game-wait","");setTimeout(function(){var l=d.getElementById("damru-loader");if(!l||l.getAttribute("data-phase")!=="intro"||!h.hasAttribute("data-game-wait"))return;h.setAttribute("data-no-game","");h.removeAttribute("data-game-wait");l.style.display="none";h.removeAttribute("data-loader");},17000);})();`;
 
 /** If the game never reports ready (a stalled download), it is shown anyway after this long. */
 const READY_FALLBACK_MS = 45000;
@@ -90,9 +94,21 @@ const FADE_MS = 450;
  */
 export default function GameIntro() {
   const [active, setActive] = useState(true); // the game layer exists
-  // iOS: no game (see IOS_NO_GAME); the layer goes away straight after the page starts
+  // no game: on iOS (see IOS_NO_GAME) the layer goes away straight after the page starts, and anywhere when the intro
+  // loader finished before the game was ready (see SiteLoader), so the site never opens onto a waiting screen
   useEffect(() => {
-    if (document.documentElement.hasAttribute("data-no-game")) setActive(false);
+    const root = document.documentElement;
+    if (root.hasAttribute("data-no-game")) {
+      setActive(false);
+      return;
+    }
+    const watch = new MutationObserver(() => {
+      if (!root.hasAttribute("data-no-game")) return;
+      watch.disconnect();
+      setActive(false);
+    });
+    watch.observe(root, { attributes: true, attributeFilter: ["data-no-game"] });
+    return () => watch.disconnect();
   }, []);
   const [ready, setReady] = useState(false); // the game's world is built and its Start button works
   const [leaving, setLeaving] = useState(false); // fading out
@@ -352,15 +368,6 @@ export default function GameIntro() {
           iOS allows a tab (measured: about 1.3GB), so iOS closed the page ("Can't open this page"). There the game is
           stopped before it loads and the site opens straight onto the website; every other device is unchanged. */}
       <script dangerouslySetInnerHTML={{ __html: IOS_NO_GAME }} />
-
-      {/* while the game is still building its world (only if the loader finished first) */}
-      {!ready && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-live="polite">
-          <p className="animate-pulse font-cinzel text-[13px] font-bold tracking-[0.3em] text-[#d4af37]/85 uppercase">
-            Preparing the campus…
-          </p>
-        </div>
-      )}
 
       {/* always at the top: centred below the game's hint line on wider screens; on phones, on the right under the
           game's own Map / Sound / Full screen buttons, where its HUD leaves room */}

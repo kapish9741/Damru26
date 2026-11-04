@@ -30,15 +30,13 @@ declare global {
 const MIN_EXIT_MS = 2200; // the intro has played out
 const MAX_MS = 5000; // hard cap
 // When the page opens on the campus game (components/fest/GameIntro), the loader keeps looping until the game is ready,
-// then lets its intro finish and opens onto it. On a slow connection it does not wait longer than this: it opens onto the
-// game's own "Preparing the campus…" screen, where Register Now and Skip to Website already work, and the game fades in
-// the moment it is ready.
+// then lets its intro finish and opens onto it. On a slow connection it does not wait longer than this.
 const GAME_MAX_MS = 15000;
-// ...but it only holds the site back for the game this long: the game builds its 3D world while the page itself starts
-// up, and on many devices that takes far longer than the page (8-10s live). Past this, once the page is ready the
-// loader opens onto the game's own "Preparing the campus…" screen, where Register Now and Skip to Website already work,
-// and the game fades in the moment it is ready. A fast device still opens straight onto the playable game.
-const GAME_WAIT_MS = 4000;
+// ...and while the game is building its 3D world (8-10s live on many devices) the loader keeps playing, so the visitor
+// lands on the playable game. Only when it takes far longer than that does the loader give up on it: once the page is
+// ready it opens straight onto the website and the game is left out (never onto a waiting screen). A fast device still
+// opens onto the game as soon as it is ready.
+const GAME_WAIT_MS = 12000;
 // the longest the loader waits for the landing page's images, counted from the start (see heroReady)
 const HERO_MAX_MS = 10000;
 const SKIP_AFTER_MS = 800; // a click, tap or key press after this skips straight to the exit
@@ -82,7 +80,14 @@ export default function SiteLoader() {
 
     // On a very slow device the script can start after the loader's no-script fallbacks have already taken it away
     // (the inline safety net in layout.tsx at 5s, the CSS fade at 6.5s). It must not come back or lock the page again.
-    if (html.hasAttribute("data-force-exit") || now() > 6000) {
+    // (On the home page the game is waited for from the first moment, see GameIntro, so those fallbacks stand down and a
+    // late script still runs the loader as usual.)
+    const gameIntro = !!document.querySelector("[data-game-intro]") && !html.hasAttribute("data-no-game");
+    if (html.hasAttribute("data-force-exit") || (now() > 6000 && !gameIntro)) {
+      // and a game that is still building is left out, so no "waiting" screen shows (see exit below)
+      if (document.querySelector("[data-game-intro]") && !html.hasAttribute("data-game-ready")) {
+        html.setAttribute("data-no-game", "");
+      }
       html.removeAttribute("data-loader");
       setPhase("done");
       return;
@@ -98,7 +103,7 @@ export default function SiteLoader() {
     const minExit = () => (reduce ? REDUCED_MIN_MS : MIN_EXIT_MS + shift());
 
     // the home page opens on the campus game: wait for it (see GAME_MAX_MS), and no skipping half way
-    const gameMode = !!document.querySelector("[data-game-intro]") && !html.hasAttribute("data-no-game"); // no game on iOS
+    const gameMode = gameIntro; // no game on iOS
     const maxMs = gameMode ? GAME_MAX_MS : MAX_MS;
     if (gameMode) html.setAttribute("data-game-wait", ""); // tells the inline safety net in layout.tsx to stand down
 
@@ -109,6 +114,9 @@ export default function SiteLoader() {
       if (exiting) return;
       exiting = true;
       gameWatch?.disconnect();
+      // the game is not ready yet: rather than open onto a waiting screen, the doorway opens straight onto the website
+      // and the game is left out (GameIntro removes it, and globals.css hides it at once)
+      if (gameMode && !html.hasAttribute("data-game-ready")) html.setAttribute("data-no-game", "");
       window.removeEventListener("pointerdown", onSkip);
       window.removeEventListener("keydown", onSkip);
       const root = rootRef.current;
