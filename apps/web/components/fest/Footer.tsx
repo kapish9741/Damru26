@@ -237,16 +237,28 @@ export default function Footer() {
 
         {/* Row 2: the logo and The Festival */}
         <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-12 pt-8 border-t border-[#d4af37]/20">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            loading="lazy"
-            src={r2("/assets/Group 1.svg")}
-            alt="Damru '26"
-            width={4968}
-            height={2701}
-            draggable={false}
-            className="h-14 sm:h-16 w-auto shrink-0 object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
-          />
+          <div className="flex flex-col items-center gap-2 shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              loading="lazy"
+              src={r2("/assets/Group 1.svg")}
+              alt="Damru '26"
+              width={4968}
+              height={2701}
+              draggable={false}
+              className="h-14 sm:h-16 w-auto shrink-0 object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              loading="lazy"
+              src={r2("/assets/image copy 5.png")}
+              alt="Rishihood University"
+              width={2061}
+              height={763}
+              draggable={false}
+              className="h-14 sm:h-16 w-auto shrink-0 object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+            />
+          </div>
 
           <div className="flex flex-col gap-3 text-center md:text-left">
             <h4 className="font-cinzel text-xs font-bold tracking-[0.25em] text-[#d4af37] uppercase">
