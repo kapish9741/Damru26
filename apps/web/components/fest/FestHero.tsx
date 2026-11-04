@@ -1,6 +1,6 @@
 "use client";
 
-import { r2 } from "@/lib/r2";
+import { r2, r2Avif } from "@/lib/r2";
 import React from "react";
 import { motion } from "framer-motion";
 import Puppet from "./Puppet";
@@ -18,15 +18,19 @@ export default function FestHero() {
 
       {/* Royal Rajasthani Palace Stage Background */}
       <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
-        <img
-          src={r2("/assets/new_bg-fx.webp")}
-          fetchPriority="high"
-          width={1740}
-          height={904}
-          alt="Royal Rajasthani Palace Stage"
-          className="w-full h-full object-cover object-center"
-          draggable={false}
-        />
+        {/* AVIF where the browser takes it (about half the size, same look), the WebP everywhere else */}
+        <picture className="contents">
+          {r2Avif("/assets/new_bg-fx.webp") && <source type="image/avif" srcSet={r2Avif("/assets/new_bg-fx.webp")} />}
+          <img
+            src={r2("/assets/new_bg-fx.webp")}
+            fetchPriority="high"
+            width={1740}
+            height={904}
+            alt="Royal Rajasthani Palace Stage"
+            className="w-full h-full object-cover object-center"
+            draggable={false}
+          />
+        </picture>
         <div className="absolute inset-0 bg-radial from-transparent via-[#250202]/25 to-[#120101]/70 pointer-events-none" />
       </div>
 
@@ -38,15 +42,20 @@ export default function FestHero() {
 
       {/* Architectural Foreground Occluder Plate (z-[8]: Pillars, Eaves, Tree, Palace, Stage Floor, Bushes in front of clouds and river) */}
       <div className="absolute inset-0 w-full h-full z-[8] pointer-events-none select-none overflow-hidden">
-        <img
-          src={r2("/assets/new_fg_plate-fx.webp")}
-          loading="eager"
-          width={1740}
-          height={904}
-          alt=""
-          className="w-full h-full object-cover object-center"
-          draggable={false}
-        />
+        <picture className="contents">
+          {r2Avif("/assets/new_fg_plate-fx.webp") && (
+            <source type="image/avif" srcSet={r2Avif("/assets/new_fg_plate-fx.webp")} />
+          )}
+          <img
+            src={r2("/assets/new_fg_plate-fx.webp")}
+            loading="eager"
+            width={1740}
+            height={904}
+            alt=""
+            className="w-full h-full object-cover object-center"
+            draggable={false}
+          />
+        </picture>
       </div>
 
       {/* Central Content: Damru Logo slot + Countdown (z-40: shifted into open sky). The visible logo is the fixed one in Navbar, which shrinks into the nav on scroll. */}

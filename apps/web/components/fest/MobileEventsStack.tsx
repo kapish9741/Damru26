@@ -1,6 +1,6 @@
 "use client";
 
-import { r2 } from "@/lib/r2";
+import { r2BgStyle, R2_AVIF_BG } from "@/lib/r2";
 import React, { useCallback, useId, useMemo, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -46,7 +46,8 @@ const PAGES: FestEvent[] = EVENT_CATEGORIES.flatMap((c) =>
 
 const two = (n: number) => String(n).padStart(2, "0");
 
-const CARD_BG = r2("/assets/events-card-bg.webp");
+// the card's parchment: its AVIF copy where the browser takes it, the WebP otherwise (lib/r2.ts)
+const CARD_BG_STYLE = r2BgStyle("/assets/events-card-bg.webp");
 
 /* ------------------------------------------------------------------ flourishes */
 function Flourish({ className }: { className?: string }) {
@@ -120,9 +121,9 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
 
   return (
     <div
-      className="relative flex h-full w-full select-none flex-col justify-between px-[8.5%] pb-[4.8%] pt-[5.2%] text-[#7a1d3f] [container-type:inline-size]"
+      className={`relative flex h-full w-full select-none flex-col justify-between px-[8.5%] pb-[4.8%] pt-[5.2%] text-[#7a1d3f] [container-type:inline-size] ${R2_AVIF_BG}`}
       style={{
-        backgroundImage: `url("${CARD_BG}")`,
+        ...CARD_BG_STYLE,
         backgroundSize: "100% 100%",
         backgroundRepeat: "no-repeat",
       }}

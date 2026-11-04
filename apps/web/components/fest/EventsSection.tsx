@@ -1,6 +1,6 @@
 "use client";
 
-import { r2 } from "@/lib/r2";
+import { r2, r2Avif } from "@/lib/r2";
 import React from "react";
 import EventsBook from "./EventsBook";
 import SkyLife from "./SkyLife";
@@ -130,13 +130,16 @@ export default function EventsSection() {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex w-full justify-center overflow-hidden"
         aria-hidden="true"
       >
-        <img
-          loading="lazy"
-          src={r2("/pinkcity-sun.webp")}
-          alt=""
-          draggable={false}
-          className="block h-auto w-[max(100%,820px)] max-w-none shrink-0 select-none [filter:contrast(1.08)_saturate(1.12)_drop-shadow(0_-2px_0_rgba(101,11,16,0.4))]"
-        />
+        <picture className="contents">
+          {r2Avif("/pinkcity-sun.webp") && <source type="image/avif" srcSet={r2Avif("/pinkcity-sun.webp")} />}
+          <img
+            loading="lazy"
+            src={r2("/pinkcity-sun.webp")}
+            alt=""
+            draggable={false}
+            className="block h-auto w-[max(100%,820px)] max-w-none shrink-0 select-none [filter:contrast(1.08)_saturate(1.12)_drop-shadow(0_-2px_0_rgba(101,11,16,0.4))]"
+          />
+        </picture>
       </div>
 
     </section>
