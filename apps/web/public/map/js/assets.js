@@ -28,7 +28,8 @@ export function model(name) {
     // hosts that cannot serve .glb files get each model as a small JS module holding base64
     const key = 'assets/models/' + name + '.js';
     manager.itemStart(key);
-    return import('../' + key).then((m) => {
+    // a full URL, so the bundler (scripts/build-map.mjs) leaves this import for the browser
+    return import(new URL('../' + key, import.meta.url).href).then((m) => {
       const bin = atob(m.default);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);

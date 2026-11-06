@@ -40,7 +40,12 @@ export default function MapGame() {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const closeTimer = useRef(0);
 
-  useEffect(() => setMounted(true), []);
+  // without WebGL 2 the game cannot run, so there is no button (GameIntro's inline check sets __damruGame)
+  const [supported, setSupported] = useState(true);
+  useEffect(() => {
+    setMounted(true);
+    setSupported(window.__damruGame !== "off");
+  }, []);
 
   const close = () => {
     setReady(false);
@@ -136,11 +141,17 @@ export default function MapGame() {
   useEffect(() => {
     if (!ready) return;
     closeRef.current?.focus({ preventScroll: true });
+    // the page under the game sleeps while the game covers it (see globals.css), and wakes as it starts fading out
+    const root = document.documentElement;
+    root.setAttribute("data-game-open", "");
+    return () => root.removeAttribute("data-game-open");
   }, [ready]);
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   const loading = open && !ready;
+
+  if (!supported) return null;
 
   return (
     <>

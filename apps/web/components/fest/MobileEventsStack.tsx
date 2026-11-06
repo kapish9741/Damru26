@@ -1,6 +1,7 @@
 "use client";
 
-import { r2BgStyle, R2_AVIF_BG } from "@/lib/r2";
+import { r2 } from "@/lib/r2";
+import { avifOf } from "@/lib/avif";
 import React, { useCallback, useId, useMemo, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -22,6 +23,7 @@ import {
 import {
   EVENT_CATEGORIES,
   EVENTS,
+  MOBILE_POSTER_SIZES,
   registerLink,
   type EventCategory,
   type FestEvent,
@@ -46,8 +48,8 @@ const PAGES: FestEvent[] = EVENT_CATEGORIES.flatMap((c) =>
 
 const two = (n: number) => String(n).padStart(2, "0");
 
-// the card's parchment: its AVIF copy where the browser takes it, the WebP otherwise (lib/r2.ts)
-const CARD_BG_STYLE = r2BgStyle("/assets/events-card-bg.webp");
+// the card's parchment (its AVIF copy is picked in CSS where the browser takes it, see .events-card-face in globals.css)
+const CARD_BG = r2("/assets/events-card-bg.webp");
 
 /* ------------------------------------------------------------------ flourishes */
 function Flourish({ className }: { className?: string }) {
@@ -121,12 +123,16 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
 
   return (
     <div
-      className={`relative flex h-full w-full select-none flex-col justify-between px-[8.5%] pb-[4.8%] pt-[5.2%] text-[#7a1d3f] [container-type:inline-size] ${R2_AVIF_BG}`}
-      style={{
-        ...CARD_BG_STYLE,
-        backgroundSize: "100% 100%",
-        backgroundRepeat: "no-repeat",
-      }}
+      className="events-card-face relative flex h-full w-full select-none flex-col justify-between px-[8.5%] pb-[4.8%] pt-[5.2%] text-[#7a1d3f] [container-type:inline-size]"
+      style={
+        {
+          // the card's paper: the AVIF copy where the browser takes it, the WebP otherwise (see .events-card-face in globals.css)
+          "--card-webp": `url("${CARD_BG}")`,
+          "--card-avif": `url("${avifOf("/assets/events-card-bg.webp")}")`,
+          backgroundSize: "100% 100%",
+          backgroundRepeat: "no-repeat",
+        } as React.CSSProperties
+      }
     >
       {/* Subtle warm antique parchment tint to darken the card by one shade */}
       <div className="pointer-events-none absolute inset-0 bg-[#3a1a14]/[0.10] mix-blend-multiply rounded-[6px]" />
@@ -145,16 +151,18 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
         </h3>
         <Flourish className="mx-auto mt-[0.6cqw] w-[40%] text-[#c9933f] opacity-85" />
 
-        {/* Blurb */}
+        {/* Blurb: hidden for now so the poster can be larger; the description comes back later (uncomment this paragraph) */}
+        {/*
         <p className="mx-auto mt-[1.2cqw] max-w-[94%] font-serif text-[clamp(11.5px,3.1cqw,13px)] font-medium italic leading-[1.38] text-[#2e0513] line-clamp-2">
           “{event.blurb}”
         </p>
+        */}
       </div>
 
       {/* 2. The Fused Printed Artwork on Card - 100% Uncut and Maximized */}
       <div className="relative z-10 my-[0.8cqw] flex-1 min-h-0 w-full flex items-center justify-center">
         {event.image ? (
-          <div className="relative h-full w-[78%] flex items-center justify-center [container-type:size]">
+          <div className="relative h-full w-[94%] flex items-center justify-center [container-type:size]">
             <div className="relative flex items-center justify-center overflow-hidden rounded-[2px]">
               <Image
                 src={event.image}
@@ -162,7 +170,7 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
                 width={255}
                 height={411}
                 loading="lazy"
-                sizes="(max-width: 640px) 70vw, 255px"
+                sizes={MOBILE_POSTER_SIZES}
                 draggable={false}
                 className="h-auto w-[min(100cqw,calc(100cqh*255/411))] max-h-[100cqh] max-w-[100cqw] object-contain rounded-[2px] select-none block"
               />

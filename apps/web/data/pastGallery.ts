@@ -1,4 +1,5 @@
 import { r2 } from "@/lib/r2";
+import { avifOf } from "@/lib/avif";
 /**
  * Past Gallery configuration.
  *
@@ -27,6 +28,11 @@ export type Ink = "pink" | "blue" | "amber";
 
 export interface FrameAsset {
   src: string;
+  /** The lighter AVIF copy of the same frame (same pixels and size); `src` stays the fallback. */
+  avif?: string;
+  /** Phone-sized copies (840px wide, about 3x the width they are shown at): AVIF and WebP. Same aspect ratio, same pixels scaled down. */
+  smAvif?: string;
+  smWebp?: string;
   mask: string;
   /** Intrinsic pixel size of the frame image (used for aspect ratio, no layout shift). */
   width: number;
@@ -42,6 +48,9 @@ const frame = (
   window: FrameAsset["window"],
 ): FrameAsset => ({
   src: r2(`/pastgallery/frames/${id}.webp`),
+  avif: avifOf(`/pastgallery/frames/${id}.webp`),
+  smAvif: `/avif/frames-sm/${id}.avif`,
+  smWebp: `/pastgallery/frames-sm/${id}.webp`,
   mask: r2(`/pastgallery/masks/${id}.webp`),
   width,
   height,

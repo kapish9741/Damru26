@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { shownChecker } from "@/lib/visibility";
+import { ambientGate } from "@/lib/ambient";
 
 interface PuppetProps {
   id: number;
@@ -101,6 +102,10 @@ export default function Puppet({
     let puppetWidth = 240;
     let puppetHeight = 450;
 
+    const pathElements = [pathRef0.current, pathRef1.current, pathRef2.current, pathRef3.current];
+    // which strings show at this screen size (two on phones, two others from md up); the hidden ones are not redrawn
+    let drawn = pathElements.map(() => true);
+
     const measureMetrics = () => {
       if (!containerRef.current || !imageRef.current) return;
       const containerRect = containerRef.current.getBoundingClientRect();
@@ -112,6 +117,7 @@ export default function Puppet({
         svgRef.current.style.top = `-${viewportTopOffset}px`;
         svgRef.current.style.height = `${viewportTopOffset + puppetHeight}px`;
       }
+      drawn = pathElements.map((p) => !!p && getComputedStyle(p).display !== "none");
     };
 
     measureMetrics();
@@ -151,8 +157,6 @@ export default function Puppet({
       };
     });
 
-    const pathElements = [pathRef0.current, pathRef1.current, pathRef2.current, pathRef3.current];
-
     // Unique natural frequency & harmonic phase for organic, un-synchronized kathputli sway
     const freq = id === 1 ? 0.82 : id === 2 ? 0.94 : id === 3 ? 0.92 : 0.84;
     const phaseOffset = id === 1 ? 0 : id === 2 ? 1.4 : id === 3 ? 3.5 : 2.7;
@@ -165,6 +169,11 @@ export default function Puppet({
     // on from where it was, so the puppets do not jump when the scroll ends.
     let clock = 0;
     let lastTime = -1;
+    // drawn at 30 fps, on the same frames as the other decorative loops (see lib/ambient)
+    const shouldDraw = ambientGate();
+    let sinceDraw = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const stillOnTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     const animate = (time: number) => {
       if (!isRunning) return;
       const dt = lastTime < 0 ? 0 : Math.min(100, time - lastTime);
@@ -174,12 +183,19 @@ export default function Puppet({
         return;
       }
       clock += dt;
+      sinceDraw += dt;
+      if (!shouldDraw(time)) {
+        rafId = requestAnimationFrame(animate);
+        return;
+      }
+      // the strings' spring steps once per 1/60 s of time passed, so they swing the same at any frame or draw rate
+      const springSteps = Math.min(4, Math.max(1, Math.round(sinceDraw / (1000 / 60))));
+      sinceDraw = 0;
 
       const t = clock * 0.001; // seconds
 
       // Accessibility: respect reduced motion preferences
-      const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const motionMult = isReduced ? 0.08 : 1;
+      const motionMult = reducedMotion.matches ? 0.08 : 1;
 
       // 1. Organic Kathputli Sway Calculation (Compound pendulum motion)
       // Primary slow sway + subtle secondary harmonic
@@ -258,13 +274,16 @@ export default function Puppet({
         const springK = 0.048;
         const damping = 0.88;
 
-        const forceX = (targetMidX - phys.midX) * springK;
-        phys.vx = (phys.vx + forceX) * damping;
-        phys.midX += phys.vx;
+        for (let step = 0; step < springSteps; step++) {
+          const forceX = (targetMidX - phys.midX) * springK;
+          phys.vx = (phys.vx + forceX) * damping;
+          phys.midX += phys.vx;
 
-        const forceY = (targetMidY - phys.midY) * springK;
-        phys.vy = (phys.vy + forceY) * damping;
-        phys.midY += phys.vy;
+          const forceY = (targetMidY - phys.midY) * springK;
+          phys.vy = (phys.vy + forceY) * damping;
+          phys.midY += phys.vy;
+        }
+        if (!drawn[i]) continue;
 
         // Curved quadratic Bézier thread extending from top edge of viewport to puppet joint
         const d = `M ${topX.toFixed(1)} 0 Q ${phys.midX.toFixed(1)} ${phys.midY.toFixed(
@@ -273,6 +292,9 @@ export default function Puppet({
         pathEl.setAttribute("d", d);
       }
 
+      // Phones: the puppets hang still. They are drawn once (their resting pose, strings included) and the loop ends,
+      // so no rAF callback, spring step or style write runs for them while the page is scrolled.
+      if (stillOnTouch) return;
       rafId = requestAnimationFrame(animate);
     };
 
@@ -387,8 +409,11 @@ export default function Puppet({
             "drop-shadow(0 12px 16px rgba(0,0,0,0.28)) drop-shadow(0 3px 6px rgba(0,0,0,0.18))",
         }}
       >
+        {/* lazy keeps it out of the head's image preloads (React adds one for every eager <img>), which are kept for the
+            hero's backdrop, plate and logo; it is on the first screen, so it still loads as soon as the page is laid out */}
         <img
           ref={imageRef}
+          loading="lazy"
           src={src}
           srcSet={srcSet}
           sizes={sizes}

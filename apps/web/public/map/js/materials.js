@@ -3,11 +3,15 @@
 import * as THREE from 'three';
 import { tex } from './assets.js';
 
+// Low quality (phones) leaves out the normal maps: a phone screen hardly shows the relief, and skipping them saves a
+// megabyte of download and ~30 MB of GPU memory, which is what iOS Safari runs out of first.
+let useNormals = true;
+
 function tiled(name, metresU, metresV = metresU, { normal = null, colour = true } = {}) {
   const map = tex(name, { colour });
   map.repeat.set(1 / metresU, 1 / metresV);
   let normalMap = null;
-  if (normal) {
+  if (normal && useNormals) {
     normalMap = tex(normal, { colour: false });
     normalMap.repeat.set(1 / metresU, 1 / metresV);
   }
@@ -15,6 +19,7 @@ function tiled(name, metresU, metresV = metresU, { normal = null, colour = true 
 }
 
 export function makeMaterials(quality) {
+  useNormals = quality !== 'low';
   const M = {};
   const std = (o) => new THREE.MeshStandardMaterial(o);
 
@@ -75,7 +80,7 @@ export function makeMaterials(quality) {
   M.flowerPink = std({ color: 0xe75d86, roughness: 0.8 });
   M.arenaMural = std({ map: tex('arena_mural.jpg', { repeat: false }), roughness: 0.85 });
   M.arenaCafe = std({ map: tex('arena_cafe.jpg', { repeat: false }), emissive: 0xffffff, emissiveMap: tex('arena_cafe.jpg', { repeat: false }), emissiveIntensity: 0.55 });
-  M.towerRelief = std({ map: tex('tower_relief.jpg', { repeat: false }), normalMap: tex('tower_relief_n.jpg', { colour: false, repeat: false }), roughness: 0.88 });
+  M.towerRelief = std({ map: tex('tower_relief.jpg', { repeat: false }), normalMap: useNormals ? tex('tower_relief_n.jpg', { colour: false, repeat: false }) : null, roughness: 0.88 });
   M.flag = std({ map: tex('flag.jpg', { repeat: false }), side: THREE.DoubleSide, roughness: 0.8 });
   return M;
 }

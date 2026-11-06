@@ -2,7 +2,7 @@
 
 import { r2, r2Avif, r2BgStyle, R2_AVIF_BG } from "@/lib/r2";
 import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useReducedMotion } from "framer-motion";
 import type HTMLFlipBookComponent from "react-pageflip";
 import {
@@ -20,7 +20,15 @@ import {
   Trophy,
   type LucideIcon,
 } from "lucide-react";
-import { EVENT_CATEGORIES, EVENTS, registerLink, type EventCategory, type FestEvent } from "@/lib/events";
+import {
+  EVENT_CATEGORIES,
+  EVENTS,
+  MOBILE_POSTER_SIZES,
+  SPREAD_POSTER_SIZES,
+  registerLink,
+  type EventCategory,
+  type FestEvent,
+} from "@/lib/events";
 import { trackEvent } from "@/lib/analytics";
 import MobileEventsStack from "./MobileEventsStack";
 
@@ -161,7 +169,7 @@ function PosterPage({ event, page }: { event: FestEvent; page: number }) {
                 width={255}
                 height={411}
                 loading="lazy"
-                sizes="(max-width: 1024px) 40vw, 255px"
+                sizes={SPREAD_POSTER_SIZES}
                 draggable={false}
                 className="h-full w-auto max-w-full object-contain rounded-[2px] select-none block"
               />
@@ -490,6 +498,7 @@ export default function EventsBook() {
   const [FlipBook, setFlipBook] = useState<FlipBookType | null>(null);
   const [flip, setFlip] = useState<PageFlipApi | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
 
   // Only load react-pageflip when the book is in desktop spread mode and near the viewport
@@ -535,34 +544,41 @@ export default function EventsBook() {
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // Have every poster in the cache, so a page never turns onto a blank picture. The fetching waits until the page
-  // itself has finished loading and the browser is idle, so the posters never compete with the first screen.
+  // Have every poster in the cache, so a page never turns onto a blank picture. These are the very files the pages
+  // show (next/image's resized copies, picked by the same sizes; the full-size originals used to be fetched here,
+  // which the pages never use), and only once the book comes into view (the page it opens on loads its own poster),
+  // so a visit that never reaches the events (or a search engine's crawl) does not download them.
   useEffect(() => {
-    let cancelled = false;
+    const root = rootRef.current;
+    if (!mode || !root) return;
+    const sizes = mode === "spread" ? SPREAD_POSTER_SIZES : MOBILE_POSTER_SIZES;
     let idle = 0;
     let timer = 0;
     const warm = () => {
-      if (cancelled) return;
       PAGES.forEach((e) => {
-        if (e.image) {
-          const img = new window.Image();
-          img.src = e.image;
-        }
+        if (!e.image) return;
+        const { props } = getImageProps({ src: e.image, alt: "", width: 255, height: 411, sizes });
+        const img = new window.Image();
+        if (props.sizes) img.sizes = props.sizes;
+        if (props.srcSet) img.srcset = props.srcSet;
+        img.src = props.src;
       });
     };
-    const schedule = () => {
-      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(warm, { timeout: 3000 });
-      else timer = window.setTimeout(warm, 300); // Safari has no requestIdleCallback
-    };
-    if (document.readyState === "complete") schedule();
-    else window.addEventListener("load", schedule, { once: true });
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        near.disconnect();
+        if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(warm, { timeout: 3000 });
+        else timer = window.setTimeout(warm, 300); // Safari has no requestIdleCallback
+      },
+    );
+    near.observe(root);
     return () => {
-      cancelled = true;
-      window.removeEventListener("load", schedule);
+      near.disconnect();
       if (idle) window.cancelIdleCallback(idle);
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [mode]);
 
   // page-flip redraws on every animation frame for as long as it lives. Only let it draw while the book
   // is on screen, and stop it (and its window listeners) when this book goes away.
@@ -645,6 +661,7 @@ export default function EventsBook() {
 
   return (
     <div
+      ref={rootRef}
       className="relative mx-auto w-full select-none outline-none [-webkit-tap-highlight-color:transparent]"
       tabIndex={0}
       role="region"
@@ -672,6 +689,7 @@ export default function EventsBook() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 loading="lazy"
+                fetchPriority="low"
                 src={SPREAD_SRC}
                 alt=""
                 draggable={false}

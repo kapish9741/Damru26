@@ -20,14 +20,15 @@ export default function Home() {
       <GameIntro />
       {/* fixed navbar: the Damru logo shrinks into it as you scroll away from the hero */}
       <Navbar />
+      {/* each page carries a base colour of its own, so nothing ever shows the near-black page behind while art loads */}
       {/* one-screen pages are pinned and the next page slides up over them; the navbar is a solid-backed glass bar above them */}
-      <StackedSection z={1} pin spacer="20vh">
+      <StackedSection z={1} pin spacer="20vh" bg="linear-gradient(to bottom, #2b1030, #7a3326 60%, #b85a2a)">
         <FestHero />
       </StackedSection>
-      <StackedSection z={2} pin belowNav spacer="45vh">
+      <StackedSection z={2} pin belowNav spacer="45vh" bg="linear-gradient(to bottom, #2b1030, #5b2230 55%, #a24a2a)">
         <EventsSection />
       </StackedSection>
-      <StackedSection z={3} pin tall belowNav spacer="25vh">
+      <StackedSection z={3} pin tall belowNav spacer="25vh" bg="#180c14">
         <SponsorsSection />
       </StackedSection>
       {/* the gallery and the footer scroll as one ordinary section: no pinning, no slide-over, one shared background */}

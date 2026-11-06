@@ -17,6 +17,8 @@ export interface Sponsor {
   logo?: string;
   /** Optional link to the sponsor's site. */
   href?: string;
+  /** Optional size multiplier for the logo on its sticker (default 1). */
+  scale?: number;
 }
 
 export type SponsorMotif = "palace" | "sun" | "kite";

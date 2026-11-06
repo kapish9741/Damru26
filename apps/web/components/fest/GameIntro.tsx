@@ -4,9 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Ticket } from "lucide-react";
 import { scrollToTarget, setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import { r2 } from "@/lib/r2";
+import AvifImage from "@/components/ui/AvifImage";
 
-/** The Fest Ride campus game, served as it is from public/map (its files are never changed). */
+/** The Fest Ride campus game in public/map (its code is bundled into js/game.js by scripts/build-map.mjs). */
 const GAME_SRC = "/map/index.html";
+/**
+ * sessionStorage flag, set when the visitor leaves the game (Skip to Website, Register Now, Escape). A refresh in the same
+ * tab then opens straight onto the website (the loader still plays, the game is not downloaded); a refresh while still
+ * on the game opens the game again, and a new tab or visit starts on the game as before.
+ */
+const LEFT_GAME_KEY = "damru-left-game";
 
 /** Where "Register Now" goes: the events, where every registration lives. Swap in a registration URL here if one exists. */
 const REGISTER_TARGET = "#events";
@@ -75,47 +82,66 @@ const MOBILE_HUD = `
 /** The Damru logo shown above the game's Start button (added to its start screen from outside, like the trim). */
 const START_LOGO = r2("/assets/Group 1.svg");
 
-/** iOS only: stops the game frame from loading and marks the page, before the site's JavaScript runs (see the frame). */
-// Everywhere else the game is waited for from the first moment (data-game-wait), so the loader's no-script fallbacks
-// (the 5s safety net and the 6.5s CSS fade) do not take the loader away before its script has started on a slow phone;
-// SiteLoader then decides when it leaves. Only if that script never runs does the loader give way here at 17s, onto
-// the website (past SiteLoader's own 15s cap, so it never cuts in on it).
-const IOS_NO_GAME = `(function(){var n=navigator,d=document,h=d.documentElement,s=d.currentScript;if(/iP(hone|od|ad)/.test(n.userAgent)||(n.platform==="MacIntel"&&n.maxTouchPoints>1)){h.setAttribute("data-no-game","");var p=s&&s.parentElement,f=p&&p.querySelector("iframe");if(f)f.src="about:blank";return;}h.setAttribute("data-game-wait","");setTimeout(function(){var l=d.getElementById("damru-loader");if(!l||l.getAttribute("data-phase")!=="intro"||!h.hasAttribute("data-game-wait"))return;h.setAttribute("data-no-game","");h.removeAttribute("data-game-wait");l.style.display="none";h.removeAttribute("data-loader");},17000);})();`;
+/**
+ * How the page opens, decided by an inline script as the game layer is parsed (before React), so a computer still starts
+ * downloading the game straight away while a phone does not:
+ * - "auto": the game loads at once, behind the intro loader, as it always has (computers).
+ * - "tap": phones, tablets, low-memory devices and data-saver/slow connections. The game is ~10 MB of downloads and
+ *   a full 3D world built on the same thread as the site, which made the site lag and crashed some iPhones; so these
+ *   open on a light "Explore the campus" screen and the game only loads when it is asked for.
+ * - "off": no WebGL 2, so the game cannot run (older iPhones and some locked-down browsers): straight to the website.
+ */
+type GameMode = "auto" | "tap" | "off";
+declare global {
+  interface Window {
+    __damruGame?: GameMode;
+    /** true when the visitor already left the game in this tab (this refresh opens the website, not the game) */
+    __damruSkipGame?: boolean;
+  }
+}
+const MODE_SCRIPT = `(function(){var m='auto',n=navigator,c=n.connection;try{var g=document.createElement('canvas').getContext('webgl2');if(!g)m='off';else{var x=g.getExtension('WEBGL_lose_context');x&&x.loseContext();if(matchMedia('(hover: none) and (pointer: coarse)').matches||(n.deviceMemory&&n.deviceMemory<4)||(c&&(c.saveData||/(^|-)2g|3g/.test(c.effectiveType||''))))m='tap'}}catch(e){m='off'}window.__damruGame=m;var s=false;try{s=sessionStorage.getItem(${JSON.stringify(LEFT_GAME_KEY)})==='1'}catch(e){}window.__damruSkipGame=s;var f=document.getElementById('damru-game-frame');if(m==='auto'&&!s&&f&&!f.getAttribute('src'))f.src=${JSON.stringify(GAME_SRC)};})();`;
 
 /** If the game never reports ready (a stalled download), it is shown anyway after this long. */
 const READY_FALLBACK_MS = 45000;
 const FADE_MS = 450;
 
 /**
- * The site opens on the campus game. The game loads behind the intro loader, so when the loader's doorway opens it
- * shows the game (or a short "preparing" screen if the game is still loading), with its own Start button. "Register
- * Now" and "Skip to Website" stay at the top the whole time; either one fades the game away, unloads it (its sound
- * and render loop stop) and hands the page back, exactly as it was, at the top or at the events.
+ * The site opens on the campus game. On a computer the game loads behind the intro loader, so when the loader's doorway
+ * opens it shows the game (or a short "preparing" screen if the game is still loading), with its own Start button; on a
+ * phone the doorway opens on an "Explore the campus" screen and the game loads when that is tapped (see GameMode).
+ * "Register Now" and "Skip to Website" stay at the top the whole time; either one fades the game away, unloads it (its
+ * sound and render loop stop) and hands the page back, exactly as it was, at the top or at the events.
  */
 export default function GameIntro() {
   const [active, setActive] = useState(true); // the game layer exists
-  // no game: on iOS (see IOS_NO_GAME) the layer goes away straight after the page starts, and anywhere when the intro
-  // loader finished before the game was ready (see SiteLoader), so the site never opens onto a waiting screen
-  useEffect(() => {
-    const root = document.documentElement;
-    if (root.hasAttribute("data-no-game")) {
-      setActive(false);
-      return;
-    }
-    const watch = new MutationObserver(() => {
-      if (!root.hasAttribute("data-no-game")) return;
-      watch.disconnect();
-      setActive(false);
-    });
-    watch.observe(root, { attributes: true, attributeFilter: ["data-no-game"] });
-    return () => watch.disconnect();
-  }, []);
+  // null until mounted: the server cannot know the device, and the intro loader covers the screen until then
+  const [mode, setMode] = useState<GameMode | null>(null);
+  const [requested, setRequested] = useState(false); // "tap" mode: Explore the campus was tapped
+  const [progress, setProgress] = useState(0); // the game's own loading bar, 0 to 1
   const [ready, setReady] = useState(false); // the game's world is built and its Start button works
   const [leaving, setLeaving] = useState(false); // fading out
+  const [siteOnly, setSiteOnly] = useState(false); // refreshed after leaving the game: opens on the website
   const frameRef = useRef<HTMLIFrameElement>(null);
   const leaveTimer = useRef(0);
   // where to go once the game is gone and the page scrolls again (Register Now)
   const goTo = useRef<string | null>(null);
+  // the game is downloading / running in the frame
+  const loading = mode === "auto" || (mode === "tap" && requested);
+
+  useEffect(() => {
+    const m = window.__damruGame ?? "tap";
+    setMode(m);
+    // no WebGL 2: the game cannot run here, so the page opens straight onto the website; so does a refresh after the
+    // visitor already left the game in this tab
+    if (window.__damruSkipGame) setSiteOnly(true);
+    if (m === "off" || window.__damruSkipGame) setActive(false);
+  }, []);
+
+  // start the download: on a computer the inline script has normally done it already (this covers a client-side render)
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (loading && frame && !frame.getAttribute("src") && !window.__damruSkipGame) frame.src = GAME_SRC;
+  }, [loading]);
 
   // While the game is up the page behind holds still: no scrolling (the same lock the loader uses), smooth scrolling
   // paused, and the game overlay sits on top of the page at z-[300].
@@ -140,9 +166,17 @@ export default function GameIntro() {
     };
   }, [active]);
 
+  // the page under the game sleeps while the game covers it (see globals.css), and wakes as the game starts fading out
+  useEffect(() => {
+    if (!active || leaving) return;
+    const root = document.documentElement;
+    root.setAttribute("data-game-open", "");
+    return () => root.removeAttribute("data-game-open");
+  }, [active, leaving]);
+
   // Watch the game's document: trim its start screen as soon as it exists, and know when it is ready to be seen.
   useEffect(() => {
-    if (!active) return;
+    if (!active || !loading) return;
     let raf = 0;
     let done = false;
     const reveal = (doc: Document) => {
@@ -176,6 +210,9 @@ export default function GameIntro() {
           style.textContent = START_SCREEN_TRIM + MOBILE_HUD;
           doc.head.appendChild(style);
         }
+        // its loading bar, shown on the site's own "preparing" screen while the game is still hidden
+        const fill = parseFloat(doc.getElementById("loadfill")?.style.width ?? "");
+        if (fill > 0) setProgress(Math.min(1, fill / 100));
         // ready: Start is enabled (or the game has replaced "Loading…" with a message worth showing)
         const start = doc.getElementById("startbtn") as HTMLButtonElement | null;
         // the Damru logo, right above the Start button (it goes away with the start screen when play begins)
@@ -208,10 +245,15 @@ export default function GameIntro() {
       cancelAnimationFrame(raf);
       window.clearTimeout(fallback);
     };
-  }, [active]);
+  }, [active, loading]);
 
   const leave = (target?: string) => {
     if (leaving) return;
+    try {
+      sessionStorage.setItem(LEFT_GAME_KEY, "1"); // a refresh now opens the website, not the game
+    } catch {}
+    // Skip to Website (no target): the intro loader plays again over the fading game and opens onto the site
+    if (!target) window.dispatchEvent(new Event("damru:replay-loader"));
     setLeaving(true);
     goTo.current = target ?? null;
     // The game would otherwise keep drawing its 3D scene at full speed all through the fade, taking the processor and
@@ -314,18 +356,21 @@ export default function GameIntro() {
       setOnStartScreen(false);
     };
   }, [active, ready]);
+  // (the site's own Explore / preparing screens leave the top corner free in the same way)
   const startScreenTop =
-    onStartScreen && typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches
+    (onStartScreen || (mode !== null && !ready)) && typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches
       ? "calc(12px + env(safe-area-inset-top, 0px))"
       : undefined;
 
-  // tell the intro loader the game is ready, so it can finish its animation and open onto it (see SiteLoader)
+  // tell the intro loader the game is ready, so it can finish its animation and open onto it (see SiteLoader); on a
+  // phone it opens onto the Explore screen, and without WebGL 2 onto the website, without waiting for anything
+  const openable = ready || mode === "tap" || mode === "off" || siteOnly;
   useEffect(() => {
-    if (!ready) return;
+    if (!openable) return;
     const root = document.documentElement;
     root.setAttribute("data-game-ready", "");
     return () => root.removeAttribute("data-game-ready");
-  }, [ready]);
+  }, [openable]);
 
   // in the server HTML too, so the intro loader knows from the first moment that the page opens on the game
   const marker = <span hidden data-game-intro="" />;
@@ -337,9 +382,9 @@ export default function GameIntro() {
   return (
     <>
       {marker}
-      {/* The game layer is in the server HTML, so the browser starts loading the game (about 11MB) while it is still
-          reading the page, instead of after the site's JavaScript has run (that waited about two seconds on a phone).
-          It sits in <main>, which is hidden while the game is up, so it is made visible itself (a visible child of a
+      {/* The game layer is in the server HTML, and MODE_SCRIPT right after the frame gives it its src on a computer, so
+          the browser starts loading the game while it is still reading the page, instead of after the site's JavaScript
+          has run; on a phone the frame stays empty until the game is asked for. It sits in <main>, which is hidden while the game is up, so it is made visible itself (a visible child of a
           hidden parent shows); being fixed and on z-300, it covers the screen exactly as before. */}
     <div
       id="damru-game-intro"
@@ -354,20 +399,85 @@ export default function GameIntro() {
         pointerEvents: leaving ? "none" : "auto",
       }}
     >
+      {/* no src here: MODE_SCRIPT (or the effect above) sets it once it is known the game should load */}
       <iframe
         ref={frameRef}
-        src={GAME_SRC}
+        // MODE_SCRIPT gives it a src before React hydrates (so the game starts downloading early): an intended difference
+        suppressHydrationWarning
+        id="damru-game-frame"
         title="Damru '26 Fest Ride: explore the campus"
         className="h-full w-full border-0 transition-opacity ease-out"
         style={{ opacity: ready ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
         allow="fullscreen; autoplay; gamepad"
         allowFullScreen
-        suppressHydrationWarning
       />
-      {/* iPhone and iPad only (every browser there is Apple's WebKit): the game and the site together need more memory than
-          iOS allows a tab (measured: about 1.3GB), so iOS closed the page ("Can't open this page"). There the game is
-          stopped before it loads and the site opens straight onto the website; every other device is unchanged. */}
-      <script dangerouslySetInnerHTML={{ __html: IOS_NO_GAME }} />
+      <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
+
+      {/* phones: the game only loads when asked for, so the doorway opens on this light screen first */}
+      {mode === "tap" && !requested && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden px-6 text-center">
+          {/* the hero's backdrop (already loaded for the page behind), dimmed like the game's own start screen */}
+          <AvifImage
+            src="/assets/new_bg-fx.webp"
+            alt=""
+            aria-hidden="true"
+            width={1740}
+            height={904}
+            decoding="async"
+            draggable={false}
+            className="absolute inset-0 h-full w-full object-cover opacity-50"
+          />
+          <div
+            className="absolute inset-0"
+            style={{ background: "radial-gradient(ellipse at 50% 42%, rgba(52, 12, 28, 0.72), rgba(14, 4, 9, 0.94) 72%)" }}
+          />
+          <div className="relative flex flex-col items-center">
+            <img
+              src={START_LOGO}
+              alt="Damru '26"
+              width={4968}
+              height={2701}
+              decoding="async"
+              draggable={false}
+              className="h-auto max-h-[26vh] w-[min(300px,64vw)] object-contain"
+              style={{
+                filter: "drop-shadow(0 6px 26px rgba(0, 0, 0, 0.6)) drop-shadow(0 1px 8px rgba(254, 230, 182, 0.32))",
+              }}
+            />
+            <p className="mt-6 max-w-[32ch] font-cinzel text-[13px] font-semibold leading-relaxed tracking-wide text-[#fcedcf]/85">
+              Walk the campus in 3D: ride the camel, race the e-cart and find every place.
+            </p>
+            <button
+              type="button"
+              onClick={() => setRequested(true)}
+              className="mt-7 rounded-full border border-[#ffecbe]/70 px-10 py-3.5 font-cinzel text-[15px] font-bold uppercase tracking-[0.2em] text-[#2a0716] transition-transform active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fcedcf]"
+              style={{
+                background: "linear-gradient(180deg, #f6dc8c 0%, #d4af37 52%, #b38a24 100%)",
+                boxShadow:
+                  "0 0 0 4px rgba(212, 175, 55, 0.14), 0 10px 32px rgba(212, 175, 55, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5)",
+              }}
+            >
+              Explore the campus
+            </button>
+            <p className="mt-3.5 text-[11px] tracking-wide text-[#fcedcf]/50">A 3D game · best on Wi-Fi</p>
+          </div>
+        </div>
+      )}
+
+      {/* while the game is still building its world (on a computer, only if the loader finished first) */}
+      {loading && !ready && (
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4" aria-live="polite">
+          <p className="animate-pulse font-cinzel text-[13px] font-bold tracking-[0.3em] text-[#d4af37]/85 uppercase">
+            Preparing the campus…
+          </p>
+          <div className="h-[3px] w-[min(220px,60vw)] overflow-hidden rounded-full bg-[#d4af37]/15">
+            <div
+              className="h-full rounded-full bg-[#d4af37] transition-[width] duration-300 ease-out"
+              style={{ width: `${Math.round(progress * 100)}%` }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* always at the top: centred below the game's hint line on wider screens; on phones, on the right under the
           game's own Map / Sound / Full screen buttons, where its HUD leaves room */}
