@@ -25,6 +25,21 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Security headers on every response. No script-src policy on purpose: the page relies on inline scripts (the
+        // loader, the game's mode script, Next's own) and Google Analytics, so a script CSP needs nonces first.
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" }, // the campus game's frame is same-origin
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), fullscreen=(self), gamepad=(self), autoplay=(self)",
+          },
+        ],
+      },
+      {
         // The site's own images, fonts and media in /public. Their names are not fingerprinted, so they are not cached
         // "forever": browsers reuse them for an hour, then keep showing the cached copy while quietly checking for a
         // newer one (up to a day). The campus game under /map/ has its own rules below.

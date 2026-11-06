@@ -4,3 +4,7 @@ packages:
 allowBuilds:
   esbuild: true
   unrs-resolver: true
+
+# next bundles postcss, which pulls an old source-map-js (event-loop DoS advisory, fixed in 1.2.2)
+overrides:
+  source-map-js: ">=1.2.2"

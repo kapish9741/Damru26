@@ -4,9 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Ticket } from "lucide-react";
 import { scrollToTarget, setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import { r2 } from "@/lib/r2";
+import AvifImage from "@/components/ui/AvifImage";
 
 /** The Fest Ride campus game in public/map (its code is bundled into js/game.js by scripts/build-map.mjs). */
 const GAME_SRC = "/map/index.html";
+/**
+ * sessionStorage flag, set when the visitor leaves the game (Skip to Website, Register Now, Escape). A refresh in the same
+ * tab then opens straight onto the website (the loader still plays, the game is not downloaded); a refresh while still
+ * on the game opens the game again, and a new tab or visit starts on the game as before.
+ */
+const LEFT_GAME_KEY = "damru-left-game";
 
 /** Where "Register Now" goes: the events, where every registration lives. Swap in a registration URL here if one exists. */
 const REGISTER_TARGET = "#events";
@@ -86,9 +93,11 @@ type GameMode = "auto" | "tap" | "off";
 declare global {
   interface Window {
     __damruGame?: GameMode;
+    /** true when the visitor already left the game in this tab (this refresh opens the website, not the game) */
+    __damruSkipGame?: boolean;
   }
 }
-const MODE_SCRIPT = `(function(){var m='auto',n=navigator,c=n.connection;try{var g=document.createElement('canvas').getContext('webgl2');if(!g)m='off';else{var x=g.getExtension('WEBGL_lose_context');x&&x.loseContext();if(matchMedia('(hover: none) and (pointer: coarse)').matches||(n.deviceMemory&&n.deviceMemory<4)||(c&&(c.saveData||/(^|-)2g|3g/.test(c.effectiveType||''))))m='tap'}}catch(e){m='off'}window.__damruGame=m;var f=document.getElementById('damru-game-frame');if(m==='auto'&&f&&!f.getAttribute('src'))f.src=${JSON.stringify(GAME_SRC)};})();`;
+const MODE_SCRIPT = `(function(){var m='auto',n=navigator,c=n.connection;try{var g=document.createElement('canvas').getContext('webgl2');if(!g)m='off';else{var x=g.getExtension('WEBGL_lose_context');x&&x.loseContext();if(matchMedia('(hover: none) and (pointer: coarse)').matches||(n.deviceMemory&&n.deviceMemory<4)||(c&&(c.saveData||/(^|-)2g|3g/.test(c.effectiveType||''))))m='tap'}}catch(e){m='off'}window.__damruGame=m;var s=false;try{s=sessionStorage.getItem(${JSON.stringify(LEFT_GAME_KEY)})==='1'}catch(e){}window.__damruSkipGame=s;var f=document.getElementById('damru-game-frame');if(m==='auto'&&!s&&f&&!f.getAttribute('src'))f.src=${JSON.stringify(GAME_SRC)};})();`;
 
 /** If the game never reports ready (a stalled download), it is shown anyway after this long. */
 const READY_FALLBACK_MS = 45000;
@@ -109,6 +118,7 @@ export default function GameIntro() {
   const [progress, setProgress] = useState(0); // the game's own loading bar, 0 to 1
   const [ready, setReady] = useState(false); // the game's world is built and its Start button works
   const [leaving, setLeaving] = useState(false); // fading out
+  const [siteOnly, setSiteOnly] = useState(false); // refreshed after leaving the game: opens on the website
   const frameRef = useRef<HTMLIFrameElement>(null);
   const leaveTimer = useRef(0);
   // where to go once the game is gone and the page scrolls again (Register Now)
@@ -119,14 +129,16 @@ export default function GameIntro() {
   useEffect(() => {
     const m = window.__damruGame ?? "tap";
     setMode(m);
-    // no WebGL 2: the game cannot run here, so the page opens straight onto the website
-    if (m === "off") setActive(false);
+    // no WebGL 2: the game cannot run here, so the page opens straight onto the website; so does a refresh after the
+    // visitor already left the game in this tab
+    if (window.__damruSkipGame) setSiteOnly(true);
+    if (m === "off" || window.__damruSkipGame) setActive(false);
   }, []);
 
   // start the download: on a computer the inline script has normally done it already (this covers a client-side render)
   useEffect(() => {
     const frame = frameRef.current;
-    if (loading && frame && !frame.getAttribute("src")) frame.src = GAME_SRC;
+    if (loading && frame && !frame.getAttribute("src") && !window.__damruSkipGame) frame.src = GAME_SRC;
   }, [loading]);
 
   // While the game is up the page behind holds still: no scrolling (the same lock the loader uses), smooth scrolling
@@ -235,6 +247,11 @@ export default function GameIntro() {
 
   const leave = (target?: string) => {
     if (leaving) return;
+    try {
+      sessionStorage.setItem(LEFT_GAME_KEY, "1"); // a refresh now opens the website, not the game
+    } catch {}
+    // Skip to Website (no target): the intro loader plays again over the fading game and opens onto the site
+    if (!target) window.dispatchEvent(new Event("damru:replay-loader"));
     setLeaving(true);
     goTo.current = target ?? null;
     leaveTimer.current = window.setTimeout(() => setActive(false), FADE_MS);
@@ -335,7 +352,7 @@ export default function GameIntro() {
 
   // tell the intro loader the game is ready, so it can finish its animation and open onto it (see SiteLoader); on a
   // phone it opens onto the Explore screen, and without WebGL 2 onto the website, without waiting for anything
-  const openable = ready || mode === "tap" || mode === "off";
+  const openable = ready || mode === "tap" || mode === "off" || siteOnly;
   useEffect(() => {
     if (!openable) return;
     const root = document.documentElement;
@@ -373,6 +390,8 @@ export default function GameIntro() {
       {/* no src here: MODE_SCRIPT (or the effect above) sets it once it is known the game should load */}
       <iframe
         ref={frameRef}
+        // MODE_SCRIPT gives it a src before React hydrates (so the game starts downloading early): an intended difference
+        suppressHydrationWarning
         id="damru-game-frame"
         title="Damru '26 Fest Ride: explore the campus"
         className="h-full w-full border-0 transition-opacity ease-out"
@@ -386,8 +405,8 @@ export default function GameIntro() {
       {mode === "tap" && !requested && (
         <div className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden px-6 text-center">
           {/* the hero's backdrop (already loaded for the page behind), dimmed like the game's own start screen */}
-          <img
-            src={r2("/assets/new_bg-fx.webp")}
+          <AvifImage
+            src="/assets/new_bg-fx.webp"
             alt=""
             aria-hidden="true"
             width={1740}

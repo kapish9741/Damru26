@@ -1,7 +1,8 @@
 "use client";
 
 import { r2 } from "@/lib/r2";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { decodeImage } from "@/lib/decode-image";
 import { GALLERY_COPY, POSTCARDS, SPARKLES } from "@/data/pastGallery";
 import Postcard from "./Postcard";
 import HangingTitle from "./HangingTitle";
@@ -16,6 +17,15 @@ import type { CSSVars } from "./cssVars";
 export default function PostcardGallery() {
   const trackRef = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
+  // the sunset sky is decoded on mount (well before the gallery scrolls in) and fades in once ready
+  const [artReady, setArtReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void decodeImage(r2("/assets/image copy 4.webp")).then(() => live && setArtReady(true));
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const onScroll = () => {
     const track = trackRef.current;
@@ -44,7 +54,7 @@ export default function PostcardGallery() {
 
   return (
     <div className={styles.board}>
-      <div className={styles.art} aria-hidden="true" style={{ "--art-img": `url("${r2("/assets/image copy 4.webp")}")` } as CSSVars} />
+      <div className={styles.art} data-ready={artReady ? "" : undefined} aria-hidden="true" style={{ "--art-img": `url("${r2("/assets/image copy 4.webp")}")` } as CSSVars} />
       <section
         id="gallery"
         className={styles.section}

@@ -43,7 +43,7 @@ export default function Countdown({
       {/* Fest Venue & Date Tagline */}
       <div className="mt-1 sm:mt-2 md:mt-2.5 flex items-center justify-center gap-1.5 sm:gap-2 px-2">
         <span className="h-px w-3 sm:w-6 md:w-8 bg-gradient-to-r from-transparent to-[#d4af37]/70" />
-        <p className="font-cinzel text-[10px] min-[360px]:text-[11px] sm:text-xs md:text-sm text-[#f5d77f] tracking-widest uppercase font-semibold drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] text-center">
+        <p className="font-cinzel text-[10px] min-[360px]:text-[11px] sm:text-xs md:text-sm text-[#f5d77f] tracking-widest uppercase font-semibold drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] text-center text-balance">
           {FEST_VENUE.heroTagline}
         </p>
         <span className="h-px w-3 sm:w-6 md:w-8 bg-gradient-to-l from-transparent to-[#d4af37]/70" />

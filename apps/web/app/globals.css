@@ -389,6 +389,36 @@ html[data-touch-scrolling] .animate-cloud-line {
   animation-play-state: paused;
 }
 
+/* Phones (touch-only): the ambient particle and drift layers are removed, not just paused. Each running animation is a
+   style update every frame, and with the clouds, petals, embers, sparkles and birds together that was the stutter and
+   the flicker during scrolling. Desktop is untouched. Scenes stay recognisable: clouds, birds and kites hold their
+   place as static art; falling petals, embers, sparkles and glints (loose particles with nothing to hold still) go. */
+@media (hover: none) and (pointer: coarse) {
+  .animate-cloud-drift-right,
+  .animate-cloud-line,
+  .animate-ember-pulse,
+  .animate-flame-smooth,
+  .animate-river-glimmer,
+  .animate-kite-travel,
+  .animate-kite-bob,
+  .animate-kite-hover,
+  .animate-flock-travel,
+  .animate-wing,
+  .animate-sway,
+  .animate-flutter,
+  .animate-sheen {
+    animation: none !important;
+    will-change: auto !important;
+  }
+  .animate-petal-fall,
+  .animate-petal-sway,
+  .animate-ember-rise,
+  .animate-twinkle,
+  .animate-glint {
+    display: none !important;
+  }
+}
+
 /* Events book: page-turn arrows breathe a soft gold glow so readers know where to click */
 .page-arrow__glow {
   box-shadow: 0 0 0 0 rgba(215, 172, 104, 0.55);
@@ -473,5 +503,51 @@ html[data-loader] {
 @media (scripting: none) {
   html[data-loader] {
     overflow: visible;
+  }
+}
+
+/* The landing page's countdown fades away as you scroll off the hero. It is tied to the scroll position by the browser
+   itself (a scroll-driven animation: opacity only, runs on the compositor, no JavaScript and no scroll listener), and it
+   ends hidden so nothing is painted once it is gone. Browsers without scroll-driven animations just keep the old
+   behaviour (the page that slides over the hero covers it). */
+@supports (animation-timeline: scroll()) {
+  .hero-timer-fade {
+    animation: hero-timer-fade linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 28vh;
+  }
+  @keyframes hero-timer-fade {
+    from {
+      opacity: 1;
+      visibility: visible;
+    }
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+}
+
+/* Phones: no navbar at the top of the page. The bar and the links are hidden, and fade in with the logo's glide on the
+   page's scroll, ONLY while components/fest/Navbar.tsx has switched that on (it sets data-nav-fade on <html> together
+   with the fade animation it injects). So the links can never be left hidden without an animation to bring them back:
+   switching a window between desktop and phone modes, or a browser without scroll-driven animations, keeps the normal
+   navbar. The loader covers the page while this is being set up. */
+@supports (animation-timeline: scroll()) and (animation-range: 0px 100px) and (animation-timing-function: linear(0, 1)) {
+  html[data-nav-fade] .nav-phone-bar,
+  html[data-nav-fade] .nav-phone-links {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* The mobile event card's paper: WebP everywhere, the lighter AVIF copy where the browser can pick by type (image-set).
+   The two URLs come in as --card-webp / --card-avif from components/fest/MobileEventsStack.tsx. */
+.events-card-face {
+  background-image: var(--card-webp);
+}
+@supports (background-image: image-set(url("a.avif") type("image/avif"))) {
+  .events-card-face {
+    background-image: image-set(var(--card-avif) type("image/avif"), var(--card-webp) type("image/webp"));
   }
 }

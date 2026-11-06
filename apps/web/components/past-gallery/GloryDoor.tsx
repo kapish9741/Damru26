@@ -1,6 +1,7 @@
 "use client";
 
 import { r2 } from "@/lib/r2";
+import { useAfterFirstScreen } from "@/lib/use-after-first-screen";
 import { useRef, useState } from "react";
 import { gsap } from "gsap";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
@@ -29,6 +30,7 @@ function otherDoors(self: HTMLElement | null) {
 }
 
 export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
+  const late = useAfterFirstScreen(); // the door pictures are fetched once the first screen is done, not only when scrolled near
   const buttonRef = useRef<HTMLButtonElement>(null);
   const fullRef = useRef<HTMLImageElement>(null);
   const leftRef = useRef<HTMLImageElement>(null);
@@ -194,12 +196,12 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
           className={styles.doorFull}
           width={1164}
           height={1351}
-          loading="lazy"
+          loading={late ? "eager" : "lazy"} fetchPriority="low"
           decoding="async"
           draggable={false}
         />
         <img
-          loading="lazy"
+          loading={late ? "eager" : "lazy"} fetchPriority="low"
           ref={leftRef}
           src={r2("/assets/contact_us_door_left.webp")}
           alt=""
@@ -209,7 +211,7 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
           draggable={false}
         />
         <img
-          loading="lazy"
+          loading={late ? "eager" : "lazy"} fetchPriority="low"
           ref={rightRef}
           src={r2("/assets/contact_us_door_right.webp")}
           alt=""

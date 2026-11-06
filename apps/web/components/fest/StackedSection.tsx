@@ -211,6 +211,7 @@ export default function StackedSection({
   tall = false,
   belowNav = false,
   spacer,
+  bg,
   children,
 }: {
   z: number;
@@ -218,6 +219,8 @@ export default function StackedSection({
   tall?: boolean;
   belowNav?: boolean;
   spacer?: string | boolean;
+  /** the page's base colour or gradient, painted behind everything so a page is never a bare black hole while its art loads */
+  bg?: string;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -235,6 +238,10 @@ export default function StackedSection({
     // GSAP easing curves for the scroll-scrubbed transition
     const easeIn = gsap.parseEase("power2.out");
     const easeBack = gsap.parseEase("power2.in");
+    // Phones: a pinned page held as its own GPU layer (will-change) for fades that never run on touch only costs
+    // memory, and when iOS Safari runs short it drops those big layers and repaints them as they come back, which
+    // shows as blank frames and flicker while scrolling. Without the hint the browser keeps only what it needs.
+    if (touch) el.style.willChange = "auto";
     const fx = fxRef.current;
     const veil = fx?.children[0] as HTMLElement | undefined;
     const glow = fx?.children[1] as HTMLElement | undefined;
@@ -297,15 +304,26 @@ export default function StackedSection({
       const covered = Math.min(1, Math.max(0, 1 - (top - lineTop) / (cachedVh - lineTop)));
 
       // Hysteresis buffer (14px): prevents rapid visibility/opacity toggling at the boundary
-      const isCurrentlyHidden = el.style.visibility === "hidden";
+      const isCurrentlyHidden = el.dataset.stackHidden !== undefined;
       const shouldHide = isCurrentlyHidden ? top <= lineTop + 14 : top <= lineTop;
 
-      const targetOpacity = shouldHide ? "0" : covered > 0 && !touch ? (1 - covered * 0.75).toFixed(3) : "";
+      if (touch) {
+        // Phones: a covered page stays painted behind the page on top of it. Hiding it (visibility or opacity) meant
+        // the browser had to repaint the whole page when it came back into view, which flashed blank on the way up.
+        // It only pauses its CSS animations (globals.css reads data-stack-hidden), so it costs no frames while covered.
+        if (shouldHide !== isCurrentlyHidden) {
+          if (shouldHide) el.dataset.stackHidden = "";
+          else delete el.dataset.stackHidden;
+        }
+        return;
+      }
+
+      const targetOpacity = shouldHide ? "0" : covered > 0 ? (1 - covered * 0.75).toFixed(3) : "";
       if (el.style.opacity !== targetOpacity) {
         el.style.opacity = targetOpacity;
       }
       // the landing page (z=1) keeps its own look; later pages sink back into the dark as they are covered
-      if (z > 1 && !reduce && !touch) {
+      if (z > 1 && !reduce) {
         const target = covered > 0 && !shouldHide ? `translate3d(0,${(-covered * 2.4).toFixed(2)}vh,0) scale(${(1 - 0.07 * covered).toFixed(4)})` : "";
         if (el.style.transform !== target) el.style.transform = target;
       }
@@ -357,6 +375,7 @@ export default function StackedSection({
       className={pin ? "sticky top-0" : "relative"}
       style={{
         zIndex: z,
+        background: bg,
         // pinned pages fade as the next page covers them: keep that fade on the GPU instead of repainting the page
         willChange: pin ? "opacity, transform" : undefined,
         transformOrigin: tall ? "50% 100%" : "50% 40%",

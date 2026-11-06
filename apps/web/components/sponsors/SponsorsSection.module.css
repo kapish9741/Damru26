@@ -34,6 +34,13 @@
   position: absolute;
   inset: 0;
   background: var(--scene) center bottom / cover no-repeat;
+  /* the art fades in once it is decoded; until then the section's own dusk colour shows, never black */
+  opacity: 0;
+  transition: opacity 0.7s ease-out;
+}
+.section[data-scene="ready"] .scene,
+.section[data-scene="ready"] .dunes {
+  opacity: 1;
 }
 
 /*
@@ -47,6 +54,8 @@
   -webkit-mask-image: linear-gradient(to bottom, transparent 52%, black 65%);
   mask-image: linear-gradient(to bottom, transparent 52%, black 65%);
   z-index: 1;
+  opacity: 0;
+  transition: opacity 0.7s ease-out;
 }
 
 /*
@@ -444,14 +453,9 @@
   /* a gentler sandstorm on phones: no wind streaks, dust puffs or sand streams, and half the grains */
   .streak,
   .puff,
-  .stream {
-    display: none;
-  }
-  .grain:nth-child(even) {
-    display: none;
-  }
+  .stream,
   .grain {
-    opacity: 0.6;
+    display: none;
   }
 
   /* three moving rows instead of the two-column grid */
@@ -478,7 +482,11 @@
     display: flex;
     width: max-content;
     animation: sponsorsRun calc(var(--items, 7) * 3.05s) linear infinite;
+    animation-play-state: paused; /* still until this page is on the screen (data-live, see SponsorsSection) */
     will-change: transform;
+  }
+  .section[data-live] .marqueeTrack {
+    animation-play-state: running;
   }
   .marqueeReverse {
     animation-direction: reverse;
@@ -489,12 +497,46 @@
   }
   .marqueeItem {
     flex: 0 0 auto;
-    width: 210px;
-    margin-right: 16px; /* margin, not gap, so the two copies are exactly half the track each */
+    width: 172px; /* was 210px: smaller stickers, about a third less area to paint, and more room between them */
+    margin-right: 24px; /* margin, not gap, so the two copies are exactly half the track each (one copy is still wider than the screen) */
   }
   /* the rows already move, so their stickers do not bob as well: a bobbing sticker is a GPU layer of its own */
   .marqueeItem .logoBox {
     animation: none;
+  }
+  /* The hand-cut edge of the phone stickers is drawn once into sticker-bg.webp (the same two wobble filters, rendered
+     ahead of time) instead of running two SVG turbulence filters per sticker, about 114 of them, on every phone. It is
+     one picture behind the logo, padded 12px past the sticker on every side for the wobble and the brown base. */
+  .marqueeItem .logoBox::before {
+    inset: -12px;
+    background: url("/sponsors/sticker-bg.webp") center / 100% 100% no-repeat;
+    filter: none;
+  }
+  .marqueeItem .logoBox::after {
+    content: none;
+  }
+  /* the stickers' double drop-shadow filter (two off-screen buffers each, about 40 stickers painted at once when the page
+     arrives) becomes the same two shadows as plain box-shadows: no filter surface, drawn directly */
+  .marqueeItem .logoBox {
+    filter: none;
+    box-shadow:
+      0 7px 18px rgba(32, 8, 16, 0.45),
+      0 2px 6px rgba(169, 109, 53, 0.25);
+  }
+}
+
+/* phones: the dunes and the bunting hold still (the logo marquee is the one thing that moves) */
+@media (hover: none) and (pointer: coarse) {
+  .sand,
+  .flag {
+    animation: none !important;
+    will-change: auto !important;
+  }
+  /* The dune band is the lower part of the same art as .scene (clipped, masked and 2% larger so it could float). On phones
+     it does not float, so it only repeated the scene as a second large masked layer that painted after the first: the
+     "lower part renders late". The scene already shows the dunes, so the band is not drawn. */
+  .dunes {
+    display: none;
   }
 }
 

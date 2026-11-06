@@ -173,6 +173,7 @@ export default function Puppet({
     const shouldDraw = ambientGate();
     let sinceDraw = 0;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const stillOnTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     const animate = (time: number) => {
       if (!isRunning) return;
       const dt = lastTime < 0 ? 0 : Math.min(100, time - lastTime);
@@ -291,6 +292,9 @@ export default function Puppet({
         pathEl.setAttribute("d", d);
       }
 
+      // Phones: the puppets hang still. They are drawn once (their resting pose, strings included) and the loop ends,
+      // so no rAF callback, spring step or style write runs for them while the page is scrolled.
+      if (stillOnTouch) return;
       rafId = requestAnimationFrame(animate);
     };
 

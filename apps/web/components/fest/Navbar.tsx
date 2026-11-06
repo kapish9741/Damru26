@@ -75,7 +75,10 @@ export default function Navbar() {
   // frame or more (it jittered all the way from the landing page to the events). Where the browser can tie an
   // animation to the scroll itself, phones get the very same move as a scroll-driven CSS animation instead.
   const [scrollDriven, setScrollDriven] = useState(false);
+  // Phones: the links do not part as you scroll (see gapWidth); they sit at their final spacing from the start
+  const [touch, setTouch] = useState(false);
   useEffect(() => {
+    setTouch(window.matchMedia("(hover: none) and (pointer: coarse)").matches);
     setScrollDriven(
       window.matchMedia("(hover: none) and (pointer: coarse)").matches &&
         typeof CSS !== "undefined" &&
@@ -132,7 +135,11 @@ export default function Navbar() {
 
   const { scrollY } = useScroll();
   const progress = useMotionValue(0);
-  useMotionValueEvent(scrollY, "change", (v) => progress.set(ease(clamp01(v / rangeRef.current))));
+  useMotionValueEvent(scrollY, "change", (v) => {
+    // the scroll-driven CSS animation moves the logo by itself, and on phones nothing else reads this progress
+    if (scrollDriven) return;
+    progress.set(ease(clamp01(v / rangeRef.current)));
+  });
   useEffect(() => {
     progress.set(ease(clamp01(window.scrollY / rangeRef.current)));
   }, [progress, rect]);
@@ -185,8 +192,12 @@ export default function Navbar() {
     },
   };
 
-  const gapWidth = useTransform(progress, (e) => lerp(compact ? 8 : 12, slotW, e));
-  const gapStar = useTransform(progress, [0, 0.35], [1, 0]);
+  // Phones: the gap is already as wide as it will get. Opening it was a JavaScript write of `width` (a layout change) and
+  // of the star's opacity on every scroll frame, running behind the browser's own scrolling, which showed as jitter all
+  // the way from the landing page to the Events page. The bar is still hidden while the first scroll starts and fades in
+  // with the links in place; the logo's glide into the gap is untouched.
+  const gapWidth = useTransform(progress, (e) => (touch ? slotW : lerp(compact ? 8 : 12, slotW, e)));
+  const gapStar = useTransform(progress, (e) => (touch ? 0 : lerp(1, 0, clamp01(e / 0.35))));
 
   const startW = rect?.w ?? 300;
   const endScale = endW / startW;
@@ -203,6 +214,25 @@ export default function Navbar() {
       ? `@keyframes damru-logo-dock{from{transform:translate(${(rect.cx - rect.w / 2).toFixed(2)}px,${(rect.cy - rect.h / 2).toFixed(2)}px) scale(1)}to{transform:translate(${(vw / 2 - rect.w / 2).toFixed(2)}px,${(navH / 2 - rect.h / 2).toFixed(2)}px) scale(${endScale.toFixed(5)})}}` +
         `.damru-logo-dock{animation:damru-logo-dock 1ms both;animation-timing-function:linear(0,0.028 10%,0.104 20%,0.216 30%,0.352 40%,0.5 50%,0.648 60%,0.784 70%,0.896 80%,0.972 90%,1);animation-timeline:scroll(root block);animation-range:0px ${range.toFixed(1)}px}`
       : null;
+  // switches the hidden-until-scrolled state on (globals.css) only while the fade animation below is really in place
+  useEffect(() => {
+    if (!scrollDriven) return;
+    const root = document.documentElement;
+    root.setAttribute("data-nav-fade", "");
+    return () => root.removeAttribute("data-nav-fade");
+  }, [scrollDriven]);
+
+  // Phones, same scroll-driven path: there is no navbar at the top of the page. The bar fades in from a tenth of the logo's
+  // glide and the links from 40% of it, both on the page's scroll with the logo's own range, so the bar is complete the
+  // moment the logo has docked. Opacity and visibility only (compositor, no JavaScript); the hidden starting state is in
+  // globals.css so nothing shows before this runs. Reduced motion: no fade, the bar simply appears at the end of the range.
+  const navFadeCss = scrollDriven
+    ? `@keyframes nav-phone-in{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}` +
+      `.nav-phone-bar,.nav-phone-links{animation:nav-phone-in 1ms linear both;animation-timeline:scroll(root block)}` +
+      `.nav-phone-bar{animation-range:${(range * 0.1).toFixed(1)}px ${range.toFixed(1)}px}` +
+      `.nav-phone-links{animation-range:${(range * 0.4).toFixed(1)}px ${range.toFixed(1)}px}` +
+      `@media (prefers-reduced-motion:reduce){.nav-phone-bar,.nav-phone-links{animation-timing-function:steps(1,jump-end);animation-range:0px ${range.toFixed(1)}px}}`
+    : null;
   // the soft glow around the logo is fixed and shrinks with it (a filter that changed every frame would repaint the
   // logo on every scroll frame); the layer is rasterised once and only scaled and moved while you scroll
   const logoShadow = "drop-shadow(0 4px 24px rgba(0,0,0,0.65)) drop-shadow(0 1px 8px rgba(254,230,182,0.3))";
@@ -213,10 +243,11 @@ export default function Navbar() {
         className="fixed inset-x-0 top-0 z-[90] select-none pointer-events-none"
         style={{ height: navH }}
       >
+        {navFadeCss && <style>{navFadeCss}</style>}
         {/* the bar: frosted glass with a rich royal maroon tone, specular light sheen, and golden rim */}
         <motion.div
           initial="hidden"
-          animate={isNavVisible ? "visible" : "hidden"}
+          animate={scrollDriven || isNavVisible ? "visible" : "hidden"}
           variants={barVariants}
           style={{
             height: navH,
@@ -227,12 +258,12 @@ export default function Navbar() {
             boxShadow:
               "inset 0 1px 0 rgba(245,215,127,0.35), inset 0 -1px 0 rgba(212,175,55,0.20), 0 8px 32px -4px rgba(10,1,3,0.65), 0 2px 10px rgba(0,0,0,0.4)",
           }}
-          className="pointer-events-none absolute inset-x-0 top-0 z-[1] border-b border-[#d4af37]/25"
+          className="nav-phone-bar pointer-events-none absolute inset-x-0 top-0 z-[1] border-b border-[#d4af37]/25"
           aria-hidden="true"
         />
 
         <nav
-          className="navbar pointer-events-none relative z-[2] h-full w-full select-none"
+          className="navbar nav-phone-links pointer-events-none relative z-[2] h-full w-full select-none"
           aria-label="Festival Navigation"
         >
           {/* three columns: the middle one (the logo's gap) is always exactly centred, however long the words are */}

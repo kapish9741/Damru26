@@ -15,6 +15,8 @@ import {
   type SponsorTier,
 } from "@/data/sponsors";
 import Bunting from "./Bunting";
+import { decodeImage } from "@/lib/decode-image";
+import { useAfterFirstScreen } from "@/lib/use-after-first-screen";
 import styles from "./SponsorsSection.module.css";
 
 interface Entry {
@@ -33,7 +35,29 @@ const ENTRIES: Entry[] = SPONSOR_TIERS.flatMap((tier) =>
  */
 export default function SponsorsSection() {
   const reduce = useReducedMotion();
+  const late = useAfterFirstScreen(); // once the first screen is done the logos load at once (they are already cached), not when scrolled near
   const ref = useRef<HTMLElement>(null);
+  // the scene is fetched and decoded as soon as the page mounts (long before it scrolls in), and fades in once ready
+  const [sceneReady, setSceneReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void decodeImage(r2("/assets/sponsors_new_bg.webp")).then(() => live && setSceneReady(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  // the marquee rows stay still until this page is actually on the screen, and stop again when it leaves
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e?.isIntersecting) el.setAttribute("data-live", "");
+      else el.removeAttribute("data-live");
+    }, { rootMargin: "-20% 0px -20% 0px" }); // live once it reaches the middle of the screen (the page can be taller than the screen)
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // The content starts a little lower and keeps sliding down as the section scrolls through the viewport.
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -100,7 +124,7 @@ export default function SponsorsSection() {
   }, [reduce]);
 
   return (
-    <section ref={ref} id="sponsors" className={styles.section} aria-labelledby="sponsors-title" style={{ "--scene": `url("${r2("/assets/sponsors_new_bg.webp")}")` } as CSSProperties}>
+    <section ref={ref} id="sponsors" className={styles.section} aria-labelledby="sponsors-title" data-scene={sceneReady ? "ready" : "loading"} style={{ "--scene": `url("${r2("/assets/sponsors_new_bg.webp")}")` } as CSSProperties}>
       {/* Static scene: sky and castle stay exactly as drawn */}
       <div className={styles.scene} aria-hidden="true" />
 
@@ -181,7 +205,7 @@ export default function SponsorsSection() {
           <span className="sr-only">{SPONSOR_COPY.title}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            loading="lazy"
+            loading={late ? "eager" : "lazy"}
             src={r2("/assets/past_sponsors_heading.webp")}
             alt=""
             aria-hidden="true"
@@ -232,7 +256,7 @@ export default function SponsorsSection() {
                   <span className={styles.logoFrame}>
                     {sponsor.logo ? (
                       <img
-                        loading="lazy"
+                        loading={late ? "eager" : "lazy"}
                         className={styles.logo}
                         src={sponsor.logo}
                         alt={sponsor.name}
@@ -252,7 +276,7 @@ export default function SponsorsSection() {
                   <span className={styles.logoFrame}>
                     {sponsor.logo ? (
                       <img
-                        loading="lazy"
+                        loading={late ? "eager" : "lazy"}
                         className={styles.logo}
                         src={sponsor.logo}
                         alt={sponsor.name}
@@ -301,7 +325,7 @@ export default function SponsorsSection() {
                             <span className={styles.logoFrame}>
                               {sponsor.logo ? (
                                 <img
-                                  loading="lazy"
+                                  loading={late ? "eager" : "lazy"}
                                   className={styles.logo}
                                   src={sponsor.logo}
                                   alt={copy === 1 ? "" : sponsor.name}
@@ -320,7 +344,7 @@ export default function SponsorsSection() {
                             <span className={styles.logoFrame}>
                               {sponsor.logo ? (
                                 <img
-                                  loading="lazy"
+                                  loading={late ? "eager" : "lazy"}
                                   className={styles.logo}
                                   src={sponsor.logo}
                                   alt={copy === 1 ? "" : sponsor.name}

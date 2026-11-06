@@ -682,7 +682,7 @@ export default function EventsBook() {
 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              loading="lazy"
+              loading="lazy" fetchPriority="low"
               src={SPREAD_SRC}
               alt=""
               draggable={false}
