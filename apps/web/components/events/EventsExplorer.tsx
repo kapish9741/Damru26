@@ -46,7 +46,7 @@ function Detail({ label, value }: { label: string; value: string }) {
 function EventTile({ event }: { event: FestEvent }) {
   return (
     <article
-      className="flex w-[270px] shrink-0 snap-start flex-col p-3 shadow-[0_10px_24px_rgba(0,0,0,0.35)] sm:w-[290px]"
+      className="flex w-[clamp(240px,72vw,290px)] shrink-0 snap-start flex-col p-3 shadow-[0_10px_24px_rgba(0,0,0,0.35)]"
       style={{ background: `${PAPER} url(/assets/events-card-paper.webp) center / cover`, color: INK }}
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-[#3a1048] ring-1 ring-[#4a1424]/40">
@@ -56,7 +56,7 @@ function EventTile({ event }: { event: FestEvent }) {
             alt={event.title}
             fill
             loading="lazy"
-            sizes="(max-width: 640px) 270px, 290px"
+            sizes="(max-width: 400px) 72vw, 290px"
             draggable={false}
             className="object-cover object-top"
           />
@@ -129,7 +129,7 @@ function CategoryRow({ category, events }: { category: EventCategory; events: Fe
       </div>
       <div
         ref={track}
-        className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:thin] [scrollbar-color:rgba(240,214,160,0.35)_transparent] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+        className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain px-4 pb-4 [scrollbar-width:thin] [scrollbar-color:rgba(240,214,160,0.35)_transparent] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
       >
         {events.map((event) => (
           <EventTile key={event.id} event={event} />
@@ -158,7 +158,7 @@ export default function EventsExplorer() {
   return (
     <main className="relative min-h-screen overflow-x-clip bg-[#140505] font-serif text-[#fcedcf]">
       {/* backdrop: the artwork when there is one, otherwise a plum sky with an ember glow */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[100lvh]">
         {PAGE_BACKGROUND ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={PAGE_BACKGROUND} alt="" className="h-full w-full object-cover" draggable={false} />
@@ -186,7 +186,7 @@ export default function EventsExplorer() {
           </a>
           <h1 className="mt-6 font-rakkas text-[clamp(38px,4.4vw,52px)] leading-none text-[#ffe6a8]">Events</h1>
 
-          <label className="relative mt-6 block">
+          <label className="relative mt-6 block sm:max-w-[420px]">
             <span className="sr-only">Search events</span>
             <Search size={15} className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-[#e8d7a7]/70" />
             <input
