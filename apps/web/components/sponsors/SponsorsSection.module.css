@@ -472,23 +472,29 @@
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   }
+  /* the loop's length follows the row's sticker count (--items), so every row drifts at the same speed however many
+     logos it holds; a row's one copy must stay wider than the screen (7 stickers are 1582px), or its loop shows a gap */
   .marqueeTrack {
     display: flex;
     width: max-content;
-    animation: sponsorsRun 64s linear infinite;
+    animation: sponsorsRun calc(var(--items, 7) * 3.05s) linear infinite;
     will-change: transform;
   }
   .marqueeReverse {
     animation-direction: reverse;
-    animation-duration: 76s;
+    animation-duration: calc(var(--items, 7) * 3.62s);
   }
   .marqueeSlow {
-    animation-duration: 70s;
+    animation-duration: calc(var(--items, 7) * 3.33s);
   }
   .marqueeItem {
     flex: 0 0 auto;
     width: 210px;
     margin-right: 16px; /* margin, not gap, so the two copies are exactly half the track each */
+  }
+  /* the rows already move, so their stickers do not bob as well: a bobbing sticker is a GPU layer of its own */
+  .marqueeItem .logoBox {
+    animation: none;
   }
 }
 
