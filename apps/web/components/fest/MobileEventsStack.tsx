@@ -22,6 +22,7 @@ import {
 import {
   EVENT_CATEGORIES,
   EVENTS,
+  MOBILE_POSTER_SIZES,
   registerLink,
   type EventCategory,
   type FestEvent,
@@ -161,7 +162,7 @@ function EventCard({ event, page, total, isTop }: EventCardProps) {
                 width={255}
                 height={411}
                 loading="lazy"
-                sizes="(max-width: 640px) 70vw, 255px"
+                sizes={MOBILE_POSTER_SIZES}
                 draggable={false}
                 className="h-auto w-[min(100cqw,calc(100cqh*255/411))] max-h-[100cqh] max-w-[100cqw] object-contain rounded-[2px] select-none block"
               />

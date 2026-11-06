@@ -26,6 +26,7 @@ export default function CloudsLayerWeb() {
             src={r2("/clouds2.webp")}
             alt=""
             fill
+            sizes="100vw"
             className="object-contain object-top"
             draggable={false}
           />
@@ -37,6 +38,7 @@ export default function CloudsLayerWeb() {
             src={r2("/clouds2.webp")}
             alt=""
             fill
+            sizes="100vw"
             className="object-contain object-top"
             draggable={false}
           />

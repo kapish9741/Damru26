@@ -405,8 +405,11 @@ export default function Puppet({
             "drop-shadow(0 12px 16px rgba(0,0,0,0.28)) drop-shadow(0 3px 6px rgba(0,0,0,0.18))",
         }}
       >
+        {/* lazy keeps it out of the head's image preloads (React adds one for every eager <img>), which are kept for the
+            hero's backdrop, plate and logo; it is on the first screen, so it still loads as soon as the page is laid out */}
         <img
           ref={imageRef}
+          loading="lazy"
           src={src}
           srcSet={srcSet}
           sizes={sizes}
