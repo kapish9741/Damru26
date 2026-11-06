@@ -15,14 +15,14 @@ import Link from "next/link";
 import { scrollToTarget } from "@/lib/smooth-scroll";
 
 const LEFT = [
-  { label: "Events", href: "/events" },
-  { label: "Sponsors", href: "#sponsors" },
-  { label: "Gallery", href: "#gallery" },
+  { label: "Events", href: "/events", mobileHide: false },
+  { label: "Sponsors", href: "#sponsors", mobileHide: true },
+  { label: "Gallery", href: "#gallery", mobileHide: false },
 ];
 const RIGHT = [
-  { label: "Contact", href: "#contact" },
-  { label: "About", href: "/about" },
-  { label: "Explore RU", href: "/map/index.html" },
+  { label: "Contact", href: "#contact", mobileHide: true },
+  { label: "About", href: "/about", mobileHide: false },
+  { label: "Explore RU", href: "/map/index.html", mobileHide: false },
 ];
 
 /** Start geometry of the big logo, measured from its slot in the hero. */
@@ -49,9 +49,10 @@ function Star({ className = "" }: { className?: string }) {
   );
 }
 
-function NavLink({ label, href }: { label: string; href: string }) {
+function NavLink({ label, href, mobileHide = false }: { label: string; href: string; mobileHide?: boolean }) {
   const className =
-    "group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 min-[360px]:px-1.5 sm:px-3 sm:py-1 rounded-full font-semibold whitespace-nowrap text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]";
+    `group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 sm:px-3 sm:py-1 rounded-full font-semibold whitespace-nowrap text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]` +
+    (mobileHide ? " hidden sm:flex" : "");
   // next.js route — client-side navigation
   if (href.startsWith("/") && !href.endsWith(".html")) {
     return (
@@ -292,7 +293,7 @@ export default function Navbar() {
             <div className="pointer-events-auto flex items-center justify-end gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
               {LEFT.map((link, idx) => (
                 <React.Fragment key={link.label}>
-                  {idx > 0 && <Star className="opacity-80 scale-90 max-[479px]:hidden sm:scale-100 sm:opacity-100" />}
+                  {idx > 0 && <Star className="opacity-80 scale-90 hidden sm:block sm:scale-100 sm:opacity-100" />}
                   <NavLink {...link} />
                 </React.Fragment>
               ))}
@@ -308,7 +309,7 @@ export default function Navbar() {
             <div className="pointer-events-auto flex items-center justify-start gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
               {RIGHT.map((link, idx) => (
                 <React.Fragment key={link.label}>
-                  {idx > 0 && <Star className="opacity-80 scale-90 max-[479px]:hidden sm:scale-100 sm:opacity-100" />}
+                  {idx > 0 && <Star className="opacity-80 scale-90 hidden sm:block sm:scale-100 sm:opacity-100" />}
                   <NavLink {...link} />
                 </React.Fragment>
               ))}
