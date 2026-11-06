@@ -21,6 +21,7 @@ const LEFT = [
 const RIGHT = [
   { label: "Gallery", href: "#gallery" },
   { label: "Contact", href: "#contact" },
+  { label: "About", href: "/about" },
 ];
 
 /** Start geometry of the big logo, measured from its slot in the hero. */
@@ -281,7 +282,7 @@ export default function Navbar() {
           <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-1 min-[360px]:gap-x-1.5 sm:gap-x-3.5 md:gap-x-4 px-1.5 min-[360px]:px-2.5 sm:px-6 text-[10px] min-[360px]:text-[11px] tracking-[0.02em] sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
             <div className="pointer-events-auto flex items-center justify-end gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
               <NavLink {...LEFT[0]!} />
-              <Star className="opacity-80 scale-90 sm:scale-100 sm:opacity-100" />
+              <Star className="opacity-80 scale-90 max-[479px]:hidden sm:scale-100 sm:opacity-100" />
               <NavLink {...LEFT[1]!} />
             </div>
 
@@ -295,7 +296,7 @@ export default function Navbar() {
             <div className="pointer-events-auto flex items-center justify-start gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
               {RIGHT.map((link, idx) => (
                 <React.Fragment key={link.label}>
-                  {idx > 0 && <Star className="opacity-80 scale-90 sm:scale-100 sm:opacity-100" />}
+                  {idx > 0 && <Star className="opacity-80 scale-90 max-[479px]:hidden sm:scale-100 sm:opacity-100" />}
                   <NavLink {...link} />
                 </React.Fragment>
               ))}

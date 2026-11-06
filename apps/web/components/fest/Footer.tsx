@@ -253,7 +253,7 @@ export default function Footer() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               loading="lazy"
-              src={r2("/assets/image copy 5.png")}
+              src={r2("/assets/rishihood-logo.webp")}
               alt="Rishihood University"
               width={2061}
               height={763}
@@ -276,6 +276,14 @@ export default function Footer() {
               Rishihood University’s flagship annual cultural extravaganza celebrating the timeless folk
               traditions, royal grandeur, performing arts, and creative youth spirit of Rajasthan.
             </p>
+            {/* a full page load on purpose, like the Events link: the home page's intro scripts only run on a real load */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
+              href="/about"
+              className="mt-1 inline-flex items-center gap-1.5 self-center font-cinzel text-xs font-bold tracking-[0.2em] text-[#d4af37] uppercase transition-colors hover:text-[#fff5db] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d4af37] md:self-start"
+            >
+              About Damru &amp; the team <span aria-hidden="true">→</span>
+            </a>
           </div>
         </div>
 
