@@ -2,6 +2,7 @@
 
 import { r2, r2Avif } from "@/lib/r2";
 import React from "react";
+import Link from "next/link";
 import EventsBook from "./EventsBook";
 import SkyLife from "./SkyLife";
 
@@ -120,8 +121,28 @@ export default function EventsSection() {
         </div>
 
         {/* The events book: one event per spread, bookmarks for each category */}
-        <div className="relative z-30 mx-auto flex min-h-0 w-full max-w-[1300px] flex-1 items-center justify-center px-2 pb-[10vh] pt-[0.2vh] [container-type:size] sm:px-6 md:pb-[14vh] md:pt-[0.5vh]">
+        <div className="relative z-30 mx-auto flex min-h-0 w-full max-w-[1300px] flex-1 items-center justify-center px-2 pb-0 pt-[0.2vh] [container-type:size] sm:px-6 md:pt-[0.5vh]">
           <EventsBook />
+        </div>
+
+        {/* every event, searchable and sorted by category, on its own page: right under the book */}
+        <div className="relative z-40 flex shrink-0 justify-center px-4 pb-[8vh] pt-1 md:pb-[11vh]">
+          <Link
+            href="/events"
+            className="group relative inline-flex items-center gap-3 rounded-full px-9 py-3.5 font-cinzel text-[15px] font-bold uppercase tracking-[0.2em] text-[#2a0a14] shadow-[0_10px_30px_rgba(20,5,5,0.55),inset_0_1px_0_rgba(255,244,200,0.8)] transition-transform duration-200 hover:scale-[1.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fff5db] md:px-12 md:py-4 md:text-[19px]"
+            style={{ background: "linear-gradient(180deg, #ffe9a8 0%, #f2c14e 48%, #d4962a 100%)" }}
+          >
+            {/* a glow that breathes around the button, and a sheen that sweeps across it */}
+            <span aria-hidden="true" className="pointer-events-none absolute -inset-2 -z-10 animate-pulse rounded-full bg-[#f6c453]/55 blur-xl" />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
+              <span className="absolute inset-y-0 -left-1/3 w-1/4 -skew-x-[20deg] bg-white/50 blur-[2px] events-sheen" />
+            </span>
+            <span className="relative">View all events</span>
+            <span aria-hidden="true" className="relative text-[1.2em] leading-none transition-transform duration-200 group-hover:translate-x-1">
+              →
+            </span>
+          </Link>
+          <style>{`@keyframes events-sheen{0%,55%{transform:translateX(0)}100%{transform:translateX(520%)}}.events-sheen{animation:events-sheen 3.2s ease-in-out infinite}@media (prefers-reduced-motion: reduce){.events-sheen,.animate-pulse{animation:none!important}}`}</style>
         </div>
       </div>
 

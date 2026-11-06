@@ -11,10 +11,11 @@ import {
   useTransform,
   type Variants,
 } from "framer-motion";
+import Link from "next/link";
 import { scrollToTarget } from "@/lib/smooth-scroll";
 
 const LEFT = [
-  { label: "Events", href: "#events" },
+  { label: "Events", href: "/events" },
   { label: "Sponsors", href: "#sponsors" },
 ];
 const RIGHT = [
@@ -47,6 +48,16 @@ function Star({ className = "" }: { className?: string }) {
 }
 
 function NavLink({ label, href }: { label: string; href: string }) {
+  const className =
+    "group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 min-[360px]:px-1.5 sm:px-3 sm:py-1 rounded-full font-semibold whitespace-nowrap text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]";
+  // a page link (the events page) is a normal route; the others scroll to their section on this page
+  if (href.startsWith("/")) {
+    return (
+      <Link href={href} className={className}>
+        <span className="relative z-10">{label}</span>
+      </Link>
+    );
+  }
   return (
     <a
       href={href}
@@ -54,7 +65,7 @@ function NavLink({ label, href }: { label: string; href: string }) {
         e.preventDefault();
         scrollToTarget(href);
       }}
-      className="group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 min-[360px]:px-1.5 sm:px-3 sm:py-1 rounded-full font-semibold whitespace-nowrap text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
+      className={className}
     >
       <span className="relative z-10">{label}</span>
     </a>
