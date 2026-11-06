@@ -141,6 +141,10 @@ export default function MapGame() {
   useEffect(() => {
     if (!ready) return;
     closeRef.current?.focus({ preventScroll: true });
+    // the page under the game sleeps while the game covers it (see globals.css), and wakes as it starts fading out
+    const root = document.documentElement;
+    root.setAttribute("data-game-open", "");
+    return () => root.removeAttribute("data-game-open");
   }, [ready]);
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);

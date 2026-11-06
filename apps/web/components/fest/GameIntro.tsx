@@ -152,6 +152,14 @@ export default function GameIntro() {
     };
   }, [active]);
 
+  // the page under the game sleeps while the game covers it (see globals.css), and wakes as the game starts fading out
+  useEffect(() => {
+    if (!active || leaving) return;
+    const root = document.documentElement;
+    root.setAttribute("data-game-open", "");
+    return () => root.removeAttribute("data-game-open");
+  }, [active, leaving]);
+
   // Watch the game's document: trim its start screen as soon as it exists, and know when it is ready to be seen.
   useEffect(() => {
     if (!active || !loading) return;

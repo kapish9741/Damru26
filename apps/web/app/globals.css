@@ -445,6 +445,19 @@ html.lenis body {
   animation-play-state: paused !important;
 }
 
+/* While a game covers the whole screen (GameIntro, or the footer's campus map) the page under it sleeps: hidden, so its
+   animation loops skip their frames (lib/visibility), and its CSS animations paused. It kept animating and painting
+   under the game before, and on phones the page's layers next to the game's 3D scene took enough memory for the browser
+   to drop the game's WebGL context, which shows as a black screen. */
+html[data-game-open] main > :not(#damru-game-intro) {
+  visibility: hidden;
+}
+html[data-game-open] main > :not(#damru-game-intro) *,
+html[data-game-open] main > :not(#damru-game-intro) *::before,
+html[data-game-open] main > :not(#damru-game-intro) *::after {
+  animation-play-state: paused !important;
+}
+
 /* scrolling is locked while the loader is up; the reserved gutter means nothing shifts when the scrollbar returns */
 html[data-loader] {
   overflow: hidden;
