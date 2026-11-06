@@ -36,9 +36,9 @@ export default function Home() {
         <div
           className="relative isolate w-full"
           style={{
-            // the gallery's maroon, easing into the footer's plum with no seam anywhere in between
+            // the gallery's maroon, easing into the footer's warm dark (matches the About/Events page base)
             background:
-              "linear-gradient(to bottom, #3a0a24 0%, #3a0a24 45%, #2a0c20 72%, #210717 86%, #170410 100%)",
+              "linear-gradient(to bottom, #3a0a24 0%, #3a0a24 45%, #1e0a0a 72%, #160506 86%, #140505 100%)",
           }}
         >
           <PostcardGallery />
