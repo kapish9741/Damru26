@@ -1,12 +1,11 @@
 // The Damru '26 fest: main stage with LED wall, trusses, speakers and moving-head beams on the
-// north ground; six food and game stalls and the Balloon Fight ring on the middle ground; strings of fairy lights,
+// north ground; six food and game stalls on the middle ground; strings of fairy lights,
 // paper lanterns and marigold garlands; the DAMRU '26 arch with the Damru logo on Gate 2; the dhol circle; the
 // concert crowd; and fireworks. Static parts go into the shared StaticBuilder.
 import * as THREE from 'three';
 import { boxGeo, quadGeo, barGeo, groundGeo } from './builder.js';
 import { canvasMaterial, logoSign, logoImage } from './materials.js';
-import { STAGE, STALL_ROWS, STALL_X, STALLS, PASS_STALLS, DHOL, REG_DESK, WALL, SKYBRIDGES, BALLOON_GAME } from './layout.js';
-import { buildBalloonFight } from './fight.js';
+import { STAGE, STALL_ROWS, STALL_X, STALLS, PASS_STALLS, DHOL, REG_DESK, WALL, SKYBRIDGES } from './layout.js';
 import { tex } from './assets.js';
 
 const PI = Math.PI;
@@ -134,6 +133,12 @@ export function buildFest(ctx, quality) {
     const roof = boxGeo(S.w + 2, 0.12, S.d / 2 + 1);
     roof.rotateX(-s * 0.12);
     B.add('stageBlack', roof, sx, TH + 0.8, sz + s * (S.d / 4 + 0.3));
+  }
+  // the headliner's banner hung under the front truss
+  {
+    const bn = signMaterial("DAMRU '26 PRESENTS  ·  NAVJOT AHUJA LIVE", { w: 2048, h: 120, bg: '#7d1a22', fg: '#ffd27a', font: 'bold 78px "Avenir Next", Arial', emissive: 1.0 });
+    solo(bn, quadGeo(26, 1.52), sx, TH - 1.15, front - 0.2, 0, false);
+    B.box('stageBlack', 26.4, 1.7, 0.08, sx, TH - 1.15, front - 0.27);
   }
   // LED wall and side screens (animated canvas)
   const led = document.createElement('canvas');
@@ -470,7 +475,6 @@ export function buildFest(ctx, quality) {
   const stageLight = quality === 'low' ? null : addLight(0xff6ab0, 900, 60, sx, 10, front + 6);
   if (quality !== 'low') {
     addLight(0xffb066, 90, 30, STALL_X[1], 6, -121);
-    addLight(0xffc0d8, 110, 34, BALLOON_GAME.x, 9, BALLOON_GAME.z);
     addLight(0xffa040, 50, 18, DHOL[0], 7, DHOL[1]);
     addLight(0xffb070, 40, 18, (WALL.gateX0 + WALL.gateX1) / 2, 9, -2);
     // the Atrium, the B-C passage and the Nescafé store (browser only; Unreal lights the lamp heads instead)
@@ -478,8 +482,6 @@ export function buildFest(ctx, quality) {
       const l = new THREE.PointLight(0xffc27a, i, 24, 2); l.position.set(x, 5, z); dyn.add(l);
     }
   }
-  // the balloon fight ring next to the stalls
-  const fight = buildBalloonFight({ B, C, M, solo, foot, R, signMaterial }, dyn, quality);
 
   // fireworks
   const fireworks = new Fireworks(dyn, quality);
@@ -514,8 +516,10 @@ export function buildFest(ctx, quality) {
       lg.fillStyle = '#ffe2a8'; lg.font = 'bold 150px Georgia, serif';
       lg.fillText('DAMRU', W / 2, H * 0.36 + bob);
     }
-    lg.font = 'bold 40px "Avenir Next", Arial'; lg.fillStyle = '#ffffff';
-    lg.fillText(level > 0.6 ? 'LIVE IN CONCERT' : 'RISHIHOOD · LIVE TONIGHT', W / 2, H * 0.74);
+    lg.font = 'bold 58px "Avenir Next", Arial'; lg.fillStyle = '#ffffff';
+    lg.fillText('NAVJOT AHUJA', W / 2, H * 0.73);
+    lg.font = 'bold 30px "Avenir Next", Arial'; lg.fillStyle = '#ffd27a';
+    lg.fillText(level > 0.6 ? "LIVE IN CONCERT · THE VOICE OF 'KHAT'" : "LIVE TONIGHT AT DAMRU '26 · THE VOICE OF 'KHAT'", W / 2, H * 0.88);
     lg.shadowBlur = 0;
     ledTex.needsUpdate = true;
   }
@@ -524,7 +528,7 @@ export function buildFest(ctx, quality) {
   const bulbMats = ['bulbWarm', 'bulbAmber', 'bulbPink', 'bulbBlue', 'bulbGreen'].map((k) => M[k]);
   const lanternMats = lanternKeys.map((k) => M[k]);
   return {
-    passes, stallFronts, crowd, fireworks, heads, lights: plights, fight, boards,
+    passes, stallFronts, crowd, fireworks, heads, lights: plights, boards,
     stageFront: { x: sx, z: front + 8 },
     /** level: 0 quiet .. 1 full concert */
     update(t, dt, level, camPos) {
@@ -547,7 +551,6 @@ export function buildFest(ctx, quality) {
       if (ledClock > 1 / 15) { ledClock = 0; ledFrame++; if (!camPos || Math.hypot(camPos.x - sx, camPos.z - sz) < 260) drawLed(t, level); }
       fireworks.update(dt, level);
       crowd.update(t, level, camPos);
-      fight.animate(t, dt, camPos);
     },
   };
 }

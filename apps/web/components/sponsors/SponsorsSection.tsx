@@ -256,12 +256,12 @@ export default function SponsorsSection() {
                   <span className={styles.logoFrame}>
                     {sponsor.logo ? (
                       <img
+                        decoding="async"
                         loading={late ? "eager" : "lazy"}
                         className={styles.logo}
                         src={sponsor.logo}
                         alt={sponsor.name}
                         title={sponsor.name}
-                        style={{ "--scale": sponsor.scale ?? 1 } as CSSProperties}
                       />
                     ) : (
                       <span className={styles.logoName}>{sponsor.name}</span>
@@ -276,12 +276,12 @@ export default function SponsorsSection() {
                   <span className={styles.logoFrame}>
                     {sponsor.logo ? (
                       <img
+                        decoding="async"
                         loading={late ? "eager" : "lazy"}
                         className={styles.logo}
                         src={sponsor.logo}
                         alt={sponsor.name}
                         title={sponsor.name}
-                        style={{ "--scale": sponsor.scale ?? 1 } as CSSProperties}
                       />
                     ) : (
                       <span className={styles.logoName}>{sponsor.name}</span>
@@ -325,10 +325,11 @@ export default function SponsorsSection() {
                             <span className={styles.logoFrame}>
                               {sponsor.logo ? (
                                 <img
+                                  decoding="async"
                                   loading={late ? "eager" : "lazy"}
                                   className={styles.logo}
                                   src={sponsor.logo}
-                                  alt={copy === 1 ? "" : sponsor.name}
+                                  alt={copy === 1 || row > 0 ? "" : sponsor.name}
                                   style={{ "--scale": sponsor.scale ?? 1 } as CSSProperties}
                                 />
                               ) : (
@@ -344,10 +345,11 @@ export default function SponsorsSection() {
                             <span className={styles.logoFrame}>
                               {sponsor.logo ? (
                                 <img
+                                  decoding="async"
                                   loading={late ? "eager" : "lazy"}
                                   className={styles.logo}
                                   src={sponsor.logo}
-                                  alt={copy === 1 ? "" : sponsor.name}
+                                  alt={copy === 1 || row > 0 ? "" : sponsor.name}
                                   style={{ "--scale": sponsor.scale ?? 1 } as CSSProperties}
                                 />
                               ) : (

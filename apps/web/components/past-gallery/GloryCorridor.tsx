@@ -77,12 +77,23 @@ const artFor = (narrow: boolean) => (narrow ? ART.filter((_, i) => i % 3 !== 2) 
  * Starts downloading the frame and the photographs while the door is still opening, so the corridor's own loads come
  * straight from the browser cache. Same CORS mode as the texture loader, so the cached copies are the ones it reuses.
  */
-export function preloadCorridor() {
-  for (const src of [FRAME_SRC, ...artFor(window.innerWidth < 768)]) {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.src = src;
-  }
+let preloading: Promise<void> | null = null;
+export function preloadCorridor(): Promise<void> {
+  // once per page: both doors (and the scroll-in prefetch) share the same downloads; it settles when every image has
+  // either arrived or failed, so it never hangs on a broken one
+  preloading ??= Promise.all(
+    [FRAME_SRC, ...artFor(window.innerWidth < 768)].map(
+      (src) =>
+        new Promise<void>((resolve) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => resolve();
+          img.onerror = () => resolve();
+          img.src = src;
+        }),
+    ),
+  ).then(() => undefined);
+  return preloading;
 }
 
 function loadFrame() {
