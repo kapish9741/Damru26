@@ -6,9 +6,6 @@
 <title>Damru '26 Fest Ride</title>
 <meta name="description" content="The Damru '26 fest at Rishihood University: collect passes at the stalls, follow the dhol to the concert, ride the camel and race the e-cart.">
 <link rel="stylesheet" href="css/game.css">
-<script type="importmap">
-{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/", "ez-tree": "./lib/ez-tree.js" } }
-</script>
 </head>
 <body>
 <div id="app">
@@ -66,6 +63,7 @@
     <button id="tbtn-run" class="tbtn">Run</button>
   </div>
 </div>
-<script type="module" src="js/main.js"></script>
+<!-- js/game.js is js/main.js and everything it imports in one file: built by scripts/build-map.mjs -->
+<script type="module" src="js/game.js?v=5cfce03828"></script>
 </body>
 </html>

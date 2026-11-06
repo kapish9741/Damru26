@@ -63,6 +63,18 @@ try {
   $('startbtn').textContent = 'Not supported';
   throw e;
 }
+// iOS Safari takes the 3D context away when the phone runs short of graphics memory (or after a long spell in the
+// background); the game would freeze on its last frame. Say so, and offer a reload, on the "finish" card.
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  $('intro').hidden = true;
+  $('touch').hidden = true;
+  $('hud').hidden = false;
+  for (const el of $('hud').children) el.hidden = el.id !== 'finish';
+  document.querySelector('#finish .kicker').textContent = 'THE 3D VIEW STOPPED';
+  $('finishtext').textContent = 'Your device ran short of graphics memory. Reload to carry on.';
+  $('againbtn').textContent = 'Reload';
+});
 const maxRatio = Q === 'high' ? 2 : Q === 'medium' ? 1.5 : 1;
 let pixelRatio = Math.min(devicePixelRatio || 1, Math.min(maxRatio, 1.5));
 renderer.setPixelRatio(pixelRatio);

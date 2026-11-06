@@ -24,9 +24,21 @@ const nextConfig = {
       {
         // The site's own images, fonts and media in /public. Their names are not fingerprinted, so they are not cached
         // "forever": browsers reuse them for an hour, then keep showing the cached copy while quietly checking for a
-        // newer one (up to a day). Anything under /map/ is left out on purpose, so the campus game keeps its defaults.
+        // newer one (up to a day). The campus game under /map/ has its own rules below.
         source: "/:path((?!map/|_next/).*\\.(?:webp|png|jpg|jpeg|svg|avif|gif|ico|woff2?|otf|ttf|wav|mp3|mp4))",
         headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }],
+      },
+      {
+        // the campus game's textures, models, sounds and stylesheet: the same hour + a day as above, so a second visit
+        // does not re-check ~40 files one by one (its index.html keeps the default and is always re-checked)
+        source: "/map/:path((?:assets|css)/.*)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }],
+      },
+      {
+        // the game's code bundle is always asked for as game.js?v=<content hash> (scripts/build-map.mjs), so a new
+        // version has a new URL and this one can be kept for good
+        source: "/map/js/game.js",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];
   },
