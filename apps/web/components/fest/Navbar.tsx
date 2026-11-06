@@ -15,13 +15,14 @@ import Link from "next/link";
 import { scrollToTarget } from "@/lib/smooth-scroll";
 
 const LEFT = [
-  { label: "Events", href: "/events" },
-  { label: "Sponsors", href: "#sponsors" },
+  { label: "Events", href: "/events", mobileHide: false },
+  { label: "Sponsors", href: "#sponsors", mobileHide: true },
+  { label: "Gallery", href: "#gallery", mobileHide: false },
 ];
 const RIGHT = [
-  { label: "Gallery", href: "#gallery" },
-  { label: "Contact", href: "#contact" },
-  { label: "About", href: "/about" },
+  { label: "Contact", href: "#contact", mobileHide: true },
+  { label: "About", href: "/about", mobileHide: false },
+  { label: "Explore RU", href: "/map/index.html", mobileHide: false },
 ];
 
 /** Start geometry of the big logo, measured from its slot in the hero. */
@@ -48,15 +49,24 @@ function Star({ className = "" }: { className?: string }) {
   );
 }
 
-function NavLink({ label, href }: { label: string; href: string }) {
+function NavLink({ label, href, mobileHide = false }: { label: string; href: string; mobileHide?: boolean }) {
   const className =
-    "group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 min-[360px]:px-1.5 sm:px-3 sm:py-1 rounded-full font-semibold whitespace-nowrap text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]";
-  // a page link (the events page) is a normal route; the others scroll to their section on this page
-  if (href.startsWith("/")) {
+    `group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 sm:px-3 sm:py-1 rounded-full font-semibold whitespace-nowrap text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]` +
+    (mobileHide ? " hidden sm:flex" : "");
+  // next.js route — client-side navigation
+  if (href.startsWith("/") && !href.endsWith(".html")) {
     return (
       <Link href={href} className={className}>
         <span className="relative z-10">{label}</span>
       </Link>
+    );
+  }
+  // static file (e.g. /map/index.html) — full page load; hash links — smooth scroll
+  if (href.startsWith("/")) {
+    return (
+      <a href={href} className={className}>
+        <span className="relative z-10">{label}</span>
+      </a>
     );
   }
   return (
@@ -281,9 +291,12 @@ export default function Navbar() {
           {/* three columns: the middle one (the logo's gap) is always exactly centred, however long the words are */}
           <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-1 min-[360px]:gap-x-1.5 sm:gap-x-3.5 md:gap-x-4 px-1.5 min-[360px]:px-2.5 sm:px-6 text-[10px] min-[360px]:text-[11px] tracking-[0.02em] sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
             <div className="pointer-events-auto flex items-center justify-end gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
-              <NavLink {...LEFT[0]!} />
-              <Star className="opacity-80 scale-90 max-[479px]:hidden sm:scale-100 sm:opacity-100" />
-              <NavLink {...LEFT[1]!} />
+              {LEFT.map((link, idx) => (
+                <React.Fragment key={link.label}>
+                  {idx > 0 && <Star className="opacity-80 scale-90 hidden sm:block sm:scale-100 sm:opacity-100" />}
+                  <NavLink {...link} />
+                </React.Fragment>
+              ))}
             </div>
 
             {/* the gap that opens for the logo; the middle star fades out as it widens */}
@@ -296,7 +309,7 @@ export default function Navbar() {
             <div className="pointer-events-auto flex items-center justify-start gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
               {RIGHT.map((link, idx) => (
                 <React.Fragment key={link.label}>
-                  {idx > 0 && <Star className="opacity-80 scale-90 max-[479px]:hidden sm:scale-100 sm:opacity-100" />}
+                  {idx > 0 && <Star className="opacity-80 scale-90 hidden sm:block sm:scale-100 sm:opacity-100" />}
                   <NavLink {...link} />
                 </React.Fragment>
               ))}

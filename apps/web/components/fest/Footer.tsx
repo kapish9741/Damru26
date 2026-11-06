@@ -70,12 +70,12 @@ const MAP_EMBED_URL =
   "https://maps.google.com/maps?width=100%25&height=600&hl=en&q=Rishihood%20University%20Sonipat+(Rishihood%20University)&t=&z=14&ie=UTF8&iwloc=B&output=embed";
 
 const ICON_BOX =
-  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/40 bg-[#25091a]/90 text-[#d4af37] shadow-[0_4px_16px_rgba(0,0,0,0.5)]";
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/40 bg-[#1e0a0a]/90 text-[#d4af37] shadow-[0_4px_16px_rgba(0,0,0,0.5)]";
 const DETAIL_LABEL = "font-cinzel text-[13.5px] sm:text-[14.5px] font-bold text-[#fcedcf]";
 const DETAIL_LINK =
   "text-[12.5px] sm:text-[13.5px] text-[#e8d7a7]/85 hover:text-[#d4af37] transition-colors break-words";
 const SOCIAL_BUTTON =
-  "flex h-9 w-9 items-center justify-center rounded-lg border border-[#d4af37]/40 bg-[#25091a]/90 text-[#d4af37] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#d4af37] hover:bg-[#380e28] hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]";
+  "flex h-9 w-9 items-center justify-center rounded-lg border border-[#d4af37]/40 bg-[#1e0a0a]/90 text-[#d4af37] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#d4af37] hover:bg-[#2e0e0e] hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]";
 
 export default function Footer() {
   const sunset = useAfterFirstScreen(); // the big sunset picture waits for the first screen on a phone
@@ -102,7 +102,7 @@ export default function Footer() {
         </div>
 
         {/* Subtle ambient lighting blend for text contrast; starts clear so the top matches the gallery above */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#210717]/50 to-[#170410]/80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#140505]/50 to-[#140505]/80" />
       </div>
 
       {/* Main Content */}
@@ -217,7 +217,7 @@ export default function Footer() {
               FIND <span className="text-[#d4af37]">US</span>
             </h3>
 
-            <div className="relative w-full rounded-2xl overflow-hidden border border-[#d4af37]/30 bg-[#230919]/80 p-2 shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
+            <div className="relative w-full rounded-2xl overflow-hidden border border-[#d4af37]/30 bg-[#1a0808]/80 p-2 shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
               <div
                 className="relative w-full h-[280px] sm:h-[320px] md:h-[360px] rounded-xl overflow-hidden group"
                 style={{ transform: "translateZ(0)" }}
