@@ -34,6 +34,16 @@
   animation: none;
 }
 
+/* played again over the page (Skip to Website): fades in over the game instead of popping in */
+:global(html[data-game-wait]) .root.replay {
+  animation: replayIn 300ms ease backwards;
+}
+@keyframes replayIn {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ---------- layers, bottom to top: bg(1) < scaler(2) < deco(3) < content(4) < veil(9) ---------- */
 .bg {
   position: absolute;

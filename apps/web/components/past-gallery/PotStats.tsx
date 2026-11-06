@@ -97,7 +97,7 @@ export default function PotStats() {
       ([entry]) => {
         if (entry?.isIntersecting) setNear(true);
       },
-      { rootMargin: "100% 0px" },
+      { rootMargin: "250% 0px" }, // the pot picture is in well before the ribbon is reached
     );
     io.observe(el);
     return () => io.disconnect();

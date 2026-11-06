@@ -2,6 +2,8 @@
 
 import { r2 } from "@/lib/r2";
 import { useEffect, useRef } from "react";
+import { useAfterFirstScreen } from "@/lib/use-after-first-screen";
+import AvifImage from "@/components/ui/AvifImage";
 import styles from "./FestivalMemoryMarquee.module.css";
 import type { CSSVars } from "./cssVars";
 import { shownChecker } from "@/lib/visibility";
@@ -27,8 +29,8 @@ type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
 const NARROW_BELOW = 900;
 const MIN_SPAN = 1100;
 const SPAN_PER_PX = 2.2;
-const TRIM_TOP = 95; // design rows cut from the top on narrow screens
-const TRIM_BOTTOM = 125; // and from the bottom
+const TRIM_TOP = 70; // design rows cut from the top on narrow screens (was 95, which cut the top of the lady's head: it starts at row ~85)
+const TRIM_BOTTOM = 0; // and from the bottom: none. The lady's skirt runs to the artwork's last row, so any trim here cuts it straight across (it was 125)
 
 /** Photographs from past Damru editions curated with high-energy fest and dance highlights. */
 const PHOTOS = [
@@ -49,6 +51,7 @@ const PHOTOS = [
  * cloth alive. The ribbon mask still clips them, so the edges stay exactly on the artwork.
  */
 export default function FestivalMemoryMarquee() {
+  const artLate = useAfterFirstScreen(); // the pot-lady art waits for the first screen on a phone
   const wrapRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
 
@@ -233,7 +236,7 @@ export default function FestivalMemoryMarquee() {
         loadMain?.();
         warm.disconnect();
       },
-      { rootMargin: "100% 0px" },
+      { rootMargin: "250% 0px" }, // about 2.5 screens ahead (was 1), so the photos are decoded before a fast scroll arrives
     );
     warm.observe(el);
 
@@ -269,7 +272,7 @@ export default function FestivalMemoryMarquee() {
         </ul>
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img loading="lazy" className={styles.art} src={r2("/marqueefinal/potladyfinal2-web.webp")} alt="" aria-hidden="true" width={DESIGN_W} height={DESIGN_H} decoding="async" draggable={false} />
+        <AvifImage loading={artLate ? "eager" : "lazy"} fetchPriority="low" className={styles.art} src={artLate ? "/marqueefinal/potladyfinal2-web.webp" : undefined} alt="" aria-hidden="true" width={DESIGN_W} height={DESIGN_H} decoding="async" draggable={false} />
       </div>
     </div>
   );

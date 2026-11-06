@@ -1,7 +1,9 @@
 "use client";
 
 import { r2 } from "@/lib/r2";
+import AvifImage from "@/components/ui/AvifImage";
 import React from "react";
+import { useAfterFirstScreen } from "@/lib/use-after-first-screen";
 import { Mail, MapPin, Phone } from "lucide-react";
 import MapGame from "./MapGame";
 import { FEST_DATES } from "@/lib/fest";
@@ -76,6 +78,7 @@ const SOCIAL_BUTTON =
   "flex h-9 w-9 items-center justify-center rounded-lg border border-[#d4af37]/40 bg-[#25091a]/90 text-[#d4af37] shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#d4af37] hover:bg-[#380e28] hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]";
 
 export default function Footer() {
+  const sunset = useAfterFirstScreen(); // the big sunset picture waits for the first screen on a phone
   return (
     <footer
       id="footer"
@@ -86,16 +89,15 @@ export default function Footer() {
       <div className="pointer-events-none absolute inset-0 overflow-hidden select-none">
         {/* Sunset panoramic landscape spanning 100% edge-to-edge across the entire footer */}
         <div className="absolute inset-0 w-full h-full opacity-40 [mask-image:linear-gradient(to_bottom,transparent_0%,#000_38%)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            loading="lazy"
-            src={r2("/assets/SUNSETFOOTER.webp")}
+          <AvifImage
+            loading={sunset ? "eager" : "lazy"} fetchPriority="low"
+            src={sunset ? "/assets/SUNSETFOOTER.webp" : undefined}
             alt=""
             width={1983}
             height={793}
             draggable={false}
             style={{ objectPosition: "center 25%" }}
-            className="w-full h-full object-cover filter contrast-[1.05] brightness-[1.08]"
+            className="w-full h-full object-cover filter contrast-[1.05] brightness-[1.08] [@media(hover:none)_and_(pointer:coarse)]:filter-none"
           />
         </div>
 

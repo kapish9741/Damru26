@@ -1,5 +1,6 @@
 "use client";
 
+import { useAfterFirstScreen } from "@/lib/use-after-first-screen";
 import { useState, useEffect } from "react";
 import { FALLBACK_PHOTO, FRAMES, type Ink, type PostcardData } from "@/data/pastGallery";
 import styles from "./PastGallery.module.css";
@@ -21,6 +22,9 @@ export default function PostcardArt({ card, eager = false }: { card: PostcardDat
   const frame = FRAMES[card.frame];
   const [src, setSrc] = useState(card.photo?.src ?? FALLBACK_PHOTO);
   const [loaded, setLoaded] = useState(false);
+  const [frameLoaded, setFrameLoaded] = useState(false);
+  const late = useAfterFirstScreen(); // not-eager cards hold their pictures back until the first screen is done
+  const show = eager || late;
   const w = frame.window;
   const bleed = 1; // % the photo extends under the frame art so no hairline gap shows
 
@@ -44,11 +48,12 @@ export default function PostcardArt({ card, eager = false }: { card: PostcardDat
           }}
           className={styles.photoImg}
           data-loaded={loaded}
-          src={src}
+          src={show ? src : undefined}
           alt={card.photo.alt}
           width={frame.width}
           height={frame.height}
-          loading={eager ? "eager" : "lazy"}
+          loading={show ? "eager" : "lazy"}
+          fetchPriority={eager ? undefined : "low"}
           decoding="async"
           draggable={false}
           onLoad={() => setLoaded(true)}
@@ -65,18 +70,31 @@ export default function PostcardArt({ card, eager = false }: { card: PostcardDat
         />
       </div>
       )}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      {/* the frame: AVIF where the browser takes it, the WebP otherwise (<picture> is display: contents, so the layout is the same) */}
+      <picture className="contents">
+        {/* phones get the 840px copies (AVIF, then WebP); everything else the full-size AVIF, then the WebP in the <img> */}
+        {show && frame.smAvif && <source media="(max-width: 767px)" srcSet={frame.smAvif} type="image/avif" />}
+        {show && frame.smWebp && <source media="(max-width: 767px)" srcSet={frame.smWebp} type="image/webp" />}
+        {show && frame.avif && <source srcSet={frame.avif} type="image/avif" />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+        ref={(el) => {
+          if (el && el.complete && el.naturalWidth > 0) setFrameLoaded(true);
+        }}
+        data-loaded={frameLoaded}
+        onLoad={() => setFrameLoaded(true)}
         className={styles.frameImg}
-        src={frame.src}
+        src={show ? frame.src : undefined}
         alt=""
         aria-hidden="true"
         width={frame.width}
         height={frame.height}
-        loading={eager ? "eager" : "lazy"}
+        loading={show ? "eager" : "lazy"}
+          fetchPriority={eager ? undefined : "low"}
         decoding="async"
         draggable={false}
-      />
+        />
+      </picture>
     </div>
   );
 }
