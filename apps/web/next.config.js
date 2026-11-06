@@ -8,6 +8,9 @@ const nextConfig = {
   images: {
     // next/image (the hero clouds) serves AVIF where the browser takes it, WebP otherwise
     formats: ["image/avif", "image/webp"],
+    // the default list ends at 3840, which next/image also uses as every image's src fallback; no image on the site is
+    // wider than ~2170px, so the largest width offered is 2048
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     remotePatterns: R2_URL ? [{ protocol: "https", hostname: new URL(R2_URL).hostname, pathname: "/damru/**" }] : [],
   },
   async redirects() {

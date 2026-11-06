@@ -194,7 +194,10 @@ export default function Campfire() {
         </svg>
 
         {/* Solid Rocks, Embers, and Logs on the land (stationary; flames above are handed to the animated layers) */}
+        {/* lazy keeps the fire out of the head's image preloads (React adds one for every eager <img>), which are kept
+            for the hero's backdrop, plate and logo; it is on the first screen, so it still loads once laid out */}
         <img
+          loading="lazy"
           src={r2("/assets/campfire_base.webp")}
           srcSet={`${r2("/assets/campfire_base-512.webp")} 512w, ${r2("/assets/campfire_base-768.webp")} 768w, ${r2("/assets/campfire_base.webp")} 1536w`}
           sizes={CAMPFIRE_SIZES}
@@ -223,6 +226,7 @@ export default function Campfire() {
               }}
             >
               <img
+                loading="lazy"
                 src={r2("/assets/campfire_flames.webp")}
                 srcSet={`${r2("/assets/campfire_flames-512.webp")} 512w, ${r2("/assets/campfire_flames-768.webp")} 768w, ${r2("/assets/campfire_flames.webp")} 1536w`}
                 sizes={CAMPFIRE_SIZES}

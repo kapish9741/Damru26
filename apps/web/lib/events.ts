@@ -246,3 +246,10 @@ export const EVENTS: FestEvent[] = [
     image: r2("/assets/events-2/eafc.webp"),
   },
 ];
+
+/**
+ * The posters' `sizes` in the events book (open spread, lg and up) and in the phone card stack, shared with the book's
+ * cache warm-up so it fetches the same resized files the pages show.
+ */
+export const SPREAD_POSTER_SIZES = "(max-width: 1024px) 40vw, 255px";
+export const MOBILE_POSTER_SIZES = "(max-width: 640px) 70vw, 255px";
