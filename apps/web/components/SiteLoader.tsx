@@ -258,16 +258,19 @@ function LoaderRun({ replay }: { replay: boolean }) {
           (img.loading !== "lazy" || img.getClientRects().length > 0) &&
           (hero.id === "home" || img.getBoundingClientRect().top < window.innerHeight * 2),
       );
+      // the backdrops, logos, postcards and warm-up below belong to the home page's lower pages: on any other route (About,
+      // Events) they would only be downloads nobody sees, so only the images near the top of that page are waited for
+      const isHome = hero.id === "home";
       const ready = () => {
         if (heroReady) return;
         heroReady = true;
-        void warmPages();
-        if (!conn?.saveData) FRAME_ART.reduce((chain, f) => chain.then(() => decodeImage(frameUrl(f))), Promise.resolve()); // one at a time, in order
+        if (isHome) void warmPages();
+        if (isHome && !conn?.saveData) FRAME_ART.reduce((chain, f) => chain.then(() => decodeImage(frameUrl(f))), Promise.resolve()); // one at a time, in order
         if (gameMode) checkGame();
         else if (document.readyState === "complete") onLoad();
       };
       const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-      const backgrounds = conn?.saveData
+      const backgrounds = conn?.saveData || !isHome
         ? Promise.resolve()
         : Promise.all([...BACKGROUNDS.map((url) => decodeImage(backdropUrl(url))), ...POSTCARD_PHOTOS.map((url) => decodeImage(url)), ...SPONSOR_LOGOS.map((url) => decodeImage(url))]); // all requested at once: one slow or stalled decode cannot hold back the other fetches
       void Promise.all([...imgs.map(imgDone), document.fonts?.ready, backgrounds]).then(ready, ready);

@@ -239,16 +239,28 @@ export default function Footer() {
 
         {/* Row 2: the logo and The Festival */}
         <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-12 pt-8 border-t border-[#d4af37]/20">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            loading="lazy"
-            src={r2("/assets/Group 1.svg")}
-            alt="Damru '26"
-            width={4968}
-            height={2701}
-            draggable={false}
-            className="h-14 sm:h-16 w-auto shrink-0 object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
-          />
+          <div className="flex flex-col items-center gap-2 shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              loading="lazy"
+              src={r2("/assets/Group 1.svg")}
+              alt="Damru '26"
+              width={4968}
+              height={2701}
+              draggable={false}
+              className="h-14 sm:h-16 w-auto shrink-0 object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              loading="lazy"
+              src={r2("/assets/rishihood-logo.webp")}
+              alt="Rishihood University"
+              width={2061}
+              height={763}
+              draggable={false}
+              className="h-14 sm:h-16 w-auto shrink-0 object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+            />
+          </div>
 
           <div className="flex flex-col gap-3 text-center md:text-left">
             <h4 className="font-cinzel text-xs font-bold tracking-[0.25em] text-[#d4af37] uppercase">
@@ -264,6 +276,14 @@ export default function Footer() {
               Rishihood University’s flagship annual cultural extravaganza celebrating the timeless folk
               traditions, royal grandeur, performing arts, and creative youth spirit of Rajasthan.
             </p>
+            {/* a full page load on purpose, like the Events link: the home page's intro scripts only run on a real load */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
+              href="/about"
+              className="mt-1 inline-flex items-center gap-1.5 self-center font-cinzel text-xs font-bold tracking-[0.2em] text-[#d4af37] uppercase transition-colors hover:text-[#fff5db] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d4af37] md:self-start"
+            >
+              About Damru &amp; the team <span aria-hidden="true">→</span>
+            </a>
           </div>
         </div>
 
