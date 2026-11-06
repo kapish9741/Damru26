@@ -4,6 +4,7 @@ import { r2 } from "@/lib/r2";
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { shownChecker } from "@/lib/visibility";
+import { ambientGate } from "@/lib/ambient";
 
 // Vertical fades that hand the artwork over between the stationary base and the two animated flame layers.
 // Base keeps the rocks, logs and embers fixed; the flame layers own everything above them.
@@ -70,6 +71,9 @@ export default function Campfire() {
     // its SVG distortion filters are re-drawn on the CPU every frame, and carries on from where it was afterwards.
     let clock = 0;
     let lastNow = -1;
+    // drawn at 30 fps, on the same frames as the other decorative loops (see lib/ambient): each draw re-renders the
+    // four noise filters on the CPU
+    const shouldDraw = ambientGate();
     const tick = (now: number) => {
       const dt = lastNow < 0 ? 0 : Math.min(100, now - lastNow);
       lastNow = now;
@@ -80,6 +84,10 @@ export default function Campfire() {
         return;
       }
       clock += dt;
+      if (!shouldDraw(now)) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
       const t = clock / 1000;
       const k = 230 / width;
 

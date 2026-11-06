@@ -62,8 +62,25 @@ const BANDS = [
 export default function PotStats() {
   const [still, setStill] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   // the pot artwork is fetched once the stats are within a screen of the window, not with the first page load
   const [near, setNear] = useState(false);
+
+  // The stats ride the ribbon by SMIL (<animate> below), which the page's pause for off-screen pages (CSS
+  // animation-play-state) does not reach: it re-laid out and repainted the text along the curve on every frame from
+  // the moment the page loaded, wherever the visitor was. So it only runs while the ribbon is on screen.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || typeof svg.pauseAnimations !== "function") return;
+    if (typeof IntersectionObserver === "undefined") return;
+    svg.pauseAnimations();
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) svg.unpauseAnimations();
+      else svg.pauseAnimations();
+    });
+    io.observe(svg);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -110,7 +127,7 @@ export default function PotStats() {
           </li>
         ))}
       </ul>
-      <svg className={`${styles.stage} ${still ? styles.still : ""}`} viewBox={VIEW} aria-hidden="true">
+      <svg ref={svgRef} className={`${styles.stage} ${still ? styles.still : ""}`} viewBox={VIEW} aria-hidden="true">
         <defs>
           <path id="pot-stats-line" d={LINE} />
           <linearGradient id="pot-stats-fade" gradientUnits="userSpaceOnUse" x1="0" x2="1623" y1="0" y2="0">

@@ -273,12 +273,16 @@ export default function SponsorsSection() {
             its loop has no seam) */}
         <div className={styles.marquees}>
           {[0, 1, 2].map((row) => {
-            // each row starts a third further round the list, so the rows never show the same logos together
-            const from = Math.floor((ENTRIES.length * row) / 3);
-            const order = [...ENTRIES.slice(from), ...ENTRIES.slice(0, from)];
+            // each row carries its own third of the list, so the rows never show the same logos together. (Each row
+            // used to carry the whole list: about 120 stickers, each with its own animated layer and noise filters,
+            // which on phones was enough memory for the browser to close the page when it scrolled back up to them.)
+            const order = ENTRIES.slice(Math.floor((ENTRIES.length * row) / 3), Math.floor((ENTRIES.length * (row + 1)) / 3));
             return (
-              <div key={row} className={styles.marquee} aria-hidden={row > 0 ? true : undefined}>
-                <div className={`${styles.marqueeTrack} ${row === 1 ? styles.marqueeReverse : ""} ${row === 2 ? styles.marqueeSlow : ""}`}>
+              <div key={row} className={styles.marquee}>
+                <div
+                  className={`${styles.marqueeTrack} ${row === 1 ? styles.marqueeReverse : ""} ${row === 2 ? styles.marqueeSlow : ""}`}
+                  style={{ "--items": order.length } as CSSProperties}
+                >
                   {[0, 1].flatMap((copy) =>
                     order.map(({ key, sponsor }, i) => (
                       <div
@@ -300,7 +304,7 @@ export default function SponsorsSection() {
                                   loading="lazy"
                                   className={styles.logo}
                                   src={sponsor.logo}
-                                  alt={copy === 1 || row > 0 ? "" : sponsor.name}
+                                  alt={copy === 1 ? "" : sponsor.name}
                                   style={{ "--scale": sponsor.scale ?? 1 } as CSSProperties}
                                 />
                               ) : (
@@ -319,7 +323,7 @@ export default function SponsorsSection() {
                                   loading="lazy"
                                   className={styles.logo}
                                   src={sponsor.logo}
-                                  alt={copy === 1 || row > 0 ? "" : sponsor.name}
+                                  alt={copy === 1 ? "" : sponsor.name}
                                   style={{ "--scale": sponsor.scale ?? 1 } as CSSProperties}
                                 />
                               ) : (
