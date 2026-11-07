@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Damru '26 Fest Ride</title>
 <meta name="description" content="The Damru '26 fest at Rishihood University: collect passes at the stalls, follow the dhol to the concert, ride the camel and race the e-cart.">
-<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/game.css?v=89edec6a3b">
 </head>
 <body>
 <div id="app">
@@ -14,7 +14,7 @@
   <!-- loading / start screen -->
   <div id="intro" class="panel-screen">
     <div class="intro-card">
-      <img class="intro-logo" src="assets/textures/damru_logo.png" alt="Damru">
+      <img class="intro-logo" src="assets/textures/damru_logo_official.svg" alt="Damru '26">
       <div class="kicker">'26 · RISHIHOOD UNIVERSITY</div>
       <h1>Fest Ride</h1>
       <p class="lede">The fest is on. Collect your Damru passes, follow the dhol to the concert, race the camel and the e-cart, and find every place on campus.</p>
@@ -49,9 +49,11 @@
     <div id="countdown" hidden></div>
     <div id="topbtns">
       <button id="btnmap" title="Map (M)">Map</button>
-      <button id="btnsound" title="Sound (N)">Sound off</button>
+      <button id="btnsound" title="Sound (N)">Sound on</button>
       <button id="btnfull" title="Full screen">⛶</button>
     </div>
+    <!-- only when the game is opened on its own (the navbar's "Explore RU"); inside the site's own game views, that page has its exit -->
+    <a id="btnback" href="/">&larr; Back to Damru</a>
     <div id="bigmap" hidden><canvas id="bigmapcanvas" width="900" height="900"></canvas><div class="bigmap-hint">Press M or tap to close</div></div>
     <div id="finish" hidden><div class="finish-card"><div class="kicker">ALL PLACES FOUND</div><div id="finishtext"></div><button id="againbtn">Play again</button></div></div>
   </div>
@@ -63,7 +65,8 @@
     <button id="tbtn-run" class="tbtn">Run</button>
   </div>
 </div>
+<script>try{if(window.top!==window.self)document.getElementById('btnback').remove()}catch(e){document.getElementById('btnback').remove()}</script>
 <!-- js/game.js is js/main.js and everything it imports in one file: built by scripts/build-map.mjs -->
-<script type="module" src="js/game.js?v=99d3a9b4a5"></script>
+<script type="module" src="js/game.js?v=695f950269"></script>
 </body>
 </html>

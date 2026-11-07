@@ -1453,5 +1453,20 @@
       "size": 1742605,
       "type": "image/svg+xml"
     }
+  },
+  "/assets/contact-page-bg.webp": {
+    "key": "damru/backgrounds/contact-page-bg.webp",
+    "size": 130084,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/backgrounds/contact-page-bg.dd961dd6.webp",
+      "size": 130084,
+      "type": "image/webp"
+    },
+    "avif": {
+      "key": "damru/backgrounds/contact-page-bg.f7c42dc4.avif",
+      "size": 105299,
+      "type": "image/avif"
+    }
   }
 }

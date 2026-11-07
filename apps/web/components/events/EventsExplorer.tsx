@@ -46,17 +46,17 @@ function Detail({ label, value }: { label: string; value: string }) {
 function EventTile({ event }: { event: FestEvent }) {
   return (
     <article
-      className="flex w-[270px] shrink-0 snap-start flex-col p-3 shadow-[0_10px_24px_rgba(0,0,0,0.35)] sm:w-[290px]"
+      className="flex w-[260px] shrink-0 snap-start flex-col p-3 shadow-[0_10px_24px_rgba(0,0,0,0.35)] ring-1 ring-[#d9a441]/60 sm:w-[280px]"
       style={{ background: `${PAPER} url(/assets/events-card-paper.webp) center / cover`, color: INK }}
     >
-      <div className="relative aspect-[4/5] overflow-hidden bg-[#3a1048] ring-1 ring-[#4a1424]/40">
+      <div className="relative aspect-[255/411] overflow-hidden bg-[#3a1048] ring-1 ring-[#4a1424]/40">
         {event.image ? (
           <Image
             src={event.image}
             alt={event.title}
             fill
             loading="lazy"
-            sizes="(max-width: 640px) 270px, 290px"
+            sizes="(max-width: 640px) 260px, 280px"
             draggable={false}
             className="object-cover object-top"
           />
@@ -67,13 +67,13 @@ function EventTile({ event }: { event: FestEvent }) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col px-1 pb-1 pt-4">
-        <h3 className="font-rakkas text-[26px] leading-[1.1]">{event.title}</h3>
+      <div className="flex flex-1 flex-col px-1 pb-1 pt-3">
+        <h3 className="font-rakkas text-[24px] leading-[1.1]">{event.title}</h3>
         <p className="mt-2 line-clamp-3 font-serif text-[14px] italic leading-snug" style={{ color: `${INK}f2` }}>
           {event.blurb}
         </p>
 
-        <dl className="mt-4 space-y-1.5 border-t border-[#4a1424]/30 pt-3">
+        <dl className="mb-5 mt-4 space-y-1.5 border-t border-[#4a1424]/30 pt-3">
           <Detail label="Category" value={event.category} />
           <Detail label="Venue" value={event.venue} />
           {event.prizePool && <Detail label="Prize pool" value={event.prizePool} />}
@@ -89,7 +89,7 @@ function EventTile({ event }: { event: FestEvent }) {
             })
           }
           aria-label={`Register for ${event.title}`}
-          className="mt-5 block bg-[#4a1424] py-2.5 text-center font-yatra text-[15px] text-[#f1e2bf] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a1424]"
+          className="mt-auto block bg-[#4a1424] py-2.5 text-center font-yatra text-[15px] text-[#f1e2bf] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a1424]"
         >
           Register
         </a>
@@ -119,7 +119,7 @@ function CategoryRow({ category, events }: { category: EventCategory; events: Fe
                 type="button"
                 onClick={() => scrollBy(dir)}
                 aria-label={`Scroll ${category} ${dir < 0 ? "left" : "right"}`}
-                className="flex h-8 w-8 items-center justify-center text-[#fff1cf] transition-colors hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#f0d6a0]/45 bg-[#1c0612]/80 text-[#fff1cf] transition-colors hover:bg-[#4a0a1c] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2b84b]"
               >
                 {dir < 0 ? <ChevronLeft size={22} /> : <ChevronRight size={22} />}
               </button>
@@ -175,7 +175,7 @@ export default function EventsExplorer() {
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1500px] flex-col gap-6 px-4 pb-24 pt-5 sm:px-6 lg:flex-row lg:gap-12 lg:pt-0">
         {/* sidebar: back link, search, categories (pinned on wide screens, a strip on phones) */}
-        <aside className="[text-shadow:0_1px_3px_rgba(20,4,12,0.95),0_0_14px_rgba(20,4,12,0.8)] lg:sticky lg:top-0 lg:h-screen lg:w-[220px] lg:shrink-0 lg:overflow-y-auto lg:py-8 [scrollbar-width:none]">
+        <aside className="[text-shadow:0_1px_3px_rgba(20,4,12,0.95),0_0_14px_rgba(20,4,12,0.8)] lg:sticky lg:top-36 lg:mt-36 lg:max-h-[calc(100vh-11rem)] lg:w-[220px] lg:shrink-0 lg:self-start lg:overflow-y-auto [scrollbar-width:none]">
           {/* a full page load on purpose: the home page opens on the game and its intro scripts, which only run on a real load */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
@@ -219,8 +219,8 @@ export default function EventsExplorer() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setFilter(c)}
-                  className={`flex shrink-0 items-baseline gap-2 border-[#f0d6a0] py-1 text-left font-yatra text-[18px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2b84b] max-lg:border-b-2 lg:border-l-2 lg:pl-3 ${
-                    on ? "text-white" : "border-transparent text-[#f6e7c1] hover:text-white"
+                  className={`flex shrink-0 items-baseline gap-2 border-[#f0d6a0] py-1 text-left font-yatra text-[18px] [text-shadow:0_0_2px_#140510,0_0_5px_#140510,0_0_10px_rgba(20,5,16,0.95),0_0_20px_rgba(20,5,16,0.85),0_1px_2px_#000] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2b84b] max-lg:rounded-t-lg max-lg:border-b-2 max-lg:px-3 lg:rounded-r-lg lg:border-l-2 lg:pl-3 lg:pr-3 backdrop-blur-sm ${
+                    on ? "bg-[#1c0612]/70 text-white" : "border-transparent bg-[#1c0612]/50 text-[#fff3d6] hover:bg-[#1c0612]/70 hover:text-white"
                   } ${n === 0 && !on ? "opacity-40" : ""}`}
                 >
                   {c}

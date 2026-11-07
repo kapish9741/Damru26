@@ -129,11 +129,16 @@ export default function EventsSection() {
         <div className="relative z-40 flex shrink-0 justify-center px-4 pb-[8vh] pt-1 md:pb-[11vh]">
           <Link
             href="/events"
-            className="group relative inline-flex items-center gap-3 rounded-full px-9 py-3.5 font-cinzel text-[15px] font-bold uppercase tracking-[0.2em] text-[#2a0a14] shadow-[0_10px_30px_rgba(20,5,5,0.55),inset_0_1px_0_rgba(255,244,200,0.8)] transition-transform duration-200 hover:scale-[1.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fff5db] md:px-12 md:py-4 md:text-[19px]"
-            style={{ background: "linear-gradient(180deg, #ffe9a8 0%, #f2c14e 48%, #d4962a 100%)" }}
+            className="group relative left-2.5 inline-flex items-center gap-2.5 rounded-full px-7 py-2.5 font-cinzel text-[13px] font-bold uppercase tracking-[0.2em] text-[#2a0a14] shadow-[0_10px_30px_rgba(20,5,5,0.55)] transition-transform duration-200 hover:scale-[1.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fff5db] md:left-5 md:px-9 md:py-3 md:text-[15px]"
           >
             {/* a glow that breathes around the button, and a sheen that sweeps across it */}
             <span aria-hidden="true" className="pointer-events-none absolute -inset-2 -z-10 animate-pulse rounded-full bg-[#f6c453]/55 blur-xl" />
+            {/* the button's face: golden glass, so the scene shows faintly through it */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-full border border-[#fff5db]/55 shadow-[inset_0_1px_0_rgba(255,244,200,0.8)] backdrop-blur-md"
+              style={{ background: "linear-gradient(180deg, rgba(255,233,168,0.82) 0%, rgba(242,193,78,0.76) 48%, rgba(212,150,42,0.74) 100%)" }}
+            />
             <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
               <span className="absolute inset-y-0 -left-1/3 w-1/4 -skew-x-[20deg] bg-white/50 blur-[2px] events-sheen" />
             </span>

@@ -40,7 +40,12 @@ await build({
 
 const hash = createHash("sha256").update(readFileSync(OUT)).digest("hex").slice(0, 10);
 const html = readFileSync(HTML, "utf8");
-const next = html.replace(/<script type="module" src="js\/game\.js(\?v=\w+)?"><\/script>/, `<script type="module" src="js/game.js?v=${hash}"></script>`);
-if (next === html && !html.includes(`game.js?v=${hash}`)) throw new Error("index.html has no <script type=\"module\" src=\"js/game.js\"> tag to update");
+const withScript = html.replace(/<script type="module" src="js\/game\.js(\?v=\w+)?"><\/script>/, `<script type="module" src="js/game.js?v=${hash}"></script>`);
+if (withScript === html && !html.includes(`game.js?v=${hash}`)) throw new Error("index.html has no <script type=\"module\" src=\"js/game.js\"> tag to update");
+// the stylesheet is kept by browsers for an hour (and reused for a day while it is re-checked, next.config.js), but index.html
+// is always re-checked: without its own version, a visitor who has been before gets the new page with the old stylesheet
+const cssHash = createHash("sha256").update(readFileSync(join(MAP, "css/game.css"))).digest("hex").slice(0, 10);
+const next = withScript.replace(/<link rel="stylesheet" href="css\/game\.css(\?v=\w+)?">/, `<link rel="stylesheet" href="css/game.css?v=${cssHash}">`);
+if (next === withScript && !withScript.includes(`game.css?v=${cssHash}`)) throw new Error("index.html has no <link rel=\"stylesheet\" href=\"css/game.css\"> tag to update");
 writeFileSync(HTML, next);
 console.log(`map: js/game.js ${(readFileSync(OUT).length / 1e6).toFixed(2)} MB, v=${hash}`);
