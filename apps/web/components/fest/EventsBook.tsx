@@ -1,6 +1,6 @@
 "use client";
 
-import { r2 } from "@/lib/r2";
+import { r2, r2Avif, r2BgStyle, R2_AVIF_BG } from "@/lib/r2";
 import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image, { getImageProps } from "next/image";
 import { useReducedMotion } from "framer-motion";
@@ -38,7 +38,9 @@ import MobileEventsStack from "./MobileEventsStack";
  */
 const BOOK_W = 1536;
 const BOOK_H = 1024;
-const SPREAD_SRC = r2("/assets/events-book.webp");
+const SPREAD_PATH = "/assets/events-book.webp";
+const SPREAD_SRC = r2(SPREAD_PATH);
+const SPREAD_AVIF = r2Avif(SPREAD_PATH);
 
 interface Rect {
   x0: number;
@@ -72,11 +74,12 @@ const placeIn = (inner: Rect, outer: Rect): React.CSSProperties =>
   );
 
 /** The artwork cropped to one rect, as a background: a turning leaf wears exactly the paper it lifts off. */
-const paper = (src: string, r: Rect, w: number, h: number): React.CSSProperties => {
+// `path` is the image's /public path: the page shows its AVIF copy where the browser takes it (lib/r2.ts)
+const paper = (path: string, r: Rect, w: number, h: number): React.CSSProperties => {
   const rw = r.x1 - r.x0;
   const rh = r.y1 - r.y0;
   return {
-    backgroundImage: `url("${src}")`,
+    ...r2BgStyle(path),
     backgroundSize: `${(w / rw) * 100}% ${(h / rh) * 100}%`,
     backgroundPosition: `${(r.x0 / (w - rw)) * 100}% ${(r.y0 / (h - rh)) * 100}%`,
     backgroundRepeat: "no-repeat",
@@ -435,7 +438,7 @@ const BookPage = forwardRef<HTMLDivElement, { texture: React.CSSProperties; box:
   function BookPage({ texture, box, children }, ref) {
     return (
       <div ref={ref} className="relative h-full w-full select-none [container-type:inline-size]">
-        <div className="absolute inset-0" style={texture}>
+        <div className={`absolute inset-0 ${R2_AVIF_BG}`} style={texture}>
           {/* Subtle warm antique parchment tint to darken the book page by one shade so posters pop */}
           <div className="pointer-events-none absolute inset-0 bg-[#3a1a14]/[0.11] mix-blend-multiply" />
           <div className="absolute [container-type:inline-size]" style={box}>
@@ -634,10 +637,10 @@ export default function EventsBook() {
   const spreadPages = useMemo(
     () =>
       PAGES.flatMap((e, i) => [
-        <BookPage key={`${e.id}-l`} texture={paper(SPREAD_SRC, LEAF_L, BOOK_W, BOOK_H)} box={placeIn(BOX_L, LEAF_L)}>
+        <BookPage key={`${e.id}-l`} texture={paper(SPREAD_PATH, LEAF_L, BOOK_W, BOOK_H)} box={placeIn(BOX_L, LEAF_L)}>
           <PosterPage event={e} page={i + 1} />
         </BookPage>,
-        <BookPage key={`${e.id}-r`} texture={paper(SPREAD_SRC, LEAF_R, BOOK_W, BOOK_H)} box={placeIn(BOX_R, LEAF_R)}>
+        <BookPage key={`${e.id}-r`} texture={paper(SPREAD_PATH, LEAF_R, BOOK_W, BOOK_H)} box={placeIn(BOX_R, LEAF_R)}>
           <DetailsPage event={e} page={i + 1} total={PAGES.length} interactive />
         </BookPage>,
       ]),
@@ -680,14 +683,19 @@ export default function EventsBook() {
           >
             <Bookmarks active={current.category} onPick={pickChapter} compact={false} />
 
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              loading="lazy" fetchPriority="low"
-              src={SPREAD_SRC}
-              alt=""
-              draggable={false}
-              className="pointer-events-none absolute inset-0 z-10 h-full w-full [filter:drop-shadow(0_28px_30px_rgba(25,4,20,0.55))_drop-shadow(0_6px_8px_rgba(25,4,20,0.4))]"
-            />
+            {/* AVIF where the browser takes it (the same copy the turning pages use), the WebP otherwise */}
+            <picture className="contents">
+              {SPREAD_AVIF && <source type="image/avif" srcSet={SPREAD_AVIF} />}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                loading="lazy"
+                fetchPriority="low"
+                src={SPREAD_SRC}
+                alt=""
+                draggable={false}
+                className="pointer-events-none absolute inset-0 z-10 h-full w-full [filter:drop-shadow(0_28px_30px_rgba(25,4,20,0.55))_drop-shadow(0_6px_8px_rgba(25,4,20,0.4))]"
+              />
+            </picture>
 
             {/* Shading overlay across both open pages to darken parchment by one rich shade */}
             <div

@@ -109,14 +109,12 @@ export const STALL_ROWS = [
   { z: -108, face: 1 },    // south row, counters face north (towards the aisle)
   { z: -134, face: -1 },   // north row, counters face south
 ];
-export const STALL_X = [-106, -96, -86];   // three a side; tables east of them, then the balloon game
+export const STALL_X = [-106, -96, -86];   // three a side, tables east of them
 export const STALLS = [
   // [name, kind, colour] in order along the south row then the north row
   ['Pani Puri', 'food', '#f2b632'], ['Momos', 'food', '#e45b2a'], ['Ring Toss', 'game', '#2d8fd8'],
   ['Chaat Corner', 'food', '#d93b5a'], ['Kulfi', 'food', '#8e5bd8'], ['Merch', 'game', '#c62828'],
 ];
-// the balloon fight ring on the east half of the middle ground: people inside giant balloons bump each other over
-export const BALLOON_GAME = { x: -58, z: -121, w: 22, d: 26, secs: 60 };
 export const DHOL = P(-79, 176);          // dhol troupe and dance circle at the way into the north ground
 export const REG_DESK = P(-43, 26);       // wristband desk on the forecourt
 
@@ -163,10 +161,8 @@ export const PLACES = [
     info: 'The two big lawns in the middle of the campus. Tonight the south lawn holds the food & game street and the north lawn the main stage.' },
   { id: 'stalls', name: 'Damru Food & Game Street', x: -94, z: -121, r: 12,
     info: 'Six stalls on the south lawn of Central Park under strings of lights: pani puri, momos, chaat, kulfi, ring toss and Damru merch.' },
-  { id: 'balloon', name: 'Balloon Fight', x: -58, z: -121, r: 11,
-    info: 'The balloon fight ring next to the food street, under the giant Damru balloon: students inside huge see-through balloons run and bump each other over. Press E at the arch to get in one.' },
   { id: 'stage', name: 'Damru Main Stage', x: -79, z: -226, r: 15,
-    info: 'The main stage on the north lawn of Central Park: LED screen, light towers and the crowd waiting for the concert.' },
+    info: 'The main stage on the north lawn of Central Park: LED screen, light towers and the crowd waiting for tonight\'s headliner, Navjot Ahuja, the Jaipur singer-songwriter behind the viral hit "Khat". The music gets clearer the closer you come.' },
   { id: 'entrance', name: 'Main Entrance', x: -70, z: 12, r: 8,
     info: 'Where the road from Gate 1 turns in to Gate 2, under the main entrance sign.' },
   { id: 'gate1', name: 'Gate 1', x: -288, z: 12, r: 10,

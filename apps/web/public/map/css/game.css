@@ -21,7 +21,7 @@ button { font: inherit; cursor: pointer; }
 .panel-screen { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px;
   background: radial-gradient(ellipse at 50% 30%, rgba(125, 26, 34, 0.55), rgba(10, 8, 7, 0.92) 70%); z-index: 20; }
 .intro-card { width: min(520px, 100%); color: var(--cream); text-align: center; }
-.intro-logo { display: block; width: min(240px, 60vw); margin: 0 auto 12px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+.intro-logo { display: block; width: min(240px, 60vw); height: auto; margin: 0 auto 12px; }
 .hud-logo { height: 18px; vertical-align: -4px; margin-right: 2px; }
 .kicker { letter-spacing: 0.22em; font-size: 12px; color: var(--saffron); font-weight: 700; }
 .intro-card h1 { font-size: clamp(40px, 9vw, 72px); margin: 6px 0 4px; font-weight: 800; letter-spacing: -0.02em; }
@@ -49,10 +49,14 @@ button { font: inherit; cursor: pointer; }
   border: 3px solid rgba(255, 246, 230, 0.85); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4); background: #6d7d55; }
 #topbtns { position: absolute; right: calc(16px + var(--sr)); top: calc(228px + var(--st)); display: flex; gap: 6px; pointer-events: auto; }
 #topbtns button { background: var(--glass); color: var(--cream); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; padding: 6px 10px; font-size: 12px; }
+/* under the mini-map and its buttons: back to the site (shown only when the game is opened on its own, see index.html) */
+#btnback { position: absolute; right: calc(16px + var(--sr)); top: calc(264px + var(--st)); pointer-events: auto; text-decoration: none;
+  background: rgba(16, 12, 10, 0.78); color: var(--cream); border: 1px solid rgba(255, 246, 230, 0.5); border-radius: 9px; padding: 8px 14px; font-size: 14px; font-weight: 600; line-height: normal; }
+#btnback:hover { background: rgba(255, 176, 48, 0.3); }
 #prompt { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); background: var(--glass);
   border-radius: 999px; padding: 10px 22px; font-size: 18px; font-weight: 600; white-space: nowrap; }
 #prompt kbd { background: var(--cream); color: var(--ink); border-radius: 5px; padding: 1px 8px; font-weight: 800; margin-right: 4px; }
-#card { position: absolute; left: calc(16px + var(--sl)); top: calc(96px + var(--st)); width: min(380px, calc(100% - 260px));
+#card { position: absolute; left: calc(16px + var(--sl)); top: calc(116px + var(--st)); width: min(380px, calc(100% - 260px));
   background: rgba(16, 12, 10, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   border-left: 5px solid var(--saffron); border-radius: 10px; padding: 11px 15px; }
 #card.show { animation: cardin 0.35s ease-out; }
@@ -91,11 +95,6 @@ button { font: inherit; cursor: pointer; }
 .r-tag { font-size: 10px; letter-spacing: 0.22em; color: #4fd8ff; font-weight: 800; }
 #rtime { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
 #rinfo { font-size: 12px; color: var(--soft); }
-#bgame { position: absolute; left: 50%; top: calc(66px + var(--st)); transform: translateX(-50%); text-align: center;
-  background: rgba(40, 10, 24, 0.72); border: 1px solid rgba(255, 79, 154, 0.7); border-radius: 12px; padding: 6px 18px; }
-#bgame .b-tag { font-size: 10px; letter-spacing: 0.22em; color: #ff7ab4; font-weight: 800; }
-#bgame .b-time { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
-#bgame .b-info { font-size: 12px; color: var(--soft); }
 #countdown { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 120px; font-weight: 900;
   color: #4fd8ff; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.6); }
 #card.banner { border-left-color: #ffb030; }
@@ -104,6 +103,7 @@ button { font: inherit; cursor: pointer; }
 @media (max-height: 500px) {
   #minimap { width: 132px; height: 132px; right: calc(12px + var(--sr)); top: calc(10px + var(--st)); }
   #topbtns { right: calc(12px + var(--sr)); top: calc(150px + var(--st)); }
+  #btnback { right: calc(12px + var(--sr)); top: calc(186px + var(--st)); }
 }
 @media (max-width: 640px) {
   #mission { bottom: calc(176px + var(--sb)); left: calc(10px + var(--sl)); width: calc(100% - 140px); padding: 7px 10px; }
@@ -115,6 +115,7 @@ button { font: inherit; cursor: pointer; }
   #mode { font-size: 12px; }
   #minimap { width: 120px; height: 120px; right: calc(10px + var(--sr)); top: calc(10px + var(--st)); }
   #topbtns { right: calc(10px + var(--sr)); top: calc(138px + var(--st)); }
+  #btnback { right: calc(10px + var(--sr)); top: calc(174px + var(--st)); }
   #prompt { bottom: 262px; font-size: 15px; }
   #card { top: calc(72px + var(--st)); left: calc(10px + var(--sl)); width: calc(100% - 150px); padding: 8px 11px; }
   .card-title { font-size: 17px; }
@@ -152,4 +153,20 @@ button { font: inherit; cursor: pointer; }
   .pn-card { padding: 16px 14px 10px; }
   .pn-card h2 { font-size: 22px; }
   .pn-hint { display: none; }
+}
+
+/* "Now on stage" card with the official YouTube player (shown near the main stage) */
+#song { position: absolute; right: calc(16px + var(--sr)); bottom: calc(16px + var(--sb)); width: 372px; pointer-events: auto;
+  background: rgba(22, 15, 13, 0.92); border: 1px solid rgba(255, 210, 122, 0.3); border-radius: 12px; padding: 8px 8px 6px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); animation: cardin 0.3s ease-out; z-index: 12; }
+.sg-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 2px 4px 6px; }
+.sg-tag { font-size: 10px; letter-spacing: 0.18em; color: #ffb030; font-weight: 800; }
+.sg-title { font-size: 15px; font-weight: 800; color: var(--cream); }
+.sg-x { background: none; border: 0; color: var(--soft); font-size: 16px; padding: 2px 6px; }
+.sg-frame iframe { display: block; width: 356px; height: 200px; border: 0; border-radius: 8px; background: #000; }
+.sg-foot { font-size: 10.5px; color: var(--soft); padding: 5px 4px 0; }
+.sg-foot a { color: #ffd27a; }
+@media (max-width: 640px) {
+  #song { right: calc(8px + var(--sr)); bottom: auto; top: calc(178px + var(--st)); width: 236px; }
+  .sg-frame iframe { width: 220px; height: 200px; }
 }

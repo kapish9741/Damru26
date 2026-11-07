@@ -48,6 +48,7 @@ const PAGES: FestEvent[] = EVENT_CATEGORIES.flatMap((c) =>
 
 const two = (n: number) => String(n).padStart(2, "0");
 
+// the card's parchment (its AVIF copy is picked in CSS where the browser takes it, see .events-card-face in globals.css)
 const CARD_BG = r2("/assets/events-card-bg.webp");
 
 /* ------------------------------------------------------------------ flourishes */

@@ -11,15 +11,18 @@ import {
   useTransform,
   type Variants,
 } from "framer-motion";
+import Link from "next/link";
 import { scrollToTarget } from "@/lib/smooth-scroll";
 
 const LEFT = [
-  { label: "Events", href: "#events" },
-  { label: "Sponsors", href: "#sponsors" },
+  { label: "Events", href: "/events", mobileHide: false },
+  { label: "Sponsors", href: "#sponsors", mobileHide: true },
+  { label: "Gallery", href: "#gallery", mobileHide: false },
 ];
 const RIGHT = [
-  { label: "Gallery", href: "#gallery" },
-  { label: "Contact", href: "#contact" },
+  { label: "Contact", href: "/contact", mobileHide: true },
+  { label: "About", href: "/about", mobileHide: false },
+  { label: "Explore RU", href: "/map/index.html", mobileHide: false },
 ];
 
 /** Start geometry of the big logo, measured from its slot in the hero. */
@@ -46,7 +49,26 @@ function Star({ className = "" }: { className?: string }) {
   );
 }
 
-function NavLink({ label, href }: { label: string; href: string }) {
+function NavLink({ label, href, mobileHide = false }: { label: string; href: string; mobileHide?: boolean }) {
+  const className =
+    `group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 sm:px-3 sm:py-1 rounded-full font-semibold whitespace-nowrap text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]` +
+    (mobileHide ? " hidden sm:flex" : "");
+  // next.js route — client-side navigation
+  if (href.startsWith("/") && !href.endsWith(".html")) {
+    return (
+      <Link href={href} className={className}>
+        <span className="relative z-10">{label}</span>
+      </Link>
+    );
+  }
+  // static file (e.g. /map/index.html) — full page load; hash links — smooth scroll
+  if (href.startsWith("/")) {
+    return (
+      <a href={href} className={className}>
+        <span className="relative z-10">{label}</span>
+      </a>
+    );
+  }
   return (
     <a
       href={href}
@@ -54,7 +76,7 @@ function NavLink({ label, href }: { label: string; href: string }) {
         e.preventDefault();
         scrollToTarget(href);
       }}
-      className="group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 min-[360px]:px-1.5 sm:px-3 sm:py-1 rounded-full font-semibold whitespace-nowrap text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]"
+      className={className}
     >
       <span className="relative z-10">{label}</span>
     </a>
@@ -145,29 +167,18 @@ export default function Navbar() {
   }, [progress, rect]);
 
   const shouldReduceMotion = useReducedMotion();
-  const [isNavVisible, setIsNavVisible] = useState(false);
-  const isNavVisibleRef = useRef(false);
 
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    const showThreshold = 60;
-    const hideThreshold = 20;
-
-    if (latest > showThreshold && !isNavVisibleRef.current) {
-      isNavVisibleRef.current = true;
-      setIsNavVisible(true);
-    } else if (latest <= hideThreshold && isNavVisibleRef.current) {
-      isNavVisibleRef.current = false;
-      setIsNavVisible(false);
-    }
-  });
-
-  // Handle case where user loads or refreshes already scrolled down
+  // The bar's own fade (computers): tied to the scroll itself, over the logo's glide (the same range the phones use, see
+  // navFadeCss), instead of a timer that starts when the page passes a threshold. So the bar and the logo move as one,
+  // in both directions, there is no point where it switches, and nothing is re-rendered while it fades. It is complete
+  // the moment the logo has docked, and gone again when the logo is back in the hero.
+  const barFade = useTransform(scrollY, (v) => ease(clamp01((v / rangeRef.current - 0.1) / 0.9)));
+  const barY = useTransform(barFade, (e) => (shouldReduceMotion ? 0 : (e - 1) * 20));
+  const barVisibility = useTransform(barFade, (e) => (e > 0.001 ? "visible" : "hidden"));
+  // loaded (or refreshed) already scrolled down: the bar is there from the first frame
   useEffect(() => {
-    if (window.scrollY > 60) {
-      isNavVisibleRef.current = true;
-      setIsNavVisible(true);
-    }
-  }, []);
+    scrollY.set(window.scrollY);
+  }, [scrollY]);
 
   const barVariants: Variants = {
     hidden: {
@@ -246,10 +257,9 @@ export default function Navbar() {
         {navFadeCss && <style>{navFadeCss}</style>}
         {/* the bar: frosted glass with a rich royal maroon tone, specular light sheen, and golden rim */}
         <motion.div
-          initial="hidden"
-          animate={scrollDriven || isNavVisible ? "visible" : "hidden"}
-          variants={barVariants}
+          {...(scrollDriven ? { initial: "hidden", animate: "visible", variants: barVariants } : {})}
           style={{
+            ...(scrollDriven ? {} : { opacity: barFade, y: barY, visibility: barVisibility, willChange: "opacity, transform" }),
             height: navH,
             background:
               "linear-gradient(180deg, rgba(255,235,190,0.12) 0%, rgba(255,255,255,0.02) 45%, transparent 100%), radial-gradient(ellipse 70% 130% at 50% 0%, rgba(139,26,46,0.45) 0%, rgba(90,8,20,0.32) 50%, transparent 85%), linear-gradient(180deg, rgba(46,8,16,0.72) 0%, rgba(20,3,7,0.86) 100%)",
@@ -269,9 +279,12 @@ export default function Navbar() {
           {/* three columns: the middle one (the logo's gap) is always exactly centred, however long the words are */}
           <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-1 min-[360px]:gap-x-1.5 sm:gap-x-3.5 md:gap-x-4 px-1.5 min-[360px]:px-2.5 sm:px-6 text-[10px] min-[360px]:text-[11px] tracking-[0.02em] sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
             <div className="pointer-events-auto flex items-center justify-end gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
-              <NavLink {...LEFT[0]!} />
-              <Star className="opacity-80 scale-90 sm:scale-100 sm:opacity-100" />
-              <NavLink {...LEFT[1]!} />
+              {LEFT.map((link, idx) => (
+                <React.Fragment key={link.label}>
+                  {idx > 0 && <Star className="opacity-80 scale-90 hidden sm:block sm:scale-100 sm:opacity-100" />}
+                  <NavLink {...link} />
+                </React.Fragment>
+              ))}
             </div>
 
             {/* the gap that opens for the logo; the middle star fades out as it widens */}
@@ -284,7 +297,7 @@ export default function Navbar() {
             <div className="pointer-events-auto flex items-center justify-start gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
               {RIGHT.map((link, idx) => (
                 <React.Fragment key={link.label}>
-                  {idx > 0 && <Star className="opacity-80 scale-90 sm:scale-100 sm:opacity-100" />}
+                  {idx > 0 && <Star className="opacity-80 scale-90 hidden sm:block sm:scale-100 sm:opacity-100" />}
                   <NavLink {...link} />
                 </React.Fragment>
               ))}

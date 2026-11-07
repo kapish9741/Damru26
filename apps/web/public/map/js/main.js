@@ -17,6 +17,7 @@ import { Cart } from './cart.js';
 import { Input } from './input.js';
 import { Hud } from './hud.js';
 import { Panels } from './panels.js';
+import { StageSong } from './stagesong.js';
 import { GameAudio } from './audio.js';
 import { Crowd } from './npc.js';
 import { SPAWN, PLACES, DHOL, STAGE, MIDDLE_GROUND } from './layout.js';
@@ -251,8 +252,8 @@ async function load() {
   G.input = new Input(canvas);
   G.fest = world.fest;
   G.missions = new Missions(scene, G.hud, world.fest, audio);
-  world.fest.fight.attach(G.hud, audio, G.people, G.player);
   G.panels = new Panels();
+  G.song = new StageSong(STAGE, audio);
   G.hud.moreHint = touch ? '(Tap E for more.)' : '(Press E for more.)';
   // everyone the player and the vehicles bump into
   G.obstacles = G.crowd.obstacles.concat(world.fest.crowd.obstacles);
@@ -380,7 +381,7 @@ function walk(dt) {
   const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
   let dx = fx * m.y - fz * m.x, dz = fz * m.y + fx * m.x;
   const mag = Math.min(1, Math.hypot(m.x, m.y));
-  const target = mag * (m.run ? 5.0 : 1.55);
+  const target = mag * (m.run ? 8.7 : 1.55);
   G.speed = damp(G.speed, target, target > G.speed ? 6 : 10, dt);
   if (mag > 0.05) {
     const l = Math.hypot(dx, dz);
@@ -449,11 +450,8 @@ function leaveCart() {
   G.hud.setMode('On foot');
 }
 
-/** On foot: the balloon fight, an event board, or the place the player is at — whichever is nearest. */
+/** On foot: an event board close by, or else the place the player is at. */
 function nearbyThing(p) {
-  const f = G.fest.fight.interaction(p, G.mode);
-  if (f) return f;
-  if (G.fest.fight.suited) return null;
   let best = null, bd = 3.2;
   for (const b of G.fest.boards) for (const q of b.points) {
     const d = Math.hypot(p.x - q.x, p.z - q.z);
@@ -474,10 +472,10 @@ function interact(dt) {
     const p = G.player.object.position;
     const dc = Math.hypot(p.x - G.camel.pos.x, p.z - G.camel.pos.z);
     const dk = Math.hypot(p.x - G.cart.pos.x, p.z - G.cart.pos.z);
-    if (dc < 3.8 && dc <= dk && !G.fest.fight.suited) {
+    if (dc < 3.8 && dc <= dk) {
       prompt = `${key} to ride the camel`;
       if (use) { G.pending = 'camel'; G.camel.kneelTarget = 1; }
-    } else if (dk < 3.4 && Math.abs(G.cart.speed) < 0.5 && !G.fest.fight.suited) {
+    } else if (dk < 3.4 && Math.abs(G.cart.speed) < 0.5) {
       prompt = `${key} to drive the e-cart`;
       if (use) enterCart();
     } else {
@@ -541,7 +539,7 @@ function tick(dt, raw, draw) {
   others.push({ x: G.camel.pos.x, z: G.camel.pos.z, r: 1.2 }, { x: G.cart.pos.x, z: G.cart.pos.z, r: 1.6 });
   // player
   if (G.mode === 'foot') {
-    if (active && !G.pending && !G.fest.fight.locked()) walk(dt);
+    if (active && !G.pending) walk(dt);
     else { G.speed = damp(G.speed, 0, 10, dt); G.player.locomote(G.speed); }
     G.player.update(dt);
   } else {
@@ -574,7 +572,7 @@ function tick(dt, raw, draw) {
       }
     }
     G.missions.update(dt, pos, G.mode);
-    G.fest.fight.play(dt, pos, G.mode);
+    G.song.update(dt, pos, !G.mapOpen);
     G.hud.update(dt);
     const things = [{ x: G.camel.pos.x, z: G.camel.pos.z, c: '#c58b4c', label: 'Camel' }, { x: G.cart.pos.x, z: G.cart.pos.z, c: '#f2f2f2', label: 'E-cart' }, ...G.missions.markers()];
     if (frames % 2 === 0) G.hud.drawMini(pos.x, pos.z, heading, things);
@@ -618,7 +616,7 @@ if (TEST) {
 
 // for testing from the console / headless checks
 window.GAME = {
-  G, camera, scene, renderer, cam,
+  G, camera, scene, renderer, cam, audio,
   look(px, py, pz, lx, ly, lz) { G.debugCam = { pos: new THREE.Vector3(px, py, pz), look: new THREE.Vector3(lx, ly, lz) }; },
   setView(x, z, yaw, pitch = 0.26) { G.debugCam = null; G.player.object.position.set(x, 0, z); G.heading = yaw; cam.yaw = yaw; cam.pitch = pitch; cam.first = true; },
   step(n = 30, dt = 1 / 30) { for (let i = 0; i < n; i++) tick(dt, dt, i === n - 1); },

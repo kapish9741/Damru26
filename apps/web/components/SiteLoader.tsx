@@ -12,9 +12,6 @@ import {
   LEFT_D,
   PIVOT_Y_PCT,
   RIGHT_D,
-  SKYLINE_D,
-  SKY_H,
-  SKY_W,
   solveExitScale,
 } from "./loaderGeometry";
 import { decodeImage } from "@/lib/decode-image";
@@ -52,21 +49,33 @@ declare global {
   interface Window {
     /** performance.now() when the loader's markup was parsed (set by the inline script in layout.tsx) */
     __damruT0?: number;
+    /** ms from first paint at which the arch finished drawing (set by the inline script) */
+    __damruDone?: number;
+    /** the page has loaded (or the game is ready): lets the arch's progress run on to 100% */
+    __damruFinish?: boolean;
+    /** when the inline script forces the arch to complete, ms from first paint */
+    __damruForceAt?: number;
   }
 }
 
 // exit timing (ms from first paint)
 const MIN_EXIT_MS = 2200; // the intro has played out
-const MAX_MS = 8000; // hard cap (the page's images are waited for, see heroReady)
+// No time limit on the loader: it stays until the site has really loaded (the page's images are waited for, see heroReady).
+// Only a far-off failsafe, for a connection that never finishes, stops it from sitting there for good.
+const MAX_MS = 60000;
 // When the page opens on the campus game (components/fest/GameIntro), the loader keeps looping until the game is ready,
-// then lets its intro finish and opens onto it. On a slow connection it does not wait longer than this: it opens onto the
-// game's own "Preparing the campus…" screen, where Register Now and Skip to Website already work, and the game fades in
-// the moment it is ready.
-const GAME_MAX_MS = 15000;
+// then lets its intro finish and opens onto it.
+const GAME_MAX_MS = MAX_MS;
+// ...and while the game is building its 3D world (8-10s live on many devices) the loader keeps playing, so the visitor
+// lands on the playable game. Only when it takes far longer than that does the loader give up on it: once the page is
+// ready it opens straight onto the website and the game is left out (never onto a waiting screen). A fast device still
+// opens onto the game as soon as it is ready.
+const GAME_WAIT_MS = 12000;
 // the longest the loader waits for the landing page's images, counted from the start (see heroReady)
 const HERO_MAX_MS = 10000;
 const SKIP_AFTER_MS = 800; // a click, tap or key press after this skips straight to the exit
 const REDUCED_MIN_MS = 600;
+const HOLD_MS = 500; // after the arch completes: its burst and sheen play, then the doorway opens
 const EXIT_MS = 1050;
 const EXIT_REDUCED_MS = 300;
 
@@ -93,8 +102,8 @@ const MOTES = [
  * Full-screen intro loader. The markup and its CSS keyframes are in the server HTML, so the intro starts on the first
  * paint and keeps running while the page's JavaScript loads; this component only decides when to leave.
  *
- * Exit: through the jharokha. It starts at 2.2s (later if the greeting's font made it late) or when the page is ready,
- * whichever is later, and never after 5s; a click, tap or key press after 0.8s skips to it.
+ * The arch is drawn by the page's real load progress (see LOADER_SCRIPT). Exit: through the jharokha, once the arch is
+ * complete and no earlier than 2.2s (later if the greeting's font made it late), with no time limit while the site is still loading; a click, tap or key press after 0.8s skips to it.
  */
 export default function SiteLoader() {
   // "Skip to Website" on the campus game plays the loader again (components/fest/GameIntro): a fresh run, keyed
@@ -102,6 +111,8 @@ export default function SiteLoader() {
   useEffect(() => {
     const again = () => {
       window.__damruT0 = performance.now();
+      window.__damruDone = undefined; // the arch is drawn afresh (see LoaderRun)
+      window.__damruFinish = false;
       document.documentElement.removeAttribute("data-force-exit");
       setRun((n) => n + 1);
     };
@@ -123,14 +134,38 @@ function LoaderRun({ replay }: { replay: boolean }) {
     const now = () => performance.now() - t0;
 
     // On a very slow device the script can start after the loader's no-script fallbacks have already taken it away
-    // (the inline safety net in layout.tsx at 5s, the CSS fade at 6.5s). It must not come back or lock the page again.
-    if (html.hasAttribute("data-force-exit") || now() > 6000) {
+    // (the inline failsafe at 60s, the CSS fade at 63s). It must not come back or lock the page again.
+    // (On the home page the game is waited for from the first moment, see GameIntro, so those fallbacks stand down and a
+    // late script still runs the loader as usual.)
+    const gameIntro = !!document.querySelector("[data-game-intro]") && !html.hasAttribute("data-no-game");
+    if (html.hasAttribute("data-force-exit") || (now() > MAX_MS + 1000 && !gameIntro)) {
+      // and a game that is still building is left out, so no "waiting" screen shows (see exit below)
+      if (document.querySelector("[data-game-intro]") && !html.hasAttribute("data-game-ready")) {
+        html.setAttribute("data-no-game", "");
+      }
       html.removeAttribute("data-loader");
       setPhase("done");
       return;
     }
 
     html.setAttribute("data-loader", ""); // locks scrolling (see globals.css)
+    if (replay && rootRef.current) {
+      // the replayed loader's arch is drawn by the clock (the page is already loaded): the inline script drove the first one
+      const root = rootRef.current;
+      const anims = root.getAnimations({ subtree: true });
+      anims.forEach((a) => {
+        const n = (a as CSSAnimation).animationName ?? "";
+        if (/^damru(Wedge|Spark)/.test(n)) a.play();
+      });
+      window.setTimeout(() => {
+        root.getAnimations({ subtree: true }).forEach((a) => {
+          const n = (a as CSSAnimation).animationName ?? "";
+          if (n === "damruSheen" || /burst/.test(n)) a.play();
+        });
+        window.__damruDone = now();
+        window.dispatchEvent(new Event("damru:done"));
+      }, 1000);
+    }
     setSmoothScrollPaused(true);
 
     const timers: number[] = [];
@@ -140,7 +175,7 @@ function LoaderRun({ replay }: { replay: boolean }) {
     const minExit = () => (reduce ? REDUCED_MIN_MS : MIN_EXIT_MS + shift());
 
     // the home page opens on the campus game: wait for it (see GAME_MAX_MS), and no skipping half way
-    const gameMode = !replay && !!document.querySelector("[data-game-intro]");
+    const gameMode = !replay && gameIntro; // no game on iOS, and none on the replayed loader
     const maxMs = gameMode ? GAME_MAX_MS : MAX_MS;
     html.setAttribute("data-game-wait", ""); // the script decides when the loader leaves: tells the inline safety nets to stand down (maxMs still caps it)
 
@@ -151,6 +186,9 @@ function LoaderRun({ replay }: { replay: boolean }) {
       if (exiting) return;
       exiting = true;
       gameWatch?.disconnect();
+      // the game is not ready yet: rather than open onto a waiting screen, the doorway opens straight onto the website
+      // and the game is left out (GameIntro removes it, and globals.css hides it at once)
+      if (gameMode && !html.hasAttribute("data-game-ready")) html.setAttribute("data-no-game", "");
       window.removeEventListener("pointerdown", onSkip);
       window.removeEventListener("keydown", onSkip);
       const root = rootRef.current;
@@ -223,7 +261,9 @@ function LoaderRun({ replay }: { replay: boolean }) {
         return;
       }
       if (loadedAt === null) return;
-      const target = Math.min(maxMs, Math.max(minExit(), loadedAt));
+      const doneAt = window.__damruDone; // the arch is fully drawn (the script's "damru:done" event calls this again)
+      if (doneAt === undefined) return;
+      const target = Math.min(maxMs, Math.max(minExit(), doneAt + HOLD_MS));
       if (elapsed >= target) return exit();
       timers.push(window.setTimeout(attempt, target - elapsed)); // re-checked then, in case the greeting ran late
     };
@@ -231,6 +271,7 @@ function LoaderRun({ replay }: { replay: boolean }) {
       if (!gameMode && !heroReady) return; // the images are not in yet: heroReady calls this again
       if (loadedAt !== null) return;
       loadedAt = now();
+      window.__damruFinish = true; // the arch's progress can now run on to 100%
       attempt();
     };
 
@@ -258,16 +299,19 @@ function LoaderRun({ replay }: { replay: boolean }) {
           (img.loading !== "lazy" || img.getClientRects().length > 0) &&
           (hero.id === "home" || img.getBoundingClientRect().top < window.innerHeight * 2),
       );
+      // the backdrops, logos, postcards and warm-up below belong to the home page's lower pages: on any other route (About,
+      // Events) they would only be downloads nobody sees, so only the images near the top of that page are waited for
+      const isHome = hero.id === "home";
       const ready = () => {
         if (heroReady) return;
         heroReady = true;
-        void warmPages();
-        if (!conn?.saveData) FRAME_ART.reduce((chain, f) => chain.then(() => decodeImage(frameUrl(f))), Promise.resolve()); // one at a time, in order
+        if (isHome) void warmPages();
+        if (isHome && !conn?.saveData) FRAME_ART.reduce((chain, f) => chain.then(() => decodeImage(frameUrl(f))), Promise.resolve()); // one at a time, in order
         if (gameMode) checkGame();
         else if (document.readyState === "complete") onLoad();
       };
       const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-      const backgrounds = conn?.saveData
+      const backgrounds = conn?.saveData || !isHome
         ? Promise.resolve()
         : Promise.all([...BACKGROUNDS.map((url) => decodeImage(backdropUrl(url))), ...POSTCARD_PHOTOS.map((url) => decodeImage(url)), ...SPONSOR_LOGOS.map((url) => decodeImage(url))]); // all requested at once: one slow or stalled decode cannot hold back the other fetches
       void Promise.all([...imgs.map(imgDone), document.fonts?.ready, backgrounds]).then(ready, ready);
@@ -278,20 +322,24 @@ function LoaderRun({ replay }: { replay: boolean }) {
     // behind it, see heroReady)
     let gameWatch: MutationObserver | null = null;
     const checkGame = () => {
-      if (loadedAt === null && heroReady && html.hasAttribute("data-game-ready")) onLoad();
+      if (loadedAt === null && heroReady && (html.hasAttribute("data-game-ready") || now() >= GAME_WAIT_MS)) onLoad();
     };
     if (gameMode) {
       const check = checkGame;
       gameWatch = new MutationObserver(check);
       gameWatch.observe(html, { attributes: true, attributeFilter: ["data-game-ready"] });
       check();
+      timers.push(window.setTimeout(check, Math.max(0, GAME_WAIT_MS - now()))); // stop waiting for the game (see GAME_WAIT_MS)
     } else window.addEventListener("load", onLoad, { once: true }); // (or, if already loaded, heroReady calls onLoad)
+    window.__damruForceAt = maxMs - 1000; // the arch is forced complete a second before the failsafe
+    window.addEventListener("damru:done", attempt);
     window.addEventListener("pointerdown", onSkip);
     window.addEventListener("keydown", onSkip);
     timers.push(window.setTimeout(exit, Math.max(0, maxMs - now())));
 
     return () => {
       window.removeEventListener("load", onLoad);
+      window.removeEventListener("damru:done", attempt);
       window.removeEventListener("pointerdown", onSkip);
       window.removeEventListener("keydown", onSkip);
       timers.forEach(window.clearTimeout);
@@ -304,7 +352,7 @@ function LoaderRun({ replay }: { replay: boolean }) {
 
   if (phase === "done") return null;
 
-  const draw = "1100ms linear 200ms backwards"; // the arch reveal: 0.20s to 1.30s
+  const draw = "1000ms linear paused both"; // the arch reveal: held paused, its time set by the load progress (LOADER_SCRIPT)
 
   return (
     <div ref={rootRef} id="damru-loader" role="status" data-phase={phase} suppressHydrationWarning className={replay ? `${styles.root} ${styles.replay}` : styles.root}>
@@ -344,7 +392,7 @@ function LoaderRun({ replay }: { replay: boolean }) {
 
             <i className={styles.spark} style={{ animation: `damruSparkL ${draw}` }} />
             <i className={styles.spark} style={{ animation: `damruSparkR ${draw}` }} />
-            <i className={styles.sheen} style={{ animation: "damruSheen 600ms linear 1300ms backwards" }} />
+            <i className={styles.sheen} style={{ animation: "damruSheen 600ms linear paused backwards" }} />
             {BURST.map((b, i) => (
               <i key={i} className={`${styles.burst} ${styles.star}`} style={{ "--bx": b.bx, "--by": b.by } as CSSProperties} />
             ))}
@@ -412,9 +460,7 @@ function LoaderRun({ replay }: { replay: boolean }) {
 
       <div className={styles.deco} aria-hidden="true">
         <div className={styles.pattern} />
-        <svg className={styles.skyline} viewBox={`0 0 ${SKY_W} ${SKY_H}`} preserveAspectRatio="xMidYMax slice">
-          <path d={SKYLINE_D} />
-        </svg>
+        <div className={styles.dusk} />
       </div>
 
       <div className={styles.veil} aria-hidden="true" />

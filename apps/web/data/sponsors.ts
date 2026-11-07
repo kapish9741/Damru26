@@ -4,15 +4,20 @@ import { r2 } from "@/lib/r2";
  *
  * Replace the placeholder entries in SPONSOR_TIERS with the real sponsors. `logo` is optional:
  * when it is set (a path under /public), the logo is shown; otherwise the name is printed.
+ *
+ * Logos live in /public/sponsors/v2/. They are cropped tight to the artwork and exported on a shared 480x240
+ * transparent canvas, so they all render at a matching size with no per-logo tweaking. The folder is served with a
+ * one-year `immutable` cache (see next.config.js), so never overwrite a file there: put the new set in
+ * /public/sponsors/v3/ and update the paths.
  */
 
 export interface Sponsor {
   name: string;
-  /** Optional logo under /public, e.g. "/sponsors/acme.png". */
+  /** Optional logo under /public, e.g. "/sponsors/v2/acme.webp" (480x240 canvas, artwork cropped tight). */
   logo?: string;
   /** Optional link to the sponsor's site. */
   href?: string;
-  /** Optional enlargement for logos whose artwork has a lot of empty border (1 = normal size). */
+  /** Optional size multiplier for the logo on its sticker (default 1). */
   scale?: number;
 }
 
@@ -38,8 +43,8 @@ export const SPONSOR_TIERS: SponsorTier[] = [
     label: "Title Partner",
     motif: "palace",
     sponsors: [
-      { name: "Google Cloud", logo: r2("/sponsors/googlecloud.webp"), scale: 1.75 },
-      { name: "Apple", logo: r2("/sponsors/apple.webp"), scale: 1.3 },
+      { name: "Google Cloud", logo: r2("/sponsors/v2/googlecloud.webp") },
+      { name: "Apple", logo: r2("/sponsors/v2/apple.webp") },
     ],
   },
   {
@@ -47,13 +52,13 @@ export const SPONSOR_TIERS: SponsorTier[] = [
     label: "Presenting Partner",
     motif: "sun",
     sponsors: [
-      { name: "Adobe", logo: r2("/sponsors/adobe.webp") },
-      { name: "Nestlé", logo: r2("/sponsors/nestle.webp") },
-      { name: "Red Bull", logo: r2("/sponsors/redbull.webp") },
-      { name: "Domino's", logo: r2("/sponsors/dominos.webp") },
-      { name: "Pizza Hut", logo: r2("/sponsors/pizzahut.webp") },
-      { name: "Zerodha", logo: r2("/sponsors/zerodha.webp"), scale: 2.1 },
-      { name: "LaPinoz", logo: r2("/sponsors/lapinoz.webp"), scale: 1.5 },
+      { name: "Adobe", logo: r2("/sponsors/v2/adobe.webp") },
+      { name: "Nestlé", logo: r2("/sponsors/v2/nestle.webp") },
+      { name: "Red Bull", logo: r2("/sponsors/v2/redbull.webp") },
+      { name: "Domino's", logo: r2("/sponsors/v2/dominos.webp") },
+      { name: "Pizza Hut", logo: r2("/sponsors/v2/pizzahut.webp") },
+      { name: "Zerodha", logo: r2("/sponsors/v2/zerodha.webp") },
+      { name: "LaPinoz", logo: r2("/sponsors/v2/lapinoz.webp") },
     ],
   },
   {
@@ -61,17 +66,17 @@ export const SPONSOR_TIERS: SponsorTier[] = [
     label: "Supporting Partner",
     motif: "kite",
     sponsors: [
-      { name: "AbhiBus", logo: r2("/sponsors/abhibus.webp") },
-      { name: "Coolberg", logo: r2("/sponsors/coolberg.webp"), scale: 1.3 },
-      { name: "FastnUp", logo: r2("/sponsors/fastnup.webp") },
-      { name: "Haldiram's", logo: r2("/sponsors/haldirams.svg") },
-      { name: "KPMG", logo: r2("/sponsors/kpmg.webp"), scale: 1.3 },
-      { name: "Krafton", logo: r2("/sponsors/krafton.webp"), scale: 1.3 },
-      { name: "Baskin Robbins", logo: r2("/sponsors/baskinrobbins.webp") },
-      { name: "Plum", logo: r2("/sponsors/plum.webp") },
-      { name: "Ramada", logo: r2("/sponsors/ramada.webp") },
-      { name: "realme", logo: r2("/sponsors/realme.webp") },
-      { name: "Unstop", logo: r2("/sponsors/unstop.webp"), href: "https://unstop.com" },
+      { name: "AbhiBus", logo: r2("/sponsors/v2/abhibus.webp") },
+      { name: "Coolberg", logo: r2("/sponsors/v2/coolberg.webp") },
+      { name: "FastnUp", logo: r2("/sponsors/v2/fastnup.webp") },
+      { name: "Haldiram's", logo: r2("/sponsors/v2/haldirams.svg") },
+      { name: "KPMG", logo: r2("/sponsors/v2/kpmg.webp") },
+      { name: "Krafton", logo: r2("/sponsors/v2/krafton.webp") },
+      { name: "Baskin Robbins", logo: r2("/sponsors/v2/baskinrobbins.webp") },
+      { name: "Plum", logo: r2("/sponsors/v2/plum.webp") },
+      { name: "Ramada", logo: r2("/sponsors/v2/ramada.webp") },
+      { name: "realme", logo: r2("/sponsors/v2/realme.webp") },
+      { name: "Unstop", logo: r2("/sponsors/v2/unstop.webp") },
     ],
   },
 ];

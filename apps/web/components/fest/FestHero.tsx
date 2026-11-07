@@ -1,6 +1,6 @@
 "use client";
 
-import { r2 } from "@/lib/r2";
+import { r2, r2Avif } from "@/lib/r2";
 import React from "react";
 import { motion } from "framer-motion";
 import Puppet from "./Puppet";

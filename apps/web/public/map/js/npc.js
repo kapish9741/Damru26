@@ -64,7 +64,7 @@ export class Crowd {
     // performers on the main stage
     {
       const fz = STAGE.z + STAGE.d / 2 - 3;
-      const singer = add(people.woman(1, 1.66), STAGE.x, fz, 0);
+      const singer = add(people.man(1, 1.76), STAGE.x, fz, 0);      // tonight's headliner, Navjot Ahuja
       singer.object.position.y = STAGE.h + 0.05;
       singer.play('Dance', 0, 0.6);
       this.list.push({ p: singer, kind: 'stage', x: STAGE.x, z: fz });

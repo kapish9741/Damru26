@@ -227,6 +227,11 @@
       "key": "damru/backgrounds/new_bg-fx.69e57cc9.webp",
       "size": 340886,
       "type": "image/webp"
+    },
+    "avif": {
+      "key": "damru/backgrounds/new_bg-fx.978b20b1.avif",
+      "size": 157033,
+      "type": "image/avif"
     }
   },
   "/assets/new_fg_plate-fx.webp": {
@@ -237,6 +242,11 @@
       "key": "damru/backgrounds/new_fg_plate-fx.5fd50b53.webp",
       "size": 351794,
       "type": "image/webp"
+    },
+    "avif": {
+      "key": "damru/backgrounds/new_fg_plate-fx.d1fcf2b2.avif",
+      "size": 172021,
+      "type": "image/avif"
     }
   },
   "/clouds2.png": {
@@ -277,6 +287,11 @@
       "key": "damru/backgrounds/events-book.2412bc97.webp",
       "size": 401928,
       "type": "image/webp"
+    },
+    "avif": {
+      "key": "damru/backgrounds/events-book.8580272e.avif",
+      "size": 186111,
+      "type": "image/avif"
     }
   },
   "/assets/events-card-bg.webp": {
@@ -287,6 +302,11 @@
       "key": "damru/backgrounds/events-card-bg.eafb27fe.webp",
       "size": 220148,
       "type": "image/webp"
+    },
+    "avif": {
+      "key": "damru/backgrounds/events-card-bg.b2aa650c.avif",
+      "size": 74542,
+      "type": "image/avif"
     }
   },
   "/assets/SUNSETFOOTER.webp": {
@@ -327,6 +347,11 @@
       "key": "damru/backgrounds/pinkcity-sun.fc257fd5.webp",
       "size": 90734,
       "type": "image/webp"
+    },
+    "avif": {
+      "key": "damru/backgrounds/pinkcity-sun.d333e5bb.avif",
+      "size": 54518,
+      "type": "image/avif"
     }
   },
   "/assets/cloud_mask_web.png": {
@@ -1427,6 +1452,21 @@
       "key": "damru/backgrounds/pastgloryinsidedoorbg.ed21ab36.svg",
       "size": 1742605,
       "type": "image/svg+xml"
+    }
+  },
+  "/assets/contact-page-bg.webp": {
+    "key": "damru/backgrounds/contact-page-bg.webp",
+    "size": 130084,
+    "type": "image/webp",
+    "opt": {
+      "key": "damru/backgrounds/contact-page-bg.dd961dd6.webp",
+      "size": 130084,
+      "type": "image/webp"
+    },
+    "avif": {
+      "key": "damru/backgrounds/contact-page-bg.f7c42dc4.avif",
+      "size": 105299,
+      "type": "image/avif"
     }
   }
 }

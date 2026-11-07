@@ -74,6 +74,8 @@ const MOBILE_HUD = `
     #mtext { font-size: 11px; line-height: 1.35; margin-top: 2px; }
     #mtimer { font-size: 17px; margin-top: 2px; }
     #stick { transform: scale(0.78); transform-origin: left bottom; }
+    /* the "Tap E ..." pill (the game marks the key with <kbd>); its other status lines still show */
+    #prompt:has(kbd) { display: none !important; }
   }
 `;
 
@@ -254,6 +256,16 @@ export default function GameIntro() {
     if (!target) window.dispatchEvent(new Event("damru:replay-loader"));
     setLeaving(true);
     goTo.current = target ?? null;
+    // The game would otherwise keep drawing its 3D scene at full speed all through the fade, taking the processor and
+    // graphics from the website just as it takes over (the site lagged for a second or two after Skip). Its frame loop
+    // is held from the moment it is left: its last frame stays on screen and fades out exactly as before, and the game
+    // is unloaded when the fade ends. Its files are not touched.
+    try {
+      const w = frameRef.current?.contentWindow;
+      if (w) w.requestAnimationFrame = () => 0;
+    } catch {
+      // the game keeps running through the fade, as before
+    }
     leaveTimer.current = window.setTimeout(() => setActive(false), FADE_MS);
   };
 

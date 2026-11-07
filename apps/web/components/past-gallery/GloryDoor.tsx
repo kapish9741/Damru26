@@ -2,7 +2,7 @@
 
 import { r2 } from "@/lib/r2";
 import { useAfterFirstScreen } from "@/lib/use-after-first-screen";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import { GLORY_FLOOD_ID } from "@/lib/glory-entry";
@@ -41,6 +41,32 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
   // containers whose clipping was lifted for the zoom, with their own overflow value to put back
   const unclipped = useRef<[HTMLElement, string, string][]>([]);
 
+  // as the doors come near the screen, the corridor and its photos are fetched in the background, so a knock opens
+  // onto a corridor that is already full
+  useEffect(() => {
+    const button = buttonRef.current;
+    if (!button || typeof IntersectionObserver === "undefined") return;
+    let idle = 0;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        const start = () => void loadCorridor().then((m) => m.preloadCorridor()).catch(() => {});
+        idle =
+          typeof window.requestIdleCallback === "function"
+            ? window.requestIdleCallback(start, { timeout: 2000 })
+            : window.setTimeout(start, 200);
+      },
+      { rootMargin: "1200px 0px" },
+    );
+    io.observe(button);
+    return () => {
+      io.disconnect();
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
+  }, []);
+
   // once the corridor is up, the door quietly closes again behind it, ready for the way back
   const resetDoor = () => {
     const button = buttonRef.current;
@@ -71,15 +97,24 @@ export default function GloryDoor({ year }: { year: 2024 | 2025 }) {
     if (busy || !button || !full || !left || !right || !glow) return;
     trackEvent("glory_door_open", { year });
     setBusy(true);
-    void loadCorridor().then((m) => m.preloadCorridor()); // start fetching the corridor and its photos now, while the door plays out
+    // the corridor and its photos (usually already fetched as the doors scrolled into view); the walk-in ends on the
+    // flood, and only opens onto the corridor once the photos are in, so it never opens empty (capped, so a dead
+    // network can't leave the visitor waiting)
+    const ready = Promise.race([
+      loadCorridor()
+        .then((m) => m.preloadCorridor())
+        .catch(() => {}),
+      new Promise<void>((r) => window.setTimeout(r, 8000)),
+    ]);
 
-    const go = () => {
+    const open = () => {
       setInside(true);
       window.setTimeout(() => {
         document.getElementById(GLORY_FLOOD_ID)?.remove();
         resetDoor();
       }, 1000);
     };
+    const go = () => void ready.then(open);
 
     setSmoothScrollPaused(true);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

@@ -135,7 +135,7 @@ export const PLACE_INFO = {
   football: { sub: 'SPORTS', paras: ['The football ground in the north-east corner, with goals at both ends and floodlights.', ...SPORTS], src: OFFICIAL + ', Rishihood newsletter (April 2024)' },
   park: {
     sub: 'DAMRU GROUNDS',
-    paras: ['Central Park is the two big lawns in the middle of the campus. Tonight the south lawn has the food street and the Balloon Fight, and the north lawn the main stage.', ...DAMRU],
+    paras: ['Central Park is the two big lawns in the middle of the campus. Tonight the south lawn has the food street and the north lawn the main stage.', ...DAMRU],
     src: 'damrufest.org, The Tribune',
   },
   neem: { sub: 'CENTRAL PARK', paras: ['The old neem tree in Central Park, with a round brick seat built round its trunk: a favourite place to sit.'] },
@@ -144,16 +144,19 @@ export const PLACE_INFO = {
     paras: ['Six stalls under strings of lights on the south lawn of Central Park: pani puri, momos, chaat, kulfi, ring toss and Damru merch. Four of them hold Damru passes for the fest mission.', ...DAMRU],
     src: 'damrufest.org, The Tribune',
   },
-  balloon: {
-    sub: "DAMRU '26 GAME",
-    paras: [
-      'The Balloon Fight ring: students inside giant see-through balloons, only their legs sticking out, run at each other and bump each other over. The big Damru balloon floats above it.',
-      'How to play: press E at the arch to get into a balloon. Hold Shift and run into the others to knock them over; if someone runs into you, you go over. You have 60 seconds.',
-    ],
-  },
   stage: {
-    sub: "DAMRU '26",
-    paras: ['The main stage on the north lawn of Central Park: LED screen, light towers and the crowd waiting for the concert. Event boards either side of the dhol circle show the music, dance, stage, fashion and MUN events.', ...DAMRU],
-    src: 'damrufest.org, The Tribune',
+    sub: "DAMRU '26 · TONIGHT: NAVJOT AHUJA",
+    paras: [
+      "The main stage on the north lawn of Central Park: LED screen, light towers and the crowd waiting for tonight's headliner, Navjot Ahuja. The music gets louder and clearer the closer you come to the stage.",
+      'Navjot Ahuja is an independent singer-songwriter from Jaipur. He started out singing in school assemblies, wrote his first Hindi romantic song in 2012, and spent about 14 years on the live circuit, including daily club shows, before his song “Khat” made him known across the country.',
+      '“Khat” is a slow acoustic love song about writing a letter by hand. It reached No. 1 on Spotify’s Global Viral 50 and stayed there for over a month, charting in India, Pakistan and the UAE. He now has over 8.6 million monthly listeners and is managed by REPRESENT.',
+    ],
+    facts: [
+      'From: Jaipur, Rajasthan.',
+      'Known for: “Khat”. Other songs named in the press include “Tu Hi Hoon”, “Khud Se Mohabbat”, “Intezaar”, “Mere Ho Tum” and “Chale Gaye” (reported).',
+      'Played his first show in Nepal in Kathmandu in August 2026.',
+      'Event boards either side of the dhol circle show the music, dance, stage, fashion and MUN events.',
+    ],
+    src: 'Filmibeat (2026), representmgmt.in, Onlinekhabar (Aug 2026), damrufest.org',
   },
 };

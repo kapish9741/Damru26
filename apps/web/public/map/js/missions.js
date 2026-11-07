@@ -1,5 +1,5 @@
-// Fest missions (wristband, four Damru passes, the dhol circle, reaching the stage before the
-// concert) and the camel & e-cart race round the ring road.
+// Fest missions (wristband, four Damru passes, the dhol circle, reaching the stage before Navjot
+// Ahuja's concert) and the camel & e-cart race round the ring road.
 import * as THREE from 'three';
 import { REG_DESK, DHOL, STAGE_FRONT, RACE } from './layout.js';
 
@@ -72,9 +72,9 @@ export class Missions {
       'Pick up your Damru wristband at the desk just inside Gate 2.',
       `Collect the Damru passes at the glowing stalls on the food & game street (${this.got}/${total}).`,
       'Join the dhol circle at the way into the north ground.',
-      'Get to the front of the main stage before the concert starts!',
-      'The concert has started. Get to the front of the stage!',
-      "You made it to the Damru '26 concert. Enjoy the show!",
+      'Get to the front of the main stage before Navjot Ahuja comes on!',
+      'Navjot Ahuja is on stage. Get to the front!',
+      "You made it to Navjot Ahuja's concert at Damru '26. Enjoy the show!",
     ];
     this.el.step.textContent = this.step < 5 ? `${Math.min(this.step + 1, 4)} / 4` : 'DONE';
     this.el.text.textContent = texts[this.step];
@@ -106,20 +106,20 @@ export class Missions {
       }
       if (this.got >= this.fest.passes.length) {
         this.step = 2;
-        this.hud.banner('ALL PASSES COLLECTED', 'Follow the dhol', 'You can hear the dhol from the north ground. Join the circle before the concert.');
+        this.hud.banner('ALL PASSES COLLECTED', 'Follow the dhol', 'You can hear the dhol from the north ground. Join the circle before Navjot Ahuja\'s concert.');
         this.show();
       }
     } else if (this.step === 2 && near(t, 7)) {
       this.step = 3;
       this.timer = 120;
-      this.hud.banner('DHOL CIRCLE', 'The concert starts in 2 minutes', 'Head down the aisle through the crowd to the front of the main stage.');
+      this.hud.banner('DHOL CIRCLE', 'Navjot Ahuja is on in 2 minutes', 'Head down the aisle through the crowd to the front of the main stage. The music gets clearer as you get closer.');
       this.audio.chime();
       this.show();
     } else if (this.step === 3) {
       this.timer -= dt;
       this.el.timer.textContent = fmt(Math.max(0, this.timer));
       if (near(t, 5)) { this.finish(true); }
-      else if (this.timer <= 0) { this.step = 4; this.concert = 1; this.hud.banner('YOU ARE LATE', 'The concert has started', 'Hurry to the front of the stage!'); this.show(); }
+      else if (this.timer <= 0) { this.step = 4; this.concert = 1; this.hud.banner('YOU ARE LATE', 'Navjot Ahuja is on stage', 'Hurry to the front of the stage!'); this.show(); }
     } else if (this.step === 4 && near(t, 5)) {
       this.finish(false);
     }
@@ -133,7 +133,7 @@ export class Missions {
     this.step = 5;
     this.concert = Math.max(this.concert, 0.5);
     this.done = true;
-    this.hud.banner(onTime ? 'MADE IT!' : 'MADE IT (A LITTLE LATE)', "Damru '26 is live", 'Fireworks over the north ground and the whole campus at the stage. Stay for the show, ride the camel or try the race at Gate 2.', 9);
+    this.hud.banner(onTime ? 'MADE IT!' : 'MADE IT (A LITTLE LATE)', "Navjot Ahuja · live at Damru '26", 'Fireworks over the north ground and the whole campus at the stage. Stay for the show, ride the camel or try the race at Gate 2.', 9);
     this.audio.chime();
     this.show();
   }

@@ -506,6 +506,19 @@ html[data-loader] {
   }
 }
 
+/* iOS only (set by GameIntro's inline script): the campus game is not loaded there, so its layer never shows */
+html[data-no-game] [role="dialog"][aria-label^="Damru '26 Fest Ride"] {
+  display: none !important;
+}
+
+/* R2 background images with an AVIF copy (lib/r2.ts, r2BgStyle): browsers that understand image-set(... type()) pick
+   the AVIF (or the WebP, if they cannot show AVIF); every other browser keeps the inline WebP background */
+@supports (background-image: image-set(url("x.avif") type("image/avif"))) {
+  .r2-avif-bg {
+    background-image: var(--r2-avif-bg) !important;
+  }
+}
+
 /* The landing page's countdown fades away as you scroll off the hero. It is tied to the scroll position by the browser
    itself (a scroll-driven animation: opacity only, runs on the compositor, no JavaScript and no scroll listener), and it
    ends hidden so nothing is painted once it is gone. Browsers without scroll-driven animations just keep the old
