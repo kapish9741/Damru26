@@ -21,7 +21,7 @@ button { font: inherit; cursor: pointer; }
 .panel-screen { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px;
   background: radial-gradient(ellipse at 50% 30%, rgba(125, 26, 34, 0.55), rgba(10, 8, 7, 0.92) 70%); z-index: 20; }
 .intro-card { width: min(520px, 100%); color: var(--cream); text-align: center; }
-.intro-logo { display: block; width: min(240px, 60vw); margin: 0 auto 12px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+.intro-logo { display: block; width: min(240px, 60vw); height: auto; margin: 0 auto 12px; }
 .hud-logo { height: 18px; vertical-align: -4px; margin-right: 2px; }
 .kicker { letter-spacing: 0.22em; font-size: 12px; color: var(--saffron); font-weight: 700; }
 .intro-card h1 { font-size: clamp(40px, 9vw, 72px); margin: 6px 0 4px; font-weight: 800; letter-spacing: -0.02em; }
@@ -49,6 +49,10 @@ button { font: inherit; cursor: pointer; }
   border: 3px solid rgba(255, 246, 230, 0.85); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4); background: #6d7d55; }
 #topbtns { position: absolute; right: calc(16px + var(--sr)); top: calc(228px + var(--st)); display: flex; gap: 6px; pointer-events: auto; }
 #topbtns button { background: var(--glass); color: var(--cream); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; padding: 6px 10px; font-size: 12px; }
+/* under the mini-map and its buttons: back to the site (shown only when the game is opened on its own, see index.html) */
+#btnback { position: absolute; right: calc(16px + var(--sr)); top: calc(264px + var(--st)); pointer-events: auto; text-decoration: none;
+  background: rgba(16, 12, 10, 0.78); color: var(--cream); border: 1px solid rgba(255, 246, 230, 0.5); border-radius: 9px; padding: 8px 14px; font-size: 14px; font-weight: 600; line-height: normal; }
+#btnback:hover { background: rgba(255, 176, 48, 0.3); }
 #prompt { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); background: var(--glass);
   border-radius: 999px; padding: 10px 22px; font-size: 18px; font-weight: 600; white-space: nowrap; }
 #prompt kbd { background: var(--cream); color: var(--ink); border-radius: 5px; padding: 1px 8px; font-weight: 800; margin-right: 4px; }
@@ -99,6 +103,7 @@ button { font: inherit; cursor: pointer; }
 @media (max-height: 500px) {
   #minimap { width: 132px; height: 132px; right: calc(12px + var(--sr)); top: calc(10px + var(--st)); }
   #topbtns { right: calc(12px + var(--sr)); top: calc(150px + var(--st)); }
+  #btnback { right: calc(12px + var(--sr)); top: calc(186px + var(--st)); }
 }
 @media (max-width: 640px) {
   #mission { bottom: calc(176px + var(--sb)); left: calc(10px + var(--sl)); width: calc(100% - 140px); padding: 7px 10px; }
@@ -110,6 +115,7 @@ button { font: inherit; cursor: pointer; }
   #mode { font-size: 12px; }
   #minimap { width: 120px; height: 120px; right: calc(10px + var(--sr)); top: calc(10px + var(--st)); }
   #topbtns { right: calc(10px + var(--sr)); top: calc(138px + var(--st)); }
+  #btnback { right: calc(10px + var(--sr)); top: calc(174px + var(--st)); }
   #prompt { bottom: 262px; font-size: 15px; }
   #card { top: calc(72px + var(--st)); left: calc(10px + var(--sl)); width: calc(100% - 150px); padding: 8px 11px; }
   .card-title { font-size: 17px; }

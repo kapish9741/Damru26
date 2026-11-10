@@ -20,7 +20,7 @@ const LEFT = [
   { label: "Gallery", href: "#gallery", mobileHide: false },
 ];
 const RIGHT = [
-  { label: "Contact", href: "#contact", mobileHide: true },
+  { label: "Contact", href: "/contact", mobileHide: true },
   { label: "About", href: "/about", mobileHide: false },
   { label: "Explore RU", href: "/map/index.html", mobileHide: false },
 ];
@@ -167,29 +167,18 @@ export default function Navbar() {
   }, [progress, rect]);
 
   const shouldReduceMotion = useReducedMotion();
-  const [isNavVisible, setIsNavVisible] = useState(false);
-  const isNavVisibleRef = useRef(false);
 
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    const showThreshold = 60;
-    const hideThreshold = 20;
-
-    if (latest > showThreshold && !isNavVisibleRef.current) {
-      isNavVisibleRef.current = true;
-      setIsNavVisible(true);
-    } else if (latest <= hideThreshold && isNavVisibleRef.current) {
-      isNavVisibleRef.current = false;
-      setIsNavVisible(false);
-    }
-  });
-
-  // Handle case where user loads or refreshes already scrolled down
+  // The bar's own fade (computers): tied to the scroll itself, over the logo's glide (the same range the phones use, see
+  // navFadeCss), instead of a timer that starts when the page passes a threshold. So the bar and the logo move as one,
+  // in both directions, there is no point where it switches, and nothing is re-rendered while it fades. It is complete
+  // the moment the logo has docked, and gone again when the logo is back in the hero.
+  const barFade = useTransform(scrollY, (v) => ease(clamp01((v / rangeRef.current - 0.1) / 0.9)));
+  const barY = useTransform(barFade, (e) => (shouldReduceMotion ? 0 : (e - 1) * 20));
+  const barVisibility = useTransform(barFade, (e) => (e > 0.001 ? "visible" : "hidden"));
+  // loaded (or refreshed) already scrolled down: the bar is there from the first frame
   useEffect(() => {
-    if (window.scrollY > 60) {
-      isNavVisibleRef.current = true;
-      setIsNavVisible(true);
-    }
-  }, []);
+    scrollY.set(window.scrollY);
+  }, [scrollY]);
 
   const barVariants: Variants = {
     hidden: {
@@ -268,10 +257,9 @@ export default function Navbar() {
         {navFadeCss && <style>{navFadeCss}</style>}
         {/* the bar: frosted glass with a rich royal maroon tone, specular light sheen, and golden rim */}
         <motion.div
-          initial="hidden"
-          animate={scrollDriven || isNavVisible ? "visible" : "hidden"}
-          variants={barVariants}
+          {...(scrollDriven ? { initial: "hidden", animate: "visible", variants: barVariants } : {})}
           style={{
+            ...(scrollDriven ? {} : { opacity: barFade, y: barY, visibility: barVisibility, willChange: "opacity, transform" }),
             height: navH,
             background:
               "linear-gradient(180deg, rgba(255,235,190,0.12) 0%, rgba(255,255,255,0.02) 45%, transparent 100%), radial-gradient(ellipse 70% 130% at 50% 0%, rgba(139,26,46,0.45) 0%, rgba(90,8,20,0.32) 50%, transparent 85%), linear-gradient(180deg, rgba(46,8,16,0.72) 0%, rgba(20,3,7,0.86) 100%)",

@@ -16,8 +16,7 @@ export class GameAudio {
   constructor() {
     this.raw = {};
     this.ready = false;
-    // the game opens silent (the site opens on it); the Sound button (or N) turns it on
-    this.muted = true;
+    this.muted = false;
     this.loading = Promise.all(['campus_night', 'khat_instrumental', 'cartmotor'].map((n) =>
       bytes(`assets/audio/${n}.mp3`).then((b) => { this.raw[n] = b; }).catch(() => {})));
   }

@@ -1,0 +1,325 @@
+/*
+ * The Contact page: the artwork (public/assets/image copy 6.png, served as AVIF/WebP from R2) already holds the title, the
+ * two parchment panels with their empty tabs, and the Instagram / YouTube icons. On a wide screen the page IS that
+ * picture, scaled to fill the window, with the text and the map laid over its panels at positions measured on the
+ * 1671 x 941 artwork (so everything scales together). On phones and tablets the picture is cropped to its title and the
+ * two panels are drawn in CSS, stacked.
+ */
+
+.page {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #420217;
+  overflow-x: clip;
+}
+
+.stage {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding-bottom: 48px;
+}
+
+/* the artwork: on a phone, only its title and logo (x 400-1270, y 0-260 of the 1671 x 941 picture), fading into the page */
+.art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 870 / 260;
+  background-repeat: no-repeat;
+  background-size: 192.07% auto;
+  background-position: 50% 0;
+}
+.art::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 28%;
+  background: linear-gradient(to bottom, rgba(66, 2, 23, 0), #420217);
+}
+
+.back {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: #fff1cf;
+  text-shadow: 0 1px 3px rgba(20, 4, 12, 0.95), 0 0 14px rgba(20, 4, 12, 0.8);
+  transition: color 0.2s;
+}
+.back:hover {
+  color: #fff;
+}
+.back:focus-visible,
+.social:focus-visible {
+  outline: 2px solid #f2b84b;
+  outline-offset: 4px;
+}
+
+/* ---- the two panels (stacked: parchment cards) ---- */
+.panel {
+  position: relative;
+  margin: 0 16px;
+  padding: 38px 20px 24px;
+  color: #4a1424;
+  background: #f1e2bf url(/assets/events-card-paper.webp) center / cover;
+  border: 2px solid #d99a3f;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 4px rgba(242, 193, 78, 0.28), 0 10px 24px rgba(0, 0, 0, 0.45);
+  font-size: 15px;
+}
+
+.tab {
+  position: absolute;
+  top: -21px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 26px;
+  white-space: nowrap;
+  font-size: 21px;
+  line-height: 1.15;
+  color: #f6dfa0;
+  background: #4f0a1c;
+  border: 1.5px solid #e0a94a;
+  border-radius: 14px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5em;
+  height: 2.5em;
+  color: #f3c862;
+  background: #4f0a1c;
+  border: 1px solid #d99a3f;
+  border-radius: 0.7em;
+}
+.icon svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+.label {
+  font-size: 1.05em;
+  color: #4a1424;
+}
+.value {
+  font-size: 0.95em;
+  font-weight: 600;
+  color: #5c1a2a;
+  overflow-wrap: anywhere;
+}
+a.value {
+  transition: color 0.2s;
+}
+a.value:hover {
+  color: #a3262f;
+}
+a.value:focus-visible {
+  outline: 2px solid #a3262f;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* the Instagram / YouTube buttons: drawn here on a phone; on a wide screen they sit, invisible, over the artwork's own */
+.socials {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(143, 38, 50, 0.35);
+}
+.social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  color: #f3c862;
+  background: #4f0a1c;
+  border-radius: 10px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+.social:hover {
+  transform: scale(1.06);
+}
+.social svg {
+  width: 22px;
+  height: 22px;
+}
+
+.mapBox {
+  height: min(62vw, 340px);
+  min-height: 260px;
+  overflow: hidden;
+  background: #e9dcc0;
+  border: 1.5px solid #c88b35;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 200, 0.5), 0 3px 10px rgba(74, 20, 36, 0.3);
+}
+.map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  /* a little warmth, so the map sits on the parchment */
+  filter: sepia(0.22) saturate(0.92);
+}
+
+/* ---- a wide, landscape screen: the page is the artwork ---- */
+@media (min-width: 1024px) and (min-aspect-ratio: 3 / 2) {
+  .page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* as wide as the window, and at least as tall as it (the sides are cropped on a window narrower than 16:9) */
+  .stage {
+    display: block;
+    flex: none;
+    width: max(100%, calc(100vh * 1671 / 941));
+    width: max(100%, calc(100svh * 1671 / 941));
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    aspect-ratio: 1671 / 941;
+  }
+  .art {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    aspect-ratio: auto;
+    background-size: 100% 100%;
+    background-position: 0 0;
+  }
+  .art::after {
+    display: none;
+  }
+  .back {
+    top: 3.3%;
+    left: 11%;
+    font-size: clamp(12px, 1.05cqw, 19px);
+  }
+
+  .panel {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: clamp(10px, 1.02cqw, 19px);
+  }
+  .left {
+    left: 12.69%;
+    top: 35.28%;
+    width: 26.33%;
+    height: 51.33%;
+  }
+  .right {
+    left: 39.98%;
+    top: 35.71%;
+    width: 47.52%;
+    height: 50.69%;
+  }
+
+  /* the maroon tabs on the artwork's panels */
+  .tab {
+    top: -4.55%;
+    left: 25.7%;
+    width: 50.7%;
+    height: 10.35%;
+    padding: 0;
+    transform: none;
+    font-size: clamp(11px, 1.5cqw, 28px);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: 0 1px 2px rgba(20, 2, 8, 0.6);
+  }
+  .right .tab {
+    top: -5.45%;
+    left: 38.3%;
+    width: 28.7%;
+    height: 10.5%;
+  }
+
+  .left .body {
+    position: absolute;
+    inset: 11.5% 9% 19.5% 9%;
+    justify-content: space-evenly;
+    gap: 0;
+  }
+  .row {
+    gap: 0.9em;
+  }
+
+  .socials {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .social {
+    position: absolute;
+    top: 87%;
+    width: 8.6%;
+    height: 7.9%;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0.6em;
+  }
+  .social svg {
+    opacity: 0;
+  }
+  .social:hover {
+    transform: none;
+  }
+  .social:first-child {
+    left: 39.8%;
+  }
+  .social:last-child {
+    left: 52%;
+  }
+
+  .mapBox {
+    position: absolute;
+    inset: 8.6% 3.5% 5.6% 3.5%;
+    height: auto;
+    min-height: 0;
+  }
+}

@@ -381,7 +381,7 @@ function walk(dt) {
   const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
   let dx = fx * m.y - fz * m.x, dz = fz * m.y + fx * m.x;
   const mag = Math.min(1, Math.hypot(m.x, m.y));
-  const target = mag * (m.run ? 5.0 : 1.55);
+  const target = mag * (m.run ? 8.7 : 1.55);
   G.speed = damp(G.speed, target, target > G.speed ? 6 : 10, dt);
   if (mag > 0.05) {
     const l = Math.hypot(dx, dz);
