@@ -301,6 +301,16 @@ export default function Footer() {
         {/* Bottom Line: Copyright & Location */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#d4af37]/20 font-cinzel text-xs text-[#e8d7a7]/65 text-center sm:text-left">
           <span>© 2026 Damru Cultural Festival • Rishihood University</span>
+          <nav aria-label="Policies" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/terms" className="transition-colors hover:text-[#fff5db]">
+              Terms &amp; Conditions
+            </a>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/refund-policy" className="transition-colors hover:text-[#fff5db]">
+              Refunds &amp; Cancellations
+            </a>
+          </nav>
           <span className="text-[#e8d7a7]/50 tracking-wider">Sonipat, Delhi NCR, India</span>
         </div>
       </div>

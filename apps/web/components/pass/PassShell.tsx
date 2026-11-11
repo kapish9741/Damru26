@@ -3,7 +3,7 @@ import Footer from "@/components/fest/Footer";
 import { FEST_CONFIG } from "@/lib/fest";
 
 /*
- * The frame of the General Pass pages: the About page's look (the plum artwork fixed behind everything, gold Rakkas
+ * The frame of the General Pass pages and the 404 page: the About page's look (the plum artwork fixed behind everything, gold Rakkas
  * heading, the footer fading in at the bottom) around whatever the page puts in it.
  */
 

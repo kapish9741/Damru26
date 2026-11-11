@@ -112,6 +112,17 @@ export default function PassCheckout({ mode, price }: { mode: "sandbox" | "produ
       <p className="mt-3 text-center text-[13px] italic" style={{ color: `${INK}cc` }}>
         Payments are handled securely by Cashfree. UPI, cards and net banking accepted.
       </p>
+      <p className="mt-2 text-center text-[13px]" style={{ color: `${INK}cc` }}>
+        By paying, you agree to our{" "}
+        <a href="/terms" className="underline underline-offset-2 hover:text-[#4a1424]">
+          Terms and Conditions
+        </a>{" "}
+        and{" "}
+        <a href="/refund-policy" className="underline underline-offset-2 hover:text-[#4a1424]">
+          Refunds and Cancellations Policy
+        </a>
+        .
+      </p>
     </form>
   );
 }
