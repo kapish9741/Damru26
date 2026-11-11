@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import PassShell, { PassTicket } from "@/components/pass/PassShell";
 import PassCheckout from "@/components/pass/PassCheckout";
 import ProductList from "@/components/pass/ProductList";
@@ -12,7 +13,9 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/general-pass` },
 };
 
-export default function GeneralPass() {
+export default async function GeneralPass() {
+  // rendered on each visit, so the test-mode badge follows the server's CASHFREE_ENV and not the one at build time
+  await connection();
   const price = formatRupees(GENERAL_PASS.price);
   return (
     <PassShell title="General Pass" back={{ href: "/", label: "Back to Damru" }}>

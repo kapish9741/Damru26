@@ -63,7 +63,7 @@ export default function PassCheckout({ mode, price }: { mode: "sandbox" | "produ
       const order = await res.json();
       if (!res.ok) throw new Error(order.message || "Couldn't start the payment. Please try again.");
 
-      const result = await Cashfree({ mode }).checkout({ paymentSessionId: order.paymentSessionId, redirectTarget: "_self" });
+      const result = await Cashfree({ mode: order.mode }).checkout({ paymentSessionId: order.paymentSessionId, redirectTarget: "_self" });
       if (result?.error) throw new Error(result.error.message || "The payment couldn't be opened. Please try again.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");

@@ -57,7 +57,8 @@ export async function POST(request: Request) {
       // Cashfree's own reason (e.g. "authentication Failed") names no secret, and makes a setup problem easy to spot
       return Response.json({ message: "Couldn't start the payment. Please try again.", reason: `Cashfree ${status}: ${data.message}` }, { status: 502 });
     }
-    return Response.json({ orderId: data.order_id, paymentSessionId: data.payment_session_id });
+    // the checkout must open in the same mode the order was made in, so the browser takes it from here
+    return Response.json({ orderId: data.order_id, paymentSessionId: data.payment_session_id, mode: cashfreeMode() });
   } catch (err) {
     console.error("[pass/order]", err);
     const reason = err instanceof CashfreeConfigError ? err.message : "Couldn't reach Cashfree";
