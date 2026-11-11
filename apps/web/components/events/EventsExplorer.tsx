@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { ArrowLeft, Search, X } from "lucide-react";
 import { EVENTS, EVENT_CATEGORIES, registerLink, type EventCategory, type FestEvent } from "@/lib/events";
 import { trackEvent } from "@/lib/analytics";
 
@@ -46,7 +46,7 @@ function Detail({ label, value }: { label: string; value: string }) {
 function EventTile({ event }: { event: FestEvent }) {
   return (
     <article
-      className="flex w-[260px] shrink-0 snap-start flex-col p-3 shadow-[0_10px_24px_rgba(0,0,0,0.35)] ring-1 ring-[#d9a441]/60 sm:w-[280px]"
+      className="flex w-full max-w-[320px] sm:max-w-[360px] flex-col p-3 shadow-[0_10px_24px_rgba(0,0,0,0.35)] ring-1 ring-[#d9a441]/60"
       style={{ background: `${PAPER} url(/assets/events-card-paper.webp) center / cover`, color: INK }}
     >
       <div className="relative aspect-[255/411] overflow-hidden bg-[#3a1048] ring-1 ring-[#4a1424]/40">
@@ -56,7 +56,7 @@ function EventTile({ event }: { event: FestEvent }) {
             alt={event.title}
             fill
             loading="lazy"
-            sizes="(max-width: 640px) 260px, 280px"
+            sizes="(max-width: 640px) 320px, (max-width: 1024px) 360px, 320px"
             draggable={false}
             className="object-cover object-top"
           />
@@ -68,8 +68,8 @@ function EventTile({ event }: { event: FestEvent }) {
       </div>
 
       <div className="flex flex-1 flex-col px-1 pb-1 pt-3">
-        <h3 className="font-rakkas text-[24px] leading-[1.1]">{event.title}</h3>
-        <p className="mt-2 line-clamp-3 font-serif text-[14px] italic leading-snug" style={{ color: `${INK}f2` }}>
+        <h3 className="font-rakkas text-[22px] sm:text-[24px] leading-[1.1]">{event.title}</h3>
+        <p className="mt-2 line-clamp-3 font-serif text-[13px] sm:text-[14px] italic leading-snug" style={{ color: `${INK}f2` }}>
           {event.blurb}
         </p>
 
@@ -89,7 +89,7 @@ function EventTile({ event }: { event: FestEvent }) {
             })
           }
           aria-label={`Register for ${event.title}`}
-          className="mt-auto block bg-[#4a1424] py-2.5 text-center font-yatra text-[15px] text-[#f1e2bf] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a1424]"
+          className="mt-auto block bg-[#4a1424] py-2.5 text-center font-yatra text-[15px] text-[#f1e2bf] transition-colors hover:bg-[#340b18] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a1424]"
         >
           Register
         </a>
@@ -98,39 +98,18 @@ function EventTile({ event }: { event: FestEvent }) {
   );
 }
 
-/** One category's events in a single horizontally scrolling row. */
+/** One category's events in a responsive grid: 1 on mobile, 2 on tablet, then 3 and 4 on desktop. */
 function CategoryRow({ category, events }: { category: EventCategory; events: FestEvent[] }) {
-  const track = useRef<HTMLDivElement>(null);
-  const scrollBy = (dir: 1 | -1) =>
-    track.current?.scrollBy({ left: dir * Math.max(280, track.current.clientWidth * 0.8), behavior: "smooth" });
-
   return (
     <section aria-label={`${category} events`}>
-      <div className="mb-4 flex items-end gap-4 border-b border-[#ffe6a8]/55 pb-2">
-        <h2 className="font-rakkas text-[clamp(28px,3vw,36px)] leading-none text-[#ffe6a8]">{category}</h2>
-        <span className="pb-0.5 font-serif text-[16px] italic text-[#f6e7c1]">
+      <div className="mb-4 flex items-end gap-3 border-b border-[#ffe6a8]/55 pb-2">
+        <h2 className="font-rakkas text-[clamp(24px,3vw,36px)] leading-none text-[#ffe6a8]">{category}</h2>
+        <span className="pb-0.5 font-serif text-[14px] italic text-[#f6e7c1] sm:text-[16px]">
           {events.length} {events.length === 1 ? "event" : "events"}
         </span>
-        {events.length > 2 && (
-          <div className="ml-auto hidden gap-1 pb-0.5 md:flex">
-            {([-1, 1] as const).map((dir) => (
-              <button
-                key={dir}
-                type="button"
-                onClick={() => scrollBy(dir)}
-                aria-label={`Scroll ${category} ${dir < 0 ? "left" : "right"}`}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#f0d6a0]/45 bg-[#1c0612]/80 text-[#fff1cf] transition-colors hover:bg-[#4a0a1c] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2b84b]"
-              >
-                {dir < 0 ? <ChevronLeft size={22} /> : <ChevronRight size={22} />}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
-      <div
-        ref={track}
-        className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:thin] [scrollbar-color:rgba(240,214,160,0.35)_transparent] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
-      >
+
+      <div className="grid grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 sm:justify-items-start">
         {events.map((event) => (
           <EventTile key={event.id} event={event} />
         ))}
@@ -139,7 +118,7 @@ function CategoryRow({ category, events }: { category: EventCategory; events: Fe
   );
 }
 
-/** The dedicated events page: a sidebar to search and pick a category, and one horizontal row of cards per category. */
+/** The dedicated events page: a sidebar to search and pick a category, and a responsive grid of event cards per category. */
 export default function EventsExplorer() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("All");
@@ -173,9 +152,73 @@ export default function EventsExplorer() {
         )}
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1500px] flex-col gap-6 px-4 pb-24 pt-5 sm:px-6 lg:flex-row lg:gap-12 lg:pt-0">
-        {/* sidebar: back link, search, categories (pinned on wide screens, a strip on phones) */}
-        <aside className="[text-shadow:0_1px_3px_rgba(20,4,12,0.95),0_0_14px_rgba(20,4,12,0.8)] lg:sticky lg:top-36 lg:mt-36 lg:max-h-[calc(100vh-11rem)] lg:w-[220px] lg:shrink-0 lg:self-start lg:overflow-y-auto [scrollbar-width:none]">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1500px] flex-col px-4 pb-24 pt-5 sm:px-6 lg:flex-row lg:gap-12 lg:pt-0">
+        {/* ── Mobile header: back link + title + search (compact, stacked) ── */}
+        <div className="lg:hidden [text-shadow:0_1px_3px_rgba(20,4,12,0.95),0_0_14px_rgba(20,4,12,0.8)]">
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a
+            href="/"
+            className="inline-flex items-center gap-2 font-yatra text-[14px] text-[#fff1cf] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f2b84b]"
+          >
+            <ArrowLeft size={14} /> Back to Damru
+          </a>
+
+          <div className="mt-3 flex items-end gap-4">
+            <h1 className="font-rakkas text-[36px] leading-none text-[#ffe6a8]">Events</h1>
+            <label className="relative flex-1">
+              <span className="sr-only">Search events</span>
+              <Search size={14} className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-[#e8d7a7]/70" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search"
+                autoComplete="off"
+                className="w-full border-b border-[#ffe6a8]/70 bg-transparent py-1 pl-5 pr-6 text-[15px] text-white placeholder:italic placeholder:text-[#f6e7c1]/80 focus:border-[#f2b84b] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[#f6e7c1] transition-colors hover:text-white"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </label>
+          </div>
+
+          {/* Mobile horizontal pill filter bar */}
+          <nav
+            aria-label="Categories"
+            className="mt-4 -mx-4 sm:-mx-6 flex gap-2 overflow-x-auto px-4 sm:px-6 pb-3 [scrollbar-width:none] [-webkit-overflow-scrolling:touch]"
+          >
+            {(["All", ...EVENT_CATEGORIES] as Filter[]).map((c) => {
+              const on = filter === c;
+              const n = countOf(c);
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setFilter(c)}
+                  className={`flex shrink-0 items-baseline gap-1.5 rounded-full px-4 py-1.5 font-yatra text-[15px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2b84b] ${
+                    on
+                      ? "bg-[#ffe6a8] text-[#4a1424] shadow-[0_2px_8px_rgba(255,230,168,0.35)]"
+                      : "bg-[#1c0612]/70 text-[#fff3d6] hover:bg-[#1c0612]/90"
+                  } ${n === 0 && !on ? "opacity-40" : ""}`}
+                >
+                  {c}
+                  <span className="font-serif text-[12px] italic opacity-80">{n}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* ── Desktop sidebar (hidden on mobile) ── */}
+        <aside className="hidden lg:block [text-shadow:0_1px_3px_rgba(20,4,12,0.95),0_0_14px_rgba(20,4,12,0.8)] lg:sticky lg:top-36 lg:mt-36 lg:max-h-[calc(100vh-11rem)] lg:w-[220px] lg:shrink-0 lg:self-start lg:overflow-y-auto [scrollbar-width:none]">
           {/* a full page load on purpose: the home page opens on the game and its intro scripts, which only run on a real load */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
@@ -209,7 +252,7 @@ export default function EventsExplorer() {
             )}
           </label>
 
-          <nav aria-label="Categories" className="mt-7 flex gap-5 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-col lg:gap-1 lg:overflow-visible">
+          <nav aria-label="Categories" className="mt-7 flex flex-col gap-1 overflow-visible">
             {(["All", ...EVENT_CATEGORIES] as Filter[]).map((c) => {
               const on = filter === c;
               const n = countOf(c);
@@ -219,7 +262,7 @@ export default function EventsExplorer() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setFilter(c)}
-                  className={`flex shrink-0 items-baseline gap-2 border-[#f0d6a0] py-1 text-left font-yatra text-[18px] [text-shadow:0_0_2px_#140510,0_0_5px_#140510,0_0_10px_rgba(20,5,16,0.95),0_0_20px_rgba(20,5,16,0.85),0_1px_2px_#000] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2b84b] max-lg:rounded-t-lg max-lg:border-b-2 max-lg:px-3 lg:rounded-r-lg lg:border-l-2 lg:pl-3 lg:pr-3 backdrop-blur-sm ${
+                  className={`flex shrink-0 items-baseline gap-2 rounded-r-lg border-l-2 border-[#f0d6a0] py-1 pl-3 pr-3 text-left font-yatra text-[18px] [text-shadow:0_0_2px_#140510,0_0_5px_#140510,0_0_10px_rgba(20,5,16,0.95),0_0_20px_rgba(20,5,16,0.85),0_1px_2px_#000] transition-colors backdrop-blur-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2b84b] ${
                     on ? "bg-[#1c0612]/70 text-white" : "border-transparent bg-[#1c0612]/50 text-[#fff3d6] hover:bg-[#1c0612]/70 hover:text-white"
                   } ${n === 0 && !on ? "opacity-40" : ""}`}
                 >
@@ -231,18 +274,18 @@ export default function EventsExplorer() {
           </nav>
         </aside>
 
-        {/* one row per category */}
+        {/* category rows in responsive grid */}
         <div className="min-w-0 flex-1 lg:py-8 [&_h2]:[text-shadow:0_1px_3px_rgba(20,4,12,0.95),0_0_14px_rgba(20,4,12,0.8)] [&_section>div:first-child_span]:[text-shadow:0_1px_3px_rgba(20,4,12,0.95),0_0_12px_rgba(20,4,12,0.8)]" aria-live="polite">
           {visible.length > 0 ? (
-            <div className="flex flex-col gap-12">
+            <div className="flex flex-col gap-10 lg:gap-12">
               {visible.map((r) => (
                 <CategoryRow key={r.category} category={r.category} events={r.events} />
               ))}
             </div>
           ) : (
-            <div className="py-16">
-              <p className="font-rakkas text-[30px] text-[#ffe6a8]">Nothing matches that.</p>
-              <p className="mt-2 text-[17px] italic text-[#f6e7c1]">Try another word, or look through every category.</p>
+            <div className="py-12 text-center lg:py-16 lg:text-left">
+              <p className="font-rakkas text-[26px] text-[#ffe6a8] lg:text-[30px]">Nothing matches that.</p>
+              <p className="mt-2 text-[15px] italic text-[#f6e7c1] lg:text-[17px]">Try another word, or look through every category.</p>
               <button
                 type="button"
                 onClick={() => {
