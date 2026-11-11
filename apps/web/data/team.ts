@@ -27,16 +27,22 @@ const member = (name: string, role: string): TeamMember => {
   return { name, role, photo: photo(counter) };
 };
 
-/** The Core Team is shown first, with slightly larger cards than every other team. (Still placeholders: not in the form.) */
+/** The Core Team is shown first, with slightly larger cards than every other team. It is the lead of every team, so leads are not listed again in their own teams. */
 export const CORE_TEAM: TeamGroup = {
   id: "core",
   title: "Core Team",
   blurb: "The heads of the festival, who hold every thread together.",
   members: [
-    member("Team Member 01", "Member"),
-    member("Team Member 02", "Member"),
-    member("Team Member 03", "Member"),
-    member("Team Member 04", "Member"),
+    member("Aabir Sarkar", "Fest Lead"),
+    member("Kapish Rohilla", "Tech Lead"),
+    member("Prateek Girdhar", "Design Lead"),
+    member("Harshita Panwar", "Decoration Lead"),
+    member("Puneet Kathuria", "Events Lead"),
+    member("Vaibhav Rajput", "Marketing Lead"),
+    member("Pratham Nirwal", "Outreach Lead"),
+    member("Pranav Singh", "Sponsorship Lead"),
+    member("Aditya Samadhiya", "Logistics and Operations Lead"),
+    member("Deepanshu Chaudhary", "Operations Lead"),
   ],
 };
 
@@ -46,7 +52,6 @@ export const TECH_TEAM: TeamGroup = {
   title: "Tech Team",
   blurb: "The people who built the website, the campus game and everything that runs behind the curtain.",
   members: [
-    member("Kapish Rohilla", "Lead"),
     member("Yuvansh Juneja", "Member"),
     member("Arpit Tripathi", "Member"),
     member("Shresth Juyal", "Member"),
@@ -55,14 +60,13 @@ export const TECH_TEAM: TeamGroup = {
   ],
 };
 
-/** The rest of the Damru team, in page order. Leads come first in each team. The cards are all the same size, and any number of people fills its rows evenly. */
+/** The rest of the Damru team, in page order (their leads are in the Core Team). The cards are all the same size, and any number of people fills its rows evenly. */
 export const TEAM_GROUPS: TeamGroup[] = [
   {
     id: "design",
     title: "Design Team",
     blurb: "The art, the posters and the look of the festival.",
     members: [
-      member("Prateek Girdhar", "Lead"),
       member("Praveen Kumar", "Member"),
       member("Keshar Soni", "Member"),
       member("Chaliki Chinmay Sai", "Member"),
@@ -74,7 +78,6 @@ export const TEAM_GROUPS: TeamGroup[] = [
     title: "Decoration Team",
     blurb: "The stages, the spaces and the colour of the campus.",
     members: [
-      member("Harshita Panwar", "Lead"),
       member("Himi Tyagi", "Member"),
       member("Miraya Chauhan", "Member"),
       member("Aniket Kumar", "Member"),
@@ -99,7 +102,6 @@ export const TEAM_GROUPS: TeamGroup[] = [
     title: "Events Team",
     blurb: "Every stage, every competition and every performance.",
     members: [
-      member("Puneet Kathuria", "Lead"),
       member("Mukund Hari Mittal", "Member"),
       member("Raj Khatri", "Member"),
       member("Vansh Jain", "Member"),
@@ -120,7 +122,6 @@ export const TEAM_GROUPS: TeamGroup[] = [
     title: "Marketing Team",
     blurb: "How the world hears about Damru.",
     members: [
-      member("Vaibhav Rajput", "Lead"),
       member("Shubham Jain", "Member"),
       member("Aaryan Krishna", "Member"),
       member("Aryan Mudgal", "Member"),
@@ -142,7 +143,6 @@ export const TEAM_GROUPS: TeamGroup[] = [
     title: "Outreach Team",
     blurb: "The people who bring other campuses and communities in.",
     members: [
-      member("Pratham Nirwal", "Lead"),
       member("Saksham Saxena", "Member"),
       member("Saumya Verma", "Member"),
       member("Siddhi Modi", "Member"),
@@ -155,7 +155,6 @@ export const TEAM_GROUPS: TeamGroup[] = [
     title: "Sponsorship Team",
     blurb: "The partners who make the festival possible.",
     members: [
-      member("Pranav Singh", "Lead"),
       member("Kapish Garg", "Member"),
       member("Sarthak Aggarwal", "Member"),
       member("Vansh Singh", "Member"),
@@ -180,7 +179,6 @@ export const TEAM_GROUPS: TeamGroup[] = [
     title: "Logistics and Operations",
     blurb: "Logistics, stay, safety and everything on the ground.",
     members: [
-      member("Aditya Samadhiya", "Lead"),
       member("Aden Malik", "Member"),
       member("Hridayraj Singh Krishnawat", "Member"),
       member("Harsh Vardhan", "Member"),

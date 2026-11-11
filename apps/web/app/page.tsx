@@ -8,6 +8,7 @@ import StackedSection from "@/components/fest/StackedSection";
 import GameIntro from "@/components/fest/GameIntro";
 import JsonLd from "@/components/seo/JsonLd";
 import SectionTracker from "@/components/analytics/SectionTracker";
+import GeneralPassSection from "@/components/pass/GeneralPassSection";
 
 export default function Home() {
   return (
@@ -31,8 +32,12 @@ export default function Home() {
       <StackedSection z={3} pin tall belowNav spacer="25vh" bg="#180c14">
         <SponsorsSection />
       </StackedSection>
-      {/* the gallery and the footer scroll as one ordinary section: no pinning, no slide-over, one shared background */}
+      {/* the General Pass: an ordinary scrolling section (links through to /general-pass, where it is bought) */}
       <StackedSection z={4} belowNav>
+        <GeneralPassSection />
+      </StackedSection>
+      {/* the gallery and the footer scroll as one ordinary section: no pinning, no slide-over, one shared background */}
+      <StackedSection z={5} belowNav>
         <div
           className="relative isolate w-full"
           style={{

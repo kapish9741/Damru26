@@ -1,0 +1,117 @@
+"use client";
+
+import { useState } from "react";
+import { trackEvent } from "@/lib/analytics";
+import { INK, PAPER_BG } from "./PassShell";
+
+/*
+ * The buyer's details and the Pay button. The server creates the order (at its own price) and hands back a payment
+ * session; Cashfree's checkout then opens in this tab and returns the buyer to /general-pass/status when they're done.
+ */
+
+interface CashfreeSDK {
+  checkout(options: { paymentSessionId: string; redirectTarget: "_self" }): Promise<{ error?: { message?: string } }>;
+}
+declare global {
+  interface Window {
+    Cashfree?: (options: { mode: "sandbox" | "production" }) => CashfreeSDK;
+  }
+}
+
+/** Loads Cashfree's checkout script once, on the first Pay click, so the page itself never waits on it. */
+let sdk: Promise<NonNullable<Window["Cashfree"]>> | null = null;
+function loadCashfree() {
+  sdk ??= new Promise((resolve, reject) => {
+    if (window.Cashfree) return resolve(window.Cashfree);
+    const s = document.createElement("script");
+    s.src = "https://sdk.cashfree.com/js/v3/cashfree.js";
+    s.onload = () => (window.Cashfree ? resolve(window.Cashfree) : reject(new Error("Cashfree didn't load")));
+    s.onerror = () => {
+      sdk = null;
+      reject(new Error("Cashfree didn't load"));
+    };
+    document.head.appendChild(s);
+  });
+  return sdk;
+}
+
+const FIELDS = [
+  { name: "name", label: "Full name", type: "text", autoComplete: "name", inputMode: undefined, placeholder: "As on your ID" },
+  { name: "email", label: "Email", type: "email", autoComplete: "email", inputMode: "email", placeholder: "For your payment receipt" },
+  { name: "phone", label: "Mobile number", type: "tel", autoComplete: "tel-national", inputMode: "numeric", placeholder: "10 digits" },
+] as const;
+
+export default function PassCheckout({ mode, price }: { mode: "sandbox" | "production"; price: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    trackEvent("pass_checkout_start", { pass: "general" });
+    try {
+      const form = new FormData(e.currentTarget);
+      const [res, Cashfree] = await Promise.all([
+        fetch("/api/pass/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: form.get("name"), email: form.get("email"), phone: form.get("phone") }),
+        }),
+        loadCashfree(),
+      ]);
+      const order = await res.json();
+      if (!res.ok) throw new Error(order.message || "Couldn't start the payment. Please try again.");
+
+      const result = await Cashfree({ mode }).checkout({ paymentSessionId: order.paymentSessionId, redirectTarget: "_self" });
+      if (result?.error) throw new Error(result.error.message || "The payment couldn't be opened. Please try again.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="p-6 shadow-[0_10px_24px_rgba(0,0,0,0.35)] sm:p-8 lg:mt-6 lg:rotate-[0.8deg]" style={{ background: PAPER_BG, color: INK }}>
+      <h2 className="font-rakkas text-[26px] leading-none">Your details</h2>
+      {mode === "sandbox" && (
+        <p className="mt-3 inline-block bg-[#4a1424]/10 px-2 py-0.5 font-yatra text-[12px] tracking-wide">Test mode: no real money is charged</p>
+      )}
+      <div className="mt-5 space-y-4 border-t border-[#4a1424]/30 pt-5">
+        {FIELDS.map((f) => (
+          <label key={f.name} className="block">
+            <span className="font-yatra text-[14px]">{f.label}</span>
+            <input
+              name={f.name}
+              type={f.type}
+              autoComplete={f.autoComplete}
+              inputMode={f.inputMode}
+              placeholder={f.placeholder}
+              required
+              maxLength={f.name === "phone" ? 14 : 120}
+              disabled={busy}
+              className="mt-1 block w-full border border-[#4a1424]/45 bg-[#fff8e6]/70 px-3 py-2.5 font-serif text-[16px] text-[#4a1424] placeholder:text-[#4a1424]/45 focus:border-[#4a1424] focus:outline-none focus:ring-2 focus:ring-[#c9822f]/50 disabled:opacity-60"
+            />
+          </label>
+        ))}
+      </div>
+
+      {error && (
+        <p role="alert" className="mt-4 border-l-4 border-[#a3262a] bg-[#a3262a]/10 px-3 py-2 text-[15px] text-[#7a1418]">
+          {error}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={busy}
+        className="mt-6 w-full bg-[#4a1424] px-5 py-3.5 font-yatra text-[17px] text-[#ffe6a8] shadow-[0_4px_0_#2a0812] transition hover:bg-[#5c1a2e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c9822f] active:translate-y-[2px] active:shadow-[0_2px_0_#2a0812] disabled:cursor-wait disabled:opacity-70"
+      >
+        {busy ? "Opening payment…" : `Pay ${price}`}
+      </button>
+      <p className="mt-3 text-center text-[13px] italic" style={{ color: `${INK}cc` }}>
+        Payments are handled securely by Cashfree. UPI, cards and net banking accepted.
+      </p>
+    </form>
+  );
+}
