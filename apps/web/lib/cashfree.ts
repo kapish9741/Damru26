@@ -10,7 +10,13 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 const API_VERSION = "2025-01-01";
 
-export const cashfreeMode = (): "sandbox" | "production" => (process.env.CASHFREE_ENV === "production" ? "production" : "sandbox");
+/** An environment variable without the spaces or quotes that pasting it into a dashboard can leave around it. */
+const env = (name: string) => process.env[name]?.trim().replace(/^["']|["']$/g, "") || undefined;
+
+export const cashfreeMode = (): "sandbox" | "production" => (env("CASHFREE_ENV")?.toLowerCase() === "production" ? "production" : "sandbox");
+
+/** A setup problem on our side (missing or mismatched keys). Its message names no secret, so the API may show it. */
+export class CashfreeConfigError extends Error {}
 
 export interface CashfreeOrder {
   order_id: string;
@@ -29,11 +35,12 @@ export interface CashfreePayment {
 
 /** Calls the Cashfree PG API. Returns the HTTP status and the parsed body. */
 export async function cashfree<T>(method: "GET" | "POST" | "PATCH", endpoint: string, body?: unknown): Promise<{ ok: boolean; status: number; data: T }> {
-  const { CASHFREE_APP_ID, CASHFREE_SECRET_KEY } = process.env;
-  if (!CASHFREE_APP_ID || !CASHFREE_SECRET_KEY) throw new Error("CASHFREE_APP_ID / CASHFREE_SECRET_KEY are not set");
+  const CASHFREE_APP_ID = env("CASHFREE_APP_ID");
+  const CASHFREE_SECRET_KEY = env("CASHFREE_SECRET_KEY");
+  if (!CASHFREE_APP_ID || !CASHFREE_SECRET_KEY) throw new CashfreeConfigError("CASHFREE_APP_ID / CASHFREE_SECRET_KEY are not set on the server");
   // sandbox App IDs start with TEST; mixing them up gives Cashfree's unhelpful "authentication Failed"
   if ((cashfreeMode() === "production") === CASHFREE_APP_ID.startsWith("TEST")) {
-    throw new Error(`CASHFREE_ENV is "${cashfreeMode()}" but CASHFREE_APP_ID is a ${CASHFREE_APP_ID.startsWith("TEST") ? "sandbox" : "production"} key`);
+    throw new CashfreeConfigError(`CASHFREE_ENV is "${cashfreeMode()}" but CASHFREE_APP_ID is a ${CASHFREE_APP_ID.startsWith("TEST") ? "sandbox" : "production"} key`);
   }
 
   const base = cashfreeMode() === "production" ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg";
@@ -49,7 +56,15 @@ export async function cashfree<T>(method: "GET" | "POST" | "PATCH", endpoint: st
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
   });
-  return { ok: res.ok, status: res.status, data: (await res.json()) as T };
+  // Cashfree answers in JSON, but a gateway error page may not be
+  const text = await res.text();
+  let data: T;
+  try {
+    data = JSON.parse(text) as T;
+  } catch {
+    data = { message: `Cashfree returned a non-JSON response (HTTP ${res.status})` } as T;
+  }
+  return { ok: res.ok, status: res.status, data };
 }
 
 /** Reads an order back from Cashfree (the only trustworthy answer to "was this paid?"). Null if it doesn't exist. */

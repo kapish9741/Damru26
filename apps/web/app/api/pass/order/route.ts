@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { cashfree, cashfreeMode, type CashfreeOrder } from "@/lib/cashfree";
+import { cashfree, CashfreeConfigError, cashfreeMode, type CashfreeOrder } from "@/lib/cashfree";
 import { SITE_URL } from "@/lib/fest";
 import { GENERAL_PASS } from "@/lib/pass";
 
@@ -54,11 +54,13 @@ export async function POST(request: Request) {
 
     if (!ok || !data.payment_session_id) {
       console.error(`[pass/order] Cashfree ${status}:`, data.message);
-      return Response.json({ message: "Couldn't start the payment. Please try again." }, { status: 502 });
+      // Cashfree's own reason (e.g. "authentication Failed") names no secret, and makes a setup problem easy to spot
+      return Response.json({ message: "Couldn't start the payment. Please try again.", reason: `Cashfree ${status}: ${data.message}` }, { status: 502 });
     }
     return Response.json({ orderId: data.order_id, paymentSessionId: data.payment_session_id });
   } catch (err) {
     console.error("[pass/order]", err);
-    return Response.json({ message: "Couldn't start the payment. Please try again." }, { status: 500 });
+    const reason = err instanceof CashfreeConfigError ? err.message : "Couldn't reach Cashfree";
+    return Response.json({ message: "Couldn't start the payment. Please try again.", reason }, { status: 500 });
   }
 }
