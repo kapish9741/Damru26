@@ -9,7 +9,7 @@ export const GENERAL_PASS = {
   id: "general",
   name: "General Pass",
   /** in rupees */
-  price: 800,
+  price: 1,
   /** how long an unpaid order waits for its payment before the status page closes it */
   holdMinutes: 5,
   /** how the pass is listed as a product (the General Pass page and the policy pages, for Cashfree's review) */
