@@ -1,0 +1,95 @@
+import type { Metadata } from "next";
+import PassShell, { INK, PAPER_BG } from "@/components/pass/PassShell";
+import AutoRefresh from "@/components/pass/AutoRefresh";
+import { getOrder, hasPendingPayment, terminateOrder } from "@/lib/cashfree";
+import { formatRupees, GENERAL_PASS } from "@/lib/pass";
+
+export const metadata: Metadata = {
+  title: "Payment Status",
+  robots: { index: false, follow: false },
+};
+
+/*
+ * Where Cashfree sends the buyer back to. The page never trusts the URL: it asks Cashfree for the order itself and only
+ * calls it a pass when the order is a General Pass order, paid, for the full price.
+ */
+
+const STATES = {
+  paid: { heading: "You're in!", line: "Your General Pass is confirmed. Show this order ID at the entry desk.", accent: "#1f6b34" },
+  pending: { heading: "Payment pending", line: "We haven't received the payment yet. This page updates on its own; if it isn't completed within a few minutes, the order closes.", accent: "#9a6400" },
+  failed: { heading: "Payment not completed", line: "No pass was booked and you haven't been charged for one. You can try again.", accent: "#a3262a" },
+  missing: { heading: "Order not found", line: "We couldn't find this order. If you were charged, write to us with your payment details.", accent: "#a3262a" },
+} as const;
+
+/** Anyone with the link can open this page, so the email is only hinted at: kapish@gmail.com -> ka****@gmail.com */
+const maskEmail = (email: string) => email.replace(/^(.{1,2})[^@]*/, "$1****");
+
+export default async function PassStatus({ searchParams }: { searchParams: Promise<{ order_id?: string | string[] }> }) {
+  const { order_id } = await searchParams;
+  let order = typeof order_id === "string" ? await getOrder(order_id).catch(() => null) : null;
+
+  const isPass = order?.order_tags?.pass === GENERAL_PASS.id;
+
+  // an order still unpaid after the hold time, with no payment in progress, is closed so it reads as not completed
+  if (order && isPass && order.order_status === "ACTIVE" && order.created_at) {
+    const age = Date.now() - new Date(order.created_at).getTime();
+    if (age > GENERAL_PASS.holdMinutes * 60_000 && !(await hasPendingPayment(order.order_id).catch(() => true))) {
+      await terminateOrder(order.order_id).catch(() => false);
+      order = (await getOrder(order.order_id).catch(() => null)) ?? order;
+    }
+  }
+
+  const state: keyof typeof STATES =
+    !order || !isPass
+      ? "missing"
+      : order.order_status === "PAID" && order.order_amount >= GENERAL_PASS.price
+        ? "paid"
+        : order.order_status === "ACTIVE"
+          ? "pending"
+          : "failed";
+  const s = STATES[state];
+
+  const details: [string, string][] =
+    order && isPass
+      ? [
+          ["Order ID", order.order_id],
+          ["Name", order.customer_details?.customer_name ?? ""],
+          ["Email", maskEmail(order.customer_details?.customer_email ?? "")],
+          ["Amount", formatRupees(order.order_amount)],
+        ]
+      : [];
+
+  return (
+    <PassShell title="General Pass" back={{ href: "/general-pass", label: "Back to the pass" }}>
+      <section className="mx-auto w-full max-w-xl -rotate-[0.4deg] px-6 py-8 shadow-[0_10px_24px_rgba(0,0,0,0.35)] sm:px-9" style={{ background: PAPER_BG, color: INK }}>
+        <p className="font-yatra text-[13px] tracking-[0.18em]" style={{ color: s.accent }}>
+          {state === "paid" ? "Paid · Confirmed" : "Payment status"}
+        </p>
+        <h2 className="mt-1 font-rakkas text-[clamp(32px,5vw,46px)] leading-none">{s.heading}</h2>
+        <p className="mt-3 text-[17px] leading-snug">{s.line}</p>
+        {state === "pending" && <AutoRefresh seconds={5} />}
+
+        {details.length > 0 && (
+          <dl className="mt-5 space-y-2 border-t border-dashed border-[#4a1424]/40 pt-4">
+            {details.map(([label, value]) => (
+              <div key={label} className="flex items-baseline gap-2 text-[15px]">
+                <dt className="font-yatra">{label}</dt>
+                <span aria-hidden="true" className="min-w-3 flex-1 translate-y-[-3px] border-b border-dotted border-[#4a1424]/35" />
+                <dd className="break-all text-right font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {state !== "paid" && (
+          <a
+            href="/general-pass"
+            className="mt-6 inline-block bg-[#4a1424] px-5 py-3 font-yatra text-[16px] text-[#ffe6a8] shadow-[0_4px_0_#2a0812] transition hover:bg-[#5c1a2e]"
+          >
+            Try again
+          </a>
+        )}
+      </section>
+    </PassShell>
+  );
+}
