@@ -9,7 +9,7 @@
 
 .art {
   /* the Contact page's old sunset sky, under the same plum wash and vignette it had there; one piece across the
-     whole board, and the fade below melts its top into the Sponsors page, and its mask dissolves its foot into the footer */
+     whole board, and its mask gently dissolves both top and foot into the shared maroon page background */
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -18,28 +18,15 @@
     radial-gradient(ellipse at center, transparent 45%, rgba(30, 7, 20, 0.35) 80%, rgba(10, 1, 6, 0.6) 100%),
     linear-gradient(to bottom, rgba(75, 37, 66, 0.5), rgba(58, 13, 28, 0.3) 60%, rgba(42, 12, 32, 0.55)),
     var(--art-img, url("/assets/image%20copy%204.webp")) center bottom / cover no-repeat;
-  /* the sky dissolves toward the footer instead of ending on a hard horizontal edge */
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  /* the sky gently dissolves toward the top and bottom instead of ending on a hard horizontal edge */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 82%, transparent 100%);
   /* fades in once the sky is decoded; until then the board's own plum gradient shows */
   opacity: 0;
   transition: opacity 0.7s ease-out;
 }
 .art[data-ready] {
   opacity: 1;
-}
-
-/* palette fade: the board's top edge picks up the Sponsors page's maroon above it (decoration only). Its foot needs
-   no fade of its own: the page wrapper's gradient carries it straight into the footer. */
-.board::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  pointer-events: none;
-  top: 0;
-  height: min(16svh, 150px);
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--damru-plum) 88%, transparent), transparent);
 }
 
 .section {

@@ -32,20 +32,17 @@ export default function Home() {
       <StackedSection z={3} pin tall belowNav spacer="25vh" bg="#180c14">
         <SponsorsSection />
       </StackedSection>
-      {/* the General Pass: an ordinary scrolling section (links through to /general-pass, where it is bought) */}
+      {/* the General Pass, gallery and footer scroll as one continuous section: no pinning, no stack, one shared background */}
       <StackedSection z={4} belowNav>
-        <GeneralPassSection />
-      </StackedSection>
-      {/* the gallery and the footer scroll as one ordinary section: no pinning, no slide-over, one shared background */}
-      <StackedSection z={5} belowNav>
         <div
           className="relative isolate w-full"
           style={{
-            // the gallery's maroon, easing into the footer's warm dark (matches the About/Events page base)
+            // rich maroon from General Pass through the gallery, easing into the footer's warm dark
             background:
-              "linear-gradient(to bottom, #3a0a24 0%, #3a0a24 45%, #1e0a0a 72%, #160506 86%, #140505 100%)",
+              "linear-gradient(to bottom, #2b0d1c 0%, #3a0a24 20%, #3a0a24 55%, #1e0a0a 75%, #160506 88%, #140505 100%)",
           }}
         >
+          <GeneralPassSection />
           <PostcardGallery />
           <Footer />
         </div>
