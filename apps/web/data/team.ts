@@ -23,6 +23,7 @@ const photo = (n: number) => `/team/p${((n - 1) % 8) + 1}.webp`;
 const TEAM_PHOTOS: Record<string, string> = {
   "Shresth Juyal": "/pics/WhatsApp Image 2026-11-06 at 9.07.55 PM - Shresth Juyal.jpeg",
   "Arpit Tripathi": "/pics/arpit-tripathi.webp",
+  "Kapish Rohilla": "/pics/kapish-rohilla.webp",
   "Raghav Singhal": "/pics/IMG-20260912-WA0005 - Raghav Singhal.jpg",
   "Praveen Kumar": "/pics/Profile pic  - Praveen Kumar.png",
   "Iman Sarkar": "/pics/WhatsApp Image 2026-11-08 at 13.37.03 - Iman Sarkar.jpeg",
