@@ -1,6 +1,5 @@
 /**
- * The people on the About Us page. Names and roles come from the Core Team details form. The photos are still placeholders: replace
- * `photo` with the real picture (put the file in public/team/ and use its path, e.g. "/team/asha.webp").
+ * The people on the About Us page. Names and roles come from the Core Team details form. Matching photos are served from public/pics; unmatched names use generated placeholders in public/team/.
  * Photos are portraits, 4:5 (the placeholders are 480x600). The group order is the page order.
  */
 export interface TeamMember {
@@ -21,10 +20,65 @@ export interface TeamGroup {
 export const PHOTO = { width: 480, height: 600 } as const;
 const photo = (n: number) => `/team/p${((n - 1) % 8) + 1}.webp`;
 
+const TEAM_PHOTOS: Record<string, string> = {
+  "Shresth Juyal": "/pics/WhatsApp Image 2026-11-06 at 9.07.55 PM - Shresth Juyal.jpeg",
+  "Arpit Tripathi": "/pics/arpit-tripathi.webp",
+  "Kapish Rohilla": "/pics/kapish-rohilla.webp",
+  "Raghav Singhal": "/pics/IMG-20260912-WA0005 - Raghav Singhal.jpg",
+  "Praveen Kumar": "/pics/Profile pic  - Praveen Kumar.png",
+  "Iman Sarkar": "/pics/WhatsApp Image 2026-11-08 at 13.37.03 - Iman Sarkar.jpeg",
+  "Himi Tyagi": "/pics/Snapchat-557795544 - Himi Tyagi.jpg",
+  "Jagrati Jain": "/pics/IMG-20260822-WA0136 - Jagrati jain.jpg",
+  "Japinder Kaur": "/pics/Japinder_damru - Japinder Kaur.jpeg",
+  "Hansika Singh": "/pics/photo - Hansika Singh.png",
+  "Adrika Ghosh": "/pics/IMG-20261018-WA0140 - Adrika Ghosh.jpg",
+  "Mukund Hari Mittal": "/pics/IMG-20260118-WA0290 - Mukund Hari Mittal.jpg",
+  "Raj Khatri": "/pics/Raj picture - Raj Khatri.png",
+  "Saksham Kejriwal": "/pics/IMG-20250904-WA0068 - Saksham Kejriwal.jpeg",
+  "Devishi Grover": "/pics/PHOTO-2026-11-02-12-58-47 - Devishi Grover.jpg",
+  "Yashaswi Gusain": "/pics/WhatsApp Image 2026-11-07 at 11.31.23 - Yashaswi Gusain.jpeg",
+  "Deeksha Agrawal": "/pics/WhatsApp Image 2026-11-07 at 22.03.21 - Deeksha Agrawal.jpeg",
+  "Vedaant Chopra": "/pics/WhatsApp Image 2026-11-07 at 22.09.40 - Vedaant Chopra.jpeg",
+  "Nikunj Pujara": "/pics/WhatsApp Image 2026-11-07 at 22.55.54 - NIKUNJ PUJARA.jpeg",
+  "Aaryan Krishna": "/pics/profile - Aaryan Krishna.png",
+  "Pakhi Arora": "/pics/Snapchat-1985975233 - Pakhi Arora.jpg",
+  "Lakshay Chaudhary": "/pics/IMG_20261106_213559 - Lakshay Chaudhary.jpg",
+  "Alok Rawat": "/pics/IMG-20260928-WA0016 - Alok Rawat.jpg",
+  "Harsh Raja": "/pics/IMG-20261023-WA0198 - Harsh Raja.jpg",
+  "Pratham Nirwal": "/pics/IMG-20261106-WA0030 (1) - Pratham Nirwal.jpg",
+  "Saksham Saxena": "/pics/Screenshot_2026-11-06-21-25-17-36_1c337646f29875672b5a61192b9010f9 - Saksham Saxena.jpg",
+  "Shubh Mehrotra": "/pics/IMG-20261018-WA0079 - Shubh Mehrotra.jpg",
+  "Pranav Singh": "/pics/pranav_singh - Pranav Singh.png",
+  "Kapish Garg": "/pics/KapishProfile - Kapish Garg.png",
+  "Vansh Singh": "/pics/IMG-20261006-WA0029 - Vansh Singh.jpg",
+  "Sneha Bhardwaj": "/pics/IMG-20260908-WA0156 - Sneha Bhardwaj.jpg",
+  "Aarav Jain": "/pics/WhatsApp Image 2026-10-06 at 17.33.26 - Aarav Jain.jpeg",
+  "Vedika Hooda": "/pics/IMG-20261009-WA0131 - Vedika Hooda.jpg",
+  "Sujay Barui": "/pics/IMG_20261106_215311 - Sujay Barui.jpg",
+  "Fenil Sata": "/pics/WhatsApp Image 2026-11-06 at 23.09.49 - Fenil Sata.jpeg",
+  "Nitanshu Goyal": "/pics/WhatsApp Image 2026-11-06 at 22.34.04 - Nitanshu Goyal.jpeg",
+  "Anshika Srivastava": "/pics/IMG-20260201-WA0033 - Anshika Srivastava.jpg",
+  "Rudransh Singh": "/pics/Screenshot_20261109-025342 - Rudransh Singh.png",
+  "Aditya Samadhiya": "/pics/Thoughtful Professional Portrait - Aditya Samadhiya.png",
+  "Harsh Vardhan": "/pics/IMG-20250927-WA0033 - Harsh Vardhan.jpg",
+  "Ravi Krishnan": "/pics/my.jpeg - Ravi Krishnan.png",
+  "Priyanshi Choudhary": "/pics/PFP - Priyanshi Choudhary.jpeg",
+  "Aadarsh": "/pics/WhatsApp Image 2026-11-06 at 23.15.00 - Aadarsh.jpeg",
+  "Jayanth Pranay Konada": "/pics/jayanth-pranay-konada.webp",
+  "Panika": "/pics/PXL_20261005_163544816~5 - Panika P.jpg",
+  "Turanya": "/pics/Turanya_damru pic - TURANYA T.png",
+  "Sanprit": "/pics/IMG-20260903-WA0018(1) - Sanprit Danav.jpg",
+  "Aadii Tanwar": "/pics/WhatsApp Image 2026-09-26 at 09.58.01 - Aaditya Tanwar.jpeg",
+  "Dikshika": "/pics/WhatsApp Image 2026-11-06 at 22.57.46 - Dikshika D.jpeg",
+  "Chahat": "/pics/WhatsApp Image 2026-11-07 at 13.44.45 - Chahat C.jpeg",
+  "Preet": "/pics/WhatsApp Image 2026-11-06 at 21.17.53 - Preet Kalra.jpeg",
+  "Yuvansh Juneja": "/pics/Yuvansh_image.jpeg",
+};
+
 let counter = 0;
 const member = (name: string, role: string): TeamMember => {
   counter += 1;
-  return { name, role, photo: photo(counter) };
+  return { name, role, photo: TEAM_PHOTOS[name] ?? photo(counter) };
 };
 
 /** The Core Team is shown first, with slightly larger cards than every other team. It is the lead of every team, so leads are not listed again in their own teams. */

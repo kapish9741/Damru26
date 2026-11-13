@@ -2,6 +2,7 @@
 // Real photos replace them later: put the files in public/team/ and point each member's `photo` at them in data/team.ts.
 // Run from apps/web:  node scripts/make-team-placeholders.mjs
 import sharp from "sharp";
+import { Buffer } from "node:buffer";
 import { mkdir, writeFile } from "node:fs/promises";
 
 const W = 480, H = 600;

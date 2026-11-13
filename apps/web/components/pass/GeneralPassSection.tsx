@@ -3,26 +3,12 @@ import { formatRupees, GENERAL_PASS } from "@/lib/pass";
 import { PassTicket, TEXT_SHADOW } from "./PassShell";
 
 /*
- * The home page's General Pass section: the About page's artwork behind a heading, the pass as a parchment ticket and a
- * button through to /general-pass, where it is bought.
+ * The home page's General Pass section: shares the continuous maroon-to-dark background with the gallery and footer,
+ * presenting the pass as a parchment ticket and a button through to /general-pass.
  */
 export default function GeneralPassSection() {
   return (
-    <section id="pass" aria-labelledby="pass-title" className="relative isolate overflow-hidden bg-[#2b0d1c] font-serif text-[#fcedcf]">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/assets/events-page-bg.webp?v=3"
-        alt=""
-        aria-hidden="true"
-        width={1920}
-        height={1080}
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-        className="absolute inset-0 -z-10 h-full w-full object-cover"
-      />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[#140505]/60 via-[#140505]/15 to-[#3a0a24]" />
-
+    <section id="pass" aria-labelledby="pass-title" className="relative isolate overflow-hidden font-serif text-[#fcedcf]">
       <div className="mx-auto grid w-full max-w-[1100px] items-center gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
         <div className={TEXT_SHADOW}>
           <p className="font-yatra text-[13px] tracking-[0.18em] text-[#f0d6a0] sm:text-[14px]">Passes are open</p>
