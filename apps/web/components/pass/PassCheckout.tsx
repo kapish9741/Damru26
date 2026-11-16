@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { formatRupees } from "@/lib/pass";
 import { INK, PAPER_BG } from "./PassShell";
 
 /*
  * The buyer's details and the Pay button. The server creates the order (at its own price) and hands back a payment
  * session; Cashfree's checkout then opens in this tab and returns the buyer to /general-pass/status when they're done.
+ * A coupon code is checked by the server, which shows the discounted price here; the order route checks it again and
+ * charges its own price, so nothing on this page decides what is paid.
  */
 
 interface CashfreeSDK {
@@ -41,12 +44,49 @@ const FIELDS = [
   { name: "phone", label: "Mobile number", type: "tel", autoComplete: "tel-national", inputMode: "numeric", placeholder: "10 digits" },
 ] as const;
 
+interface AppliedCoupon {
+  code: string;
+  discountPct: number;
+  amount: number;
+}
+
 export default function PassCheckout({ mode, price }: { mode: "sandbox" | "production"; price: string }) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const [couponError, setCouponError] = useState("");
+  const [checking, setChecking] = useState(false);
+
+  async function applyCoupon() {
+    if (!couponInput.trim()) return;
+    setChecking(true);
+    setCouponError("");
+    try {
+      const email = formRef.current ? new FormData(formRef.current).get("email") : null;
+      const res = await fetch("/api/pass/coupon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponInput, email }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Couldn't check the coupon. Please try again.");
+      setCoupon(data);
+      setCouponInput(data.code);
+      trackEvent("pass_coupon_applied", { pass: "general" });
+    } catch (err) {
+      setCoupon(null);
+      setCouponError(err instanceof Error ? err.message : "Couldn't check the coupon. Please try again.");
+    } finally {
+      setChecking(false);
+    }
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // a typed but unapplied code is applied first, so the buyer sees the price before paying it
+    if (couponInput.trim() && !coupon) return applyCoupon();
     setBusy(true);
     setError("");
     trackEvent("pass_checkout_start", { pass: "general" });
@@ -56,12 +96,16 @@ export default function PassCheckout({ mode, price }: { mode: "sandbox" | "produ
         fetch("/api/pass/order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: form.get("name"), email: form.get("email"), phone: form.get("phone") }),
+          body: JSON.stringify({ name: form.get("name"), email: form.get("email"), phone: form.get("phone"), coupon: coupon?.code }),
         }),
         loadCashfree(),
       ]);
       const order = await res.json();
       if (!res.ok) throw new Error(order.message || "Couldn't start the payment. Please try again.");
+      if (order.free) {
+        window.location.href = `/general-pass/status?order_id=${encodeURIComponent(order.orderId)}`;
+        return;
+      }
 
       const result = await Cashfree({ mode: order.mode }).checkout({ paymentSessionId: order.paymentSessionId, redirectTarget: "_self" });
       if (result?.error) throw new Error(result.error.message || "The payment couldn't be opened. Please try again.");
@@ -72,7 +116,7 @@ export default function PassCheckout({ mode, price }: { mode: "sandbox" | "produ
   }
 
   return (
-    <form onSubmit={onSubmit} className="p-6 shadow-[0_10px_24px_rgba(0,0,0,0.35)] sm:p-8 lg:mt-6 lg:rotate-[0.8deg]" style={{ background: PAPER_BG, color: INK }}>
+    <form ref={formRef} onSubmit={onSubmit} className="p-6 shadow-[0_10px_24px_rgba(0,0,0,0.35)] sm:p-8 lg:mt-6 lg:rotate-[0.8deg]" style={{ background: PAPER_BG, color: INK }}>
       <h2 className="font-rakkas text-[26px] leading-none">Your details</h2>
       {mode === "sandbox" && (
         <p className="mt-3 inline-block bg-[#4a1424]/10 px-2 py-0.5 font-yatra text-[12px] tracking-wide">Test mode: no real money is charged</p>
@@ -96,6 +140,48 @@ export default function PassCheckout({ mode, price }: { mode: "sandbox" | "produ
         ))}
       </div>
 
+      <div className="mt-5 border-t border-dashed border-[#4a1424]/40 pt-5">
+        <label htmlFor="coupon" className="font-yatra text-[14px]">
+          Coupon code <span className="font-serif text-[13px] italic">(optional)</span>
+        </label>
+        <div className="mt-1 flex gap-2">
+          <input
+            id="coupon"
+            value={couponInput}
+            onChange={(e) => {
+              setCouponInput(e.target.value);
+              setCoupon(null);
+              setCouponError("");
+            }}
+            placeholder="DAMRU-XXXXXX"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={20}
+            disabled={busy}
+            className="block w-full min-w-0 border border-[#4a1424]/45 bg-[#fff8e6]/70 px-3 py-2.5 font-mono text-[16px] uppercase tracking-[0.08em] text-[#4a1424] placeholder:normal-case placeholder:tracking-normal placeholder:text-[#4a1424]/45 focus:border-[#4a1424] focus:outline-none focus:ring-2 focus:ring-[#c9822f]/50 disabled:opacity-60"
+          />
+          <button
+            type="button"
+            onClick={applyCoupon}
+            disabled={busy || checking || !couponInput.trim() || coupon !== null}
+            className="shrink-0 border border-[#4a1424] px-4 font-yatra text-[15px] transition hover:bg-[#4a1424]/10 disabled:opacity-50"
+          >
+            {checking ? "Checking…" : coupon ? "Applied" : "Apply"}
+          </button>
+        </div>
+        {coupon && (
+          <p className="mt-2 text-[15px] text-[#1f6b34]">
+            {coupon.amount === 0 ? "Free pass coupon applied." : `${coupon.discountPct}% off applied: you pay ${formatRupees(coupon.amount)} instead of ${price}.`}
+          </p>
+        )}
+        {couponError && (
+          <p role="alert" className="mt-2 text-[15px] text-[#7a1418]">
+            {couponError}
+          </p>
+        )}
+      </div>
+
       {error && (
         <p role="alert" className="mt-4 border-l-4 border-[#a3262a] bg-[#a3262a]/10 px-3 py-2 text-[15px] text-[#7a1418]">
           {error}
@@ -107,7 +193,13 @@ export default function PassCheckout({ mode, price }: { mode: "sandbox" | "produ
         disabled={busy}
         className="mt-6 w-full bg-[#4a1424] px-5 py-3.5 font-yatra text-[17px] text-[#ffe6a8] shadow-[0_4px_0_#2a0812] transition hover:bg-[#5c1a2e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c9822f] active:translate-y-[2px] active:shadow-[0_2px_0_#2a0812] disabled:cursor-wait disabled:opacity-70"
       >
-        {busy ? "Opening payment…" : `Pay ${price}`}
+        {busy
+          ? coupon?.amount === 0
+            ? "Booking your pass…"
+            : "Opening payment…"
+          : coupon?.amount === 0
+            ? "Get my free pass"
+            : `Pay ${coupon ? formatRupees(coupon.amount) : price}`}
       </button>
       <p className="mt-3 text-center text-[13px] italic" style={{ color: `${INK}cc` }}>
         Payments are handled securely by Cashfree. UPI, cards and net banking accepted.

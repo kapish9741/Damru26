@@ -38,8 +38,7 @@ const frameUrl = (f: (typeof FRAME_ART)[number]) => {
 const BACKGROUNDS = [
   "/assets/events-card-bg.webp", // Events
   "/pinkcity-sun.webp",
-  "/assets/image copy 4.webp", // Past Glory sky
-  "/assets/sponsors_new_bg.webp", // Sponsors scene + dunes
+  "/assets/events-page-bg.webp?v=3", // the home page's backdrop behind Sponsors, General Pass and the gallery
   "/assets/past_sponsors_heading.webp",
   "/sponsors/sticker-bg.webp", // the phone sponsor stickers' hand-cut edge
   "/assets/SUNSETFOOTER.webp", // Footer

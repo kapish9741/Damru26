@@ -1,0 +1,40 @@
+-- The coupon portal's tables (run with: node scripts/coupon-db.mjs schema). Safe to run again.
+
+-- Who may sign in to /coupon, and as what. Filled from the faculty and team lists (scripts/coupon-db.mjs members).
+CREATE TABLE IF NOT EXISTS coupon_members (
+  email       text PRIMARY KEY,
+  role        text NOT NULL CHECK (role IN ('faculty', 'team')),
+  name        text,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+-- One row per code. Faculty get a 'free' code (100% off, 1 use) and a 'half' code (50% off, unlimited); the team get a
+-- 'half' code (50% off, 3 uses). max_uses NULL means unlimited.
+CREATE TABLE IF NOT EXISTS coupons (
+  code          text PRIMARY KEY,
+  owner_email   text NOT NULL REFERENCES coupon_members (email) ON DELETE CASCADE,
+  kind          text NOT NULL CHECK (kind IN ('free', 'half')),
+  discount_pct  integer NOT NULL CHECK (discount_pct BETWEEN 1 AND 100),
+  max_uses      integer CHECK (max_uses > 0),
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (owner_email, kind)
+);
+
+-- Each time a code is used on a pass. 'reserved' while the buyer is paying, 'paid' once the pass is confirmed,
+-- 'released' if the payment never completed. Paid rows, and reserved rows younger than 20 minutes (Cashfree closes an
+-- unpaid order after 16), count against max_uses. A free pass (100% off) has no Cashfree order: its row here, made
+-- 'paid' straight away, is the pass itself.
+CREATE TABLE IF NOT EXISTS coupon_redemptions (
+  id           bigserial PRIMARY KEY,
+  code         text NOT NULL REFERENCES coupons (code) ON DELETE CASCADE,
+  order_id     text NOT NULL UNIQUE,
+  buyer_name   text NOT NULL,
+  buyer_email  text NOT NULL,
+  status       text NOT NULL DEFAULT 'reserved' CHECK (status IN ('reserved', 'paid', 'released')),
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  paid_at      timestamptz
+);
+CREATE INDEX IF NOT EXISTS coupon_redemptions_code ON coupon_redemptions (code);
+ALTER TABLE coupon_redemptions ADD COLUMN IF NOT EXISTS buyer_phone text;
+-- what the buyer was charged, in rupees (0 for a free pass)
+ALTER TABLE coupon_redemptions ADD COLUMN IF NOT EXISTS amount integer;

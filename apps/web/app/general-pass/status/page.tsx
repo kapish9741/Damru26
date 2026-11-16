@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PassShell, { INK, PAPER_BG } from "@/components/pass/PassShell";
 import AutoRefresh from "@/components/pass/AutoRefresh";
 import { getOrder, hasPendingPayment, terminateOrder } from "@/lib/cashfree";
+import { getOrderRedemption, markRedemptionPaid, releaseRedemption } from "@/lib/coupon/db";
 import { formatRupees, GENERAL_PASS } from "@/lib/pass";
 
 export const metadata: Metadata = {
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 
 /*
  * Where Cashfree sends the buyer back to. The page never trusts the URL: it asks Cashfree for the order itself and only
- * calls it a pass when the order is a General Pass order, paid, for the full price.
+ * calls it a pass when the order is a General Pass order, paid, for the full price, or for exactly the price of the
+ * coupon use our database holds for that order. A free pass (100% coupon) has no Cashfree order: its paid coupon use
+ * in the database is the pass. It also settles the coupon use: final once paid, given back once the order is closed.
  */
 
 const STATES = {
@@ -26,9 +29,14 @@ const maskEmail = (email: string) => email.replace(/^(.{1,2})[^@]*/, "$1****");
 
 export default async function PassStatus({ searchParams }: { searchParams: Promise<{ order_id?: string | string[] }> }) {
   const { order_id } = await searchParams;
-  let order = typeof order_id === "string" ? await getOrder(order_id).catch(() => null) : null;
+  const valid = typeof order_id === "string" && /^damru_gp_[A-Za-z0-9_]{1,40}$/.test(order_id);
+  let order = valid ? await getOrder(order_id).catch(() => null) : null;
+  const redemption = valid ? await getOrderRedemption(order_id).catch(() => null) : null;
 
   const isPass = order?.order_tags?.pass === GENERAL_PASS.id;
+  // a coupon order must match its coupon use exactly: same code, and the amount the server set for it
+  const couponOk = !order?.order_tags?.coupon || (redemption?.code === order.order_tags.coupon && redemption.amount === order.order_amount);
+  const expected = order?.order_tags?.coupon && redemption ? redemption.amount : GENERAL_PASS.price;
 
   // an order still unpaid after the hold time, with no payment in progress, is closed so it reads as not completed
   if (order && isPass && order.order_status === "ACTIVE" && order.created_at) {
@@ -39,22 +47,38 @@ export default async function PassStatus({ searchParams }: { searchParams: Promi
     }
   }
 
-  const state: keyof typeof STATES =
-    !order || !isPass
+  const freePass = !order && redemption?.amount === 0 && redemption.status === "paid";
+
+  const state: keyof typeof STATES = freePass
+    ? "paid"
+    : !order || !isPass || !couponOk
       ? "missing"
-      : order.order_status === "PAID" && order.order_amount >= GENERAL_PASS.price
+      : order.order_status === "PAID" && order.order_amount >= expected
         ? "paid"
         : order.order_status === "ACTIVE"
           ? "pending"
           : "failed";
   const s = STATES[state];
 
-  const details: [string, string][] =
-    order && isPass
+  if (order && isPass && couponOk && redemption) {
+    if (state === "paid") await markRedemptionPaid(order.order_id).catch(() => {});
+    else if (state === "failed") await releaseRedemption(order.order_id).catch(() => {});
+  }
+
+  const details: [string, string][] = freePass
+    ? [
+        ["Order ID", redemption.order_id],
+        ["Name", redemption.buyer_name],
+        ["Email", maskEmail(redemption.buyer_email)],
+        ["Coupon", redemption.code],
+        ["Amount", `${formatRupees(0)} (free pass)`],
+      ]
+    : order && isPass && couponOk
       ? [
           ["Order ID", order.order_id],
           ["Name", order.customer_details?.customer_name ?? ""],
           ["Email", maskEmail(order.customer_details?.customer_email ?? "")],
+          ...(order.order_tags?.coupon ? [["Coupon", order.order_tags.coupon] as [string, string]] : []),
           ["Amount", formatRupees(order.order_amount)],
         ]
       : [];
