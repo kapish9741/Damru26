@@ -7,41 +7,6 @@
   transform: translateZ(0);
 }
 
-.art {
-  /* the Contact page's old sunset sky, under the same plum wash and vignette it had there; one piece across the
-     whole board, and the fade below melts its top into the Sponsors page, and its mask dissolves its foot into the footer */
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at center, transparent 45%, rgba(30, 7, 20, 0.35) 80%, rgba(10, 1, 6, 0.6) 100%),
-    linear-gradient(to bottom, rgba(75, 37, 66, 0.5), rgba(58, 13, 28, 0.3) 60%, rgba(42, 12, 32, 0.55)),
-    var(--art-img, url("/assets/image%20copy%204.webp")) center bottom / cover no-repeat;
-  /* the sky dissolves toward the footer instead of ending on a hard horizontal edge */
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
-  /* fades in once the sky is decoded; until then the board's own plum gradient shows */
-  opacity: 0;
-  transition: opacity 0.7s ease-out;
-}
-.art[data-ready] {
-  opacity: 1;
-}
-
-/* palette fade: the board's top edge picks up the Sponsors page's maroon above it (decoration only). Its foot needs
-   no fade of its own: the page wrapper's gradient carries it straight into the footer. */
-.board::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  pointer-events: none;
-  top: 0;
-  height: min(16svh, 150px);
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--damru-plum) 88%, transparent), transparent);
-}
-
 .section {
   position: relative;
   display: grid;
@@ -571,22 +536,10 @@
   .galleryHeadingWrapper {
     opacity: 1 !important;
   }
-  /* The gallery's sky is one picture behind the whole tall board. Its fade into the footer was a mask on that layer and the
-     board itself was forced into one huge composited layer, which the browser painted tile by tile as you arrived.
-     Here the fade is a gradient drawn in the same background (to the footer's own maroon, which sits right under it), and the board is an
-     ordinary stacking context instead of a layer. */
+  /* the board is an ordinary stacking context on phones, not one huge composited layer the browser paints tile by tile */
   .board {
     transform: none;
     isolation: isolate;
-  }
-  .art {
-    -webkit-mask-image: none;
-    mask-image: none;
-    background:
-      linear-gradient(to bottom, transparent 82%, #370a23 100%),
-      radial-gradient(ellipse at center, transparent 45%, rgba(30, 7, 20, 0.35) 80%, rgba(10, 1, 6, 0.6) 100%),
-      linear-gradient(to bottom, rgba(75, 37, 66, 0.5), rgba(58, 13, 28, 0.3) 60%, rgba(42, 12, 32, 0.55)),
-      var(--art-img, url("/assets/image%20copy%204.webp")) center bottom / cover no-repeat;
   }
   .pc {
     transform: none !important;

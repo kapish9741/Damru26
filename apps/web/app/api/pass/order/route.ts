@@ -1,11 +1,14 @@
 import { randomBytes } from "node:crypto";
 import { cashfree, CashfreeConfigError, cashfreeMode, type CashfreeOrder } from "@/lib/cashfree";
+import { checkCoupon, clientIp, releaseRedemption, reserveCoupon } from "@/lib/coupon/db";
 import { SITE_URL } from "@/lib/fest";
 import { GENERAL_PASS } from "@/lib/pass";
 
 /*
  * Creates a Cashfree order for one General Pass and returns its payment session to the checkout page. The amount is
- * always the server's price (lib/pass.ts): the browser only sends who is buying.
+ * always the server's: the price in lib/pass.ts, less the discount of a coupon code the server has looked up and taken a
+ * use of itself. The browser only sends who is buying and the code they typed. A 100% coupon makes a free pass with no
+ * Cashfree order at all.
  */
 
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -27,16 +30,35 @@ export async function POST(request: Request) {
   if (!/^[6-9]\d{9}$/.test(phone)) return Response.json({ message: "Please enter a valid 10-digit mobile number." }, { status: 400 });
 
   const orderId = `damru_gp_${Date.now()}_${randomBytes(3).toString("hex")}`;
+  let amount: number = GENERAL_PASS.price;
+  let coupon: string | null = null;
+
+  if (typeof body.coupon === "string" && body.coupon.trim()) {
+    try {
+      const check = await checkCoupon(body.coupon, clientIp(request), email);
+      if (!check.ok) return Response.json({ message: check.message }, { status: check.status });
+      const reserved = await reserveCoupon(check, { orderId, name, email, phone });
+      if (!reserved) return Response.json({ message: "This coupon has just been used up." }, { status: 409 });
+      amount = check.amount;
+      coupon = check.code;
+    } catch (err) {
+      console.error("[pass/order] coupon", err);
+      return Response.json({ message: "Couldn't apply the coupon. Please try again." }, { status: 500 });
+    }
+    // a free pass is confirmed by its coupon use alone (stored as paid); there is nothing to pay
+    if (amount === 0) return Response.json({ orderId, free: true });
+  }
+
   // live payments always come back to the real domain (the one whitelisted in Cashfree), never a preview URL
   const origin = cashfreeMode() === "production" ? SITE_URL : new URL(request.url).origin;
 
   try {
     const { ok, status, data } = await cashfree<CashfreeOrder & { message?: string }>("POST", "/orders", {
       order_id: orderId,
-      order_amount: GENERAL_PASS.price,
+      order_amount: amount,
       order_currency: "INR",
       order_note: `Damru '26 ${GENERAL_PASS.name}`,
-      order_tags: { pass: GENERAL_PASS.id },
+      order_tags: { pass: GENERAL_PASS.id, ...(coupon && { coupon }) },
       // the status page closes unpaid orders after GENERAL_PASS.holdMinutes; this is Cashfree's own backstop (its minimum is 15 minutes)
       order_expiry_time: new Date(Date.now() + 16 * 60_000).toISOString(),
       customer_details: {
@@ -54,6 +76,7 @@ export async function POST(request: Request) {
 
     if (!ok || !data.payment_session_id) {
       console.error(`[pass/order] Cashfree ${status}:`, data.message);
+      if (coupon) await releaseRedemption(orderId).catch(() => {});
       // Cashfree's own reason (e.g. "authentication Failed") names no secret, and makes a setup problem easy to spot
       return Response.json({ message: "Couldn't start the payment. Please try again.", reason: `Cashfree ${status}: ${data.message}` }, { status: 502 });
     }
@@ -61,6 +84,7 @@ export async function POST(request: Request) {
     return Response.json({ orderId: data.order_id, paymentSessionId: data.payment_session_id, mode: cashfreeMode() });
   } catch (err) {
     console.error("[pass/order]", err);
+    if (coupon) await releaseRedemption(orderId).catch(() => {});
     const reason = err instanceof CashfreeConfigError ? err.message : "Couldn't reach Cashfree";
     return Response.json({ message: "Couldn't start the payment. Please try again.", reason }, { status: 500 });
   }

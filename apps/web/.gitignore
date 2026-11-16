@@ -35,3 +35,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.example
+
+# coupon portal member lists (people's emails): load them with scripts/coupon-db.mjs, never commit them
+coupon-members*.txt
