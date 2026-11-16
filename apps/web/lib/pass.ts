@@ -25,3 +25,6 @@ export const GENERAL_PASS = {
 } as const;
 
 export const formatRupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+/** The General Pass price after a coupon's discount, in whole rupees. The server charges this, never a browser's figure. */
+export const discountedPrice = (discountPct: number) => Math.round((GENERAL_PASS.price * (100 - discountPct)) / 100);
