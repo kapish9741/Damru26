@@ -85,8 +85,13 @@ export default function PassCheckout({ mode, price }: { mode: "sandbox" | "produ
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // a typed but unapplied code is applied first, so the buyer sees the price before paying it
-    if (couponInput.trim() && !coupon) return applyCoupon();
+    // a typed but unapplied code is applied first, so the buyer sees the price before paying it; a code that was
+    // turned down has to be removed (or changed) before paying, rather than paying full price by surprise
+    if (couponInput.trim() && !coupon) {
+      if (!couponError) return applyCoupon();
+      setError("This coupon can't be used. Remove the code to pay the full price, or try another code.");
+      return;
+    }
     setBusy(true);
     setError("");
     trackEvent("pass_checkout_start", { pass: "general" });
@@ -152,8 +157,9 @@ export default function PassCheckout({ mode, price }: { mode: "sandbox" | "produ
               setCouponInput(e.target.value);
               setCoupon(null);
               setCouponError("");
+              setError("");
             }}
-            placeholder="DAMRU-XXXXXX"
+            placeholder="DAMRU-XXXXXXXX"
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
@@ -177,7 +183,18 @@ export default function PassCheckout({ mode, price }: { mode: "sandbox" | "produ
         )}
         {couponError && (
           <p role="alert" className="mt-2 text-[15px] text-[#7a1418]">
-            {couponError}
+            {couponError}{" "}
+            <button
+              type="button"
+              onClick={() => {
+                setCouponInput("");
+                setCouponError("");
+                setError("");
+              }}
+              className="font-semibold underline underline-offset-2 hover:text-[#4a1424]"
+            >
+              Remove code
+            </button>
           </p>
         )}
       </div>

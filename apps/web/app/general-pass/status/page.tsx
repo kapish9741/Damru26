@@ -21,6 +21,7 @@ const STATES = {
   paid: { heading: "You're in!", line: "Your General Pass is confirmed. Show this order ID at the entry desk.", accent: "#1f6b34" },
   pending: { heading: "Payment pending", line: "We haven't received the payment yet. This page updates on its own; if it isn't completed within a few minutes, the order closes.", accent: "#9a6400" },
   failed: { heading: "Payment not completed", line: "No pass was booked and you haven't been charged for one. You can try again.", accent: "#a3262a" },
+  checking: { heading: "Confirming your pass", line: "We're checking your order. This page updates on its own in a few seconds.", accent: "#9a6400" },
   missing: { heading: "Order not found", line: "We couldn't find this order. If you were charged, write to us with your payment details.", accent: "#a3262a" },
 } as const;
 
@@ -30,8 +31,18 @@ const maskEmail = (email: string) => email.replace(/^(.{1,2})[^@]*/, "$1****");
 export default async function PassStatus({ searchParams }: { searchParams: Promise<{ order_id?: string | string[] }> }) {
   const { order_id } = await searchParams;
   const valid = typeof order_id === "string" && /^damru_gp_[A-Za-z0-9_]{1,40}$/.test(order_id);
-  let order = valid ? await getOrder(order_id).catch(() => null) : null;
-  const redemption = valid ? await getOrderRedemption(order_id).catch(() => null) : null;
+  // the database being briefly unreachable is not the same as "no coupon use": that is shown as "checking" and retried
+  const [cashfreeOrder, lookup] = valid
+    ? await Promise.all([
+        getOrder(order_id).catch(() => null),
+        getOrderRedemption(order_id).then(
+          (redemption) => ({ redemption, dbDown: false }),
+          () => ({ redemption: null, dbDown: true }),
+        ),
+      ])
+    : [null, { redemption: null, dbDown: false }];
+  let order = cashfreeOrder;
+  const { redemption, dbDown } = lookup;
 
   const isPass = order?.order_tags?.pass === GENERAL_PASS.id;
   // a coupon order must match its coupon use exactly: same code, and the amount the server set for it
@@ -49,9 +60,14 @@ export default async function PassStatus({ searchParams }: { searchParams: Promi
 
   const freePass = !order && redemption?.amount === 0 && redemption.status === "paid";
 
+  // a coupon order (or a possible free pass) can't be judged without its coupon use
+  const needsDb = !!order?.order_tags?.coupon || (valid && !order);
+
   const state: keyof typeof STATES = freePass
     ? "paid"
-    : !order || !isPass || !couponOk
+    : dbDown && needsDb
+      ? "checking"
+      : !order || !isPass || !couponOk
       ? "missing"
       : order.order_status === "PAID" && order.order_amount >= expected
         ? "paid"
@@ -61,8 +77,8 @@ export default async function PassStatus({ searchParams }: { searchParams: Promi
   const s = STATES[state];
 
   if (order && isPass && couponOk && redemption) {
-    if (state === "paid") await markRedemptionPaid(order.order_id).catch(() => {});
-    else if (state === "failed") await releaseRedemption(order.order_id).catch(() => {});
+    if (state === "paid" && redemption.status !== "paid") await markRedemptionPaid(order.order_id).catch(() => {});
+    else if (state === "failed" && redemption.status === "reserved") await releaseRedemption(order.order_id).catch(() => {});
   }
 
   const details: [string, string][] = freePass
@@ -91,7 +107,7 @@ export default async function PassStatus({ searchParams }: { searchParams: Promi
         </p>
         <h2 className="mt-1 font-rakkas text-[clamp(32px,5vw,46px)] leading-none">{s.heading}</h2>
         <p className="mt-3 text-[17px] leading-snug">{s.line}</p>
-        {state === "pending" && <AutoRefresh seconds={5} />}
+        {(state === "pending" || state === "checking") && <AutoRefresh seconds={5} />}
 
         {details.length > 0 && (
           <dl className="mt-5 space-y-2 border-t border-dashed border-[#4a1424]/40 pt-4">
@@ -105,7 +121,7 @@ export default async function PassStatus({ searchParams }: { searchParams: Promi
           </dl>
         )}
 
-        {state !== "paid" && (
+        {state !== "paid" && state !== "checking" && (
           <a
             href="/general-pass"
             className="mt-6 inline-block bg-[#4a1424] px-5 py-3 font-yatra text-[16px] text-[#ffe6a8] shadow-[0_4px_0_#2a0812] transition hover:bg-[#5c1a2e]"

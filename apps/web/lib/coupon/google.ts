@@ -4,14 +4,16 @@
  * nst.rishihood.edu.in), and the callback checks the email is on rishihood.edu.in.
  */
 
+import { env } from "@/lib/env";
+
 export const COLLEGE_DOMAIN = "rishihood.edu.in";
 
 /** A college email: someone@rishihood.edu.in, or on one of its subdomains. */
 export const isCollegeEmail = (email: string) => email.endsWith(`@${COLLEGE_DOMAIN}`) || email.endsWith(`.${COLLEGE_DOMAIN}`);
 
 function credentials() {
-  const id = process.env.GOOGLE_CLIENT_ID;
-  const secret = process.env.GOOGLE_CLIENT_SECRET;
+  const id = env("GOOGLE_CLIENT_ID");
+  const secret = env("GOOGLE_CLIENT_SECRET");
   if (!id || !secret) throw new Error("GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET are not set");
   return { id, secret };
 }

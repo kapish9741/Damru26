@@ -56,8 +56,7 @@ if (command === "schema") {
 } else if (command === "list") {
   const rows = await sql`
     SELECT m.email, m.role, c.code, c.kind, c.max_uses,
-           (SELECT count(*) FROM coupon_redemptions r WHERE r.code = c.code
-              AND (r.status = 'paid' OR (r.status = 'reserved' AND r.created_at > now() - interval '20 minutes')))::int AS used
+           coupon_uses(c.code) AS used
     FROM coupon_members m LEFT JOIN coupons c ON c.owner_email = m.email
     ORDER BY m.role, m.email, c.kind`;
   console.table(rows);
