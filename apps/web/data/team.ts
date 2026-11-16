@@ -24,6 +24,8 @@ const TEAM_PHOTOS: Record<string, string> = {
   "Shresth Juyal": "/pics/WhatsApp Image 2026-11-06 at 9.07.55 PM - Shresth Juyal.jpeg",
   "Arpit Tripathi": "/pics/arpit-tripathi.webp",
   "Kapish Rohilla": "/pics/kapish-rohilla.webp",
+  "Devanshi": "/pics/devanshi.webp",
+  "Saumya Verma": "/pics/saumya-verma.webp",
   "Raghav Singhal": "/pics/IMG-20260912-WA0005 - Raghav Singhal.jpg",
   "Praveen Kumar": "/pics/Profile pic  - Praveen Kumar.png",
   "Iman Sarkar": "/pics/WhatsApp Image 2026-11-08 at 13.37.03 - Iman Sarkar.jpeg",
@@ -202,6 +204,7 @@ export const TEAM_GROUPS: TeamGroup[] = [
       member("Siddhi Modi", "Member"),
       member("Chahat", "Member"),
       member("Shubh Mehrotra", "Member"),
+      member("Devanshi", "Member"),
     ],
   },
   {
