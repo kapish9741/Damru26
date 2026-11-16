@@ -96,7 +96,6 @@ export const CORE_TEAM: TeamGroup = {
     member("Puneet Kathuria", "Events Lead"),
     member("Vaibhav Rajput", "Marketing Lead"),
     member("Shubham Jain", "Marketing Lead"),
-    member("Aaryan Krishna", "Marketing Lead"),
     member("Pratham Nirwal", "Outreach Lead"),
     member("Pranav Singh", "Sponsorship Lead"),
     member("Aditya Samadhiya", "Logistics and Operations Lead"),
@@ -114,7 +113,6 @@ export const TECH_TEAM: TeamGroup = {
     member("Arpit Tripathi", "Member"),
     member("Shresth Juyal", "Member"),
     member("Raghav Singhal", "Member"),
-    member("Preet", "Member"),
   ],
 };
 
@@ -180,6 +178,7 @@ export const TEAM_GROUPS: TeamGroup[] = [
     title: "Marketing Team",
     blurb: "How the world hears about Damru.",
     members: [
+      member("Aaryan Krishna", "Member"),
       member("Aryan Mudgal", "Member"),
       member("Varshith Reddy Bobba", "Member"),
       member("Pakhi Arora", "Member"),
