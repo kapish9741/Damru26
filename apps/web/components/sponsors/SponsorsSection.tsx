@@ -4,18 +4,8 @@ import { r2 } from "@/lib/r2";
 import { documentTop } from "@/lib/smooth-scroll";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import {
-  DUST_PUFFS,
-  SAND_STREAMS,
-  SAND_GRAINS,
-  SPONSOR_COPY,
-  SPONSOR_TIERS,
-  WIND_STREAKS,
-  type Sponsor,
-  type SponsorTier,
-} from "@/data/sponsors";
+import { SPONSOR_COPY, SPONSOR_TIERS, type Sponsor, type SponsorTier } from "@/data/sponsors";
 import Bunting from "./Bunting";
-import { decodeImage } from "@/lib/decode-image";
 import { useAfterFirstScreen } from "@/lib/use-after-first-screen";
 import styles from "./SponsorsSection.module.css";
 
@@ -30,23 +20,13 @@ const ENTRIES: Entry[] = SPONSOR_TIERS.flatMap((tier) =>
 );
 
 /**
- * Sponsors section of the page. The scene is /assets/sponsors_new_bg.png, used unchanged as the
- * backdrop: only the dunes and the air move. Sponsors sit in a grid of logo boxes.
+ * Sponsors section of the page: the logo boxes over the home page's shared backdrop (app/page.tsx), with no scene of
+ * its own.
  */
 export default function SponsorsSection() {
   const reduce = useReducedMotion();
   const late = useAfterFirstScreen(); // once the first screen is done the logos load at once (they are already cached), not when scrolled near
   const ref = useRef<HTMLElement>(null);
-  // the scene is fetched and decoded as soon as the page mounts (long before it scrolls in), and fades in once ready
-  const [sceneReady, setSceneReady] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void decodeImage(r2("/assets/sponsors_new_bg.webp")).then(() => live && setSceneReady(true));
-    return () => {
-      live = false;
-    };
-  }, []);
-
   // the marquee rows stay still until this page is actually on the screen, and stop again when it leaves
   useEffect(() => {
     const el = ref.current;
@@ -124,78 +104,7 @@ export default function SponsorsSection() {
   }, [reduce]);
 
   return (
-    <section ref={ref} id="sponsors" className={styles.section} aria-labelledby="sponsors-title" data-scene={sceneReady ? "ready" : "loading"} style={{ "--scene": `url("${r2("/assets/sponsors_new_bg.webp")}")` } as CSSProperties}>
-      {/* Static scene: sky and castle stay exactly as drawn */}
-      <div className={styles.scene} aria-hidden="true" />
-
-      {/* Moving dunes: the same art, clipped to the dune band */}
-      <div className={styles.dunes} aria-hidden="true">
-        <div className={styles.sand} />
-      </div>
-
-      {/* Air: sand grains, dust and wind streaks */}
-      <div className={styles.air} aria-hidden="true">
-        {WIND_STREAKS.map((s, i) => (
-          <span
-            key={`streak-${i}`}
-            className={styles.streak}
-            style={
-              {
-                "--top": `${s.top}%`,
-                "--width": `${s.width}px`,
-                "--dur": `${s.dur}s`,
-                "--delay": `${s.delay}s`,
-              } as CSSProperties
-            }
-          />
-        ))}
-        {DUST_PUFFS.map((p, i) => (
-          <span
-            key={`puff-${i}`}
-            className={styles.puff}
-            style={
-              {
-                "--top": `${p.top}%`,
-                "--size": `${p.size}px`,
-                "--dur": `${p.dur}s`,
-                "--delay": `${p.delay}s`,
-              } as CSSProperties
-            }
-          />
-        ))}
-        {SAND_STREAMS.map((s, i) => (
-          <span
-            key={`sand-${i}`}
-            className={styles.stream}
-            style={
-              {
-                "--top": `${s.top}%`,
-                "--w": `${s.w}px`,
-                "--h": `${s.h}px`,
-                "--dur": `${s.dur}s`,
-                "--delay": `${s.delay}s`,
-              } as CSSProperties
-            }
-          />
-        ))}
-        {SAND_GRAINS.map((g, i) => (
-          <span
-            key={`grain-${i}`}
-            className={styles.grain}
-            style={
-              {
-                "--top": `${g.top}%`,
-                "--size": `${g.size}px`,
-                "--dur": `${g.dur}s`,
-                "--delay": `${g.delay}s`,
-                "--rise": `${g.rise}px`,
-                "--tone": g.tone,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </div>
-
+    <section ref={ref} id="sponsors" className={styles.section} aria-labelledby="sponsors-title">
       {driftCss && <style>{driftCss}</style>}
       <motion.div
         className={`${styles.content}${driftCss ? " damru-sponsors-drift" : ""}`}
