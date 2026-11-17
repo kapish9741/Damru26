@@ -56,7 +56,7 @@ function LinkedinIcon() {
 
 /** One person: a parchment card with the portrait, the name, the role and their Instagram / LinkedIn links. */
 /** How wide a card's photo is drawn, so the browser picks the 400 or the 600 file from the srcset. */
-const SIZES_LARGE = "(min-width: 1200px) 270px, (min-width: 768px) 23vw, 46vw";
+const SIZES_LARGE = "(min-width: 1200px) 210px, (min-width: 1024px) 18vw, (min-width: 768px) 30vw, 46vw";
 const SIZES_SMALL = "(min-width: 1200px) 180px, (min-width: 1024px) 15vw, 31vw";
 
 function MemberCard({ member, index, large, eager }: { member: TeamMember; index: number; large: boolean; eager: boolean }) {
@@ -64,7 +64,9 @@ function MemberCard({ member, index, large, eager }: { member: TeamMember; index
   return (
     <li
       className={`relative flex flex-col shadow-[0_10px_24px_rgba(0,0,0,0.35)] ${
-        large ? "p-2.5 sm:p-3" : "w-[calc((100%-2*var(--gx))/3)] p-1.5 sm:p-2 lg:w-[calc((100%-5*var(--gx))/6)]"
+        large
+          ? "w-[calc((100%-var(--gx))/2)] p-2 sm:p-2.5 md:w-[calc((100%-2*var(--gx))/3)] lg:w-[calc((100%-4*var(--gx))/5)]"
+          : "w-[calc((100%-2*var(--gx))/3)] p-1.5 sm:p-2 lg:w-[calc((100%-5*var(--gx))/6)]"
       } ${tilt}`}
       style={{ background: PAPER_BG, color: INK }}
     >
@@ -93,7 +95,7 @@ function MemberCard({ member, index, large, eager }: { member: TeamMember; index
         />
       </div>
       <div className={`px-0.5 pb-0.5 ${large ? "pt-3" : "pt-2.5"}`}>
-        <h3 className={`font-rakkas leading-[1.1] ${large ? "text-[21px] sm:text-[24px]" : "text-[15px] sm:text-[17px]"}`}>{member.name}</h3>
+        <h3 className={`font-rakkas leading-[1.1] ${large ? "text-[20px] sm:text-[22px]" : "text-[15px] sm:text-[17px]"}`}>{member.name}</h3>
         <p className={`mt-0.5 font-serif italic leading-snug ${large ? "text-[14px]" : "text-[12px] sm:text-[13px]"}`} style={{ color: `${INK}f2` }}>
           {member.role}
         </p>
@@ -147,17 +149,17 @@ function Group({ group, number, large }: { group: TeamGroup; number: number; lar
         </div>
         <p className="mt-2 max-w-2xl font-serif text-[16px] italic leading-snug text-[#f6e7c1]">{group.blurb}</p>
       </div>
-      {/* core: 2 across on a phone, 4 on desktop. Everyone else: 3 across on a phone, 6 on desktop, and a last row with fewer
-          people is centred (so 7, 8, 10 or 12 all look balanced) */}
+      {/* core: 2 across on a phone, 3 on a tablet, 5 on desktop (14 people: two rows of 5, then 4). Everyone else: 3 across
+          on a phone, 6 on desktop. Either way a last row with fewer people is centred, so any count looks balanced */}
       <ul
         className={`list-none p-0 ${
           large
-            ? "grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-7 md:grid-cols-4"
+            ? "flex flex-wrap justify-center gap-y-9 [--gx:16px] gap-x-[var(--gx)] sm:[--gx:24px]"
             : "flex flex-wrap justify-center gap-y-6 [--gx:10px] gap-x-[var(--gx)] sm:[--gx:16px]"
         }`}
       >
         {group.members.map((m, i) => (
-          <MemberCard key={`${m.name}-${i}`} member={m} index={i} large={large} eager={large && i < 4} />
+          <MemberCard key={`${m.name}-${i}`} member={m} index={i} large={large} eager={large && i < 5} />
         ))}
       </ul>
     </section>
