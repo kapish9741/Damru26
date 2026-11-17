@@ -59,6 +59,12 @@ const nextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
+        // The About page's team photos, versioned by folder like the sponsor logos below (/pics/v1/, v2/, ...): a
+        // changed photo set gets a new folder, so these are cached for a year. Never overwrite a file in a versioned folder.
+        source: "/pics/:version(v\\d+)/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         // Sponsor logos are versioned by folder (/sponsors/v2/, v3/, ...), which is their fingerprint: a changed logo
         // set gets a new folder and so a new URL, which makes it safe to cache these for a year. Never overwrite a file
         // in a versioned folder. Listed after the rule above on purpose: for the same header key, the last match wins.

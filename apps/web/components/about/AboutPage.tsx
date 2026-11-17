@@ -33,7 +33,32 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** One person: a parchment card with the portrait, the name and the role. */
+/** The two link icons on a card, drawn like the footer's (lucide's brand icons are gone from the version we use). */
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="1.9" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+function LinkedinIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="1.9" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect width="4" height="12" x="2" y="9" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
+
+/** One person: a parchment card with the portrait, the name, the role and their Instagram / LinkedIn links. */
+/** How wide a card's photo is drawn, so the browser picks the 400 or the 600 file from the srcset. */
+const SIZES_LARGE = "(min-width: 1200px) 270px, (min-width: 768px) 23vw, 46vw";
+const SIZES_SMALL = "(min-width: 1200px) 180px, (min-width: 1024px) 15vw, 31vw";
+
 function MemberCard({ member, index, large, eager }: { member: TeamMember; index: number; large: boolean; eager: boolean }) {
   const tilt = index % 2 === 0 ? "-rotate-[1.1deg]" : "rotate-[0.9deg]";
   return (
@@ -50,10 +75,13 @@ function MemberCard({ member, index, large, eager }: { member: TeamMember; index
         />
       )}
       <div className="relative aspect-[4/5] overflow-hidden bg-[#3a1048] ring-1 ring-[#4a1424]/40">
-        {/* a plain <img> on purpose: the photos are small local files, so there is no optimiser round trip */}
+        {/* a plain <img> on purpose: the photos are already cropped and sized (400 and 600 wide WebP), so there is no
+            optimiser round trip; all but the first core cards load lazily, as they near the screen */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={member.photo}
+          srcSet={member.srcSet}
+          sizes={member.srcSet ? (large ? SIZES_LARGE : SIZES_SMALL) : undefined}
           alt={`${member.name}, ${member.role}`}
           width={PHOTO.width}
           height={PHOTO.height}
@@ -69,6 +97,32 @@ function MemberCard({ member, index, large, eager }: { member: TeamMember; index
         <p className={`mt-0.5 font-serif italic leading-snug ${large ? "text-[14px]" : "text-[12px] sm:text-[13px]"}`} style={{ color: `${INK}f2` }}>
           {member.role}
         </p>
+        {(member.instagram || member.linkedin) && (
+          <div className="mt-1.5 flex gap-1">
+            {member.instagram && (
+              <a
+                href={member.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${member.name} on Instagram`}
+                className="-m-1 p-1 opacity-75 transition-opacity hover:opacity-100"
+              >
+                <InstagramIcon />
+              </a>
+            )}
+            {member.linkedin && (
+              <a
+                href={member.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${member.name} on LinkedIn`}
+                className="-m-1 p-1 opacity-75 transition-opacity hover:opacity-100"
+              >
+                <LinkedinIcon />
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </li>
   );
@@ -78,7 +132,9 @@ function MemberCard({ member, index, large, eager }: { member: TeamMember; index
 function Group({ group, number, large }: { group: TeamGroup; number: number; large: boolean }) {
   const n = group.members.length;
   return (
-    <section aria-labelledby={`team-${group.id}`}>
+    // content-visibility: the browser skips laying out and painting a team (tilted cards, shadows) until it nears the
+    // screen; the intrinsic size keeps the scrollbar steady and is replaced by the real height once it has been shown
+    <section aria-labelledby={`team-${group.id}`} className={large ? undefined : "[contain-intrinsic-size:auto_900px] [content-visibility:auto]"}>
       <div className={`mb-6 border-b border-[#ffe6a8]/55 pb-3 ${TEXT_SHADOW}`}>
         <p className="font-yatra text-[13px] tracking-[0.18em] text-[#f0d6a0]">No. {String(number).padStart(2, "0")}</p>
         <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
