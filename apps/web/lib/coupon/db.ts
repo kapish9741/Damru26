@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
+import { env } from "@/lib/env";
 import { discountedPrice } from "@/lib/pass";
 
 /*
@@ -43,8 +44,9 @@ export const ALLOWANCE: Record<Role, { kind: CouponKind; discount_pct: number; m
 
 let client: ReturnType<typeof neon> | null = null;
 function sql() {
-  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
-  client ??= neon(process.env.DATABASE_URL);
+  const url = env("DATABASE_URL");
+  if (!url) throw new Error("DATABASE_URL is not set");
+  client ??= neon(url);
   return client;
 }
 
@@ -58,18 +60,22 @@ export async function rememberName(email: string, name: string | null) {
   if (name) await sql()`UPDATE coupon_members SET name = ${name} WHERE email = ${email} AND name IS NULL`;
 }
 
-/** Codes are 6 characters with no look-alikes (no 0/O, 1/I/L), after a DAMRU- prefix. */
+/** Codes are 8 characters with no look-alikes (no 0/O, 1/I/L), after a DAMRU- prefix: 31^8, too many to guess. */
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const newCode = () => `DAMRU-${Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("")}`;
+const newCode = () => `DAMRU-${Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("")}`;
 
-/** Gives a member the codes their role allows, if they don't have them yet. Safe to call on every visit. */
+/**
+ * Gives a member the codes their role allows, and brings codes they already have in line with it (a role can change
+ * when the lists are reloaded). Safe to call on every visit. A code of a kind the role doesn't allow is left in the
+ * table for its history, but can't be used (checkCoupon) or seen (getCoupons).
+ */
 export async function ensureCoupons(member: Member) {
   for (const a of ALLOWANCE[member.role]) {
     for (let attempt = 0; attempt < 5; attempt++) {
       try {
         await sql()`INSERT INTO coupons (code, owner_email, kind, discount_pct, max_uses)
                     VALUES (${newCode()}, ${member.email}, ${a.kind}, ${a.discount_pct}, ${a.max_uses})
-                    ON CONFLICT (owner_email, kind) DO NOTHING`;
+                    ON CONFLICT (owner_email, kind) DO UPDATE SET discount_pct = EXCLUDED.discount_pct, max_uses = EXCLUDED.max_uses`;
         break;
       } catch (err) {
         // the one other way this fails is a code that is already taken: try another
@@ -79,13 +85,13 @@ export async function ensureCoupons(member: Member) {
   }
 }
 
-export async function getCoupons(email: string): Promise<Coupon[]> {
+/** The member's usable codes, with their uses so far (coupon_uses() in scripts/coupon-schema.sql is the counting rule). */
+export async function getCoupons(member: Member): Promise<Coupon[]> {
+  const kinds = ALLOWANCE[member.role].map((a) => a.kind);
   return (await sql()`
-    SELECT c.code, c.kind, c.discount_pct, c.max_uses,
-           (SELECT count(*) FROM coupon_redemptions r WHERE r.code = c.code
-              AND (r.status = 'paid' OR (r.status = 'reserved' AND r.created_at > now() - interval '20 minutes')))::int AS used
-    FROM coupons c WHERE c.owner_email = ${email}
-    ORDER BY c.discount_pct DESC`) as Coupon[];
+    SELECT code, kind, discount_pct, max_uses, coupon_uses(code) AS used
+    FROM coupons WHERE owner_email = ${member.email} AND kind = ANY(${kinds})
+    ORDER BY discount_pct DESC`) as Coupon[];
 }
 
 /** The passes bought with this member's codes, newest first. */
@@ -98,59 +104,90 @@ export async function getRedemptions(email: string): Promise<Redemption[]> {
 }
 
 // ---- using a code on a General Pass ----
-// A use counts against max_uses once paid, or while reserved and younger than 20 minutes: Cashfree closes an unpaid
-// order after 16, so an abandoned checkout frees its slot by itself.
+// What a code is worth always comes from its owner's current role (ALLOWANCE), never from the stored row alone, and its
+// uses are counted by coupon_uses(): paid, or reserved and recent enough that the order might still be paid.
 
-/** A code as typed ("damru-ab3k7m", " AB3K7M ") in its stored form, or null if it can't be one. */
+/** A code as typed ("damru-ab3k7m2q", " AB3K7M2Q ") in its stored form, or null if it can't be one. */
 export function normalizeCode(input: unknown): string | null {
   if (typeof input !== "string") return null;
   const code = input.toUpperCase().replace(/\s+/g, "");
   const full = code.startsWith("DAMRU-") ? code : `DAMRU-${code}`;
-  return /^DAMRU-[A-Z0-9]{6}$/.test(full) ? full : null;
-}
-
-export type CouponCheck = { ok: true; code: string; discountPct: number; amount: number } | { ok: false; message: string };
-
-/** Whether a code can be used on a pass for this buyer right now, and what the pass would cost with it. */
-export async function checkCoupon(input: unknown, buyerEmail?: string): Promise<CouponCheck> {
-  const code = normalizeCode(input);
-  if (!code) return { ok: false, message: "That isn't a valid coupon code." };
-  const [c] = (await sql()`
-    SELECT c.code, c.owner_email, c.discount_pct, c.max_uses,
-           (SELECT count(*) FROM coupon_redemptions r WHERE r.code = c.code
-              AND (r.status = 'paid' OR (r.status = 'reserved' AND r.created_at > now() - interval '20 minutes')))::int AS used
-    FROM coupons c WHERE c.code = ${code}`) as { code: string; owner_email: string; discount_pct: number; max_uses: number | null; used: number }[];
-  if (!c) return { ok: false, message: "That isn't a valid coupon code." };
-  if (buyerEmail && buyerEmail === c.owner_email) return { ok: false, message: "A coupon can't be used on your own pass." };
-  if (c.max_uses !== null && c.used >= c.max_uses) return { ok: false, message: "This coupon has been used up." };
-  return { ok: true, code: c.code, discountPct: c.discount_pct, amount: discountedPrice(c.discount_pct) };
+  return /^DAMRU-[A-Z0-9]{8}$/.test(full) ? full : null;
 }
 
 /**
- * Takes one use of a code for an order, atomically: a per-code lock stops two buyers taking the last use at once, and
- * the code, owner and uses are checked again under it. A free pass is stored as paid straight away. Returns false if the
- * code can no longer be used.
+ * The caller's IP, for counting wrong codes. On Vercel the first x-forwarded-for entry is the client's address as Vercel
+ * saw it (Vercel sets the header itself, so a caller can't make up a new one per try).
  */
-export async function reserveCoupon(r: {
+export const clientIp = (request: Request) => request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+
+/** Wrong codes allowed from one IP within the window, before checking codes is refused for a while. */
+const ATTEMPT_LIMIT = 10;
+const ATTEMPT_WINDOW = "15 minutes";
+
+export interface ValidCoupon {
   code: string;
+  role: Role;
   discountPct: number;
-  orderId: string;
-  name: string;
-  email: string;
-  phone: string;
+  maxUses: number | null;
   amount: number;
-}): Promise<boolean> {
-  const status = r.amount === 0 ? "paid" : "reserved";
-  const db = sql();
-  const [, inserted] = await db.transaction([
-    db`SELECT pg_advisory_xact_lock(hashtext(${r.code}))`,
+}
+export type CouponCheck = ({ ok: true } & ValidCoupon) | { ok: false; message: string; status: 400 | 429 };
+
+/**
+ * Whether a code can be used on a pass for this buyer right now, and what the pass would cost with it. `ip` is the
+ * caller's address: wrong codes from it are counted, and too many in a short time stop it checking more.
+ */
+export async function checkCoupon(input: unknown, ip: string, buyerEmail?: string): Promise<CouponCheck> {
+  const [attempts] = (await sql()`
+    SELECT count(*)::int AS fails FROM coupon_failed_attempts
+    WHERE ip = ${ip} AND created_at > now() - ${ATTEMPT_WINDOW}::interval`) as { fails: number }[];
+  if ((attempts?.fails ?? 0) >= ATTEMPT_LIMIT) return { ok: false, status: 429, message: "Too many wrong codes. Please wait a few minutes and try again." };
+
+  const code = normalizeCode(input);
+  const [c] = code
+    ? ((await sql()`
+        SELECT c.code, c.kind, c.owner_email, m.role, coupon_uses(c.code) AS used
+        FROM coupons c JOIN coupon_members m ON m.email = c.owner_email
+        WHERE c.code = ${code}`) as { code: string; kind: CouponKind; owner_email: string; role: Role; used: number }[])
+    : [];
+  const allowance = c && ALLOWANCE[c.role].find((a) => a.kind === c.kind);
+  if (!c || !allowance) {
+    await sql().transaction((db) => [
+      db`INSERT INTO coupon_failed_attempts (ip) VALUES (${ip})`,
+      db`DELETE FROM coupon_failed_attempts WHERE created_at < now() - interval '1 day'`,
+    ]);
+    return { ok: false, status: 400, message: "That isn't a valid coupon code." };
+  }
+  if (buyerEmail && buyerEmail === c.owner_email) return { ok: false, status: 400, message: "A coupon can't be used on your own pass." };
+  if (allowance.max_uses !== null && c.used >= allowance.max_uses) return { ok: false, status: 400, message: "This coupon has been used up." };
+  return {
+    ok: true,
+    code: c.code,
+    role: c.role,
+    discountPct: allowance.discount_pct,
+    maxUses: allowance.max_uses,
+    amount: discountedPrice(allowance.discount_pct),
+  };
+}
+
+/**
+ * Takes one use of a checked code for an order, atomically: a per-code lock stops two buyers taking the last use at once,
+ * and the owner's role, the buyer and the uses are checked again under it. A free pass is stored as paid straight away.
+ * Returns false if the code can no longer be used.
+ */
+export async function reserveCoupon(
+  coupon: ValidCoupon,
+  r: { orderId: string; name: string; email: string; phone: string },
+): Promise<boolean> {
+  const status = coupon.amount === 0 ? "paid" : "reserved";
+  const [, inserted] = await sql().transaction((db) => [
+    db`SELECT pg_advisory_xact_lock(hashtext(${coupon.code}))`,
     db`INSERT INTO coupon_redemptions (code, order_id, buyer_name, buyer_email, buyer_phone, amount, status, paid_at)
-       SELECT c.code, ${r.orderId}, ${r.name}, ${r.email}, ${r.phone}, ${r.amount}, ${status}, CASE WHEN ${status} = 'paid' THEN now() END
-       FROM coupons c
-       WHERE c.code = ${r.code} AND c.discount_pct = ${r.discountPct} AND c.owner_email <> ${r.email}
-         AND (c.max_uses IS NULL OR c.max_uses > (
-           SELECT count(*) FROM coupon_redemptions x WHERE x.code = c.code
-             AND (x.status = 'paid' OR (x.status = 'reserved' AND x.created_at > now() - interval '20 minutes'))))
+       SELECT c.code, ${r.orderId}, ${r.name}, ${r.email}, ${r.phone}, ${coupon.amount}, ${status}, CASE WHEN ${status} = 'paid' THEN now() END
+       FROM coupons c JOIN coupon_members m ON m.email = c.owner_email
+       WHERE c.code = ${coupon.code} AND m.role = ${coupon.role} AND c.owner_email <> ${r.email}
+         AND (${coupon.maxUses}::int IS NULL OR coupon_uses(c.code) < ${coupon.maxUses}::int)
        RETURNING id`,
   ]);
   return (inserted as unknown[]).length === 1;

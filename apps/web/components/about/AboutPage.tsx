@@ -33,13 +33,40 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** One person: a parchment card with the portrait, the name and the role. */
+/** The two link icons on a card, drawn like the footer's (lucide's brand icons are gone from the version we use). */
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="1.9" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+function LinkedinIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="1.9" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect width="4" height="12" x="2" y="9" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
+
+/** One person: a parchment card with the portrait, the name, the role and their Instagram / LinkedIn links. */
+/** How wide a card's photo is drawn, so the browser picks the 400 or the 600 file from the srcset. */
+const SIZES_LARGE = "(min-width: 1200px) 210px, (min-width: 1024px) 18vw, (min-width: 768px) 30vw, 46vw";
+const SIZES_SMALL = "(min-width: 1200px) 180px, (min-width: 1024px) 15vw, 31vw";
+
 function MemberCard({ member, index, large, eager }: { member: TeamMember; index: number; large: boolean; eager: boolean }) {
   const tilt = index % 2 === 0 ? "-rotate-[1.1deg]" : "rotate-[0.9deg]";
   return (
     <li
       className={`relative flex flex-col shadow-[0_10px_24px_rgba(0,0,0,0.35)] ${
-        large ? "p-2.5 sm:p-3" : "w-[calc((100%-2*var(--gx))/3)] p-1.5 sm:p-2 lg:w-[calc((100%-5*var(--gx))/6)]"
+        large
+          ? "w-[calc((100%-var(--gx))/2)] p-2 sm:p-2.5 md:w-[calc((100%-2*var(--gx))/3)] lg:w-[calc((100%-4*var(--gx))/5)]"
+          : "w-[calc((100%-2*var(--gx))/3)] p-1.5 sm:p-2 lg:w-[calc((100%-5*var(--gx))/6)]"
       } ${tilt}`}
       style={{ background: PAPER_BG, color: INK }}
     >
@@ -50,10 +77,13 @@ function MemberCard({ member, index, large, eager }: { member: TeamMember; index
         />
       )}
       <div className="relative aspect-[4/5] overflow-hidden bg-[#3a1048] ring-1 ring-[#4a1424]/40">
-        {/* a plain <img> on purpose: the photos are small local files, so there is no optimiser round trip */}
+        {/* a plain <img> on purpose: the photos are already cropped and sized (400 and 600 wide WebP), so there is no
+            optimiser round trip; all but the first core cards load lazily, as they near the screen */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={member.photo}
+          srcSet={member.srcSet}
+          sizes={member.srcSet ? (large ? SIZES_LARGE : SIZES_SMALL) : undefined}
           alt={`${member.name}, ${member.role}`}
           width={PHOTO.width}
           height={PHOTO.height}
@@ -65,10 +95,36 @@ function MemberCard({ member, index, large, eager }: { member: TeamMember; index
         />
       </div>
       <div className={`px-0.5 pb-0.5 ${large ? "pt-3" : "pt-2.5"}`}>
-        <h3 className={`font-rakkas leading-[1.1] ${large ? "text-[21px] sm:text-[24px]" : "text-[15px] sm:text-[17px]"}`}>{member.name}</h3>
+        <h3 className={`font-rakkas leading-[1.1] ${large ? "text-[20px] sm:text-[22px]" : "text-[15px] sm:text-[17px]"}`}>{member.name}</h3>
         <p className={`mt-0.5 font-serif italic leading-snug ${large ? "text-[14px]" : "text-[12px] sm:text-[13px]"}`} style={{ color: `${INK}f2` }}>
           {member.role}
         </p>
+        {(member.instagram || member.linkedin) && (
+          <div className="mt-1.5 flex gap-1">
+            {member.instagram && (
+              <a
+                href={member.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${member.name} on Instagram`}
+                className="-m-1 p-1 opacity-75 transition-opacity hover:opacity-100"
+              >
+                <InstagramIcon />
+              </a>
+            )}
+            {member.linkedin && (
+              <a
+                href={member.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${member.name} on LinkedIn`}
+                className="-m-1 p-1 opacity-75 transition-opacity hover:opacity-100"
+              >
+                <LinkedinIcon />
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </li>
   );
@@ -78,7 +134,9 @@ function MemberCard({ member, index, large, eager }: { member: TeamMember; index
 function Group({ group, number, large }: { group: TeamGroup; number: number; large: boolean }) {
   const n = group.members.length;
   return (
-    <section aria-labelledby={`team-${group.id}`}>
+    // content-visibility: the browser skips laying out and painting a team (tilted cards, shadows) until it nears the
+    // screen; the intrinsic size keeps the scrollbar steady and is replaced by the real height once it has been shown
+    <section aria-labelledby={`team-${group.id}`} className={large ? undefined : "[contain-intrinsic-size:auto_900px] [content-visibility:auto]"}>
       <div className={`mb-6 border-b border-[#ffe6a8]/55 pb-3 ${TEXT_SHADOW}`}>
         <p className="font-yatra text-[13px] tracking-[0.18em] text-[#f0d6a0]">No. {String(number).padStart(2, "0")}</p>
         <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
@@ -91,17 +149,17 @@ function Group({ group, number, large }: { group: TeamGroup; number: number; lar
         </div>
         <p className="mt-2 max-w-2xl font-serif text-[16px] italic leading-snug text-[#f6e7c1]">{group.blurb}</p>
       </div>
-      {/* core: 2 across on a phone, 4 on desktop. Everyone else: 3 across on a phone, 6 on desktop, and a last row with fewer
-          people is centred (so 7, 8, 10 or 12 all look balanced) */}
+      {/* core: 2 across on a phone, 3 on a tablet, 5 on desktop (14 people: two rows of 5, then 4). Everyone else: 3 across
+          on a phone, 6 on desktop. Either way a last row with fewer people is centred, so any count looks balanced */}
       <ul
         className={`list-none p-0 ${
           large
-            ? "grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-7 md:grid-cols-4"
+            ? "flex flex-wrap justify-center gap-y-9 [--gx:16px] gap-x-[var(--gx)] sm:[--gx:24px]"
             : "flex flex-wrap justify-center gap-y-6 [--gx:10px] gap-x-[var(--gx)] sm:[--gx:16px]"
         }`}
       >
         {group.members.map((m, i) => (
-          <MemberCard key={`${m.name}-${i}`} member={m} index={i} large={large} eager={large && i < 4} />
+          <MemberCard key={`${m.name}-${i}`} member={m} index={i} large={large} eager={large && i < 5} />
         ))}
       </ul>
     </section>

@@ -18,7 +18,8 @@ export async function POST(request: Request) {
     const order = event?.data?.order;
     const payment = event?.data?.payment;
     console.log(`[pass/webhook] ${event?.type}: ${order?.order_id} ${payment?.payment_status} ₹${order?.order_amount}`);
-    if (payment?.payment_status === "SUCCESS" && typeof order?.order_id === "string") {
+    // only coupon orders have anything to settle; the order is read back from Cashfree before trusting it
+    if (payment?.payment_status === "SUCCESS" && order?.order_tags?.coupon && typeof order.order_id === "string") {
       const confirmed = await getOrder(order.order_id).catch(() => null);
       if (confirmed?.order_status === "PAID" && confirmed.order_tags?.coupon) await markRedemptionPaid(confirmed.order_id);
     }

@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { cashfree, CashfreeConfigError, cashfreeMode, type CashfreeOrder } from "@/lib/cashfree";
-import { checkCoupon, releaseRedemption, reserveCoupon } from "@/lib/coupon/db";
+import { checkCoupon, clientIp, releaseRedemption, reserveCoupon } from "@/lib/coupon/db";
 import { SITE_URL } from "@/lib/fest";
 import { GENERAL_PASS } from "@/lib/pass";
 
@@ -35,9 +35,9 @@ export async function POST(request: Request) {
 
   if (typeof body.coupon === "string" && body.coupon.trim()) {
     try {
-      const check = await checkCoupon(body.coupon, email);
-      if (!check.ok) return Response.json({ message: check.message }, { status: 400 });
-      const reserved = await reserveCoupon({ code: check.code, discountPct: check.discountPct, orderId, name, email, phone, amount: check.amount });
+      const check = await checkCoupon(body.coupon, clientIp(request), email);
+      if (!check.ok) return Response.json({ message: check.message }, { status: check.status });
+      const reserved = await reserveCoupon(check, { orderId, name, email, phone });
       if (!reserved) return Response.json({ message: "This coupon has just been used up." }, { status: 409 });
       amount = check.amount;
       coupon = check.code;

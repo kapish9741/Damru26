@@ -68,7 +68,7 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
 
   // ---- signed in ----
   await ensureCoupons(member);
-  const [coupons, redemptions] = await Promise.all([getCoupons(member.email), getRedemptions(member.email)]);
+  const [coupons, redemptions] = await Promise.all([getCoupons(member), getRedemptions(member.email)]);
 
   return (
     <PassShell title="Referral Coupons" back={{ href: "/", label: "Back to Damru" }}>

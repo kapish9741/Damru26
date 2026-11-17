@@ -21,9 +21,8 @@ CREATE TABLE IF NOT EXISTS coupons (
 );
 
 -- Each time a code is used on a pass. 'reserved' while the buyer is paying, 'paid' once the pass is confirmed,
--- 'released' if the payment never completed. Paid rows, and reserved rows younger than 20 minutes (Cashfree closes an
--- unpaid order after 16), count against max_uses. A free pass (100% off) has no Cashfree order: its row here, made
--- 'paid' straight away, is the pass itself.
+-- 'released' if the payment never completed. coupon_uses() below says which rows count against max_uses. A free pass
+-- (100% off) has no Cashfree order: its row here, made 'paid' straight away, is the pass itself.
 CREATE TABLE IF NOT EXISTS coupon_redemptions (
   id           bigserial PRIMARY KEY,
   code         text NOT NULL REFERENCES coupons (code) ON DELETE CASCADE,
@@ -38,3 +37,18 @@ CREATE INDEX IF NOT EXISTS coupon_redemptions_code ON coupon_redemptions (code);
 ALTER TABLE coupon_redemptions ADD COLUMN IF NOT EXISTS buyer_phone text;
 -- what the buyer was charged, in rupees (0 for a free pass)
 ALTER TABLE coupon_redemptions ADD COLUMN IF NOT EXISTS amount integer;
+
+-- The one rule for how many uses a code has taken: paid uses, and reserved ones younger than 30 minutes (Cashfree closes
+-- an unpaid order after 16; the extra time covers a bank or UPI payment still settling). Everything that counts uses
+-- (the dashboard, the checkout, the reservation lock, the list script) calls this.
+CREATE OR REPLACE FUNCTION coupon_uses(coupon_code text) RETURNS integer LANGUAGE sql STABLE AS $$
+  SELECT count(*)::int FROM coupon_redemptions
+  WHERE code = coupon_code AND (status = 'paid' OR (status = 'reserved' AND created_at > now() - interval '30 minutes'))
+$$;
+
+-- Wrong codes tried at checkout, by IP, so guessing codes by script is cut off (old rows are cleared as new ones come).
+CREATE TABLE IF NOT EXISTS coupon_failed_attempts (
+  ip          text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS coupon_failed_attempts_ip ON coupon_failed_attempts (ip, created_at);

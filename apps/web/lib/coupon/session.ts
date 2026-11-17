@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { env } from "@/lib/env";
 
 /*
  * The /coupon login: after Google sign-in the server sets one httpOnly cookie holding the email and an expiry, signed
@@ -11,7 +12,7 @@ export const SESSION_DAYS = 7;
 export const STATE_COOKIE = "damru_coupon_state";
 
 function secret() {
-  const s = process.env.COUPON_SESSION_SECRET;
+  const s = env("COUPON_SESSION_SECRET");
   if (!s || s.length < 32) throw new Error("COUPON_SESSION_SECRET is not set (any random string of 32+ characters)");
   return s;
 }

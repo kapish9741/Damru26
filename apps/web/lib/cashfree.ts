@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { env } from "@/lib/env";
 
 /*
  * Cashfree Payment Gateway, server side only. The keys are plain (not NEXT_PUBLIC_) environment variables, so Next.js
@@ -9,9 +10,6 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  */
 
 const API_VERSION = "2025-01-01";
-
-/** An environment variable without the spaces or quotes that pasting it into a dashboard can leave around it. */
-const env = (name: string) => process.env[name]?.trim().replace(/^["']|["']$/g, "") || undefined;
 
 export const cashfreeMode = (): "sandbox" | "production" => (env("CASHFREE_ENV")?.toLowerCase() === "production" ? "production" : "sandbox");
 
@@ -91,7 +89,7 @@ export async function terminateOrder(orderId: string) {
  * POST to the webhook URL, so nothing in a webhook is trusted until this passes.
  */
 export function verifyWebhookSignature(rawBody: string, timestamp: string | null, signature: string | null) {
-  const secret = process.env.CASHFREE_SECRET_KEY;
+  const secret = env("CASHFREE_SECRET_KEY");
   if (!secret || !timestamp || !signature) return false;
   const expected = Buffer.from(createHmac("sha256", secret).update(timestamp + rawBody).digest("base64"));
   const given = Buffer.from(signature);
