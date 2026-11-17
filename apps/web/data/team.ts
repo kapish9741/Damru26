@@ -1,6 +1,6 @@
 /**
- * The people on the About Us page. Names, roles, photos and Instagram / LinkedIn links come from the Core Team details form. Photos are served from public/pics/v1/ (cropped to the face, 600x750 and 400x500 WebP); anyone without one uses a generated placeholder in public/team/.
- * Photos are portraits, 4:5 (the placeholders are 480x600). A changed photo set goes in a new folder (v2, ...), never over a file in v1: that folder is cached for a year (next.config.js). The group order is the page order.
+ * The people on the About Us page. Names, roles, photos and Instagram / LinkedIn links come from the Core Team details form. Photos are served from public/pics/v1/ (or the later folder PHOTO_FOLDER names; cropped to the face, 600x750 and 400x500 WebP); anyone without one uses a generated placeholder in public/team/.
+ * Photos are portraits, 4:5 (the placeholders are 480x600). A changed photo goes in a new folder (v2, ...) listed in PHOTO_FOLDER, never over an existing file: these folders are cached for a year (next.config.js). The group order is the page order.
  */
 export interface TeamMember {
   name: string;
@@ -25,6 +25,11 @@ export const PHOTO = { width: 600, height: 750 } as const;
 const photo = (n: number) => `/team/p${((n - 1) % 8) + 1}.webp`;
 
 /** Everyone with a photo. Theirs is public/pics/v1/<slug of the name>.webp (600x750) plus a -400.webp (400x500). */
+/** People whose photo was replaced after v1, and the folder the new one is in. */
+const PHOTO_FOLDER: Record<string, string> = {
+  "Pratham Nirwal": "v2",
+};
+
 const HAS_PHOTO = new Set([
   "Shresth Juyal",
   "Arpit Tripathi",
@@ -236,7 +241,7 @@ let counter = 0;
 const member = (name: string, role: string): TeamMember => {
   counter += 1;
   if (!HAS_PHOTO.has(name)) return { name, role, photo: photo(counter), ...SOCIALS[name] };
-  const base = `/pics/v1/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+  const base = `/pics/${PHOTO_FOLDER[name] ?? "v1"}/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
   return { name, role, photo: `${base}.webp`, srcSet: `${base}-400.webp 400w, ${base}.webp 600w`, ...SOCIALS[name] };
 };
 
