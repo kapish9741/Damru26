@@ -180,7 +180,7 @@ const SOCIALS: Record<string, { instagram?: string; linkedin?: string }> = {
   "Abhradip Ghosal": { instagram: "https://www.instagram.com/_.abhroozzz/", linkedin: "https://www.linkedin.com/in/abhradip-ghosal-62916637a" },
   "Ayesha Khan": { instagram: "https://www.instagram.com/attuuuu_.__._/", linkedin: "https://www.linkedin.com/in/ayesha-khan-b9ab2137a" },
   "Saksham Saxena": { instagram: "https://www.instagram.com/saaghan_choborbaal/", linkedin: "https://www.linkedin.com/in/saksham-saxena-2b227339b" },
-  "Saumya Verma": { linkedin: "https://www.linkedin.com/in/saumya-verma-bab439365" },
+  "Saumya Verma": { instagram: "https://www.instagram.com/_saumzzz_?exln=MWU3dzFkc2t6eW40Mg%3D%3D&utm_source=qr", linkedin: "https://www.linkedin.com/in/saumya-verma-bab439365" },
   "Siddhi Modi": { instagram: "https://www.instagram.com/modisiddhi._/", linkedin: "https://www.linkedin.com/in/siddhi-modi-243953416" },
   "Kapish Garg": { instagram: "https://www.instagram.com/k.a.p.i.s.hh/", linkedin: "https://www.linkedin.com/in/gargkapish" },
   "Sarthak Aggarwal": { instagram: "https://www.instagram.com/sarthaklohia7474/" },
