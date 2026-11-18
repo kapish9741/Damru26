@@ -27,7 +27,7 @@ export default function GeneralPassSection() {
             Buy for {formatRupees(GENERAL_PASS.price)} <ArrowRight size={18} />
           </a>
         </div>
-        <PassTicket name={GENERAL_PASS.name} price={formatRupees(GENERAL_PASS.price)} perks={GENERAL_PASS.perks} />
+        <PassTicket name={GENERAL_PASS.name} price={formatRupees(GENERAL_PASS.price)} was={formatRupees(GENERAL_PASS.was)} perks={GENERAL_PASS.perks} />
       </div>
     </section>
   );

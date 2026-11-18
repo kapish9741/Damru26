@@ -12,6 +12,7 @@ import {
   type Variants,
 } from "framer-motion";
 import Link from "next/link";
+import { Ticket } from "lucide-react";
 import { scrollToTarget } from "@/lib/smooth-scroll";
 
 const LEFT = [
@@ -22,7 +23,7 @@ const LEFT = [
 const RIGHT = [
   { label: "Contact", href: "/contact", mobileHide: true },
   { label: "About", href: "/about", mobileHide: false },
-  { label: "Explore RU", href: "/map/index.html", mobileHide: false },
+  { label: "General Pass", href: "/general-pass", mobileHide: false, ticket: true },
 ];
 
 /** Start geometry of the big logo, measured from its slot in the hero. */
@@ -49,7 +50,33 @@ function Star({ className = "" }: { className?: string }) {
   );
 }
 
-function NavLink({ label, href, mobileHide = false }: { label: string; href: string; mobileHide?: boolean }) {
+/** Gold ticket stub notches: a round bite out of each end (a mask, so the ticket's own background shows the shape). */
+const TICKET_MASK =
+  "radial-gradient(circle 5px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat";
+
+/** The General Pass link, drawn as a small gold ticket: notched ends, a perforation, and a ticket icon on its stub. */
+function TicketLink({ label, shortLabel, href }: { label: string; shortLabel: string; href: string }) {
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      className="group relative flex min-h-[26px] items-center whitespace-nowrap rounded-[4px] bg-gradient-to-b from-[#f7d27a] to-[#e2ad45] font-bold text-[#4a1424] shadow-[0_2px_8px_rgba(0,0,0,0.45)] transition-transform duration-200 hover:-translate-y-px hover:-rotate-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7] sm:min-h-[32px]"
+      style={{ mask: TICKET_MASK, WebkitMask: TICKET_MASK }}
+    >
+      <span className="flex items-center self-stretch border-r border-dashed border-[#4a1424]/45 pl-1.5 pr-1 sm:pl-3 sm:pr-2" aria-hidden="true">
+        <Ticket className="h-3 w-3 sm:h-4 sm:w-4" strokeWidth={2.2} />
+      </span>
+      {/* phones: the bar has room for one short word here (the logo sits right beside it) */}
+      <span className="pl-1 pr-2 sm:pl-2 sm:pr-3.5">
+        <span className="sm:hidden">{shortLabel}</span>
+        <span className="hidden sm:inline">{label}</span>
+      </span>
+    </Link>
+  );
+}
+
+function NavLink({ label, href, mobileHide = false, ticket = false }: { label: string; href: string; mobileHide?: boolean; ticket?: boolean }) {
+  if (ticket) return <TicketLink label={label} shortLabel="Pass" href={href} />;
   const className =
     `group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 sm:px-3 sm:py-1 rounded-full font-semibold whitespace-nowrap text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]` +
     (mobileHide ? " hidden sm:flex" : "");

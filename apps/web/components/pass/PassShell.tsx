@@ -46,15 +46,26 @@ export default function PassShell({ title, back, children }: { title: string; ba
   );
 }
 
-/** The pass itself as a parchment ticket: name, price and what it includes. */
-export function PassTicket({ name, price, perks }: { name: string; price: string; perks: readonly string[] }) {
+/** The pass itself as a parchment ticket: name, price (with the old price struck through, if given) and what it includes. */
+export function PassTicket({ name, price, was, perks }: { name: string; price: string; was?: string; perks: readonly string[] }) {
   return (
     <div className="relative -rotate-[0.6deg] px-6 py-7 shadow-[0_10px_24px_rgba(0,0,0,0.35)] sm:px-8 sm:py-9" style={{ background: PAPER_BG, color: INK }}>
       <span aria-hidden="true" className="absolute -top-2.5 left-10 h-[18px] w-16 -rotate-2 bg-[#e6c477]/90 shadow-[0_1px_2px_rgba(0,0,0,0.25)]" />
       <p className="font-yatra text-[13px] tracking-[0.18em]">Admit one · Both days</p>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-dashed border-[#4a1424]/40 pb-4">
         <h2 className="font-rakkas text-[clamp(30px,4vw,42px)] leading-none">{name}</h2>
-        <p className="font-rakkas text-[clamp(30px,4vw,40px)] leading-none">{price}</p>
+        <p className="flex items-baseline gap-2.5 font-rakkas leading-none">
+          {was && (
+            <s className="text-[clamp(20px,2.6vw,26px)] opacity-60 decoration-[#a3262a] decoration-2">
+              <span className="sr-only">Was </span>
+              {was}
+            </s>
+          )}
+          <span className="text-[clamp(30px,4vw,40px)]">
+            {was && <span className="sr-only">now </span>}
+            {price}
+          </span>
+        </p>
       </div>
       <ul className="mt-4 space-y-2.5 text-[16px] leading-snug sm:text-[17px]">
         {perks.map((p) => (

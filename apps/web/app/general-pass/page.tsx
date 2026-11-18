@@ -20,7 +20,7 @@ export default async function GeneralPass() {
   return (
     <PassShell title="General Pass" back={{ href: "/", label: "Back to Damru" }}>
       <section aria-label="Buy the General Pass" className="grid items-start gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12">
-        <PassTicket name={GENERAL_PASS.name} price={price} perks={GENERAL_PASS.perks} />
+        <PassTicket name={GENERAL_PASS.name} price={price} was={formatRupees(GENERAL_PASS.was)} perks={GENERAL_PASS.perks} />
         <PassCheckout mode={cashfreeMode()} price={price} />
       </section>
       <ProductList />

@@ -48,10 +48,21 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
         <section className={`${card} -rotate-[0.4deg]`} style={{ background: PAPER_BG, color: INK }}>
           <p className="font-yatra text-[13px] tracking-[0.18em]">Faculty and Damru team</p>
           <h2 className="mt-1 font-rakkas text-[clamp(30px,4.5vw,42px)] leading-none">Get your referral codes</h2>
-          <p className="mt-3 text-[17px] leading-snug">
-            Sign in with your college Google account to see your codes. Rishihood faculty and Damru team members each get
-            three 50% off passes to share.
-          </p>
+          <p className="mt-3 text-[17px] leading-snug">Sign in with your college Google account to view your codes.</p>
+          <ul className="mt-3 space-y-1.5 text-[17px] leading-snug">
+            <li className="flex gap-2.5">
+              <span aria-hidden="true" className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rotate-45 bg-[#4a1424]" />
+              <span>
+                <strong>Rishihood Faculty &amp; Staff:</strong> Up to 3 shared passes at 50% off.
+              </span>
+            </li>
+            <li className="flex gap-2.5">
+              <span aria-hidden="true" className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rotate-45 bg-[#4a1424]" />
+              <span>
+                <strong>Damru Team Members:</strong> 3 passes at 50% off.
+              </span>
+            </li>
+          </ul>
           {error && ERRORS[error] && (
             <p role="alert" className="mt-4 border-l-4 border-[#a3262a] bg-[#a3262a]/10 px-3 py-2 text-[15px] text-[#7a1418]">
               {ERRORS[error]}
