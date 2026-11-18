@@ -1,11 +1,10 @@
-// Trees and palms. ez-tree grows a few real branching trees at load time; each is then drawn
-// many times with instancing, in map chunks so off-screen groups are skipped. Leaves sway.
+// trees and palms
 import * as THREE from 'three';
 import { Tree } from 'ez-tree';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from './util.js';
 
-export const wind = { value: 0 }; // shared time uniform
+export const wind = { value: 0 };  // shared time uniform
 
 function windify(mat, amount) {
   mat.onBeforeCompile = (sh) => {
@@ -27,7 +26,7 @@ function windify(mat, amount) {
   mat.customProgramCacheKey = () => 'wind' + amount;
 }
 
-/** Grows one tree and returns normalised geometry + materials (height = 1). */
+// grows one tree and returns normalised geometry + materials (height = 1)
 function grow(preset, seed, tweak) {
   const t = new Tree();
   t.loadPreset(preset);
@@ -40,7 +39,7 @@ function grow(preset, seed, tweak) {
   const box = bark.boundingBox.clone().union(leaves.boundingBox);
   const k = 1 / (box.max.y - Math.min(0, box.min.y));
   for (const g of [bark, leaves]) g.scale(k, k, k);
-  // soft, rounded crown lighting: blend each leaf normal towards "out of the crown"
+  // soft, rounded crown lighting
   leaves.computeBoundingBox();
   const c = leaves.boundingBox.getCenter(new THREE.Vector3());
   c.y -= (leaves.boundingBox.max.y - leaves.boundingBox.min.y) * 0.15;
@@ -137,7 +136,7 @@ export function buildTrees(scene, spots, palms, quality) {
   return { group, count, colliders: spots.filter((t) => !t.far).map((t) => ({ x: t.x, z: t.z, r: t.kind === 'sapling' ? 0.12 : 0.3 * (t.s || 1) })) };
 }
 
-// ---------------------------------------------------------------- palms
+// --- palms ---
 function frondTexture() {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 512;
@@ -145,7 +144,7 @@ function frondTexture() {
   const R = rng(4);
   g.clearRect(0, 0, 256, 512);
   for (let i = 0; i < 70; i++) {
-    const t = i / 70;               // 0 at the base (v=0 bottom of the canvas), 1 at the tip
+    const t = i / 70;  // 0 at the base (v=0 bottom of the canvas), 1 at the tip
     const y = 512 - t * 500 - 6;
     const len = (1 - t) * 0.6 * 128 + 22;
     for (const side of [-1, 1]) {
@@ -213,7 +212,7 @@ function palmGeometry(H, seed) {
   const F = 15;
   for (let i = 0; i < F; i++) {
     const yaw = (i / F) * Math.PI * 2 + R() * 0.3;
-    const up = i % 3 === 0 ? 0.9 : i % 3 === 1 ? 0.35 : -0.1; // some fronds rise, some droop
+    const up = i % 3 === 0 ? 0.9 : i % 3 === 1 ? 0.35 : -0.1;  // some fronds rise, some droop
     const L = 2.6 + R() * 0.9, W = 1.25;
     const segs = 8;
     const pos = [], uvs = [], idx = [];

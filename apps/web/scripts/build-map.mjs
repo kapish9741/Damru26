@@ -36,12 +36,16 @@ await build({
   ],
   // ez-tree copies its presets with structuredClone, which iOS has only from 15.4; the presets are plain data
   banner: { js: "globalThis.structuredClone||(globalThis.structuredClone=(v)=>JSON.parse(JSON.stringify(v)));" },
+  logOverride: { "unsupported-dynamic-import": "silent" },
 });
 
 const hash = createHash("sha256").update(readFileSync(OUT)).digest("hex").slice(0, 10);
-const html = readFileSync(HTML, "utf8");
-const withScript = html.replace(/<script type="module" src="js\/game\.js(\?v=\w+)?"><\/script>/, `<script type="module" src="js/game.js?v=${hash}"></script>`);
-if (withScript === html && !html.includes(`game.js?v=${hash}`)) throw new Error("index.html has no <script type=\"module\" src=\"js/game.js\"> tag to update");
+const html = readFileSync(HTML, "utf8").replace(/<script type="importmap">[\s\S]*?<\/script>\s*/i, "");
+const withScript = html.replace(
+  /<script type="module" src="js\/(?:main|game)\.js(\?v=\w+)?"><\/script>/,
+  `<script type="module" src="js/game.js?v=${hash}"></script>`,
+);
+if (withScript === html && !html.includes(`game.js?v=${hash}`)) throw new Error("index.html has no <script type=\"module\" src=\"js/main.js\"> or js/game.js tag to update");
 // the stylesheet is kept by browsers for an hour (and reused for a day while it is re-checked, next.config.js), but index.html
 // is always re-checked: without its own version, a visitor who has been before gets the new page with the old stylesheet
 const cssHash = createHash("sha256").update(readFileSync(join(MAP, "css/game.css"))).digest("hex").slice(0, 10);

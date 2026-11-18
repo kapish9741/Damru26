@@ -1,7 +1,4 @@
-// Longer notes for the "about this place" panel (press E at a place). The first paragraph says what
-// the place is in the game (from the campus photos and the ARAMBH campus map); the facts about the
-// university come from its official pages unless marked "reported" (one non-official source only).
-// Researched November 2026.
+// longer notes for the "about this place" panel (press E at a place)
 
 const OFFICIAL = 'rishihood.edu.in, apply.rishihood.edu.in';
 const HOSTEL = [
@@ -14,9 +11,10 @@ const SPORTS = [
   'Its sports fest Spardha (2024) had volleyball, basketball, football, tennis, badminton and swimming.',
 ];
 const DAMRU = [
-  "Damru is Rishihood's annual cultural and innovation festival. The first edition ran on 29–30 November 2024 and the second on 29–30 November 2025.",
-  "Damru '26 is on 28 and 29 November, with 17 competitions on its posters, from hackathons and esports to a battle of bands, nukkad natak, a fashion show and an MUN.",
+  "Damru is the annual cultural festival of Rishihood University: two days where the folk traditions, royal grandeur and performing arts of Rajasthan meet the energy of a young campus. The first edition ran on 29–30 November 2024 and the second on 29–30 November 2025.",
+  "Damru '26, “The Royal Cultural Extravaganza”, is on 28–29 November 2026, with 17 competitions in music, dance, theatre, art, literary, tech and esports, stage shows that fill the evenings, and a campus dressed as a palace.",
 ];
+const DAMRU_FACTS = ['At a glance (damrufest.in): 25+ events, 50+ performances, 30+ colleges, 2000+ footfall.', 'Festival contact: damru@rishihood.edu.in · +91 90584 07811 · +91 96672 16931.'];
 
 export const PLACE_INFO = {
   gate: {
@@ -30,6 +28,7 @@ export const PLACE_INFO = {
       'Became a university under the Haryana Private Universities (Amendment) Act, 2020, and was formally inaugurated in 2021.',
       'Motto: व्यक्ति | विचार | व्यवस्था (Vyakti | Vichar | Vyavastha).',
       'Security on campus round the clock.',
+      "Damru '26 contact: damru@rishihood.edu.in · +91 90584 07811.",
     ],
     src: 'rishihood.edu.in/our-story, apply.rishihood.edu.in, PRS India (Haryana Bill 1 of 2020)',
   },
@@ -68,7 +67,7 @@ export const PLACE_INFO = {
       'Block A is seven storeys tall. The lower two are beige stone, with a colonnade of stone pillars and the big mountain painting on the Atrium side; brick above. The A-Block Dining Hall is at its north end, and its south end is for staff only.',
       'Rishihood’s programmes include BBA Entrepreneurship, B.Design, B.Sc (Hons) Psychology, B.Tech CS & Data Science and B.Tech CS & AI, plus a Foundation year.',
     ],
-    facts: ['A skybridge links Block A to Block B on the second floor.'],
+    facts: ['A skybridge links Block A to Block B on the second floor.', "Damru '26: the esports (BGMI, Real Cricket, EAFC 26) are on the 4th and 5th floors."],
     src: OFFICIAL,
   },
   blockB: {
@@ -78,7 +77,7 @@ export const PLACE_INFO = {
       'The library has journals, e-books and quiet study areas, with an indoor section and a balcony section (reported).',
       'The campus has a 350-seat air-conditioned auditorium and three 120-seat seminar halls (reported).',
     ],
-    facts: ['Two open skybridges link it to Block C, on the first and second floors.'],
+    facts: ['Two open skybridges link it to Block C, on the first and second floors.', "Damru '26 in the Main Auditorium: Sur Darbaar (solo singing), One Take (solo dance), Take Over (group dance) and Kathputli (stage play). In the Library: Caffeine Code, the hackathon."],
     src: 'Careers360 (library), Collegedunia and Pagalguy (auditorium)',
   },
   blockC: {
@@ -96,7 +95,7 @@ export const PLACE_INFO = {
       'The Atrium is the paved courtyard between Blocks A, B and C: the national flag, the Pillar of Rishihood, frangipani trees in granite planters, and stone steps with water channels going down into a sunken court to the stone jali wall.',
       'Rishihood calls itself “India’s first impact university”. Its vision: “Reimagining higher education as a force for national transformation.”',
     ],
-    facts: ['Motto: व्यक्ति | विचार | व्यवस्था (Vyakti | Vichar | Vyavastha).'],
+    facts: ['Motto: व्यक्ति | विचार | व्यवस्था (Vyakti | Vichar | Vyavastha).', "Damru '26: Banjare, the nukkad natak, is performed here in the Atrium."],
     src: 'rishihood.edu.in, rishihood.edu.in/board-of-founders',
   },
   flag: {
@@ -131,23 +130,24 @@ export const PLACE_INFO = {
     src: OFFICIAL + ', Rishihood newsletter (April 2024)',
   },
   tennis: { sub: 'SPORTS', paras: ['The blue lawn tennis court on the east side, fenced and lit by floodlights for the evening.', ...SPORTS], src: OFFICIAL + ', Rishihood newsletter (April 2024)' },
-  basket: { sub: 'SPORTS', paras: ['The red basketball court next to the tennis court, with a hoop at each end.', ...SPORTS], src: OFFICIAL + ', Rishihood newsletter (April 2024)' },
+  basket: { sub: 'SPORTS', paras: ['The red basketball court next to the tennis court, with a hoop at each end.', ...SPORTS], facts: ["Damru '26 on this court: Shabd Sangram, the rap battle, and Collision, the street dance off."], src: OFFICIAL + ', Rishihood newsletter (April 2024), damrufest.in' },
   football: { sub: 'SPORTS', paras: ['The football ground in the north-east corner, with goals at both ends and floodlights.', ...SPORTS], src: OFFICIAL + ', Rishihood newsletter (April 2024)' },
   park: {
     sub: 'DAMRU GROUNDS',
-    paras: ['Central Park is the two big lawns in the middle of the campus. Tonight the south lawn has the food street and the north lawn the main stage.', ...DAMRU],
-    src: 'damrufest.org, The Tribune',
+    paras: ['Central Park is the two big lawns in the middle of the campus. Tonight the south lawn has the food street and the north lawn the palace stage.', ...DAMRU],
+    facts: DAMRU_FACTS,
+    src: 'damrufest.in, The Tribune',
   },
   neem: { sub: 'CENTRAL PARK', paras: ['The old neem tree in Central Park, with a round brick seat built round its trunk: a favourite place to sit.'] },
   stalls: {
     sub: "DAMRU '26",
     paras: ['Six stalls under strings of lights on the south lawn of Central Park: pani puri, momos, chaat, kulfi, ring toss and Damru merch. Four of them hold Damru passes for the fest mission.', ...DAMRU],
-    src: 'damrufest.org, The Tribune',
+    src: 'damrufest.in, The Tribune',
   },
   stage: {
     sub: "DAMRU '26 · TONIGHT: NAVJOT AHUJA",
     paras: [
-      "The main stage on the north lawn of Central Park: LED screen, light towers and the crowd waiting for tonight's headliner, Navjot Ahuja. The music gets louder and clearer the closer you come to the stage.",
+      "The main stage on the north lawn of Central Park: LED screen, light towers and the crowd listening to tonight's headliner, Navjot Ahuja, singing “Khat” and “Intezaar”, which you can hear across the campus, faint by Gate 2 and loud and clear at the front. The music gets louder and clearer the closer you come to the stage.",
       'Navjot Ahuja is an independent singer-songwriter from Jaipur. He started out singing in school assemblies, wrote his first Hindi romantic song in 2012, and spent about 14 years on the live circuit, including daily club shows, before his song “Khat” made him known across the country.',
       '“Khat” is a slow acoustic love song about writing a letter by hand. It reached No. 1 on Spotify’s Global Viral 50 and stayed there for over a month, charting in India, Pakistan and the UAE. He now has over 8.6 million monthly listeners and is managed by REPRESENT.',
     ],
@@ -155,8 +155,10 @@ export const PLACE_INFO = {
       'From: Jaipur, Rajasthan.',
       'Known for: “Khat”. Other songs named in the press include “Tu Hi Hoon”, “Khud Se Mohabbat”, “Intezaar”, “Mere Ho Tum” and “Chale Gaye” (reported).',
       'Played his first show in Nepal in Kathmandu in August 2026.',
-      'Event boards either side of the dhol circle show the music, dance, stage, fashion and MUN events.',
+      "Also on the main stage at Damru '26: Bandish Breakouts (battle of bands, ₹40,000) and Shahi Libaas (fashion show, ₹50,000).",
+      'His photos are on the two big screens either side of the stage.',
+      'The music, dance, stage, fashion and MUN events are on the big boards at the sides of the north ground.',
     ],
-    src: 'Filmibeat (2026), representmgmt.in, Onlinekhabar (Aug 2026), damrufest.org',
+    src: 'Filmibeat (2026), representmgmt.in, Onlinekhabar (Aug 2026), damrufest.in',
   },
 };

@@ -1,9 +1,8 @@
-// Flat-ground collision: buildings, walls and fences are rectangles, trees and poles circles.
-// Movers are circles; resolve() pushes them back out of anything they overlap.
+// flat-ground collision
 export class Colliders {
   constructor() {
-    this.rects = [];   // {x0, z0, x1, z1, h}
-    this.circles = []; // {x, z, r}
+    this.rects = [];  // {x0, z0, x1, z1, h}
+    this.circles = [];  // {x, z, r}
     this.cell = 16;
     this.grid = new Map();
   }
@@ -44,10 +43,11 @@ export class Colliders {
     return out;
   }
 
-  /** Pushes position p (with .x/.z) of radius r out of colliders. Returns the push normal or null. */
-  resolve(p, r) {
+  // pushes position p (with .x/.z) of radius r out of colliders
+  resolve(p, r, ballBottom) {
     let hit = null;
     for (let iter = 0; iter < 2; iter++) {
+      let moved = false;
       for (const c of this.near(p.x, p.z, r + 1)) {
         let dx, dz, dist, pen;
         if (c.r !== undefined) {
@@ -58,13 +58,15 @@ export class Colliders {
           if (dist < 1e-6) { dx = 1; dz = 0; dist = 1; }
           dx /= dist; dz /= dist;
         } else {
+          // Balls can fly over low obstacles and through the playable goal mouth.
+          if (ballBottom !== undefined && (c.goal || ballBottom > c.h)) continue;
           const cx = Math.max(c.x0, Math.min(p.x, c.x1));
           const cz = Math.max(c.z0, Math.min(p.z, c.z1));
           dx = p.x - cx; dz = p.z - cz;
           dist = Math.hypot(dx, dz);
-          if (dist > r) continue;
+          if (dist >= r) continue;
           if (dist < 1e-6) {
-            // centre inside the box: leave by the nearest side
+            // centre inside the box
             const l = p.x - c.x0, rr = c.x1 - p.x, t = p.z - c.z0, b = c.z1 - p.z;
             const m = Math.min(l, rr, t, b);
             if (m === l) { dx = -1; dz = 0; pen = l + r; }
@@ -77,12 +79,14 @@ export class Colliders {
         }
         p.x += dx * pen; p.z += dz * pen;
         hit = { x: dx, z: dz };
+        moved = true;
       }
+      if (!moved) break;
     }
     return hit;
   }
 
-  /** Height of whatever blocks the point (for the camera), or 0. */
+  // height of whatever blocks the point (for the camera), or 0
   heightAt(x, z, poles = 0) {
     let h = 0;
     for (const c of this.near(x, z, 0.5 + poles)) {

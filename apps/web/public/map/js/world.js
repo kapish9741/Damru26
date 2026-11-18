@@ -1,8 +1,4 @@
-// Builds the Rishihood campus on the official map: walls, Gate 2 and its tower, the ring road,
-// Blocks A, B and C round the paved Atrium with the national flag and the stone skybridges, Residency 1, 2 and 3
-// with Pushpa Devi Dining Hall and the Nescafé store, Residency-4, the tennis and basketball courts,
-// the Learners Arena with Chai Adda, the football ground, Central Park with the neem tree, and the
-// road outside to Gate 1 with its parking. Static pieces are merged per material.
+// builds the Rishihood campus on the official map
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { StaticBuilder, boxGeo, groundGeo, quadGeo, barGeo } from './builder.js';
@@ -46,7 +42,7 @@ function bush(r) {
 }
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-/** The four outside faces of a rectangle: start point, along direction, outward normal, yaw. */
+// the four outside faces of a rectangle
 function faces(b) {
   return {
     s: { px: b.x0, pz: b.z1, ux: 1, uz: 0, nx: 0, nz: 1, len: b.x1 - b.x0, yaw: 0 },
@@ -68,7 +64,7 @@ function signMaterial(text, { w = 1024, h = 256, bg = '#f4f1ea', fg = '#7d1a22',
   }, { emissive });
 }
 
-/** Rectangle r minus rectangle h, as up to four rectangles (r itself when they do not overlap). */
+// rectangle r minus rectangle h, as up to four rectangles (r itself when they do not overlap)
 function cutOut(r, h) {
   if (h.x1 <= r.x0 || h.x0 >= r.x1 || h.z1 <= r.z0 || h.z0 >= r.z1) return [r];
   const out = [], x0 = Math.max(r.x0, h.x0), x1 = Math.min(r.x1, h.x1);
@@ -80,7 +76,7 @@ function cutOut(r, h) {
   return out;
 }
 
-/** A repeating canvas texture material; `metres` is the size one canvas covers. */
+// A repeating canvas texture material
 function tiledCanvas(size, metres, draw, opts = {}) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
@@ -93,7 +89,7 @@ function tiledCanvas(size, metres, draw, opts = {}) {
   return new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, ...opts });
 }
 
-/** Gond-style painting: trees of coloured leaves with roots, deer and birds on a pale blue ground. */
+// gond-style painting
 function drawGond(g, w, h) {
   const r = rng(11);
   const sky = g.createLinearGradient(0, 0, 0, h);
@@ -131,7 +127,7 @@ function drawGond(g, w, h) {
   for (let i = 0; i < 9; i++) { const x = r() * w, y = 30 + r() * 80; g.beginPath(); g.moveTo(x - 12, y); g.quadraticCurveTo(x - 6, y - 8, x, y); g.quadraticCurveTo(x + 6, y - 8, x + 12, y); g.stroke(); }
 }
 
-/** Warm painting of orange mountain ridges under a glowing sky, a monk in a saffron robe on a rock. */
+// warm painting of orange mountain ridges under a glowing sky, a monk in a saffron robe on a rock
 function drawMountains(g, w, h) {
   const r = rng(23);
   const sky = g.createLinearGradient(0, 0, 0, h * 0.7);
@@ -190,7 +186,7 @@ function extraMaterials(M) {
     g.fillStyle = 'rgba(150,100,60,0.15)';
     g.fillRect(0, s * 0.85, s, s * 0.15);
   }, { roughness: 0.5, metalness: 0.3, side: THREE.DoubleSide });
-  // the football pitch: mown bands across the pitch, 5 m each
+  // the football pitch
   M.pitch = tiledCanvas(256, 10, (g, s) => {
     g.fillStyle = '#56843a'; g.fillRect(0, 0, s, s / 2);
     g.fillStyle = '#4a7632'; g.fillRect(0, s / 2, s, s / 2);
@@ -202,9 +198,9 @@ function extraMaterials(M) {
     g.strokeStyle = '#d9b21c'; g.lineWidth = 11;
     for (let i = -s; i <= s * 2; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + s, s); g.stroke(); }
   }, { roughness: 0.9 });
-  // clear glass of the skybridges: you see the lit corridor and the people walking through it
+  // clear glass of the skybridges
   M.bridgeGlass = std({ color: 0xa9c3cf, metalness: 0.1, roughness: 0.12, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 0.6 });
-  // the Atrium floor: big light grey tiles, 1.2 m, with thin joints (dark granite bands are laid on top)
+  // the Atrium floor
   M.atrium = tiledCanvas(256, 4.8, (g, s) => {
     g.fillStyle = '#7a7c79'; g.fillRect(0, 0, s, s);
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
@@ -231,7 +227,7 @@ function extraMaterials(M) {
   }, { emissive: 1.4, transparent: true });
   M.jaliStone = M.jali.clone();
   M.jaliStone.color = new THREE.Color(0xd9c4a0);
-  // the paintings: the Gond tree painting in Block B's open corner, the mountains under Block A's colonnade
+  // the paintings
   M.muralGond = canvasMaterial(1024, 400, drawGond);
   M.muralMountain = canvasMaterial(1024, 400, drawMountains, { emissive: 0.15 });
   M.tarp = std({ color: 0x2f8f5a, roughness: 0.8, side: THREE.DoubleSide });
@@ -261,11 +257,11 @@ export function buildWorld(scene, M, quality) {
   extraMaterials(M);
   const B = new StaticBuilder();
   const C = new Colliders();
-  const map = [];    // footprints for the mini-map: {x0, z0, x1, z1, c}
+  const map = [];  // footprints for the mini-map
   const trees = [];  // {x, z, s, kind}
   const palms = [];  // {x, z, h}
   const anims = [];  // per-frame callbacks (flags, banners)
-  const lampSpots = [];  // where lamps light the ground: {x, z, r} (the browser draws pools of light there at night)
+  const lampSpots = [];  // where lamps light the ground
   const group = new THREE.Group();
   group.name = 'campus';
   scene.add(group);
@@ -277,21 +273,19 @@ export function buildWorld(scene, M, quality) {
     group.add(m);
     return m;
   };
-  // kind tells the maps how to draw it: ground, road, plaza, asphalt, parking, zone, round, court, line,
-  // building, canopy, stall, stage, wall or bridge
+  // kind tells the maps how to draw it
   const foot = (x0, z0, x1, z1, c, kind = 'building') => map.push({ x0: Math.min(x0, x1), z0: Math.min(z0, z1), x1: Math.max(x0, x1), z1: Math.max(z0, z1), c, kind });
   const footR = (r, c, kind) => foot(r.x0, r.z0, r.x1, r.z1, c, kind);
 
-  // ------------------------------------------------------------ ground
-  // the sunken court with steps down to the jali wall, between Block A and Block C, straight north
-  // of the flag: the ground and the Atrium paving are left out there
-  const PIT = { x0: FLAG.c[0] - 7, x1: FLAG.c[0] + 7, z0: -79.5, z1: -65 };   // 5 m clear of Block A and Block C
-  makeGround(scene, (g, toPx, px) => {
+  // --- ground ---
+  // the sunken court with steps down to the jali wall, between Block A and Block C
+  const PIT = { x0: FLAG.c[0] - 7, x1: FLAG.c[0] + 7, z0: -79.5, z1: -65 };  // 5 m clear of Block A and Block C
+  const ground = makeGround(scene, (g, toPx, px) => {
     const fill = (r, style) => {
       const [a, b] = toPx(r.x0, r.z0); const [c, d] = toPx(r.x1, r.z1);
       g.fillStyle = style; g.fillRect(a, b, c - a, d - b);
     };
-    // the fest grounds are worn by the crowd: dirt where people stand and queue
+    // the fest grounds are worn by the crowd
     const blot = (x, z, r, a) => {
       const [cx, cz] = toPx(x, z), rad = px(r);
       const gr = g.createRadialGradient(cx, cz, 0, cx, cz, rad);
@@ -300,12 +294,12 @@ export function buildWorld(scene, M, quality) {
     };
     for (let i = 0; i < 60; i++) blot(-113 + R() * 68, -186 - R() * 58, 4 + R() * 7, 0.5 + R() * 0.4);
     for (let i = 0; i < 28; i++) blot(-110 + R() * 62, -114 - R() * 14, 3 + R() * 4, 0.6);
-    fill(MR(-44, 20, -38, 84), 'rgba(40,200,0,0.35)');       // worn edge of the lawn by the east road
-    fill(MR(-191, 92, -186, 272), 'rgba(40,255,0,0.6)');     // worn strip beside the residencies
-  }, PIT);
+    fill(MR(-44, 20, -38, 84), 'rgba(40,200,0,0.35)');  // worn edge of the lawn by the east road
+    fill(MR(-191, 92, -186, 272), 'rgba(40,255,0,0.6)');  // worn strip beside the residencies
+  }, PIT, quality);
   foot(WALL.x0, WALL.z0, WALL.x1, WALL.z1, '#6f8150', 'ground');
 
-  // ------------------------------------------------------------ paving + kerbs
+  // --- paving + kerbs ---
   const pcol = { checker: '#a08a88', pavers: '#a7a49e', plaza: '#c9c6bf', atrium: '#c9c6bf', forecourt: '#b5b8bb', striped: '#d7d9db', concrete: '#bdbab3', asphalt: '#555' };
   PAVING.forEach(([mat, r], i) => {
     const w = r.x1 - r.x0, d = r.z1 - r.z0;
@@ -318,7 +312,7 @@ export function buildWorld(scene, M, quality) {
     footR(r, pcol[mat], mat === 'asphalt' ? 'asphalt' : mat === 'checker' || mat === 'pavers' ? 'road' : 'plaza');
   });
 
-  // ------------------------------------------------------------ boundary wall with pipe rails
+  // --- boundary wall with pipe rails ---
   const wallH = 2.2;
   const midX = (WALL.x0 + WALL.x1) / 2, midZ = (WALL.z0 + WALL.z1) / 2;
   const wallSeg = (x0, z0, x1, z1) => {
@@ -344,17 +338,22 @@ export function buildWorld(scene, M, quality) {
   wallSeg(WALL.x0, WALL.z1, WALL.gateX0 - 0.7, WALL.z1);
   wallSeg(WALL.gateX1 + 0.7, WALL.z1, WALL.x1, WALL.z1);
 
-  // ------------------------------------------------------------ Gate 2: lattice gates swung open, the security cabin
+  // --- Gate 2: the lattice gates shut (no way out during the fest), the security cabin ---
   for (const x of [WALL.gateX0 - 0.7, WALL.gateX1 + 0.7]) {
     B.box('brick', 1.3, 3.2, 1.3, x, 1.6, 0);
     B.box('concrete', 1.5, 0.2, 1.5, x, 3.3, 0);
     C.rect(x - 0.65, -0.65, x + 0.65, 0.65, 3.3);
   }
-  for (const [hx, yaw] of [[WALL.gateX0, THREE.MathUtils.degToRad(80)], [WALL.gateX1, THREE.MathUtils.degToRad(100)]]) {
+  for (const [hx, yaw] of [[WALL.gateX0, 0], [WALL.gateX1, PI]]) {
     const dx = Math.cos(yaw), dz = -Math.sin(yaw);
     solo(M.gate, quadGeo(5.9, 2.4), hx + dx * 2.95, 1.25, dz * 2.95, yaw);
     B.add('darkMetal', barGeo(V(hx, 2.45, 0), V(hx + dx * 5.9, 2.45, dz * 5.9), 0.04, 6));
     B.add('darkMetal', barGeo(V(hx, 0.08, 0), V(hx + dx * 5.9, 0.08, dz * 5.9), 0.04, 6));
+  }
+  C.rect(WALL.gateX0, -0.3, WALL.gateX1, 0.3, 2.5);
+  {
+    const closed = signMaterial('GATE CLOSED · ENJOY DAMRU \'26 INSIDE', { w: 1536, h: 180, bg: '#7d1a22', fg: '#ffd27a', font: 'bold 60px "Avenir Next", Arial' });
+    solo(closed, quadGeo(5.6, 0.66), (WALL.gateX0 + WALL.gateX1) / 2, 1.6, -0.08, PI, false);
   }
   {
     const c = BUILDINGS.cabin, cx = (c.x0 + c.x1) / 2, cz = (c.z0 + c.z1) / 2;
@@ -388,7 +387,7 @@ export function buildWorld(scene, M, quality) {
     foot(cx - r, cz - r, cx + r, cz + r, '#5d7d45', 'round');
   }
 
-  // ------------------------------------------------------------ the avenue (south ring road)
+  // --- the avenue (south ring road) ---
   for (let x = -196; x < -48; x += 9) {
     trees.push({ x: x + (R() - 0.5) * 2, z: -3.4 + (R() - 0.5), s: 0.85 + R() * 0.3, kind: R() < 0.5 ? 'ash' : 'oak' });
     if (Math.round((x + 196) / 9) % 2 === 0) lamp(x + 4.5, -6.3, 0);
@@ -398,7 +397,7 @@ export function buildWorld(scene, M, quality) {
   hedgeRow(-48, -20.6, -86, -20.6, 0.8, true, 'flowerWhite');
   for (let x = -90; x > -118; x -= 2.6) pot(x, -21.2);
   for (let x = -142; x > -186; x -= 2.6) pot(x, -21.2);
-  for (let x = -52; x > -84; x -= 4) flowerBush(x, -23, 'flowerWhite');   // frangipani
+  for (let x = -52; x > -84; x -= 4) flowerBush(x, -23, 'flowerWhite');  // frangipani
   // freestanding brick screen wall where the avenue turns north
   B.box('brick', 1.2, 3.4, 9, -207.5, 1.7, -11);
   B.box('concrete', 1.4, 0.15, 9.2, -207.5, 3.47, -11);
@@ -406,10 +405,8 @@ export function buildWorld(scene, M, quality) {
   foot(-208.1, -15.5, -206.9, -6.5, '#7a2f22', 'wall');
   for (const x of [-160, -168, -176, -184]) parkedCar(x, -8.8, PI / 2);
 
-  // ------------------------------------------------------------ Block A, Block B, Block C and the Atrium
-  // as in the campus photos: the paved Atrium with the national flag between the three blocks, Block A
-  // with its stone colonnade on the west, Block B (flags, #ApproachingRishihood, tree painting) to the
-  // south-east and Block C (jali panels, stone steps with a water channel) to the north-east
+  // --- Block A, Block B, Block C and the Atrium ---
+  // as in the campus photos
   aBlock(BUILDINGS.blockA);
   bBlock(BUILDINGS.blockB);
   cBlock(BUILDINGS.blockC);
@@ -418,10 +415,10 @@ export function buildWorld(scene, M, quality) {
     const [x, z] = at(f, f.len * 0.2, 0.06);
     solo(signMaterial(name, { w: 1024, h: 180, bg: null, fg: '#f1ece2', font: 'bold 130px "Avenir Next", Arial' }), quadGeo(4.2, 0.74), x, 4.5, z, f.yaw, false);
   }
-  // the open stone skybridges: Block B to Block C on the 1st and 2nd floors, Block A to Block B on the 2nd
+  // the open stone skybridges
   for (const b of SKYBRIDGES) skybridge(b);
   // the drop-off canopy at the east end of the passage, right in front of Residency-4
-  const DROP = { x: -43.5, z: -52 };            // at the east road, across from Residency-4
+  const DROP = { x: -43.5, z: -52 };  // at the east road, across from Residency-4
   dropoffCanopy(DROP.x, DROP.z);
   {
     const pick = signMaterial('PICK-UP &', { w: 512, h: 768, bg: '#ffffff', fg: '#c62828', font: 'bold 78px Arial', sub: 'DROP-OFF POINT', subFont: 'bold 56px Arial', border: '#c62828' });
@@ -438,11 +435,11 @@ export function buildWorld(scene, M, quality) {
   atriumCourt();
   // the south end of Block A is for staff only
   postSign(signMaterial('RESTRICTED', { w: 512, h: 768, bg: '#c62828', fg: '#ffffff', font: 'bold 84px Arial', sub: 'STAFF ONLY', subFont: 'bold 62px Arial', border: '#ffffff' }), -164.1, -23.2, 0);
-  // lamp posts down both sides of the long passage between Block B and Block C, east of the skybridges
+  // lamp posts down both sides of the long passage between Block B and Block C
   for (const x of [-103, -85, -67, -52]) plazaLamp(x, -45.3);
   for (const x of [-94, -76, -58]) plazaLamp(x, -58.7);
 
-  // ------------------------------------------------------------ Residency 1, 2 and 3 and the Nescafé store
+  // --- Residency 1, 2 and 3 and the Nescafé store ---
   // Residency 1's door sits between Pushpa Devi Dining Hall and the Nescafé store
   for (const k of ['res1', 'res2', 'res3']) residency(BUILDINGS[k], k === 'res1' ? [11] : null);
   pdHall(BUILDINGS.pdHall);
@@ -451,13 +448,13 @@ export function buildWorld(scene, M, quality) {
   {
     const pick = signMaterial('PICK-UP &', { w: 512, h: 768, bg: '#ffffff', fg: '#c62828', font: 'bold 78px Arial', sub: 'DROP-OFF POINT', subFont: 'bold 56px Arial', border: '#c62828' });
     for (const z of [-171.5, -192.5]) postSign(pick, -190.4, z, -PI / 2);
-    postSign(pick, 5.5, -77.6, -PI / 2);   // and for Residency-4 (the boys hostel) on the east road
+    postSign(pick, 5.5, -77.6, -PI / 2);  // and for Residency-4 (the boys hostel) on the east road
   }
   for (let z = -100; z > -268; z -= 26) lamp(-128.8, z, 1);
   // AC units on pads in the strip between the west wings and the west road
   for (let z = -104; z > -260; z -= 9) if (R() < 0.6) { B.box('concrete', 1.4, 0.25, 1.6, -188.4, 0.12, z); B.box('acUnit', 0.9, 1.3, 1.2, -188.4, 0.9, z); C.rect(-189.1, z - 0.8, -187.7, z + 0.8, 1.6); }
 
-  // ------------------------------------------------------------ the west street: staff parking, restricted bays and kiosks
+  // --- the west street: staff parking, restricted bays and kiosks ---
   {
     const inStaff = (y) => ZONES.some((zn) => zn.kind === 'staff' && y > zn.y0 + 2.5 && y < zn.y1 - 2.5);
     for (let z = -24; z > -270; z -= 5.4) {
@@ -486,7 +483,7 @@ export function buildWorld(scene, M, quality) {
     for (const z of [-97, -101]) stopBarrier(-206.5, z);
   }
 
-  // ------------------------------------------------------------ north-west corner and the north wall
+  // --- north-west corner and the north wall ---
   for (const [x, z] of [[-196, -287], [-184, -287.5]]) cableDrum(x, z);
   for (const [x, z] of [[-172, -287], [-150, -287]]) brickPile(x, z);
   B.box('dumpster', 2.4, 1.3, 1.4, -160, 0.75, -287.3);
@@ -494,7 +491,7 @@ export function buildWorld(scene, M, quality) {
   for (let x = -130; x < 0; x += 9) trees.push({ x: x + R() * 2, z: -287.6, s: 0.55 + R() * 0.2, kind: 'ash' });
   for (let x = -190; x < 0; x += 30) lamp(x, -285.2, 0);
 
-  // ------------------------------------------------------------ east side: the courts, the Arena with Chai Adda, the football ground
+  // --- east side: the courts, the Arena with Chai Adda, the football ground ---
   tennisCourt(TENNIS);
   basketCourt(BASKETBALL);
   arena(BUILDINGS.arena);
@@ -503,16 +500,16 @@ export function buildWorld(scene, M, quality) {
   for (let z = -100; z > -270; z -= 10) trees.push({ x: -41 + (R() - 0.5), z, s: 0.8 + R() * 0.3, kind: R() < 0.5 ? 'oak' : 'ash' });
   for (let z = -30; z > -276; z -= 20) lamp(-39.2, z, 1);
 
-  // ------------------------------------------------------------ Residency-4: the long block facing the drop-off
+  // --- Residency-4: the long block facing the drop-off ---
   res4Block(BUILDINGS.res4);
 
-  // ------------------------------------------------------------ the two big grounds: young trees round the edges
+  // --- the two big grounds: young trees round the edges ---
   for (let i = 0; i < 26; i++) {
     const side = i % 2, t = R();
     trees.push({ x: side ? -116 : -42, z: -160 - t * 108, s: 0.5 + R() * 0.3, kind: 'sapling' });
   }
 
-  // ------------------------------------------------------------ Central Park: the old neem tree with a round brick seat
+  // --- Central Park: the old neem tree with a round brick seat ---
   {
     const [nx, nz] = NEEM;
     trees.push({ x: nx, z: nz, s: 1.55, kind: 'oak' });
@@ -524,7 +521,7 @@ export function buildWorld(scene, M, quality) {
     foot(nx - 3.4, nz - 3.4, nx + 3.4, nz + 3.4, '#a0533e', 'round');
   }
 
-  // ------------------------------------------------------------ outside: the road to Gate 1, the parking lots, the main entrance
+  // --- outside: the road to Gate 1, the parking lots, the main entrance ---
   for (const [x, z] of [[-8, 30], [-2, 30], [4, 30], [14, 31], [26, 30]]) parkedCar(x, z, PI / 2);
   const LOTS = [MR(-150, -58, -40, -24), MR(-292, 4, -232, 52)];
   parkingLot(LOTS[0], [{ z: 28.2, yaw: PI }, { z: 38.6, yaw: 0 }, { z: 43.4, yaw: PI }, { z: 53.8, yaw: 0 }], (x, z) => z < 30 && Math.abs(x + 94) < 8);
@@ -547,12 +544,11 @@ export function buildWorld(scene, M, quality) {
   B.box('concreteDark', 90, 9, 22, -110, 4.5, 80);
   B.box('metal', 92, 0.6, 24, -110, 9.2, 80);
 
-  // ------------------------------------------------------------ the Damru fest
+  // --- the Damru fest ---
   const fest = buildFest({ B, C, M, solo, foot, anims, R, signMaterial, group }, quality);
 
-  // ------------------------------------------------------------ done: merge everything
-  // keep reflections subtle: matte paving, roads and walls (no sky sheen on the ground), softer glass
-  // and metal. envMapIntensity scales the sky reflection each material picks up.
+  // --- done: merge everything ---
+  // keep reflections subtle
   for (const k of ['forecourt', 'striped', 'asphalt', 'pavers', 'checker', 'plaza', 'atrium', 'stone', 'concrete', 'concreteDark', 'kerb',
     'court', 'courtGreen', 'courtLine', 'sand', 'pitch', 'hatch', 'tennis', 'brick', 'brickDark', 'granite', 'white', 'whitePaint', 'nesCream', 'tensile']) {
     const m = M[k];
@@ -563,8 +559,8 @@ export function buildWorld(scene, M, quality) {
     if (m && m.isMeshStandardMaterial) { m.metalness = Math.min(m.metalness, 0.35); m.roughness = Math.max(m.roughness, 0.32); m.envMapIntensity = 0.55; }
   }
   for (const m of Object.values(M)) if (m && m.isMeshStandardMaterial && m.envMapIntensity > 0.7) m.envMapIntensity = 0.7;
-  const meshes = B.build(group, M, { noCast: ['bulbWarm', 'bulbAmber', 'bulbPink', 'bulbBlue', 'bulbGreen', 'lanternOrange', 'lanternRed', 'lanternYellow', 'marigold', 'marigoldY', 'leafGreen', 'parGlow', 'headLens', 'winLit', 'downlight', 'lampGlow', 'kerb', 'pavers', 'plaza', 'atrium', 'checker', 'forecourt', 'striped', 'asphalt', 'court', 'courtGreen', 'courtLine', 'pitch', 'hatch', 'tennis', 'glass', 'bridgeGlass', 'frame', 'jali', 'cable', 'redSign', 'flowerWhite', 'flowerYellow', 'flowerPink', 'sand'] });
-  return { C, map, trees, palms, anims, group, meshes, fest, lampSpots, pit: PIT };
+  const meshes = B.build(group, M, { noCast: ['bulbWarm', 'bulbAmber', 'bulbPink', 'bulbBlue', 'bulbGreen', 'lanternOrange', 'lanternRed', 'lanternYellow', 'marigold', 'marigoldY', 'leafGreen', 'parGlow', 'headLens', 'winLit', 'downlight', 'lampGlow', 'kerb', 'pavers', 'plaza', 'atrium', 'checker', 'forecourt', 'striped', 'asphalt', 'court', 'courtGreen', 'courtLine', 'pitch', 'hatch', 'tennis', 'glass', 'bridgeGlass', 'frame', 'jali', 'cable', 'redSign', 'flowerWhite', 'flowerYellow', 'flowerPink', 'sand'], cell: 64 });
+  return { C, map, trees, palms, anims, group, meshes, fest, lampSpots, pit: PIT, ground };
 
   // ============================================================ building blocks
   function windowRow(f, y, opt = {}) {
@@ -644,21 +640,21 @@ export function buildWorld(scene, M, quality) {
       const f = F[side];
       for (let fl = 1; fl < b.floors; fl++) windowRow(f, fl * b.fh + b.fh * 0.55, { bay: 3.4, w: 1.4, h: 2.2 });
     }
-    // south (avenue): tall brick piers with the ground floor set back, steps at the entrance
+    // south (avenue)
     const f = F.s;
     let [x, z] = at(f, f.len / 2, -1.5);
     B.add('glass', quadGeo(f.len - 2, 3.4), x, 1.9, z + 0.02, f.yaw);
     for (let t = 1; t < f.len; t += 4.5) { [x, z] = at(f, t, 0.3); B.add('brick', boxGeo(1.0, b.fh, 0.6), x, b.fh / 2, z, f.yaw); }
     for (let s = 0; s < 3; s++) { [x, z] = at(f, f.len * 0.65, 0.9 + s * 0.4); B.add('stone', boxGeo(6, 0.15, 0.4), x, 0.07 + (2 - s) * 0.15, z, f.yaw); }
-    // north (plaza): beige stone and glass entrance
+    // north (plaza)
     const n = F.n;
     [x, z] = at(n, n.len / 2, 0.05);
     B.add('glass', quadGeo(14, 3.8), x, 2, z, n.yaw);
     for (const tt of [n.len / 2 - 8, n.len / 2 + 8]) { [x, z] = at(n, tt, 0.4); B.add('stone', boxGeo(2.2, b.fh * 2, 0.8), x, b.fh, z, n.yaw); }
   }
 
-  // ------------------------------------------------------------ Blocks A, B and C (from the photos)
-  /** A window with three panes, a frame and a sill. */
+  // --- Blocks A, B and C (from the photos) ---
+  // A window with three panes, a frame and a sill
   function win3(f, t, y, w, h, lit = 0.32) {
     let [x, z] = at(f, t, 0.025);
     B.add('frame', quadGeo(w + 0.2, h + 0.2), x, y, z, f.yaw);
@@ -670,7 +666,7 @@ export function buildWorld(scene, M, quality) {
     [x, z] = at(f, t, 0.1);
     B.add('concrete', boxGeo(w + 0.3, 0.08, 0.2), x, y - h / 2 - 0.12, z, f.yaw);
   }
-  /** A big letter (or word) in light paint on a wall. */
+  // A big letter (or word) in light paint on a wall
   function wallLetter(text, f, t, y, size, off = 0.06) {
     const [x, z] = at(f, t, off);
     const wide = text.length > 1;
@@ -679,16 +675,15 @@ export function buildWorld(scene, M, quality) {
   }
 
   function aBlock(b) {
-    // Block A, seven storeys: a beige stone base of two floors set back behind a double-height colonnade
-    // of square stone pillars on the Atrium side, brick floors above with big windows
+    // Block A, seven storeys
     const H = b.floors * b.fh, base = 2 * b.fh, inner = b.x1 - 4;
     const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, d = b.z1 - b.z0;
     const low = { x0: b.x0, z0: b.z0, x1: inner, z1: b.z1 };
     B.box('stone', inner - b.x0, base, d, (b.x0 + inner) / 2, base / 2, cz);
-    B.box('brick', 0.1, base, d, b.x0 - 0.05, base / 2, cz);               // the west face is brick
+    B.box('brick', 0.1, base, d, b.x0 - 0.05, base / 2, cz);  // the west face is brick
     B.box('brick', b.x1 - b.x0, H - base, d, cx, base + (H - base) / 2, cz);
     B.box('stone', b.x1 - b.x0 + 0.3, 0.5, d + 0.3, cx, base + 0.25, cz);  // stone band over the colonnade
-    B.box('stone', 4, 0.06, d, (inner + b.x1) / 2, base - 0.03, cz);         // soffit
+    B.box('stone', 4, 0.06, d, (inner + b.x1) / 2, base - 0.03, cz);  // soffit
     roof(b, H);
     C.rect(low.x0, low.z0, low.x1, low.z1, H);
     foot(b.x0, b.z0, b.x1, b.z1, '#b5735b');
@@ -700,8 +695,7 @@ export function buildWorld(scene, M, quality) {
     B.box('stone', 4, 0.12, d, (inner + b.x1) / 2, 0.06, cz);
     B.add('hazard', groundGeo(0.25, d), b.x1 - 0.15, 0.125, cz);
     for (let z = b.z0 + 6; z < b.z1 - 1; z += 6) B.box('downlight', 0.4, 0.03, 0.4, inner + 2, base - 0.07, z);
-    // the inner wall behind the colonnade, from the south end: glass shopfronts, the mountain painting,
-    // grey shutters, then the glass front of the A-Block Dining Hall
+    // the inner wall behind the colonnade, from the south end
     const xw = inner + 0.03, yaw = PI / 2;
     const glassRun = (z0, z1, litK) => {
       const n = Math.max(1, Math.round((z1 - z0) / 2)), pw = (z1 - z0) / n;
@@ -735,11 +729,9 @@ export function buildWorld(scene, M, quality) {
   }
 
   function bBlock(b) {
-    // Block B, four storeys with big three-pane windows. Its north-west corner is open on the ground
-    // floor (the tree painting and the stair inside), five flags in a granite planter on the Atrium
-    // side, a stone porch under the bridge from Block A, louvres on the passage side
+    // Block B, four storeys with big three-pane windows
     const H = b.floors * b.fh, fh = b.fh, cz = (b.z0 + b.z1) / 2;
-    const ox = b.x0 + 6, oz = b.z0 + 9;    // the open corner: x0..ox, z0..oz
+    const ox = b.x0 + 6, oz = b.z0 + 9;  // the open corner
     B.box('brick', b.x1 - ox, fh, b.z1 - b.z0, (ox + b.x1) / 2, fh / 2, cz);
     B.box('brick', ox - b.x0, fh, b.z1 - oz, (b.x0 + ox) / 2, fh / 2, (oz + b.z1) / 2);
     B.box('brick', b.x1 - b.x0, H - fh, b.z1 - b.z0, (b.x0 + b.x1) / 2, fh + (H - fh) / 2, cz);
@@ -748,9 +740,9 @@ export function buildWorld(scene, M, quality) {
     C.rect(ox, b.z0, b.x1, b.z1, H);
     C.rect(b.x0, oz, ox, b.z1, H);
     foot(b.x0, b.z0, b.x1, b.z1, '#b86a52');
-    // the open corner: a stone column, the painting on the inner wall, glass, a lit ceiling, the stair
+    // the open corner
     B.box('stone', 0.8, fh, 0.8, b.x0 + 0.4, fh / 2, b.z0 + 0.4);
-    B.box('stone', ox - b.x0, 0.08, oz - b.z0, (b.x0 + ox) / 2, 0.04, (b.z0 + oz) / 2);    // its stone floor
+    B.box('stone', ox - b.x0, 0.08, oz - b.z0, (b.x0 + ox) / 2, 0.04, (b.z0 + oz) / 2);  // its stone floor
     C.rect(b.x0, b.z0, b.x0 + 0.8, b.z0 + 0.8, fh);
     solo(M.muralGond, quadGeo(oz - b.z0 - 0.4, 3.4), ox - 0.02, 1.85, (b.z0 + oz) / 2, -PI / 2, false);
     B.add('glass', quadGeo(ox - b.x0 - 0.9, 3.4), (b.x0 + ox) / 2 + 0.4, 1.85, oz - 0.02, PI);
@@ -779,8 +771,8 @@ export function buildWorld(scene, M, quality) {
       const bay = 4.0, n = Math.floor(f.len / bay), m = (f.len - n * bay) / 2;
       for (let fl = 1; fl < b.floors; fl++) for (let i = 0; i < n; i++) {
         const t = m + bay * (i + 0.5);
-        if (side === 'n' && t > f.len - 10.5 && fl <= 2) continue;          // where the bridges to Block C land
-        if (side === 'w' && fl === 2 && t > 9.5 && t < 16.5) continue;                // the bridge from Block A
+        if (side === 'n' && t > f.len - 10.5 && fl <= 2) continue;  // where the bridges to Block C land
+        if (side === 'w' && fl === 2 && t > 9.5 && t < 16.5) continue;  // the bridge from Block A
         win3(f, t, fl * fh + fh * 0.55, 3.0, 2.6);
       }
       if (side === 'e' || side === 's') for (let i = 0; i < n; i++) win3(f, m + bay * (i + 0.5), fh * 0.52, 3.0, 2.8, 0.5);
@@ -816,8 +808,7 @@ export function buildWorld(scene, M, quality) {
   }
 
   function cBlock(b) {
-    // Block C, four storeys of brick: three beige stone jali panels stacked on its Atrium face, punched
-    // windows of different widths, two brick towers on the roof, stone steps with water channels
+    // Block C, four storeys of brick
     const H = b.floors * b.fh, fh = b.fh;
     brickMass(b, H, 'brick', '#b86a52');
     B.box('concrete', b.x1 - b.x0 + 0.4, 0.45, b.z1 - b.z0 + 0.4, (b.x0 + b.x1) / 2, H + 0.22, (b.z0 + b.z1) / 2);
@@ -836,7 +827,7 @@ export function buildWorld(scene, M, quality) {
       B.box('brick', 8, 5.2, 9, b.x0 + 0.5 + 4, y + 2.6, s0 + 4.5);
       B.box('concrete', 8.3, 0.25, 9.3, b.x0 + 0.5 + 4, y + 5.3, s0 + 4.5);
     }
-    // the Atrium (west) face: punched windows of different widths and the jali column
+    // the Atrium (west) face
     const F = faces(b), w = F.w;
     const cols = [[2.3, 0.9], [4.6, 0.9], [7.3, 'jali'], [9.6, 0.9], [12.6, 2.6], [16, 2.6], [19.6, 2.6]];
     for (let fl = 0; fl < b.floors; fl++) {
@@ -862,7 +853,7 @@ export function buildWorld(scene, M, quality) {
         win(w, t, y, kind, 2.2);
       }
     }
-    // the passage (south) face: big grid windows, a door, the letter and the board
+    // the passage (south) face
     const s = F.s;
     for (let fl = 0; fl < b.floors; fl++) for (let t = 13; t < s.len - 1; t += 3.6) {
       if (fl === 0 && t > 20 && t < 24) continue;
@@ -949,10 +940,7 @@ export function buildWorld(scene, M, quality) {
   }
 
   function res4Block(b) {
-    // Residency-4 as in the photo from the drop-off: ten storeys, a dark ground floor of glass
-    // shopfronts (some bays draped in green tarp) under a long grey podium balcony with a railing,
-    // then nine floors of grey panels between tall brick piers, the piers rising past the roof into
-    // a row of open frames, steel frames on the roof
+    // Residency-4 as in the photo from the drop-off
     const gh = 5.2, H = gh + (b.floors - 1) * b.fh;
     brickMass(b, H, 'brick', '#a5503a');
     roof(b, H);
@@ -995,8 +983,7 @@ export function buildWorld(scene, M, quality) {
       for (let t = 0.5; t < f.len; t += 1.2) { [x, z] = at(f, t, 2.35); B.add('steel', boxGeo(0.04, 1.0, 0.04), x, gh + 0.85, z, f.yaw); }
       for (let t = 4; t < f.len; t += 8) { [x, z] = at(f, t, 1.3); B.box('downlight', 0.35, 0.03, 0.35, x, gh - 0.14, z); }
     }
-    // ground floor: glass shopfronts behind brick piers, some bays draped in green tarp, columns
-    // wrapped in silver sheet, steps and red hydrants
+    // ground floor: glass shopfronts behind brick piers, some bays draped in green tarp
     for (let t = 2; t < f.len; t += 6) {
       let [x, z] = at(f, t, 0.3);
       B.add('brick', boxGeo(1.1, gh, 0.6), x, gh / 2, z, f.yaw);
@@ -1046,7 +1033,7 @@ export function buildWorld(scene, M, quality) {
   function arena(b) {
     const H = b.h, base = b.base, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
     const w = b.x1 - b.x0, d = b.z1 - b.z0;
-    // brick upper storeys; beige stone ground floor set back under a black canopy on the west front
+    // brick upper storeys
     B.box('brick', w, H - base, d, cx, base + (H - base) / 2, cz);
     B.box('stone', w - 1.6, base, d, cx + 0.8, base / 2, cz);
     roof(b, H);
@@ -1074,8 +1061,7 @@ export function buildWorld(scene, M, quality) {
     for (let z = b.z0 + 2.5; z < b.z1; z += 4) for (const dx of [0.5, -2.6]) B.box('downlight', 0.35, 0.03, 0.35, b.x0 + dx, base - 0.02, z);
     for (let z = b.z0 + 6; z < b.z1; z += 12) { B.box('stone', 1.1, base, 1.1, b.x0 - 4.2, base / 2, z); C.rect(b.x0 - 4.75, z - 0.55, b.x0 - 3.65, z + 0.55, base); }
     for (let s = 0; s < 3; s++) B.box('stone', 0.5, 0.16, 20, face - 0.5 - s * 0.5, 0.08 + (2 - s) * 0.16, cz);
-    // LEARNERS ARENA in red letters on a white plinth at the south-west corner
-    // CHAI ADDA on the canopy fascia, and tea tables out on the walk under the canopy
+    // LEARNERS ARENA in red letters on a white plinth at the south-west corner CHAI ADDA on the
     const chai = signMaterial('CHAI ADDA', { w: 1024, h: 180, bg: '#4a2410', fg: '#ffd27a', font: 'bold 120px Georgia, serif', emissive: 0.9 });
     solo(chai, quadGeo(6.2, 0.7), b.x0 - 4.93, base + 0.2, chaiZ, -PI / 2, false);
     for (const dz of [-5, 0, 5]) cafeTable(b.x0 - 2.0, chaiZ + dz, false);
@@ -1123,27 +1109,23 @@ export function buildWorld(scene, M, quality) {
   }
 
   function skybridge({ along, a, b, c, w, y, piers = [], roof: top = false }) {
-    // an open skybridge, as in the photos: no glass, just a concrete deck with solid beige stone
-    // parapets on both sides (handrail on top inside), downlights underneath. On the Block B - Block C
-    // pair the lower level is roofed by the upper deck (slim steel posts between), and the upper level
-    // has a stone-edged roof on slim posts with a steel railing round it. along 'x': from x = a to b at
-    // z = c; along 'z': from z = a to b at x = c.
+    // an open skybridge, as in the photos
     const len = b - a, m = (a + b) / 2;
     const box = (key, lu, h, lw, u, yy, v) => (along === 'x' ? B.box(key, lu, h, lw, u, yy, v) : B.box(key, lw, h, lu, v, yy, u));
     const p0 = y - 0.8, p1 = y + 1.1, roofY = y + 3.45;
-    box('concrete', len, 0.8, w - 0.6, m, y - 0.4, c);                       // deck
-    box('stone', len, 0.05, w - 0.6, m, y + 0.025, c);                        // floor
+    box('concrete', len, 0.8, w - 0.6, m, y - 0.4, c);  // deck
+    box('stone', len, 0.05, w - 0.6, m, y + 0.025, c);  // floor
     for (const s of [-1, 1]) {
-      box('stone', len, p1 - p0, 0.3, m, (p0 + p1) / 2, c + s * (w / 2 - 0.15));   // parapet
-      box('stone', len, 0.08, 0.42, m, p1 + 0.04, c + s * (w / 2 - 0.15));         // coping
-      box('steel', len, 0.05, 0.05, m, y + 0.95, c + s * (w / 2 - 0.4));          // handrail inside
+      box('stone', len, p1 - p0, 0.3, m, (p0 + p1) / 2, c + s * (w / 2 - 0.15));  // parapet
+      box('stone', len, 0.08, 0.42, m, p1 + 0.04, c + s * (w / 2 - 0.15));  // coping
+      box('steel', len, 0.05, 0.05, m, y + 0.95, c + s * (w / 2 - 0.4));  // handrail inside
     }
     for (let u = a + 2; u < b - 1; u += 4) for (const s of [-1, 1]) box('downlight', 0.35, 0.03, 0.35, u, p0 - 0.01, c + s * w / 4);
     const posts = (y0, y1) => {
       for (let u = a + 1.5; u < b - 0.5; u += 3.5) for (const s of [-1, 1]) box('greyMetal', 0.12, y1 - y0, 0.12, u, (y0 + y1) / 2, c + s * (w / 2 - 0.15));
     };
     if (top) {
-      // the upper level of the pair: a roof on slim posts, lit underneath, a steel railing on the roof
+      // the upper level of the pair
       posts(p1 + 0.08, roofY);
       box('concrete', len, 0.3, w + 0.2, m, roofY + 0.15, c);
       box('stone', len, 0.5, 0.25, m, roofY + 0.2, c - w / 2 - 0.1);
@@ -1174,13 +1156,9 @@ export function buildWorld(scene, M, quality) {
     if (along === 'x') foot(a, c - w / 2, b, c + w / 2, '#d9c7a4', 'bridge'); else foot(c - w / 2, a, c + w / 2, b, '#d9c7a4', 'bridge');
   }
 
-  // ------------------------------------------------------------ the Atrium (paved courtyard)
+  // --- the Atrium (paved courtyard) ---
   function atriumCourt() {
-    // the paved courtyard between Blocks A, B and C: dark granite bands across the light tiles, the
-    // national flag on its tall white pole in a granite planter, the Pillar of Rishihood, frangipani
-    // trees in granite planters, low planters, steel benches, the stone jali wall on the north edge, the
-    // red direction board at the entrance and lamp posts. Block A is on the west side, Blocks B and C
-    // only 24 m across; the jali wall stands straight north of the flag, beside Block C's steps.
+    // the paved courtyard between Blocks A, B and C
     const ax0 = BUILDINGS.blockA.x1, ax1 = BUILDINGS.blockB.x0, az0 = -84, az1 = -20;
     const band = (r, y) => { for (const q of cutOut(r, PIT)) B.add('granite', groundGeo(q.x1 - q.x0, q.z1 - q.z0), (q.x0 + q.x1) / 2, y, (q.z0 + q.z1) / 2); };
     for (let z = az1 - 4; z > az0 + 10; z -= 12) band({ x0: ax0, z0: z - 0.3, x1: ax1, z1: z + 0.3 }, 0.075);
@@ -1223,7 +1201,7 @@ export function buildWorld(scene, M, quality) {
       lampSpots.push({ x, z, r: 3.5, k: 0.6 });
     }
     // frangipani trees in granite planters, and low planters with shrubs
-    for (const [x, z] of [[ax0 + 5, -25.5], [ax0 + 5, -47]]) {   // none in front of the Dining Hall
+    for (const [x, z] of [[ax0 + 5, -25.5], [ax0 + 5, -47]]) {  // none in front of the Dining Hall
       B.box('granite', 2.6, 0.7, 2.6, x, 0.35, z);
       B.add('dirt', groundGeo(2.3, 2.3), x, 0.71, z);
       for (let k = 0; k < 4; k++) B.add('hedge', bush(0.35), x + (k % 2 - 0.5) * 1.4, 0.85, z + (Math.floor(k / 2) - 0.5) * 1.4, R() * PI, 1, 0.7, 1);
@@ -1236,9 +1214,7 @@ export function buildWorld(scene, M, quality) {
       C.rect(x - 0.8, z - 0.8, x + 0.8, z + 0.8, 0.45);
     }
     for (const [x, z, yaw] of [[ax0 + 2.5, -51, PI / 2], [ax0 + 2.5, -67.5, PI / 2], [ax0 + 14, -62.5, 0]]) bench(x, z, yaw);
-    // the sunken court on the north edge, straight north of the flag, between Block A and Block C:
-    // stone steps with water channels go down from the Atrium to the low stone wall with a jali
-    // window, which stands at the bottom; granite faces line the sides of the court
+    // the sunken court on the north edge, straight north of the flag, between Block A and Block C
     {
       const fx = FLAG.c[0], xa = PIT.x0, xb = PIT.x1, zn = PIT.z0, zs = PIT.z1;
       const n = 4, rise = 0.3, deep = n * rise, d = (zs - (zn + 2.5)) / n, bot = -deep - 0.1;
@@ -1246,7 +1222,7 @@ export function buildWorld(scene, M, quality) {
       for (let k = 0; k < n; k++) {
         const z1 = zs - k * d, z0 = k < n - 1 ? z1 - d : zn, y = -(k + 1) * rise;
         B.box('stone', xb - xa, y - bot, z1 - z0, (xa + xb) / 2, (y + bot) / 2, (z0 + z1) / 2);
-        B.box('granite', xb - xa, 0.03, 0.12, (xa + xb) / 2, y + 0.005, z1 - 0.06);       // dark nosing
+        B.box('granite', xb - xa, 0.03, 0.12, (xa + xb) / 2, y + 0.005, z1 - 0.06);  // dark nosing
       }
       // two water channels running down the steps, lit along their sides
       for (const cxw of [fx - 3.5, fx + 3.5]) for (let k = 0; k < n; k++) {
@@ -1293,11 +1269,10 @@ export function buildWorld(scene, M, quality) {
   }
 
   function dropoffCanopy(x, z) {
-    // the drop-off canopy in front of Residency-4, as in the photo: a grey steel frame with glass
-    // panels, its roof rising towards the passage, on four round grey columns
-    const dx = 9, dz = 13, h0 = 6.2, h1 = 5.6;       // dx along the passage, dz across it
+    // the drop-off canopy in front of Residency-4, as in the photo
+    const dx = 9, dz = 13, h0 = 6.2, h1 = 5.6;  // dx along the passage, dz across it
     const tilt = Math.atan2(h0 - h1, dx), hm = (h0 + h1) / 2;
-    const roofAt = (u) => h1 + (h0 - h1) * (0.5 - u / dx);   // u from -dx/2 (passage side) to dx/2
+    const roofAt = (u) => h1 + (h0 - h1) * (0.5 - u / dx);  // u from -dx/2 (passage side) to dx/2
     const glassG = boxGeo(dx, 0.04, dz - 0.4); glassG.rotateZ(-tilt);
     B.add('canopyGlass', glassG, x, hm + 0.12, z);
     for (const sz of [-1, 1]) { const g = boxGeo(dx + 0.3, 0.35, 0.3); g.rotateZ(-tilt); B.add('greyMetal', g, x, hm, z + sz * dz / 2); }
@@ -1365,7 +1340,7 @@ export function buildWorld(scene, M, quality) {
       for (const k of [-1, 1]) lineSeg(cx + s * hl, cz + k * 2.45, ft, cz + k * 2.45);
       lineSeg(ft, cz - 2.45, ft, cz + 2.45);
       lineRing(ft, cz, 1.8);
-      // three-point line: an arc round the basket and two straight lines to the baseline
+      // three-point line
       const bx = cx + s * (hl - 1.575), a = Math.asin(6.6 / 6.75);
       lineRing(bx, cz, 6.75, s > 0 ? PI - a : -a, 2 * a);
       for (const k of [-1, 1]) lineSeg(bx - s * 6.75 * Math.cos(a), cz + k * 6.6, cx + s * hl, cz + k * 6.6);
@@ -1384,7 +1359,7 @@ export function buildWorld(scene, M, quality) {
   }
 
   function footballGround(c) {
-    // grass pitch with goals at the north and south ends, dugouts on the east touchline, fence and floodlights
+    // grass pitch with goals at the north and south ends, dugouts on the east touchline, fence
     const w = c.x1 - c.x0, d = c.z1 - c.z0, cz = (c.z0 + c.z1) / 2;
     B.add('pitch', groundGeo(w, d), (c.x0 + c.x1) / 2, 0.03, cz);
     const x0 = c.x0 + 2.5, x1 = c.x1 - 9.5, z0 = c.z0 + 2, z1 = c.z1 - 2, px = (x0 + x1) / 2, y = 0.04;
@@ -1403,7 +1378,7 @@ export function buildWorld(scene, M, quality) {
       lineSeg(px - 4.5, ga, px + 4.5, ga, y, 0.12);
       for (const k of [-1, 1]) lineSeg(px + k * 4.5, gz, px + k * 4.5, ga, y, 0.12);
       B.add('courtLine', new THREE.CircleGeometry(0.15, 12).rotateX(-PI / 2), px, y, gz - dir * 6);
-      const ha = Math.acos(2 / 5);   // the arc outside the penalty area
+      const ha = Math.acos(2 / 5);  // the arc outside the penalty area
       lineRing(px, gz - dir * 6, 5, (dir > 0 ? PI / 2 : -PI / 2) - ha, 2 * ha, y, 0.12);
       // the goal: white posts and crossbar, a box of net behind on a thin frame
       const gb = gz + dir * 1.4;
@@ -1419,7 +1394,7 @@ export function buildWorld(scene, M, quality) {
       solo(net, quadGeo(5.0, 2.0, true), px, 1.0, gb, 0, false);
       const top = quadGeo(5.0, 1.4, true); top.rotateX(-PI / 2);
       solo(net, top, px, 2.0, gz + dir * 0.7, 0, false);
-      C.rect(px - 2.5, Math.min(gz, gz + dir * 1.4), px + 2.5, Math.max(gz, gz + dir * 1.4), 2);
+      C.rect(px - 2.5, Math.min(gz, gz + dir * 1.4), px + 2.5, Math.max(gz, gz + dir * 1.4), 2).goal = true;  // balls go in (see football.js)
     }
     for (const z of [cz + 7, cz - 7]) canopy(c.x1 - 4.5, z);
     courtFence(c, 3.5);
@@ -1429,7 +1404,7 @@ export function buildWorld(scene, M, quality) {
   }
 
   function pdHall(b) {
-    // Pushpa Devi Dining Hall: a low brick hall along Residency 1, its glass front on the inner road
+    // Pushpa Devi Dining Hall
     const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, w = b.x1 - b.x0, d = b.z1 - b.z0, h = b.h, xf = b.x1;
     B.box('brick', w, h, d, cx, h / 2, cz);
     B.box('concrete', w + 0.5, 0.35, d + 0.5, cx, h + 0.17, cz);
@@ -1448,7 +1423,7 @@ export function buildWorld(scene, M, quality) {
     foot(b.x0, b.z0, b.x1, b.z1, '#a3523c');
   }
 
-  /** A sign board on two thin posts; yaw turns the face (0 faces +z). */
+  // A sign board on two thin posts
   function postSign(mat, x, z, yaw) {
     solo(mat, quadGeo(0.8, 1.2), x, 1.2, z, yaw, false);
     const ux = Math.cos(yaw), uz = -Math.sin(yaw);
@@ -1473,7 +1448,7 @@ export function buildWorld(scene, M, quality) {
   }
 
   function gate1(gx) {
-    // Gate 1: brick pillars either side of the road, an arch beam with the sign, a raised boom and the cabin
+    // Gate 1: brick pillars either side of the road, an arch beam with the sign, a raised boom
     for (const z of [4.6, 19.4]) {
       B.box('brick', 1.6, 6.2, 1.6, gx, 3.1, z);
       B.box('concrete', 1.9, 0.25, 1.9, gx, 6.32, z);
@@ -1593,10 +1568,9 @@ export function buildWorld(scene, M, quality) {
   }
 
   function nescafe(b) {
-    // the red Nescafé store: lit counter windows, glass door and the sign facing north to Residency 2,
-    // a cream awning with downlights, and tables with red umbrellas out front
+    // the red Nescafé store
     const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, w = b.x1 - b.x0, d = b.z1 - b.z0, h = b.h;
-    const zf = b.z0;   // the north (front) face
+    const zf = b.z0;  // the north (front) face
     B.box('nesRed', w, h, d, cx, h / 2, cz);
     B.box('nesCream', w + 0.3, 0.3, d + 0.3, cx, h + 0.15, cz);
     B.box('nesCream', w + 0.02, 0.5, d + 0.02, cx, 0.25, cz);
@@ -1649,7 +1623,7 @@ export function buildWorld(scene, M, quality) {
     foot(b.x0, b.z0, b.x1, b.z1, '#8c3f2e');
   }
 
-  // ------------------------------------------------------------ street furniture
+  // --- street furniture ---
   function lamp(x, z, dir) {
     B.add('darkMetal', new THREE.CylinderGeometry(0.06, 0.1, 8, 8), x, 4, z);
     const ax = dir === 1 ? 1 : 0, az = dir === 0 ? 1 : 0;
@@ -1791,7 +1765,7 @@ export function buildWorld(scene, M, quality) {
   }
 }
 
-/** A parked car built from rounded boxes. Material keys: body colour, carGlass, tyre, rim, lights. */
+// A parked car built from rounded boxes
 export function carParts(B, body, x, z, yaw) {
   const add = (key, geo, lx, ly, lz) => {
     const c = Math.cos(yaw), s = Math.sin(yaw);
