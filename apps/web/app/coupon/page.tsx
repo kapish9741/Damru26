@@ -49,8 +49,8 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
           <p className="font-yatra text-[13px] tracking-[0.18em]">Faculty and Damru team</p>
           <h2 className="mt-1 font-rakkas text-[clamp(30px,4.5vw,42px)] leading-none">Get your referral codes</h2>
           <p className="mt-3 text-[17px] leading-snug">
-            Sign in with your college Google account to see your codes. Rishihood faculty get one free pass and unlimited 50% off
-            passes to share; Damru team members get three 50% off passes.
+            Sign in with your college Google account to see your codes. Rishihood faculty and Damru team members each get
+            three 50% off passes to share.
           </p>
           {error && ERRORS[error] && (
             <p role="alert" className="mt-4 border-l-4 border-[#a3262a] bg-[#a3262a]/10 px-3 py-2 text-[15px] text-[#7a1418]">
