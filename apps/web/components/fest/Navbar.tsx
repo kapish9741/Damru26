@@ -61,7 +61,24 @@ function NavLink({ label, href, mobileHide = false }: { label: string; href: str
       </Link>
     );
   }
-  // static file (e.g. /map/index.html) — full page load; hash links — smooth scroll
+  // Explore RU (/map/index.html) — reopen GameIntro's game loader on plain click; other static files fall through normally
+  if (href === "/map/index.html") {
+    return (
+      <a
+        href={href}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          if (window.__damruGame === "off") return;
+          e.preventDefault();
+          window.dispatchEvent(new Event("damru:open-game"));
+        }}
+        className={className}
+      >
+        <span className="relative z-10">{label}</span>
+      </a>
+    );
+  }
+  // static file — full page load; hash links — smooth scroll
   if (href.startsWith("/")) {
     return (
       <a href={href} className={className}>
