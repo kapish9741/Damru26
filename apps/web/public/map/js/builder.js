@@ -1,5 +1,4 @@
-// Collects thousands of static pieces and merges them into one mesh per material, so the
-// whole campus draws in a few dozen calls. Geometry UVs are in metres (see materials.js).
+// collects thousands of static pieces and merges them into one mesh per material
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -9,7 +8,7 @@ const tmpE = new THREE.Euler();
 const tmpS = new THREE.Vector3();
 const tmpP = new THREE.Vector3();
 
-/** Box with UVs in metres on every face. */
+// box with UVs in metres on every face
 export function boxGeo(w, h, d) {
   const g = new THREE.BoxGeometry(w, h, d);
   const uv = g.attributes.uv;
@@ -24,7 +23,7 @@ export function boxGeo(w, h, d) {
   return g;
 }
 
-/** Flat rectangle on the ground (y up) with UVs in metres. */
+// flat rectangle on the ground (y up) with UVs in metres
 export function groundGeo(w, d) {
   const g = new THREE.PlaneGeometry(w, d);
   g.rotateX(-Math.PI / 2);
@@ -33,7 +32,7 @@ export function groundGeo(w, d) {
   return g;
 }
 
-/** Vertical rectangle facing +z with UVs 0..1 (pictures) or in metres. */
+// vertical rectangle facing +z with UVs 0..1 (pictures) or in metres
 export function quadGeo(w, h, metres = false) {
   const g = new THREE.PlaneGeometry(w, h);
   if (metres) {
@@ -43,7 +42,7 @@ export function quadGeo(w, h, metres = false) {
   return g;
 }
 
-/** Cylinder between two points. */
+// cylinder between two points
 export function barGeo(a, b, r, sides = 8) {
   const dir = new THREE.Vector3().subVectors(b, a);
   const len = dir.length();
@@ -56,10 +55,10 @@ export function barGeo(a, b, r, sides = 8) {
 
 export class StaticBuilder {
   constructor() {
-    this.parts = new Map(); // material key -> geometries
+    this.parts = new Map();  // material key -> geometries
   }
 
-  /** Adds geometry (taken over, not copied) at x,y,z with yaw (radians) and scale. */
+  // adds geometry (taken over, not copied) at x,y,z with yaw (radians) and scale
   add(key, geo, x = 0, y = 0, z = 0, yaw = 0, sx = 1, sy = 1, sz = 1, pitch = 0, roll = 0) {
     tmpE.set(pitch, yaw, roll, 'YXZ');
     tmpQ.setFromEuler(tmpE);
@@ -85,24 +84,39 @@ export class StaticBuilder {
     return this.add(key, boxGeo(w, h, d), x, y, z, yaw);
   }
 
-  /** Builds the merged meshes into `parent`. noShadow: material keys that should not cast. */
-  build(parent, materials, { noCast = [], noReceive = [] } = {}) {
+  // builds the merged meshes into `parent`
+  build(parent, materials, { noCast = [], noReceive = [], cell = 0 } = {}) {
     const meshes = {};
+    const c = new THREE.Vector3(), size = new THREE.Vector3();
     for (const [key, list] of this.parts) {
       const mat = materials[key];
       if (!mat) { console.warn('missing material', key); continue; }
-      // merge in chunks so no single buffer gets enormous
-      for (let i = 0; i < list.length; i += 4000) {
-        const merged = mergeGeometries(list.slice(i, i + 4000), false);
-        if (!merged) continue;
-        merged.computeBoundingSphere();
-        const mesh = new THREE.Mesh(merged, mat);
-        mesh.castShadow = !noCast.includes(key);
-        mesh.receiveShadow = !noReceive.includes(key);
-        mesh.matrixAutoUpdate = false;
-        mesh.name = 'static:' + key;
-        parent.add(mesh);
-        meshes[key] = mesh;
+      const buckets = new Map();
+      for (const g of list) {
+        let k = 'all';
+        if (cell) {
+          g.computeBoundingBox();
+          g.boundingBox.getCenter(c); g.boundingBox.getSize(size);
+          k = Math.max(size.x, size.z) > cell * 1.5 ? 'big' : `${Math.floor(c.x / cell)},${Math.floor(c.z / cell)}`;
+        }
+        if (!buckets.has(k)) buckets.set(k, []);
+        buckets.get(k).push(g);
+      }
+      for (const [k, geos] of buckets) {
+        // merge in chunks so no single buffer gets enormous
+        for (let i = 0; i < geos.length; i += 4000) {
+          const merged = mergeGeometries(geos.slice(i, i + 4000), false);
+          if (!merged) continue;
+          merged.computeBoundingSphere();
+          const mesh = new THREE.Mesh(merged, mat);
+          mesh.castShadow = !noCast.includes(key);
+          mesh.receiveShadow = !noReceive.includes(key);
+          mesh.matrixAutoUpdate = false;
+          mesh.name = 'static:' + key;
+          mesh.userData.cell = k;
+          parent.add(mesh);
+          meshes[key + '@' + k + (i ? ':' + i : '')] = mesh;
+        }
       }
     }
     this.parts.clear();

@@ -1,17 +1,12 @@
-// Every surface in the campus. World geometry carries UVs in metres; each texture's repeat
-// turns metres into tiles, so one material fits walls and paths of any size.
+// every surface in the campus
 import * as THREE from 'three';
 import { tex } from './assets.js';
-
-// Low quality (phones) leaves out the normal maps: a phone screen hardly shows the relief, and skipping them saves a
-// megabyte of download and ~30 MB of GPU memory, which is what iOS Safari runs out of first.
-let useNormals = true;
 
 function tiled(name, metresU, metresV = metresU, { normal = null, colour = true } = {}) {
   const map = tex(name, { colour });
   map.repeat.set(1 / metresU, 1 / metresV);
   let normalMap = null;
-  if (normal && useNormals) {
+  if (normal) {
     normalMap = tex(normal, { colour: false });
     normalMap.repeat.set(1 / metresU, 1 / metresV);
   }
@@ -19,7 +14,6 @@ function tiled(name, metresU, metresV = metresU, { normal = null, colour = true 
 }
 
 export function makeMaterials(quality) {
-  useNormals = quality !== 'low';
   const M = {};
   const std = (o) => new THREE.MeshStandardMaterial(o);
 
@@ -34,8 +28,11 @@ export function makeMaterials(quality) {
   M.plaza = std({ ...plz, color: 0xf7e9d6, roughness: 0.5, envMapIntensity: 0.6 });
   const stone = tiled('stone_beige.jpg', 3, 3, { normal: 'stone_beige_n.jpg' });
   M.stone = std({ ...stone, roughness: 0.75 });
-  M.concrete = std({ ...tiled('concrete.jpg', 4, 4), roughness: 0.9 });
-  M.concreteDark = std({ ...tiled('concrete.jpg', 4, 4), color: 0x8f8f8f, roughness: 0.9 });
+  // bump maps made from the photos themselves
+  const bump = (name) => (quality === 'low' ? {} : { normal: name });
+  const conc = tiled('concrete.jpg', 4, 4, bump('concrete_n.jpg'));
+  M.concrete = std({ ...conc, roughness: 0.9, normalScale: new THREE.Vector2(0.7, 0.7) });
+  M.concreteDark = std({ ...conc, color: 0x8f8f8f, roughness: 0.9, normalScale: new THREE.Vector2(0.7, 0.7) });
   const fence = tiled('fence.jpg', 3, 2.3);
   M.fence = std({ ...fence, roughness: 0.55, metalness: 0.3, side: THREE.DoubleSide });
   const jali = tex('jali.png');
@@ -43,15 +40,15 @@ export function makeMaterials(quality) {
   M.jali = std({ map: jali, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.7 });
   const lat = tex('gate_lattice.png', { repeat: false });
   M.gate = std({ map: lat, alphaTest: 0.4, side: THREE.DoubleSide, metalness: 0.6, roughness: 0.45, color: 0x8a8f94 });
-  M.sand = std({ ...tiled('sand.jpg', 5, 5), roughness: 1 });
-  M.dirt = std({ ...tiled('dirt.jpg', 6, 6), roughness: 1 });
-  M.hedge = std({ ...tiled('hedge.jpg', 0.9, 0.9), roughness: 0.95 });
+  M.sand = std({ ...tiled('sand.jpg', 5, 5, bump('sand_n.jpg')), roughness: 1 });
+  M.dirt = std({ ...tiled('dirt.jpg', 6, 6, bump('dirt_n.jpg')), roughness: 1 });
+  M.hedge = std({ ...tiled('hedge.jpg', 0.9, 0.9), roughness: 0.95, envMapIntensity: 0.3 });
   M.hedge.color.setRGB(0.95, 1.0, 0.9);
   M.court = std({ color: 0x9d4635, roughness: 0.85 });
   M.courtGreen = std({ color: 0x3f6e52, roughness: 0.85 });
   M.courtLine = std({ color: 0xf2efe6, roughness: 0.8 });
 
-  // glass reflects the evening sky (scene.environment); frames and metal
+  // glass reflects the evening sky (scene.environment)
   M.glass = std({ color: 0x3a4c58, metalness: 0.92, roughness: 0.05, envMapIntensity: 2.4 });
   M.glassLit = std({ color: 0x2a3540, metalness: 0.6, roughness: 0.1, emissive: 0xffe2b0, emissiveIntensity: 0.0 });
   M.frame = std({ color: 0x2e3236, metalness: 0.6, roughness: 0.45 });
@@ -80,12 +77,12 @@ export function makeMaterials(quality) {
   M.flowerPink = std({ color: 0xe75d86, roughness: 0.8 });
   M.arenaMural = std({ map: tex('arena_mural.jpg', { repeat: false }), roughness: 0.85 });
   M.arenaCafe = std({ map: tex('arena_cafe.jpg', { repeat: false }), emissive: 0xffffff, emissiveMap: tex('arena_cafe.jpg', { repeat: false }), emissiveIntensity: 0.55 });
-  M.towerRelief = std({ map: tex('tower_relief.jpg', { repeat: false }), normalMap: useNormals ? tex('tower_relief_n.jpg', { colour: false, repeat: false }) : null, roughness: 0.88 });
+  M.towerRelief = std({ map: tex('tower_relief.jpg', { repeat: false }), normalMap: tex('tower_relief_n.jpg', { colour: false, repeat: false }), roughness: 0.88 });
   M.flag = std({ map: tex('flag.jpg', { repeat: false }), side: THREE.DoubleSide, roughness: 0.8 });
   return M;
 }
 
-/** A material whose texture is drawn on a canvas (signs, banners, boards). */
+// A material whose texture is drawn on a canvas (signs, banners, boards)
 export function canvasMaterial(w, h, draw, { emissive = 0, transparent = false } = {}) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
@@ -99,17 +96,14 @@ export function canvasMaterial(w, h, draw, { emissive = 0, transparent = false }
   });
 }
 
-/** The Damru logo image, drawn into canvases once it has loaded. */
+// the Damru logo image, drawn into canvases once it has loaded
 export function logoImage(name = 'damru_logo_maroon.png') {
   const img = new Image();
   img.src = 'assets/textures/' + name;
   return img;
 }
 
-/**
- * A sign with the Damru logo: background, an optional line of text along the top, and the logo
- * fitted into `box` (fractions of the canvas: x, y, w, h). The logo is drawn when the image arrives.
- */
+// A sign with the Damru logo
 export function logoSign({ w = 1024, h = 512, bg = '#fbfaf7', top = null, topFont = '500 64px "Avenir Next", Arial', fg = '#555', logo = 'damru_logo_maroon.png', emissive = 0, box = [0.06, 0.24, 0.88, 0.72] } = {}) {
   let ctx = null;
   const mat = canvasMaterial(w, h, (g) => {
