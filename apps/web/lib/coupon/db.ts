@@ -4,9 +4,9 @@ import { env } from "@/lib/env";
 import { discountedPrice } from "@/lib/pass";
 
 /*
- * The coupon portal's data (tables in scripts/coupon-schema.sql), server only. Who gets which codes:
- *   faculty: a free code (100% off, 1 use) and a half code (50% off, unlimited uses)
- *   team:    a half code (50% off, 3 uses)
+ * The coupon portal's data (tables in scripts/coupon-schema.sql), server only. Faculty and the team get the same: a half
+ * code (50% off, 3 uses). Faculty used to also get a free code (100% off, 1 use) and unlimited half uses; a free code
+ * made then stays in the table for its history but can no longer be seen or used.
  */
 
 export type Role = "faculty" | "team";
@@ -35,10 +35,7 @@ export interface Redemption {
 }
 
 export const ALLOWANCE: Record<Role, { kind: CouponKind; discount_pct: number; max_uses: number | null }[]> = {
-  faculty: [
-    { kind: "free", discount_pct: 100, max_uses: 1 },
-    { kind: "half", discount_pct: 50, max_uses: null },
-  ],
+  faculty: [{ kind: "half", discount_pct: 50, max_uses: 3 }],
   team: [{ kind: "half", discount_pct: 50, max_uses: 3 }],
 };
 

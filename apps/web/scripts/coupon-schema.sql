@@ -8,8 +8,8 @@ CREATE TABLE IF NOT EXISTS coupon_members (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 
--- One row per code. Faculty get a 'free' code (100% off, 1 use) and a 'half' code (50% off, unlimited); the team get a
--- 'half' code (50% off, 3 uses). max_uses NULL means unlimited.
+-- One row per code. Faculty and the team each get a 'half' code (50% off, 3 uses); lib/coupon/db.ts (ALLOWANCE) is the
+-- rule. 'free' (100% off) is no longer given but stays allowed here for codes made before. max_uses NULL means unlimited.
 CREATE TABLE IF NOT EXISTS coupons (
   code          text PRIMARY KEY,
   owner_email   text NOT NULL REFERENCES coupon_members (email) ON DELETE CASCADE,
