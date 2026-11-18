@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Footer from "@/components/fest/Footer";
 import { FEST_CONFIG, FEST_DATES, FEST_VENUE } from "@/lib/fest";
-import { CORE_TEAM, PHOTO, TEAM_GROUPS, TECH_TEAM, type TeamGroup, type TeamMember } from "@/data/team";
+import { CORE_TEAM, LX_TEAM, PHOTO, TEAM_GROUPS, TECH_TEAM, type TeamGroup, type TeamMember } from "@/data/team";
 
 /*
  * The About Us page. It uses the same look as the Events page (components/events/EventsExplorer.tsx): the plum page with
@@ -221,8 +221,8 @@ export default function AboutPage() {
                 campus.
               </p>
               <p>
-                Students from colleges across the country come together for music, dance, theatre, art, literary, tech
-                and esports events, for stage shows that fill the evenings, and for a campus dressed as a palace.
+                Students from colleges across the country come together for music, dance, theatre, fashion, MUN, tech and
+                business, and esports events, for stage shows that fill the evenings, and for a campus dressed as a palace.
               </p>
               <p className="italic">
                 {FEST_CONFIG.name} is {FEST_CONFIG.tagline.toLowerCase()}, on {FEST_DATES.formattedDatesFull}. Everything you
@@ -242,13 +242,15 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* ---- 2. The core team (the larger cards), then the tech team, then the rest (all the same, smaller size) ---- */}
-        <Group group={CORE_TEAM} number={1} large />
+        {/* ---- 2. The LX team and the core team (the larger cards), then the tech team, then the rest (all the same, smaller size) ---- */}
+        <Group group={LX_TEAM} number={1} large />
 
-        <Group group={TECH_TEAM} number={2} large={false} />
+        <Group group={CORE_TEAM} number={2} large />
+
+        <Group group={TECH_TEAM} number={3} large={false} />
 
         {TEAM_GROUPS.map((group, i) => (
-          <Group key={group.id} group={group} number={i + 3} large={false} />
+          <Group key={group.id} group={group} number={i + 4} large={false} />
         ))}
       </div>
 

@@ -5,13 +5,13 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
-  BookOpen,
+  Landmark,
   Code,
   Drama,
   Gamepad2,
   MapPin,
   Music,
-  Palette,
+  Shirt,
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
@@ -22,9 +22,9 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Music,
   Dance: Sparkles,
   Theatre: Drama,
-  Art: Palette,
-  Literary: BookOpen,
-  Tech: Code,
+  Fashion: Shirt,
+  MUN: Landmark,
+  "Tech & Business": Code,
   Esports: Gamepad2,
 };
 

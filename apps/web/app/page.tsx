@@ -9,6 +9,7 @@ import GameIntro from "@/components/fest/GameIntro";
 import JsonLd from "@/components/seo/JsonLd";
 import SectionTracker from "@/components/analytics/SectionTracker";
 import GeneralPassSection from "@/components/pass/GeneralPassSection";
+import { MODE_SCRIPT } from "@/lib/game-mode";
 
 export default function Home() {
   return (
@@ -19,6 +20,9 @@ export default function Home() {
       <SectionTracker />
       {/* the site opens on the campus game (after the intro loader), with Register Now and Skip to Website on top */}
       <GameIntro />
+      {/* decides, before React, whether the game loads now (computers), on tap (phones) or not at all; it needs the
+          game's iframe above to be in the page already */}
+      <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
       {/* fixed navbar: the Damru logo shrinks into it as you scroll away from the hero */}
       <Navbar />
       {/* each page carries a base colour of its own, so nothing ever shows the near-black page behind while art loads */}

@@ -27,6 +27,9 @@ export default function CloudsLayerWeb() {
             alt=""
             fill
             sizes="100vw"
+            // the clouds are the page's largest paint (LCP), so they load at once instead of lazily
+            loading="eager"
+            fetchPriority="high"
             className="object-contain object-top"
             draggable={false}
           />
@@ -39,6 +42,7 @@ export default function CloudsLayerWeb() {
             alt=""
             fill
             sizes="100vw"
+            loading="eager"
             className="object-contain object-top"
             draggable={false}
           />
