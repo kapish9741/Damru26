@@ -126,7 +126,7 @@ export default async function Image() {
             opacity: 0.85,
           }}
         >
-          Music • Dance • Theatre • Hackathons • Esports • Art
+          Music • Dance • Theatre • Hackathons • Esports • Fashion
         </div>
       </div>
     ),

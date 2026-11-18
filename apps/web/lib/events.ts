@@ -6,9 +6,9 @@ export type EventCategory =
   | "Music"
   | "Dance"
   | "Theatre"
-  | "Art"
-  | "Literary"
-  | "Tech"
+  | "Fashion"
+  | "MUN"
+  | "Tech & Business"
   | "Esports";
 
 export interface FestEvent {
@@ -55,9 +55,9 @@ export const EVENT_CATEGORIES: EventCategory[] = [
   "Music",
   "Dance",
   "Theatre",
-  "Art",
-  "Literary",
-  "Tech",
+  "Fashion",
+  "MUN",
+  "Tech & Business",
   "Esports",
 ];
 
@@ -148,56 +148,36 @@ export const EVENTS: FestEvent[] = [
     image: r2("/assets/events-2/kathputli.webp"),
   },
 
-  // ── Art ────────────────────────────────────────────────────────────
+  // ── Fashion ────────────────────────────────────────────────────────
   {
     id: "shahi-libaas",
     title: "Shahi Libaas: Fashion Show",
     register: "https://unstop.com/p/fashion-show-damru26-rishihood-university-1775382",
-    category: "Art",
+    category: "Fashion",
     blurb: "Damru's signature runway spectacle blending royal Rajasthani heritage with modern haute couture.",
     venue: "Main Stage",
     prizePool: "₹50,000",
     image: r2("/assets/events-2/shahi libas.webp"),
   },
 
-  // ── Literary / Entrepreneurship ────────────────────────────────────
+  // ── MUN ────────────────────────────────────────────────────────────
   {
     id: "draven",
     title: "Draven: MUN",
     register: "https://unstop.com/p/draven-mun-2026-damru26-rishihood-university-1779726",
-    category: "Literary",
+    category: "MUN",
     blurb: "Model United Nations diplomacy simulation debating geopolitical crises and passing historic resolutions.",
     venue: "Conference Hall",
     prizePool: "₹40,000",
     image: r2("/assets/events-2/draven.webp"),
   },
-  {
-    id: "founders-on-the-loose",
-    title: "Founders on the Loose",
-    register: "https://unstop.com/p/founders-on-the-loose-damru26-rishihood-university-1786772",
-    category: "Literary",
-    blurb: "Visionary founders take the stage to share untold stories, bold pivots, and hard-won entrepreneurial lessons.",
-    venue: "Mini Auditorium",
-    prizePool: "₹10,000",
-    image: r2("/assets/events-2/founders on the loose.webp"),
-  },
-  {
-    id: "tinder-startups",
-    title: "Tinder for Startups",
-    register: "https://unstop.com/p/tinder-for-startups-damru26-rishihood-university-1786771",
-    category: "Literary",
-    blurb: "Fast-paced networking and pitch deck speed-dating connecting budding founders and ideas.",
-    venue: "Mini Auditorium",
-    prizePool: "₹10,000",
-    image: r2("/assets/events-2/tinder for startups.webp"),
-  },
 
-  // ── Tech ──────────────────────────────────────────────────────────
+  // ── Tech & Business ───────────────────────────────────────────────
   {
     id: "caffeine-code",
     title: "Caffeine Code: Hackathon",
     register: "https://unstop.com/p/caffeine-code-damru26-rishihood-university-1779656",
-    category: "Tech",
+    category: "Tech & Business",
     blurb: "An intense, caffeine-fuelled hackathon challenging teams to build, break, and ship under pressure.",
     venue: "Library",
     prizePool: "₹40,000",
@@ -207,13 +187,33 @@ export const EVENTS: FestEvent[] = [
     id: "clone-and-conquer",
     title: "Clone & Conquer: Hackathon",
     register: "https://unstop.com/p/clone-and-conquer-damru26-rishihood-university-1786774",
-    category: "Tech",
+    category: "Tech & Business",
     blurb: "Clone, customise, and conquer — teams race to replicate and improve real-world apps in record time.",
     venue: "TBD",
     prizePool: "₹15,000",
     image: r2("/assets/events-2/clone and conq.webp"),
   },
 
+  {
+    id: "founders-on-the-loose",
+    title: "Founders on the Loose",
+    register: "https://unstop.com/p/founders-on-the-loose-damru26-rishihood-university-1786772",
+    category: "Tech & Business",
+    blurb: "Visionary founders take the stage to share untold stories, bold pivots, and hard-won entrepreneurial lessons.",
+    venue: "Mini Auditorium",
+    prizePool: "₹10,000",
+    image: r2("/assets/events-2/founders on the loose.webp"),
+  },
+  {
+    id: "tinder-startups",
+    title: "Tinder for Startups",
+    register: "https://unstop.com/p/tinder-for-startups-damru26-rishihood-university-1786771",
+    category: "Tech & Business",
+    blurb: "Fast-paced networking and pitch deck speed-dating connecting budding founders and ideas.",
+    venue: "Mini Auditorium",
+    prizePool: "₹10,000",
+    image: r2("/assets/events-2/tinder for startups.webp"),
+  },
   // ── Esports ───────────────────────────────────────────────────────
   {
     id: "bgmi",

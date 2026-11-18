@@ -7,7 +7,7 @@ import { useReducedMotion } from "framer-motion";
 import type HTMLFlipBookComponent from "react-pageflip";
 import {
   ArrowUpRight,
-  BookOpen,
+  Landmark,
   ChevronLeft,
   ChevronRight,
   Code,
@@ -15,7 +15,7 @@ import {
   Gamepad2,
   MapPin,
   Music,
-  Palette,
+  Shirt,
   Sparkles,
   Trophy,
   type LucideIcon,
@@ -91,9 +91,9 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   Music,
   Dance: Sparkles,
   Theatre: Drama,
-  Art: Palette,
-  Literary: BookOpen,
-  Tech: Code,
+  Fashion: Shirt,
+  MUN: Landmark,
+  "Tech & Business": Code,
   Esports: Gamepad2,
 };
 

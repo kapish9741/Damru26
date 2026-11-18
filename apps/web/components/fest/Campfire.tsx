@@ -74,6 +74,11 @@ export default function Campfire() {
     // drawn at 30 fps, on the same frames as the other decorative loops (see lib/ambient): each draw re-renders the
     // four noise filters on the CPU
     const shouldDraw = ambientGate();
+    // Phones keep the fire's sway and its two shapes cross-fading (cheap: a transform and an opacity), but not the
+    // noise filters' motion or the brightness flicker: those re-rasterise the whole fire on the CPU on every draw, the
+    // largest share of a phone's work while the page sits on the hero (the puppets hang still on phones for the same
+    // reason).
+    const lite = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     const tick = (now: number) => {
       const dt = lastNow < 0 ? 0 : Math.min(100, now - lastNow);
       lastNow = now;
@@ -91,7 +96,7 @@ export default function Campfire() {
       const t = clock / 1000;
       const k = 230 / width;
 
-      LAYERS.forEach((layer, i) => {
+      if (!lite) LAYERS.forEach((layer, i) => {
         const field = layer.field;
         const ph = field.phase;
 
@@ -121,7 +126,7 @@ export default function Campfire() {
       const rise = 1 + 0.03 * wave(t * 2.1, 2.2);
       const glow = 1.03 + 0.07 * wave(t * 3.4, 0.9);
       sway.style.transform = `skewX(${lean.toFixed(3)}deg) scaleY(${rise.toFixed(4)})`;
-      sway.style.filter = `brightness(${glow.toFixed(3)})`;
+      if (!lite) sway.style.filter = `brightness(${glow.toFixed(3)})`;
 
       frame = requestAnimationFrame(tick);
     };
