@@ -73,26 +73,31 @@ function frameCanvas(photo: { width: number; height: number }, source: CanvasIma
 // phones hang a smaller set, to keep GPU memory modest
 const artFor = (narrow: boolean) => (narrow ? ART.filter((_, i) => i % 3 !== 2) : ART);
 
+const LOGO_2025_SRC = r2("/assets/corridor-logo.webp");
+const LOGO_2024_SRC = r2("/assets/corridor-logo-2024-v2.webp");
+
+const preloadImage = (src: string, cors: boolean) =>
+  new Promise<void>((resolve) => {
+    const img = new Image();
+    if (cors) img.crossOrigin = "anonymous";
+    img.onload = () => resolve();
+    img.onerror = () => resolve();
+    img.src = src;
+  });
+
 /**
- * Starts downloading the frame and the photographs while the door is still opening, so the corridor's own loads come
- * straight from the browser cache. Same CORS mode as the texture loader, so the cached copies are the ones it reuses.
+ * Starts downloading the frame, logos and photographs while the door is still opening, so the corridor's own loads come
+ * straight from the browser cache. Same CORS mode as each consumer, so the cached copies are the ones it reuses.
  */
 let preloading: Promise<void> | null = null;
 export function preloadCorridor(): Promise<void> {
   // once per page: both doors (and the scroll-in prefetch) share the same downloads; it settles when every image has
   // either arrived or failed, so it never hangs on a broken one
-  preloading ??= Promise.all(
-    [FRAME_SRC, ...artFor(window.innerWidth < 768)].map(
-      (src) =>
-        new Promise<void>((resolve) => {
-          const img = new Image();
-          img.crossOrigin = "anonymous";
-          img.onload = () => resolve();
-          img.onerror = () => resolve();
-          img.src = src;
-        }),
-    ),
-  ).then(() => undefined);
+  preloading ??= Promise.all([
+    ...[FRAME_SRC, ...artFor(window.innerWidth < 768)].map((src) => preloadImage(src, true)),
+    preloadImage(LOGO_2025_SRC, false),
+    preloadImage(LOGO_2024_SRC, false),
+  ]).then(() => undefined);
   return preloading;
 }
 
@@ -549,7 +554,7 @@ export default function GloryCorridor({ onClose, year }: { onClose: () => void; 
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={r2(year === 2024 ? "/assets/corridor-logo-2024-v2.webp" : "/assets/corridor-logo.webp")}
+          src={year === 2024 ? LOGO_2024_SRC : LOGO_2025_SRC}
           alt="Damru"
           width={year === 2024 ? LOGO_2024.w : 1200}
           height={year === 2024 ? LOGO_2024.h : 634}
