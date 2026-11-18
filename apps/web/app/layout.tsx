@@ -135,7 +135,7 @@ export default function RootLayout({
         <noscript>
           <style>{`#damru-loader, #damru-game-intro { display: none !important; } html[data-loader] { overflow: visible !important; }`}</style>
         </noscript>
-        {/* the image host (Cloudflare R2): connect early, before the first image is asked for. crossOrigin matches the
+        {/* host (Cloudflare R2): connect early, before the first image is asked for. crossOrigin matches the
             images drawn into canvas/WebGL; the plain <img> requests get their own connection hint too */}
         {process.env.NEXT_PUBLIC_R2_PUBLIC_URL && (
           <>

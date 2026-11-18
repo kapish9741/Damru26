@@ -24,7 +24,7 @@
   font-display: swap;
 }
 
-@theme {
+@theme{
   --font-yatra: var(--font-yatra), 'Yatra One', cursive, system-ui, sans-serif;
   --font-cinzel: var(--font-cinzel), 'Cinzel', serif;
   --font-cinzel-decorative: var(--font-cinzel-decorative), 'Cinzel Decorative', 'Cinzel', serif;
