@@ -13,6 +13,20 @@ const nextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     remotePatterns: R2_URL ? [{ protocol: "https", hostname: new URL(R2_URL).hostname, pathname: "/damru/**" }] : [],
   },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/map",
+          destination: "/campus-map",
+        },
+        {
+          source: "/map/:path*",
+          destination: "/campus-map/:path*",
+        },
+      ],
+    };
+  },
   async redirects() {
     return [
       {
@@ -35,7 +49,7 @@ const nextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), fullscreen=(self), gamepad=(self), autoplay=(self)",
+            value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), fullscreen=(self), gamepad=(self), autoplay=(self)",
           },
         ],
       },
