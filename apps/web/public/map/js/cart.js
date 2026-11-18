@@ -1,42 +1,27 @@
-// the campus e-cart
+// The campus e-cart: a six-seat electric buggy with a roof, built from rounded parts.
+// Simple bicycle-model driving: throttle, brake, reverse, speed-sensitive steering.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { clamp, damp } from './util.js';
-import { BASKETBALL, PAVING } from './layout.js';
 import { pushOut } from './camel.js';
 
-// how a wheeled vehicle drives and how big it is
-export const CART_SPEC = {
-  type: 'cart', wheelbase: 2.3, max: 12.5, boost: 19, accel: 5.5, brake: 7, reverse: 2.8, drag: 1.4,
-  grip: 7, lean: 0.045, steer: 0.6, steerFall: 0.36, circles: [1.2, 0, -1.2], r: 0.72, wheelR: 0.29, reach: 3.4,
-  camDist: 7.6, camH: 1.75, pose: 'cart', exit: 1.4,
-};
-
-const PAVED = [...PAVING.map(([, rect]) => rect), BASKETBALL];
-const isPaved = ({ x, z }) => PAVED.some((r) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1);
+const WHEELBASE = 2.3;
 
 export class Cart {
-  // paint: the body colour (the first e-cart is white, the second saffron); spec: how it drives
-  constructor(paint = 0xf3f3f0, spec = CART_SPEC) {
-    this.paint = paint;
-    this.spec = spec;
+  constructor() {
     this.object = new THREE.Group();
     this.object.name = 'cart';
-    this.object.rotation.order = 'YXZ';
     this.pos = this.object.position;
     this.heading = 0;
     this.speed = 0;
     this.steer = 0;
     this.wheelSpin = 0;
-    this.lastSpeed = 0;
-    this.traction = 1;
-    this.offsetPoint = { x: 0, z: 0 };
     this.build();
   }
 
   build() {
     const std = (o) => new THREE.MeshStandardMaterial(o);
-    const paint = std({ color: this.paint, metalness: 0.3, roughness: 0.3 });
+    const paint = std({ color: 0xf3f3f0, metalness: 0.3, roughness: 0.3 });
     const maroon = std({ color: 0x7d1a22, metalness: 0.2, roughness: 0.4 });
     const black = std({ color: 0x1a1b1d, roughness: 0.55 });
     const seat = std({ color: 0x222326, roughness: 0.45 });
@@ -60,7 +45,7 @@ export class Cart {
     add(rb(1.36, 0.62, 0.75, 0.16), paint, 0, 0.72, 1.45);
     add(rb(1.38, 0.08, 0.77, 0.03), maroon, 0, 0.62, 1.45);
     for (const x of [-0.45, 0.45]) add(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 16), lamp, x, 0.85, 1.83, Math.PI / 2);
-    add(rb(1.4, 0.16, 0.12, 0.05), black, 0, 0.42, 1.86);  // bumper
+    add(rb(1.4, 0.16, 0.12, 0.05), black, 0, 0.42, 1.86);       // bumper
     add(rb(1.4, 0.16, 0.12, 0.05), black, 0, 0.42, -1.86);
     // dashboard and steering (driver on the right, as in India)
     add(rb(1.3, 0.12, 0.45, 0.04), black, 0, 1.0, 1.08);
@@ -74,7 +59,7 @@ export class Cart {
     add(new THREE.BoxGeometry(0.34, 0.025, 0.03), black, 0, 0, 0, 0, 0, 0, this.wheel);
     // body sides behind the cowl
     for (const x of [-0.66, 0.66]) add(rb(0.06, 0.32, 2.75, 0.02), paint, x, 0.66, -0.3);
-    // three benches
+    // three benches: front (driver + 1), middle, rear (facing back)
     const bench = (z, back, facing = 1) => {
       add(rb(1.2, 0.14, 0.5, 0.05), seat, 0, 0.78, z);
       add(rb(1.2, 0.48, 0.1, 0.05), seat, 0, 1.07, z - facing * 0.27, -facing * 0.12);
@@ -119,87 +104,45 @@ export class Cart {
 
   get forward() { return new THREE.Vector3(Math.sin(this.heading), 0, Math.cos(this.heading)); }
 
-  // ctl: {fwd, turn, run} while driven, else null (parked: rolls to a stop)
+  /** ctl: {fwd, turn} while driven, else null (parked: rolls to a stop). */
   update(dt, ctl, C, obstacles) {
-    const S = this.spec, fwd = ctl ? ctl.fwd : 0, turn = ctl ? ctl.turn : 0;
-    const tilt = this.object.rotation;
-    if (!ctl && !this.speed && !this.steer && !tilt.x && !tilt.z) return;
-    const grip = isPaved(this.pos) ? 1 : S.type === 'f1' ? 0.65 : 0.8;
-    this.traction = damp(this.traction, grip, 9, dt);
-    const max = (ctl && ctl.run ? S.boost : S.max) * this.traction;
+    const fwd = ctl ? ctl.fwd : 0, turn = ctl ? ctl.turn : 0;
+    const max = ctl && ctl.run ? 9 : 6.5;
     if (fwd > 0.1) {
-      if (this.speed < 0) this.speed = Math.min(0, this.speed + S.brake * fwd * this.traction * dt);
-      else if (this.speed < max) {
-        const pull = 1 - 0.78 * (this.speed / max) ** 2;
-        this.speed = Math.min(max, this.speed + S.accel * fwd * pull * this.traction * dt);
-      }
+      this.speed += (this.speed < 0 ? 7 : 2.8) * fwd * dt;
+      this.speed = Math.min(this.speed, max);
     } else if (fwd < -0.1) {
-      if (this.speed > 0) this.speed = Math.max(0, this.speed + S.brake * fwd * this.traction * dt);
-      else this.speed = Math.max(-S.reverse, this.speed + 2.2 * fwd * dt);
+      if (this.speed > 0.15) this.speed -= 7 * dt;
+      else this.speed = Math.max(-2.8, this.speed - 2.2 * dt);
     } else {
-      const drag = (S.drag / this.traction + 0.003 * this.speed * this.speed) * dt;
-      this.speed = Math.sign(this.speed) * Math.max(0, Math.abs(this.speed) - drag);
+      const drag = 1.4 * dt;
+      this.speed = Math.abs(this.speed) < drag ? 0 : this.speed - Math.sign(this.speed) * drag;
     }
     if (this.speed > max) this.speed = damp(this.speed, max, 2, dt);
-    const speed = Math.abs(this.speed);
-    const steerLimit = S.steer - S.steerFall * clamp(speed / S.boost, 0, 1);
-    this.steer = damp(this.steer, turn * steerLimit, 6, dt);
-    if (!turn && Math.abs(this.steer) < 1e-4) this.steer = 0;
-
-    // Cap cornering force at the available tyre grip. Advance the nose by less
-    // than half a collider radius per step, including as it swings into a turn.
-    const turnRate = this.turnRate();
-    const travel = (speed + Math.abs(turnRate) * S.wheelbase) * dt;
-    const steps = Math.max(1, Math.ceil(travel / (S.r * 0.45))), h = dt / steps;
-    const p = this.offsetPoint;
-    let impact = 0;
-    for (let step = 0; step < steps && this.speed; step++) {
-      const yaw = this.turnRate() * h;
-      const moveHeading = this.heading + yaw * 0.5;
-      this.pos.x += Math.sin(moveHeading) * this.speed * h;
-      this.pos.z += Math.cos(moveHeading) * this.speed * h;
-      this.heading += yaw;
-      const fx = Math.sin(this.heading), fz = Math.cos(this.heading);
-      for (const off of S.circles) {
-        p.x = this.pos.x + fx * off; p.z = this.pos.z + fz * off;
-        const hit = C.resolve(p, S.r) || pushOut(p, S.r, obstacles);
-        if (!hit) continue;
-        this.pos.x = p.x - fx * off; this.pos.z = p.z - fz * off;
-        const into = -(hit.x * fx + hit.z * fz) * Math.sign(this.speed);
-        if (into > 0.15) impact = Math.max(impact, into);
-      }
-      if (impact > 0.15) {
-        this.bump = Math.abs(this.speed) * impact;
-        this.speed *= impact > 0.85 ? -0.12 : 1 - impact;
-        break;
+    const lim = 0.6 - 0.32 * clamp(Math.abs(this.speed) / 9, 0, 1);
+    this.steer = damp(this.steer, turn * lim, 6, dt);
+    this.heading += (this.speed / WHEELBASE) * Math.tan(this.steer) * dt;
+    const f = this.forward;
+    this.pos.x += f.x * this.speed * dt;
+    this.pos.z += f.z * this.speed * dt;
+    for (const off of [1.2, 0, -1.2]) {
+      const p = { x: this.pos.x + f.x * off, z: this.pos.z + f.z * off };
+      const hit = C.resolve(p, 0.72) || pushOut(p, 0.72, obstacles);
+      if (hit) {
+        this.pos.x = p.x - f.x * off;
+        this.pos.z = p.z - f.z * off;
+        const into = -(hit.x * f.x + hit.z * f.z) * Math.sign(this.speed);
+        if (into > 0.3) { this.bump = Math.abs(this.speed); this.speed *= -0.15; }
       }
     }
     this.object.rotation.y = this.heading;
-    this.pose(dt);
-  }
-
-  turnRate() {
-    const S = this.spec;
-    const yaw = (this.speed / S.wheelbase) * Math.tan(this.steer);
-    const grip = S.grip * this.traction / Math.max(1, Math.abs(this.speed));
-    return clamp(yaw, -grip, grip);
-  }
-
-  // wheels turning and steering, and the steering wheel (also for a vehicle another player drives)
-  pose(dt) {
-    const S = this.spec, tilt = this.object.rotation;
-    const acceleration = (this.speed - this.lastSpeed) / Math.max(dt, 1e-3);
-    this.lastSpeed = this.speed;
-    tilt.x = damp(tilt.x, S.lean * clamp(-acceleration / 15, -1, 1) * 0.55, 8, dt);
-    tilt.z = damp(tilt.z, S.lean * clamp(this.speed * this.turnRate() / S.grip, -1, 1), 8, dt);
-    if (Math.abs(tilt.x) < 1e-4) tilt.x = 0;
-    if (Math.abs(tilt.z) < 1e-4) tilt.z = 0;
-    this.wheelSpin += (this.speed / S.wheelR) * dt;
+    // visuals: wheel spin, steering, a little body roll
+    this.wheelSpin += (this.speed / 0.29) * dt;
     for (const w of this.wheels) {
       w.spin.rotation.x = this.wheelSpin;
       if (w.front) w.pivot.rotation.y = this.steer;
     }
-    if (this.wheel) this.wheel.rotation.z = -this.steer * 2.2;
+    this.wheel.rotation.z = -this.steer * 2.2;
   }
 }
 

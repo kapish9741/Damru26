@@ -11,70 +11,27 @@ import { GAME_SRC, LEFT_GAME_KEY, type GameMode } from "@/lib/game-mode";
 /** Where "Register Now" goes: the events, where every registration lives. Swap in a registration URL here if one exists. */
 const REGISTER_TARGET = "#events";
 
-/** The game's start screen, trimmed from the outside: only the logo, player setup, Start button and controls are kept. */
+/** The game's start screen, trimmed from the outside: only its Start button and the controls are kept. */
 const START_SCREEN_TRIM = `
-  #intro .intro-logo, #intro .kicker, #intro h1, #intro .lede, #intro .intro-link,
+  #intro .intro-logo, #intro .kicker, #intro h1, #intro .lede,
   #intro #loadbar, #intro #loadtext, #intro .quality { display: none !important; }
-  /* a deeper backdrop on the start screen only, so the card, logo and Start read clearly; the game still shows faintly
-     behind it, and once play starts (this screen is hidden) it is fully visible */
-  #intro.panel-screen {
-    background: radial-gradient(ellipse at 50% 40%, rgba(62, 14, 34, 0.84), rgba(14, 4, 9, 0.96) 72%);
-    padding: calc(76px + var(--st, 0px)) calc(20px + var(--sr, 0px)) calc(24px + var(--sb, 0px)) calc(20px + var(--sl, 0px));
-  }
-  #intro .intro-card {
-    width: min(540px, 100%);
-    margin: auto;
-    padding: 22px 24px 20px;
-    border-radius: 22px;
-    background: linear-gradient(180deg, rgba(46, 11, 26, 0.62) 0%, rgba(20, 6, 13, 0.78) 100%);
-    border: 1px solid rgba(212, 175, 55, 0.24);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 236, 190, 0.14);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
+  #intro .intro-controls { margin-top: 18px; }
   #intro #damru-start-logo {
-    display: block; width: min(210px, 48vw); max-height: 15vh; height: auto; object-fit: contain;
-    margin: 0 auto 14px; pointer-events: none; user-select: none;
-    filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.65)) drop-shadow(0 1px 10px rgba(254, 230, 182, 0.36));
+    display: block; width: min(300px, 64vw); max-height: 26vh; height: auto; object-fit: contain;
+    margin: 0 auto 28px; pointer-events: none; user-select: none;
+    filter: drop-shadow(0 6px 26px rgba(0, 0, 0, 0.6)) drop-shadow(0 1px 8px rgba(254, 230, 182, 0.32));
     animation: damru-start-logo-in 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   @keyframes damru-start-logo-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
-  #intro #mpsetup { margin: 0 0 16px; gap: 10px; }
-  #intro #who { gap: 6px; width: 100%; }
-  #intro #gor {
-    font-family: "Cinzel", Georgia, serif; font-size: 11px; font-weight: 700;
-    letter-spacing: 0.18em; text-transform: uppercase; color: rgba(252, 237, 207, 0.78);
+  /* a deeper backdrop on the start screen only, so the logo and Start read clearly; the game still shows faintly
+     behind it, and once play starts (this screen is hidden) it is fully visible */
+  #intro.panel-screen {
+    background: radial-gradient(ellipse at 50% 42%, rgba(52, 12, 28, 0.84), rgba(14, 4, 9, 0.95) 72%);
   }
-  #intro #pname {
-    width: min(290px, 100%); padding: 9px 16px; font-size: 15px; color: #fff6e6;
-    background: rgba(16, 4, 10, 0.55); border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 999px;
-    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
-  }
-  #intro #pname::placeholder { color: rgba(252, 237, 207, 0.42); }
-  #intro #pname:focus {
-    border-color: #f6dc8c; background: rgba(26, 7, 16, 0.78);
-    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
-  }
-  #intro #looks { gap: 6px; width: min(468px, 100%); }
-  #intro #looks button {
-    border-radius: 10px; border: 1.5px solid rgba(212, 175, 55, 0.22);
-    background-color: rgba(18, 5, 11, 0.52);
-    transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
-  }
-  #intro #looks button:hover { transform: translateY(-2px); border-color: rgba(246, 220, 140, 0.65); }
-  #intro #looks button.on {
-    border-color: #f6dc8c;
-    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.38), 0 6px 16px rgba(0, 0, 0, 0.4);
-  }
-  #intro .consent {
-    max-width: 450px; margin: 2px auto 0; font-size: 11px; line-height: 1.42; color: rgba(252, 237, 207, 0.58);
-  }
-  #intro .consent b { color: rgba(252, 237, 207, 0.85); }
-  #intro .consent a { color: #f6dc8c; text-underline-offset: 2px; }
   /* Start, in the site's gold: a gradient pill in Cinzel with a soft glow that breathes */
   #intro #startbtn {
-    font-family: "Cinzel", Georgia, serif; font-weight: 700; font-size: 15px; letter-spacing: 0.24em;
-    text-transform: uppercase; color: #2a0716; padding: 13px 46px; border-radius: 999px;
+    font-family: "Cinzel", Georgia, serif; font-weight: 700; font-size: 16px; letter-spacing: 0.24em;
+    text-transform: uppercase; color: #2a0716; padding: 15px 50px; border-radius: 999px;
     border: 1px solid rgba(255, 236, 190, 0.7);
     background: linear-gradient(180deg, #f6dc8c 0%, #d4af37 52%, #b38a24 100%);
     box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.14), 0 10px 32px rgba(212, 175, 55, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
@@ -89,24 +46,6 @@ const START_SCREEN_TRIM = `
   #intro #startbtn:focus-visible { outline: 2px solid #fcedcf; outline-offset: 4px; }
   @keyframes damru-start-glow {
     50% { box-shadow: 0 0 0 7px rgba(212, 175, 55, 0.08), 0 12px 38px rgba(212, 175, 55, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
-  }
-  #intro .intro-controls {
-    margin-top: 16px; padding-top: 13px; border-top: 1px solid rgba(212, 175, 55, 0.16);
-    font-size: 12px; line-height: 1.65; color: rgba(252, 237, 207, 0.68);
-  }
-  #intro .intro-controls b { color: #f6dc8c; font-weight: 600; }
-  #intro .intro-controls .mpkeys { color: rgba(252, 237, 207, 0.62); }
-  @media (max-width: 640px), (max-height: 760px) {
-    #intro .intro-card { padding: 16px 16px 14px; border-radius: 18px; }
-    #intro #damru-start-logo { width: min(168px, 44vw); max-height: 12vh; margin-bottom: 10px; }
-    #intro #mpsetup { margin-bottom: 12px; gap: 8px; }
-    #intro #looks { gap: 5px; }
-    #intro .intro-controls { margin-top: 12px; padding-top: 10px; font-size: 11.5px; line-height: 1.55; }
-  }
-  @media (max-width: 640px) {
-    #intro.panel-screen {
-      padding-top: calc(104px + var(--st, 0px));
-    }
   }
 `;
 
@@ -157,7 +96,6 @@ export default function GameIntro() {
   const [ready, setReady] = useState(false); // the game's world is built and its Start button works
   const [leaving, setLeaving] = useState(false); // fading out
   const [siteOnly, setSiteOnly] = useState(false); // refreshed after leaving the game: opens on the website
-  const [fromExplore, setFromExplore] = useState(false); // opened via Navbar's "Explore RU" button
   const frameRef = useRef<HTMLIFrameElement>(null);
   const leaveTimer = useRef(0);
   // where to go once the game is gone and the page scrolls again (Register Now)
@@ -174,32 +112,11 @@ export default function GameIntro() {
     if (m === "off" || window.__damruSkipGame) setActive(false);
   }, []);
 
-  // start the download: on a computer the inline script has normally done it already (this covers a client-side render or reopen)
+  // start the download: on a computer the inline script has normally done it already (this covers a client-side render)
   useEffect(() => {
     const frame = frameRef.current;
-    if (active && loading && frame && !frame.getAttribute("src") && !window.__damruSkipGame) frame.src = GAME_SRC;
-  }, [active, loading]);
-
-  // Reopen the same game loader when triggered from the page (e.g. Navbar's "Explore RU")
-  useEffect(() => {
-    const onOpen = () => {
-      if (window.__damruGame === "off") return;
-      window.__damruSkipGame = false;
-      try {
-        sessionStorage.removeItem(LEFT_GAME_KEY);
-      } catch {}
-      window.clearTimeout(leaveTimer.current);
-      setLeaving(false);
-      setReady(false);
-      setProgress(0);
-      setSiteOnly(false);
-      setFromExplore(true);
-      setRequested(true);
-      setActive(true);
-    };
-    window.addEventListener("damru:open-game", onOpen);
-    return () => window.removeEventListener("damru:open-game", onOpen);
-  }, []);
+    if (loading && frame && !frame.getAttribute("src") && !window.__damruSkipGame) frame.src = GAME_SRC;
+  }, [loading]);
 
   // While the game is up the page behind holds still: no scrolling (the same lock the loader uses), smooth scrolling
   // paused, and the game overlay sits on top of the page at z-[300].
@@ -273,9 +190,8 @@ export default function GameIntro() {
         if (fill > 0) setProgress(Math.min(1, fill / 100));
         // ready: Start is enabled (or the game has replaced "Loading…" with a message worth showing)
         const start = doc.getElementById("startbtn") as HTMLButtonElement | null;
-        // the Damru logo, right at the top of the start card (it goes away with the start screen when play begins)
-        const introCard = doc.querySelector("#intro .intro-card");
-        if ((introCard || start) && !doc.getElementById("damru-start-logo")) {
+        // the Damru logo, right above the Start button (it goes away with the start screen when play begins)
+        if (start && !doc.getElementById("damru-start-logo")) {
           const logo = doc.createElement("img");
           logo.id = "damru-start-logo";
           logo.src = START_LOGO;
@@ -284,8 +200,7 @@ export default function GameIntro() {
           logo.height = 2701;
           logo.decoding = "async";
           logo.draggable = false;
-          if (introCard) introCard.prepend(logo);
-          else start?.before(logo);
+          start.before(logo);
         }
         if (start && (!start.disabled || !/^loading/i.test(start.textContent?.trim() ?? ""))) {
           reveal(doc);
@@ -416,10 +331,10 @@ export default function GameIntro() {
       setOnStartScreen(false);
     };
   }, [active, ready]);
-  // Keep the top action pills cleanly above the start / preparing card; once play starts they move back to their in-game spot
+  // (the site's own Explore / preparing screens leave the top corner free in the same way)
   const startScreenTop =
-    onStartScreen || (mode !== null && !ready)
-      ? "calc(16px + env(safe-area-inset-top, 0px))"
+    (onStartScreen || (mode !== null && !ready)) && typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches
+      ? "calc(12px + env(safe-area-inset-top, 0px))"
       : undefined;
 
   // tell the intro loader the game is ready, so it can finish its animation and open onto it (see SiteLoader); on a
@@ -468,7 +383,7 @@ export default function GameIntro() {
         title="Damru '26 Fest Ride: explore the campus"
         className="h-full w-full border-0 transition-opacity ease-out"
         style={{ opacity: ready ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
-        allow="fullscreen; autoplay; gamepad; microphone"
+        allow="fullscreen; autoplay; gamepad"
       />
 
       {/* phones: the game only loads when asked for, so the doorway opens on this light screen first */}
@@ -524,61 +439,41 @@ export default function GameIntro() {
 
       {/* while the game is still building its world (on a computer, only if the loader finished first) */}
       {loading && !ready && (
-        <div
-          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-5 px-6 text-center"
-          style={{ background: "radial-gradient(ellipse at 50% 40%, rgba(62, 14, 34, 0.84), rgba(14, 4, 9, 0.96) 72%)" }}
-          aria-live="polite"
-        >
-          <img
-            src={START_LOGO}
-            alt="Damru '26"
-            width={4968}
-            height={2701}
-            decoding="async"
-            draggable={false}
-            className="h-auto max-h-[16vh] w-[min(210px,48vw)] object-contain"
-            style={{
-              filter: "drop-shadow(0 6px 24px rgba(0, 0, 0, 0.65)) drop-shadow(0 1px 10px rgba(254, 230, 182, 0.36))",
-            }}
-          />
-          <div className="flex flex-col items-center gap-3">
-            <p className="animate-pulse font-cinzel text-[13px] font-bold tracking-[0.28em] text-[#f6dc8c]/90 uppercase">
-              Preparing the campus…
-            </p>
-            <div className="h-[4px] w-[min(240px,64vw)] overflow-hidden rounded-full border border-[#d4af37]/20 bg-[#d4af37]/12">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#b38a24] via-[#f6dc8c] to-[#d4af37] transition-[width] duration-300 ease-out"
-                style={{ width: `${Math.max(4, Math.round(progress * 100))}%` }}
-              />
-            </div>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4" aria-live="polite">
+          <p className="animate-pulse font-cinzel text-[13px] font-bold tracking-[0.3em] text-[#d4af37]/85 uppercase">
+            Preparing the campus…
+          </p>
+          <div className="h-[3px] w-[min(220px,60vw)] overflow-hidden rounded-full bg-[#d4af37]/15">
+            <div
+              className="h-full rounded-full bg-[#d4af37] transition-[width] duration-300 ease-out"
+              style={{ width: `${Math.round(progress * 100)}%` }}
+            />
           </div>
         </div>
       )}
 
-      {/* always at the top on initial intro: centred below the game's hint line on wider screens; on phones, on the right under the
-          game's own Map / Sound / Full screen buttons, where its HUD leaves room (hidden when opened via Explore RU) */}
-      {!fromExplore && (
-        <div
-          style={startScreenTop === undefined ? undefined : { top: startScreenTop }}
-          className="absolute left-1/2 top-[72px] z-10 flex -translate-x-1/2 items-center gap-2.5 max-sm:left-auto max-sm:right-2.5 max-sm:top-[178px] max-sm:translate-x-0 max-sm:flex-col max-sm:items-end max-sm:gap-2">
-          <button
-            type="button"
-            onClick={() => leave(REGISTER_TARGET)}
-            className={`${pill} border-[#d4af37] bg-[#d4af37] text-[#2a0716] hover:bg-[#f0cd6a]`}
-          >
-            <Ticket className="h-4 w-4 max-sm:h-3.5 max-sm:w-3.5" strokeWidth={2} />
-            <span>Register Now</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => leave()}
-            className={`${pill} border-[#d4af37]/60 bg-[#25091a]/90 text-[#d4af37] hover:bg-[#380e28] hover:text-[#fcedcf]`}
-          >
-            <span>Skip to Website</span>
-            <ArrowRight className="h-4 w-4 max-sm:h-3.5 max-sm:w-3.5" strokeWidth={2} />
-          </button>
-        </div>
-      )}
+      {/* always at the top: centred below the game's hint line on wider screens; on phones, on the right under the
+          game's own Map / Sound / Full screen buttons, where its HUD leaves room */}
+      <div
+        style={startScreenTop === undefined ? undefined : { top: startScreenTop }}
+        className="absolute left-1/2 top-[72px] z-10 flex -translate-x-1/2 items-center gap-2.5 max-sm:left-auto max-sm:right-2.5 max-sm:top-[178px] max-sm:translate-x-0 max-sm:flex-col max-sm:items-end max-sm:gap-2">
+        <button
+          type="button"
+          onClick={() => leave(REGISTER_TARGET)}
+          className={`${pill} border-[#d4af37] bg-[#d4af37] text-[#2a0716] hover:bg-[#f0cd6a]`}
+        >
+          <Ticket className="h-4 w-4 max-sm:h-3.5 max-sm:w-3.5" strokeWidth={2} />
+          <span>Register Now</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => leave()}
+          className={`${pill} border-[#d4af37]/60 bg-[#25091a]/90 text-[#d4af37] hover:bg-[#380e28] hover:text-[#fcedcf]`}
+        >
+          <span>Skip to Website</span>
+          <ArrowRight className="h-4 w-4 max-sm:h-3.5 max-sm:w-3.5" strokeWidth={2} />
+        </button>
+      </div>
     </div>
     </>
   );

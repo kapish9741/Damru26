@@ -1,10 +1,10 @@
-// keyboard, mouse-drag look, and touch (virtual stick + drag to look + buttons)
+// Keyboard, mouse-drag look, and touch (virtual stick + drag to look + buttons).
 import { clamp } from './util.js';
 
 export class Input {
   constructor(canvas) {
     this.keys = new Set();
-    this.pressed = new Set();  // keys that went down this frame
+    this.pressed = new Set();   // keys that went down this frame
     this.lookX = 0; this.lookY = 0;
     this.stick = { x: 0, y: 0, active: false };
     this.touchRun = false;
@@ -54,9 +54,7 @@ export class Input {
       e.preventDefault();
     }, { passive: false });
     addEventListener('touchmove', (e) => {
-      let used = false;
       for (const t of e.changedTouches) {
-        if (t.identifier === stickId || t.identifier === lookId) used = true;
         if (t.identifier === stickId) {
           let dx = t.clientX - sx, dy = t.clientY - sy;
           const d = Math.hypot(dx, dy);
@@ -69,8 +67,7 @@ export class Input {
           this.lastLook = performance.now();
         }
       }
-      // only the stick and the look drag are held still
-      if (used && e.cancelable) e.preventDefault();
+      if (e.cancelable) e.preventDefault();
     }, { passive: false });
     const end = (e) => {
       for (const t of e.changedTouches) {
@@ -86,7 +83,6 @@ export class Input {
       el.addEventListener('click', () => this.pressed.add(code));
     };
     tap('tbtn-use', 'KeyE');
-    tap('tbtn-jump', 'Space');
     const runBtn = document.getElementById('tbtn-run');
     const toggleRun = (e) => { this.touchRun = !this.touchRun; runBtn.classList.toggle('on', this.touchRun); e.preventDefault(); };
     runBtn.addEventListener('touchstart', toggleRun, { passive: false });
@@ -96,7 +92,7 @@ export class Input {
   has(...codes) { return codes.some((c) => this.keys.has(c)); }
   hit(code) { return this.pressed.has(code); }
 
-  // movement intent
+  /** Movement intent: x right, y forward (-1..1), and running. */
   get move() {
     let x = 0, y = 0;
     if (this.has('KeyW', 'ArrowUp')) y += 1;
@@ -109,7 +105,7 @@ export class Input {
     return { x, y, run: this.has('ShiftLeft', 'ShiftRight') || this.touchRun };
   }
 
-  // vehicle controls
+  /** Vehicle controls: fwd (throttle/brake), turn (+ = left). */
   get drive() {
     const m = this.move;
     return { fwd: clamp(m.y, -1, 1), turn: clamp(-m.x, -1, 1), run: m.run };

@@ -1,15 +1,15 @@
-// the riding camel
+// The riding camel: a sculpted, skinned dromedary moved by code. It paces (both legs on one
+// side together, as camels do), kneels front-first and rises hind-first, chews, flicks its tail.
 import * as THREE from 'three';
 import { model, tex } from './assets.js';
 import { clamp, damp, lerp, dampAngle } from './util.js';
 
-const TOP = 20;  // top speed (m/s) when you hold Run
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 export class Camel {
   static async load() {
     const g = await model('camel.glb');
-    return new Camel(g.scene);  // the one camel, shared by every player
+    return new Camel(g.scene);
   }
 
   constructor(root) {
@@ -38,21 +38,21 @@ export class Camel {
     this.heading = 0;
     this.speed = 0;
     this.phase = 0;
-    this.kneel = 0;  // 0 standing .. 1 lying on its knees
+    this.kneel = 0;         // 0 standing .. 1 lying on its knees
     this.kneelTarget = 0;
     this.t = Math.random() * 10;
     this.rider = null;
     this.radius = 0.6;
   }
 
-  // wooden saddle frame, halter and a few tassels, all riding on the bones
+  /** Wooden saddle frame, halter and a few tassels, all riding on the bones. */
   addTack() {
     const B = this.B;
     const wood = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.7 });
     const rope = new THREE.MeshStandardMaterial({ color: 0x2b1d14, roughness: 0.9 });
     const red = new THREE.MeshStandardMaterial({ color: 0xb3261e, roughness: 0.8 });
     const gold = new THREE.MeshStandardMaterial({ color: 0xe0a526, roughness: 0.6, metalness: 0.3 });
-    const body = B.body;  // bone at (0, 1.42, 0)
+    const body = B.body; // bone at (0, 1.42, 0)
     const seat = new THREE.Group();
     seat.position.set(0, 0.86, -0.05);
     body.add(seat);
@@ -98,7 +98,7 @@ export class Camel {
 
   get forward() { return new THREE.Vector3(Math.sin(this.heading), 0, Math.cos(this.heading)); }
 
-  // ctl: {fwd, turn, run} while ridden and standing, else null
+  /** ctl: {fwd, turn, run} while ridden and standing, else null. */
   update(dt, ctl, C, obstacles) {
     this.t += dt;
     // kneel / rise
@@ -108,13 +108,13 @@ export class Camel {
     const canMove = this.kneel < 0.01 && ctl;
     let target = 0;
     if (canMove) {
-      if (ctl.fwd > 0.1) target = ctl.run ? TOP * ctl.fwd : 5.6 * ctl.fwd;
-      else if (ctl.fwd < -0.1) target = -1.0;
+      if (ctl.fwd > 0.1) target = ctl.run ? 5.6 * ctl.fwd : 1.9 * ctl.fwd;
+      else if (ctl.fwd < -0.1) target = -0.7;
     }
-    this.speed = damp(this.speed, target, target > this.speed ? 1.5 : 2.6, dt);
+    this.speed = damp(this.speed, target, target > this.speed ? 0.9 : 2.2, dt);
     if (Math.abs(this.speed) < 0.02 && target === 0) this.speed = 0;
     if (canMove) {
-      const rate = 1.0 - 0.4 * clamp(Math.abs(this.speed) / TOP, 0, 1);
+      const rate = 0.95 - 0.35 * clamp(Math.abs(this.speed) / 5.6, 0, 1);
       this.heading += (ctl.turn || 0) * rate * dt * (this.speed < -0.05 ? -1 : 1);
     }
     if (this.speed !== 0) {
@@ -139,21 +139,21 @@ export class Camel {
   pose(dt) {
     const B = this.B, R = this.rest;
     const v = Math.abs(this.speed);
-    const run = smooth(6.0, 14.0, v);
+    const run = smooth(2.0, 5.0, v);
     const A = lerp(0.3, 0.5, run) * smooth(0.05, 0.6, v);
     const flex = lerp(0.9, 1.35, run) * smooth(0.05, 0.6, v);
     const leg = 1.3;
-    const stride = 2.0 * 4 * leg * Math.sin(Math.max(0.2, lerp(0.3, 0.5, run))) * lerp(1, 1.25, run);
+    const stride = 4 * leg * Math.sin(Math.max(0.2, lerp(0.3, 0.5, run))) * lerp(1, 1.25, run);
     this.phase = (this.phase + (v / stride) * dt * Math.sign(this.speed || 1)) % 1;
     if (this.phase < 0) this.phase += 1;
     const legPose = (ph) => {
       ph = ((ph % 1) + 1) % 1;
-      const u = -A * Math.cos(ph * Math.PI * 2);  // + = foot back
-      const s = ph >= 0.5 ? Math.sin(Math.PI * (ph - 0.5) / 0.5) : 0;  // swing lift
+      const u = -A * Math.cos(ph * Math.PI * 2);              // + = foot back
+      const s = ph >= 0.5 ? Math.sin(Math.PI * (ph - 0.5) / 0.5) : 0; // swing lift
       return [u, s];
     };
     const kn = this.kneel;
-    const f = smooth(0.0, 0.5, kn);  // front legs fold first
+    const f = smooth(0.0, 0.5, kn);   // front legs fold first
     const h = smooth(0.35, 0.9, kn);  // then the hind legs
     for (const [side, off] of [['L', 0], ['R', 0.5]]) {
       const [uf, sf] = legPose(this.phase + off);
@@ -173,7 +173,7 @@ export class Camel {
     B.body.position.z = R.body.z + (f - h) * 0.15;
     B.body.rotation.x = Math.atan2((f - h) * 0.95, 1.3);
     B.body.rotation.z = gait * Math.sin(th) * lerp(0.045, 0.07, run);
-    // neck and head
+    // neck and head: bob with the stride, head held level, slow looks around when idle
     const idle = 1 - gait;
     const look = idle * (0.35 * Math.sin(this.t * 0.31) + 0.15 * Math.sin(this.t * 0.87));
     B.neck0.rotation.x = -0.2 * kn + gait * 0.06 * Math.sin(th * 2 + 0.6) - run * 0.12;
@@ -200,12 +200,11 @@ export function pushOut(p, r, obstacles) {
   if (!obstacles) return null;
   let hit = null;
   for (const o of obstacles) {
-    const dx = p.x - o.x, dz = p.z - o.z, m = r + o.r;
-    const d2 = dx * dx + dz * dz;
-    if (d2 >= m * m || d2 <= 1e-8) continue;
-    const d = Math.sqrt(d2), nx = dx / d, nz = dz / d;
-    p.x += nx * (m - d); p.z += nz * (m - d);
-    hit = { x: nx, z: nz };
+    const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), m = r + o.r;
+    if (d < m && d > 1e-4) {
+      p.x += dx / d * (m - d); p.z += dz / d * (m - d);
+      hit = { x: dx / d, z: dz / d };
+    }
   }
   return hit;
 }

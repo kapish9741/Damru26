@@ -1,8 +1,11 @@
-// on-screen UI: places found, info cards, prompts, the round mini-map
+// On-screen UI: places found, info cards, prompts, the round mini-map and the full map. Both maps
+// are drawn like the official campus map: turned a quarter clockwise, so north points right, west
+// is up and Gate 2 sits at the bottom left. They are drawn as shapes at the screen's own resolution
+// (not a stretched picture), so they stay sharp on any screen.
 import { PLACES, WALL } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
-// older browsers
+// older browsers: plain rectangles instead of rounded ones
 if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
 
 function star(g, x, z, r, c) {
@@ -11,7 +14,7 @@ function star(g, x, z, r, c) {
   g.closePath(); g.fillStyle = c; g.fill(); g.lineWidth = 2; g.strokeStyle = '#111'; g.stroke();
 }
 
-// --- map style ---
+// ---------------------------------------------------------------- map style
 const OUTSIDE = '#323d2a';
 // roads, paths and plazas in light neutral greys so the brick buildings stand out
 const KIND_FILL = { ground: '#5b7744', road: '#bdb6ab', plaza: '#d6d0c4', asphalt: '#3d3f44', parking: '#45474c' };
@@ -28,7 +31,7 @@ const SHORT = {
 const short = (p) => SHORT[p.id] || p.name;
 const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
-// the player's arrow, pointing along `angle` (screen radians, 0 = up)
+/** The player's arrow, pointing along `angle` (screen radians, 0 = up). */
 function arrow(g, x, y, angle, size) {
   g.save(); g.translate(x, y); g.rotate(angle);
   g.beginPath(); g.moveTo(0, -size); g.lineTo(size * 0.64, size * 0.72); g.lineTo(0, size * 0.36); g.lineTo(-size * 0.64, size * 0.72); g.closePath();
@@ -36,7 +39,7 @@ function arrow(g, x, y, angle, size) {
   g.restore();
 }
 
-// text with a dark outline so it reads on any colour
+/** Text with a dark outline so it reads on any colour. */
 function label(g, text, x, y, align, colour) {
   g.textAlign = align; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
   g.lineWidth = 3.5; g.strokeStyle = 'rgba(10,10,10,0.8)'; g.strokeText(text, x, y);
@@ -61,14 +64,14 @@ export class Hud {
     this.el.big.addEventListener('click', () => this.toggleMap(false));
   }
 
-  // keeps the campus plan (footprints) grouped by kind for drawing
+  /** Keeps the campus plan (footprints) grouped by kind for drawing; the maps cover Gate 1 to the east wall. */
   setShapes(shapes) {
     this.byKind = {};
     for (const sh of shapes) (this.byKind[sh.kind || 'building'] ||= []).push(sh);
     this.mapRect = { x0: -312, z0: WALL.z0 - 30, x1: WALL.x1 + 30, z1: 64 };
   }
 
-  // sizes a canvas to its on-screen size times the screen's pixel density, so the maps stay sharp
+  /** Sizes a canvas to its on-screen size times the screen's pixel density, so the maps stay sharp. */
   fit(cv, force) {
     const key = cv === this.el.mini ? 'miniSize' : 'bigSize';
     if (!force && this[key] && this.fitCount++ % 30) return this[key];
@@ -81,7 +84,7 @@ export class Hud {
     return this[key];
   }
 
-  // draws the campus plan
+  /** Draws the campus plan; the context's transform maps metres (x east, z south) to the screen. */
   drawShapes(g, px) {
     for (const kind of LAYERS) {
       const list = this.byKind[kind];
@@ -111,7 +114,7 @@ export class Hud {
     }
   }
 
-  // puts labels where they overlap the fewest markers and labels already placed
+  /** Puts labels where they overlap the fewest markers and labels already placed. */
   placeLabels(g, items, boxes, { maxOverlap = Infinity, bounds = null, near = false } = {}) {
     const overlap = (b) => boxes.reduce((t, o) => t + Math.max(0, Math.min(b[2], o[2]) - Math.max(b[0], o[0])) * Math.max(0, Math.min(b[3], o[3]) - Math.max(b[1], o[1])), 0);
     for (const it of items) {
@@ -153,7 +156,7 @@ export class Hud {
     this.toastTimer = secs;
   }
 
-  // A message card for the missions
+  /** A message card for missions and the race. */
   banner(tag, title, body, secs = 6) {
     this.el.card.classList.add('banner');
     this.el.cardtag.textContent = tag;
@@ -174,7 +177,7 @@ export class Hud {
     this.cardTimer = isNew ? 7 : 4;
   }
 
-  // checks for places near the player
+  /** Checks for places near the player; returns a newly found place or null. */
   checkPlaces(x, z) {
     let near = null;
     for (const p of PLACES) {
@@ -195,19 +198,19 @@ export class Hud {
     if (this.toastTimer > 0 && (this.toastTimer -= dt) <= 0) this.el.toast.hidden = true;
   }
 
-  // mini-map: centred on the player, turned like the official map (north to the right, west up)
+  /** Mini-map: centred on the player, turned like the official map (north to the right, west up). */
   drawMini(px, pz, heading, things) {
     const cv = this.el.mini, g = this.mini, fit = this.fit(cv);
     if (!fit) return;
     const { W, H, dpr } = fit, R = W / 2;
-    const s = 2.2 * (W / 200);  // screen pixels per metre
+    const s = 2.2 * (W / 200);                 // screen pixels per metre
     const S = (x, z) => [W / 2 - (z - pz) * s, H / 2 + (x - px) * s];
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
     g.save();
     g.beginPath(); g.arc(W / 2, H / 2, R - 1, 0, Math.PI * 2); g.clip();
     g.fillStyle = OUTSIDE; g.fillRect(0, 0, W, H);
-    // metres to screen
+    // metres to screen: screen right = north (-z), screen down = east (+x)
     g.setTransform(0, s * dpr, -s * dpr, 0, (W / 2 + pz * s) * dpr, (H / 2 - px * s) * dpr);
     this.drawShapes(g, 1 / s);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -256,27 +259,27 @@ export class Hud {
 
   toggleMap(show = this.el.big.hidden) {
     this.el.big.hidden = !show;
-    if (show) this.bigSize = null;  // measure the big map again now that it is on screen
+    if (show) this.bigSize = null;   // measure the big map again now that it is on screen
     return show;
   }
 
-  // the full map: the whole campus with every place named, a legend, a compass and a scale bar
+  /** The full map: the whole campus with every place named, a legend, a compass and a scale bar. */
   drawBig(px, pz, heading, things) {
     const c = this.el.bigc, g = c.getContext('2d'), fit = this.fit(c);
     if (!fit) return;
     const { W, H, dpr } = fit;
     const { x0, z0, x1, z1 } = this.mapRect;
-    const f = Math.max(0.72, Math.min(1, Math.min(W, H * 1.15) / 820));  // text scale for small screens
+    const f = Math.max(0.72, Math.min(1, Math.min(W, H * 1.15) / 820));   // text scale for small screens
     const fs = (n) => Math.round(n * f);
     const legend = [
       ['you', 'You'], ['found', 'Place found'], ['todo', 'Not found yet'], ['mission', 'Mission'],
-      ['camel', 'Camel'], ['cart', 'E-carts'], ['kart', 'Go-karts'], ['f1', 'F1 cars'], ['player', 'Players'], ['bridge', 'Skybridge'], ['park', 'Parking'], ['restricted', 'Restricted'],
+      ['camel', 'Camel'], ['cart', 'E-cart'], ['race', 'Race'], ['bridge', 'Skybridge'], ['park', 'Parking'], ['restricted', 'Restricted'],
     ];
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.font = `600 ${fs(12)}px ${FONT}`;
     const itemW = legend.map((it) => 22 + g.measureText(it[1]).width + 14);
     const top = fs(40), side = 10, rowH = fs(20);
-    // legend along the bottom (rows) or down the right-hand side (one column)
+    // legend along the bottom (rows) or down the right-hand side (one column): whichever leaves a bigger map
     const rows = [[]];
     let rowW = 0;
     legend.forEach((it, n) => {
@@ -330,7 +333,7 @@ export class Hud {
       if (t.star) star(g, x, y, fs(10), t.c);
       else { g.fillStyle = t.c; g.beginPath(); g.arc(x, y, fs(6), 0, Math.PI * 2); g.fill(); g.lineWidth = 2; g.strokeStyle = '#111'; g.stroke(); }
       boxes.push([x - fs(9), y - fs(9), x + fs(9), y + fs(9)]);
-      if (t.label) items.push({ x, y, r: fs(8), text: t.label, size: fs(11), font: `${t.player ? 700 : 600} ${fs(11)}px ${FONT}`, colour: t.star ? '#ffd27a' : t.player ? '#9fe8ff' : '#ffffff' });
+      items.push({ x, y, r: fs(8), text: t.label, size: fs(11), font: `600 ${fs(11)}px ${FONT}`, colour: t.star ? '#ffd27a' : '#ffffff' });
     }
     const [ax, ay] = P(px, pz);
     boxes.push([ax - 14, ay - 14, ax + 14, ay + 14]);
@@ -358,8 +361,7 @@ export class Hud {
       if (kind === 'you') arrow(g, cx, cy, Math.PI / 2, 7);
       else if (kind === 'found' || kind === 'todo') { g.beginPath(); g.arc(cx, cy, 6, 0, Math.PI * 2); g.fillStyle = kind === 'found' ? '#ff9f2e' : 'rgba(20,24,18,0.9)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke(); }
       else if (kind === 'mission') star(g, cx, cy, 7, '#ffb030');
-      else if (kind === 'player') { g.beginPath(); g.arc(cx, cy, 5.5, 0, Math.PI * 2); g.fillStyle = '#62d8ff'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#111'; g.stroke(); }
-      else if (kind === 'camel' || kind === 'cart' || kind === 'kart' || kind === 'f1') { g.beginPath(); g.arc(cx, cy, 5.5, 0, Math.PI * 2); g.fillStyle = { camel: '#c58b4c', cart: '#f2f2f2', kart: '#f2c230', f1: '#ff3b30' }[kind]; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#111'; g.stroke(); }
+      else if (kind === 'camel' || kind === 'cart' || kind === 'race') { g.beginPath(); g.arc(cx, cy, 5.5, 0, Math.PI * 2); g.fillStyle = kind === 'camel' ? '#c58b4c' : kind === 'cart' ? '#f2f2f2' : '#4fd8ff'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#111'; g.stroke(); }
       else if (kind === 'bridge') { g.fillStyle = 'rgba(170,215,235,0.9)'; g.fillRect(cx - 8, cy - 4, 16, 8); g.setLineDash([3, 2]); g.lineWidth = 1; g.strokeStyle = '#fff'; g.strokeRect(cx - 8, cy - 4, 16, 8); g.setLineDash([]); }
       else if (kind === 'park') badge(cx, cy, 14);
       else if (kind === 'restricted') { g.fillStyle = '#a8913c'; g.fillRect(cx - 8, cy - 5, 16, 10); }

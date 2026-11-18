@@ -1,6 +1,5 @@
 // Bundles the campus game (public/map/js + its three.js / ez-tree libraries) into one minified file, public/map/js/game.js,
 // and points public/map/index.html at it with a content hash, so browsers can keep it cached until it changes.
-// Also supports bundling the updated multiplayer campus map directly from public/map.
 //
 // Why: the game used to load as ~25 separate ES modules through an import map. Import maps only exist from iOS 16.4, so on
 // older iPhones the game never started, and every module was its own request, found one after another. The bundle is
@@ -37,16 +36,12 @@ await build({
   ],
   // ez-tree copies its presets with structuredClone, which iOS has only from 15.4; the presets are plain data
   banner: { js: "globalThis.structuredClone||(globalThis.structuredClone=(v)=>JSON.parse(JSON.stringify(v)));" },
-  logOverride: { "unsupported-dynamic-import": "silent" },
 });
 
 const hash = createHash("sha256").update(readFileSync(OUT)).digest("hex").slice(0, 10);
-const html = readFileSync(HTML, "utf8").replace(/<script type="importmap">[\s\S]*?<\/script>\s*/i, "");
-const withScript = html.replace(
-  /<script type="module" src="js\/(?:main|game)\.js(\?v=\w+)?"><\/script>/,
-  `<script type="module" src="js/game.js?v=${hash}"></script>`,
-);
-if (withScript === html && !html.includes(`game.js?v=${hash}`)) throw new Error("index.html has no <script type=\"module\" src=\"js/main.js\"> or js/game.js tag to update");
+const html = readFileSync(HTML, "utf8");
+const withScript = html.replace(/<script type="module" src="js\/game\.js(\?v=\w+)?"><\/script>/, `<script type="module" src="js/game.js?v=${hash}"></script>`);
+if (withScript === html && !html.includes(`game.js?v=${hash}`)) throw new Error("index.html has no <script type=\"module\" src=\"js/game.js\"> tag to update");
 // the stylesheet is kept by browsers for an hour (and reused for a day while it is re-checked, next.config.js), but index.html
 // is always re-checked: without its own version, a visitor who has been before gets the new page with the old stylesheet
 const cssHash = createHash("sha256").update(readFileSync(join(MAP, "css/game.css"))).digest("hex").slice(0, 10);
