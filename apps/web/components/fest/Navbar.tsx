@@ -22,7 +22,7 @@ const LEFT = [
 ];
 const RIGHT = [
   { label: "Contact", href: "/contact", mobileHide: true },
-  { label: "About", href: "/about", mobileHide: false },
+  { label: "Team", href: "/about", mobileHide: false },
   { label: "General Pass", href: "/general-pass", mobileHide: false, ticket: true },
 ];
 

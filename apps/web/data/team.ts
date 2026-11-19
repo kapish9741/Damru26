@@ -301,6 +301,7 @@ export const TECH_TEAM: TeamGroup = {
     member("Arpit Tripathi", "Member"),
     member("Shresth Juyal", "Member"),
     member("Raghav Singhal", "Member"),
+    member("Preet", "Member"),
   ],
 };
 
@@ -315,7 +316,6 @@ export const TEAM_GROUPS: TeamGroup[] = [
       member("Keshar Soni", "Member"),
       member("Chaliki Chinmay Sai", "Member"),
       member("Iman Sarkar", "Member"),
-      member("Preet", "Member"),
       member("Girish Kumar", "Member"),
       member("Armaan Dhaka", "Member"),
     ],

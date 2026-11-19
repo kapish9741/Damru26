@@ -1,16 +1,16 @@
 import { randomInt } from "node:crypto";
-import { neon } from "@neondatabase/serverless";
-import { env } from "@/lib/env";
+import { sql } from "@/lib/db";
 import { discountedPrice } from "@/lib/pass";
 
 /*
  * The coupon portal's data (tables in scripts/coupon-schema.sql), server only. Faculty and the team get the same: a half
  * code (50% off, 3 uses). Faculty used to also get a free code (100% off, 1 use) and unlimited half uses; a free code
- * made then stays in the table for its history but can no longer be seen or used.
+ * made then stays in the table for its history but can no longer be seen or used. The core team also makes custom
+ * codes in the portal (apps/portal): no owner, any discount, an optional cap, and their own row is their rule.
  */
 
 export type Role = "faculty" | "team";
-export type CouponKind = "free" | "half";
+export type CouponKind = "free" | "half" | "custom";
 
 export interface Member {
   email: string;
@@ -38,14 +38,6 @@ export const ALLOWANCE: Record<Role, { kind: CouponKind; discount_pct: number; m
   faculty: [{ kind: "half", discount_pct: 50, max_uses: 3 }],
   team: [{ kind: "half", discount_pct: 50, max_uses: 3 }],
 };
-
-let client: ReturnType<typeof neon> | null = null;
-function sql() {
-  const url = env("DATABASE_URL");
-  if (!url) throw new Error("DATABASE_URL is not set");
-  client ??= neon(url);
-  return client;
-}
 
 export async function getMember(email: string): Promise<Member | null> {
   const rows = (await sql()`SELECT email, role, name FROM coupon_members WHERE email = ${email}`) as Member[];
@@ -101,8 +93,9 @@ export async function getRedemptions(email: string): Promise<Redemption[]> {
 }
 
 // ---- using a code on a General Pass ----
-// What a code is worth always comes from its owner's current role (ALLOWANCE), never from the stored row alone, and its
-// uses are counted by coupon_uses(): paid, or reserved and recent enough that the order might still be paid.
+// What a faculty or team code is worth always comes from its owner's current role (ALLOWANCE), never from the stored row
+// alone; a custom code's worth is its row, while it is active. Uses are counted by coupon_uses(): paid, or reserved and
+// recent enough that the order might still be paid.
 
 /** A code as typed ("damru-ab3k7m2q", " AB3K7M2Q ") in its stored form, or null if it can't be one. */
 export function normalizeCode(input: unknown): string | null {
@@ -124,7 +117,8 @@ const ATTEMPT_WINDOW = "15 minutes";
 
 export interface ValidCoupon {
   code: string;
-  role: Role;
+  /** the owner's role, or null for a custom code */
+  role: Role | null;
   discountPct: number;
   maxUses: number | null;
   amount: number;
@@ -144,11 +138,28 @@ export async function checkCoupon(input: unknown, ip: string, buyerEmail?: strin
   const code = normalizeCode(input);
   const [c] = code
     ? ((await sql()`
-        SELECT c.code, c.kind, c.owner_email, m.role, coupon_uses(c.code) AS used
-        FROM coupons c JOIN coupon_members m ON m.email = c.owner_email
-        WHERE c.code = ${code}`) as { code: string; kind: CouponKind; owner_email: string; role: Role; used: number }[])
+        SELECT c.code, c.kind, c.owner_email, m.role, c.discount_pct, c.max_uses, c.active, coupon_uses(c.code) AS used
+        FROM coupons c LEFT JOIN coupon_members m ON m.email = c.owner_email
+        WHERE c.code = ${code}`) as {
+        code: string;
+        kind: CouponKind;
+        owner_email: string | null;
+        role: Role | null;
+        discount_pct: number;
+        max_uses: number | null;
+        active: boolean;
+        used: number;
+      }[])
     : [];
-  const allowance = c && ALLOWANCE[c.role].find((a) => a.kind === c.kind);
+  const allowance = !c
+    ? undefined
+    : c.kind === "custom"
+      ? c.active
+        ? { discount_pct: c.discount_pct, max_uses: c.max_uses }
+        : undefined
+      : c.role
+        ? ALLOWANCE[c.role].find((a) => a.kind === c.kind)
+        : undefined;
   if (!c || !allowance) {
     await sql().transaction((db) => [
       db`INSERT INTO coupon_failed_attempts (ip) VALUES (${ip})`,
@@ -170,7 +181,7 @@ export async function checkCoupon(input: unknown, ip: string, buyerEmail?: strin
 
 /**
  * Takes one use of a checked code for an order, atomically: a per-code lock stops two buyers taking the last use at once,
- * and the owner's role, the buyer and the uses are checked again under it. A free pass is stored as paid straight away.
+ * and the owner's role (a custom code: still active, same discount), the buyer and the uses are checked again under it. A free pass is stored as paid straight away.
  * Returns false if the code can no longer be used.
  */
 export async function reserveCoupon(
@@ -182,9 +193,11 @@ export async function reserveCoupon(
     db`SELECT pg_advisory_xact_lock(hashtext(${coupon.code}))`,
     db`INSERT INTO coupon_redemptions (code, order_id, buyer_name, buyer_email, buyer_phone, amount, status, paid_at)
        SELECT c.code, ${r.orderId}, ${r.name}, ${r.email}, ${r.phone}, ${coupon.amount}, ${status}, CASE WHEN ${status} = 'paid' THEN now() END
-       FROM coupons c JOIN coupon_members m ON m.email = c.owner_email
-       WHERE c.code = ${coupon.code} AND m.role = ${coupon.role} AND c.owner_email <> ${r.email}
-         AND (${coupon.maxUses}::int IS NULL OR coupon_uses(c.code) < ${coupon.maxUses}::int)
+       FROM coupons c LEFT JOIN coupon_members m ON m.email = c.owner_email
+       WHERE c.code = ${coupon.code} AND c.owner_email IS DISTINCT FROM ${r.email}
+         AND CASE WHEN c.kind = 'custom'
+               THEN c.active AND c.discount_pct = ${coupon.discountPct}::int AND (c.max_uses IS NULL OR coupon_uses(c.code) < c.max_uses)
+               ELSE m.role = ${coupon.role} AND (${coupon.maxUses}::int IS NULL OR coupon_uses(c.code) < ${coupon.maxUses}::int) END
        RETURNING id`,
   ]);
   return (inserted as unknown[]).length === 1;
@@ -195,6 +208,7 @@ export interface OrderRedemption {
   order_id: string;
   buyer_name: string;
   buyer_email: string;
+  buyer_phone: string | null;
   amount: number;
   status: "reserved" | "paid" | "released";
   created_at: string;
@@ -203,7 +217,7 @@ export interface OrderRedemption {
 /** The coupon use behind an order, if it had one. */
 export async function getOrderRedemption(orderId: string): Promise<OrderRedemption | null> {
   const rows = (await sql()`
-    SELECT code, order_id, buyer_name, buyer_email, amount, status, created_at
+    SELECT code, order_id, buyer_name, buyer_email, buyer_phone, amount, status, created_at
     FROM coupon_redemptions WHERE order_id = ${orderId}`) as OrderRedemption[];
   return rows[0] ?? null;
 }

@@ -3,12 +3,13 @@ import { cashfree, CashfreeConfigError, cashfreeMode, type CashfreeOrder } from 
 import { checkCoupon, clientIp, releaseRedemption, reserveCoupon } from "@/lib/coupon/db";
 import { SITE_URL } from "@/lib/fest";
 import { GENERAL_PASS } from "@/lib/pass";
+import { recordPassOrder } from "@/lib/pass-orders";
 
 /*
  * Creates a Cashfree order for one General Pass and returns its payment session to the checkout page. The amount is
  * always the server's: the price in lib/pass.ts, less the discount of a coupon code the server has looked up and taken a
  * use of itself. The browser only sends who is buying and the code they typed. A 100% coupon makes a free pass with no
- * Cashfree order at all.
+ * Cashfree order at all. Every order is also recorded in pass_orders (lib/pass-orders.ts) for the core team portal.
  */
 
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -46,7 +47,10 @@ export async function POST(request: Request) {
       return Response.json({ message: "Couldn't apply the coupon. Please try again." }, { status: 500 });
     }
     // a free pass is confirmed by its coupon use alone (stored as paid); there is nothing to pay
-    if (amount === 0) return Response.json({ orderId, free: true });
+    if (amount === 0) {
+      await recordPassOrder({ orderId, name, email, phone, amount, coupon, status: "paid" }).catch((err) => console.error("[pass/order] record", err));
+      return Response.json({ orderId, free: true });
+    }
   }
 
   // live payments always come back to the real domain (the one whitelisted in Cashfree), never a preview URL
@@ -80,6 +84,9 @@ export async function POST(request: Request) {
       // Cashfree's own reason (e.g. "authentication Failed") names no secret, and makes a setup problem easy to spot
       return Response.json({ message: "Couldn't start the payment. Please try again.", reason: `Cashfree ${status}: ${data.message}` }, { status: 502 });
     }
+    await recordPassOrder({ orderId: data.order_id, name, email, phone, amount, coupon, status: "pending" }).catch((err) =>
+      console.error("[pass/order] record", err),
+    );
     // the checkout must open in the same mode the order was made in, so the browser takes it from here
     return Response.json({ orderId: data.order_id, paymentSessionId: data.payment_session_id, mode: cashfreeMode() });
   } catch (err) {

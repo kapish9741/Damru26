@@ -1,4 +1,4 @@
--- The coupon portal's tables (run with: node scripts/coupon-db.mjs schema). Safe to run again.
+-- The coupon portal's and pass sales' tables (run with: node scripts/coupon-db.mjs schema). Safe to run again.
 
 -- Who may sign in to /coupon, and as what. Filled from the faculty and team lists (scripts/coupon-db.mjs members).
 CREATE TABLE IF NOT EXISTS coupon_members (
@@ -34,6 +34,22 @@ CREATE TABLE IF NOT EXISTS coupon_redemptions (
   paid_at      timestamptz
 );
 CREATE INDEX IF NOT EXISTS coupon_redemptions_code ON coupon_redemptions (code);
+
+-- Two kinds of code share this table, told apart by kind: referral codes ('half', and the old 'free'), each owned by
+-- a faculty or team member and shown to them on /coupon; and custom codes ('custom'), made by the core team in the
+-- portal (apps/portal) and owned by no one. pass_orders.coupon_type below records which kind an order used.
+-- Custom codes: any discount, an optional cap on uses, no owner (so
+-- owner_email is NULL, and UNIQUE (owner_email, kind) never clashes between them). Unlike faculty and team codes, a
+-- custom code's own row is its rule, and it can be switched off (active = false).
+ALTER TABLE coupons ALTER COLUMN owner_email DROP NOT NULL;
+ALTER TABLE coupons DROP CONSTRAINT IF EXISTS coupons_kind_check;
+ALTER TABLE coupons ADD CONSTRAINT coupons_kind_check CHECK (kind IN ('free', 'half', 'custom'));
+ALTER TABLE coupons DROP CONSTRAINT IF EXISTS coupons_owner_check;
+ALTER TABLE coupons ADD CONSTRAINT coupons_owner_check CHECK ((kind = 'custom') = (owner_email IS NULL));
+-- who made a custom code, and what it is for ("Instagram giveaway")
+ALTER TABLE coupons ADD COLUMN IF NOT EXISTS created_by text;
+ALTER TABLE coupons ADD COLUMN IF NOT EXISTS label text;
+ALTER TABLE coupons ADD COLUMN IF NOT EXISTS active boolean NOT NULL DEFAULT true;
 ALTER TABLE coupon_redemptions ADD COLUMN IF NOT EXISTS buyer_phone text;
 -- what the buyer was charged, in rupees (0 for a free pass)
 ALTER TABLE coupon_redemptions ADD COLUMN IF NOT EXISTS amount integer;
@@ -52,3 +68,49 @@ CREATE TABLE IF NOT EXISTS coupon_failed_attempts (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS coupon_failed_attempts_ip ON coupon_failed_attempts (ip, created_at);
+
+-- Wrong passwords tried on the core team portal (apps/portal), by IP, so the password can't be guessed by script.
+CREATE TABLE IF NOT EXISTS portal_login_attempts (
+  ip          text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS portal_login_attempts_ip ON portal_login_attempts (ip, created_at);
+
+-- Every General Pass order: recorded as 'pending' when its Cashfree order is made (a free pass straight away as
+-- 'paid'), then 'paid' or 'failed' once Cashfree confirms it (the webhook and the status page, lib/pass-orders.ts).
+-- A paid row is never changed back. An order still 'pending' long after Cashfree closed it was never paid: the buyer
+-- left without coming back, and the portal shows it as not paid.
+CREATE TABLE IF NOT EXISTS pass_orders (
+  order_id     text PRIMARY KEY,
+  pass         text NOT NULL DEFAULT 'general',
+  buyer_name   text NOT NULL,
+  buyer_email  text NOT NULL,
+  buyer_phone  text,
+  -- what the buyer was charged, in rupees (0 for a free pass)
+  amount       integer NOT NULL,
+  coupon       text,
+  status       text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'failed')),
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  paid_at      timestamptz,
+  updated_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS pass_orders_created ON pass_orders (created_at DESC);
+-- which kind of code the order used: 'referral' (a faculty or team member's code), 'portal' (a core team custom code),
+-- or NULL (no code). Set with coupon_type() below when the row is written (lib/pass-orders.ts).
+ALTER TABLE pass_orders ADD COLUMN IF NOT EXISTS coupon_type text CHECK (coupon_type IN ('referral', 'portal'));
+
+-- The one rule for which kind of code a code is (NULL for no code, or one not in coupons)
+CREATE OR REPLACE FUNCTION coupon_type(coupon_code text) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT CASE WHEN kind = 'custom' THEN 'portal' ELSE 'referral' END FROM coupons WHERE code = coupon_code
+$$;
+
+-- Coupon orders made before pass_orders existed (full-price ones from then are only in the Cashfree dashboard). A
+-- redemption from before coupon_redemptions.amount existed has none, so it gets its code's price (800, the General
+-- Pass price, less the discount).
+INSERT INTO pass_orders (order_id, buyer_name, buyer_email, buyer_phone, amount, coupon, coupon_type, status, created_at, paid_at)
+SELECT r.order_id, r.buyer_name, r.buyer_email, r.buyer_phone, coalesce(r.amount, round(800 * (100 - c.discount_pct) / 100.0)::int),
+       r.code, coupon_type(r.code),
+       CASE r.status WHEN 'paid' THEN 'paid' WHEN 'released' THEN 'failed' ELSE 'pending' END, r.created_at, r.paid_at
+FROM coupon_redemptions r JOIN coupons c ON c.code = r.code
+ON CONFLICT (order_id) DO NOTHING;
+UPDATE pass_orders SET coupon_type = coupon_type(coupon) WHERE coupon IS NOT NULL AND coupon_type IS NULL;

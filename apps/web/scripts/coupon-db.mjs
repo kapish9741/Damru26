@@ -6,6 +6,7 @@
 //   node --env-file=.env scripts/coupon-db.mjs remove <email>      remove a member and their codes
 //   node --env-file=.env scripts/coupon-db.mjs list                show members and their codes
 //   node --env-file=.env scripts/coupon-db.mjs passes              show passes bought with a code (free passes are only here)
+//   node --env-file=.env scripts/coupon-db.mjs orders              show every General Pass order and whether it was paid
 //
 // A list file has a "faculty:" and/or "team:" heading, each followed by one email per line (an optional name after a
 // comma: "someone@rishihood.edu.in, Some One"). Keep list files out of git: they hold people's emails.
@@ -60,12 +61,24 @@ if (command === "schema") {
     FROM coupon_members m LEFT JOIN coupons c ON c.owner_email = m.email
     ORDER BY m.role, m.email, c.kind`;
   console.table(rows);
+  console.log("Portal codes (made by the core team):");
+  console.table(
+    await sql`SELECT code, discount_pct, max_uses, coupon_uses(code) AS used, active, label, created_by
+              FROM coupons WHERE kind = 'custom' ORDER BY created_at`,
+  );
 } else if (command === "passes") {
   console.table(
     await sql`SELECT order_id, code, buyer_name, buyer_email, buyer_phone, amount, paid_at
               FROM coupon_redemptions WHERE status = 'paid' ORDER BY paid_at`,
   );
+} else if (command === "orders") {
+  console.table(
+    await sql`SELECT order_id, buyer_name, buyer_email, amount, coupon, status, created_at, paid_at
+              FROM pass_orders ORDER BY created_at`,
+  );
 } else {
-  console.error("Usage: node --env-file=.env scripts/coupon-db.mjs schema | members <file> | remove <email> | list | passes");
+  console.error(
+    "Usage: node --env-file=.env scripts/coupon-db.mjs schema | members <file> | remove <email> | list | passes | orders",
+  );
   process.exit(1);
 }
