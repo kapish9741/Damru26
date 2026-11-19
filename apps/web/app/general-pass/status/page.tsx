@@ -4,6 +4,7 @@ import AutoRefresh from "@/components/pass/AutoRefresh";
 import { getOrder, hasPendingPayment, terminateOrder } from "@/lib/cashfree";
 import { getOrderRedemption, markRedemptionPaid, releaseRedemption } from "@/lib/coupon/db";
 import { formatRupees, GENERAL_PASS } from "@/lib/pass";
+import { recordPassOrder, settlePassOrder } from "@/lib/pass-orders";
 
 export const metadata: Metadata = {
   title: "Payment Status",
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
  * Where Cashfree sends the buyer back to. The page never trusts the URL: it asks Cashfree for the order itself and only
  * calls it a pass when the order is a General Pass order, paid, for the full price, or for exactly the price of the
  * coupon use our database holds for that order. A free pass (100% coupon) has no Cashfree order: its paid coupon use
- * in the database is the pass. It also settles the coupon use: final once paid, given back once the order is closed.
+ * in the database is the pass. It also settles the order's record (pass_orders) and its coupon use: final once paid, given
+ * back once the order is closed.
  */
 
 const STATES = {
@@ -76,10 +78,28 @@ export default async function PassStatus({ searchParams }: { searchParams: Promi
           : "failed";
   const s = STATES[state];
 
-  if (order && isPass && couponOk && redemption) {
-    if (state === "paid" && redemption.status !== "paid") await markRedemptionPaid(order.order_id).catch(() => {});
-    else if (state === "failed" && redemption.status === "reserved") await releaseRedemption(order.order_id).catch(() => {});
-  }
+  const logRecord = (err: unknown) => console.error("[pass/status] record", err);
+  await Promise.all([
+    order && isPass && couponOk && (state === "paid" || state === "failed") && settlePassOrder(order, state).catch(logRecord),
+    // a free pass's record is written when it is made; this fills it in if that write failed (a no-op otherwise)
+    freePass &&
+      recordPassOrder({
+        orderId: redemption.order_id,
+        name: redemption.buyer_name,
+        email: redemption.buyer_email,
+        phone: redemption.buyer_phone ?? "",
+        amount: 0,
+        coupon: redemption.code,
+        status: "paid",
+      }).catch(logRecord),
+    order &&
+      isPass &&
+      couponOk &&
+      redemption &&
+      (state === "paid" && redemption.status !== "paid"
+        ? markRedemptionPaid(order.order_id).catch(() => {})
+        : state === "failed" && redemption.status === "reserved" && releaseRedemption(order.order_id).catch(() => {})),
+  ]);
 
   const details: [string, string][] = freePass
     ? [

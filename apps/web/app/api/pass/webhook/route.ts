@@ -1,11 +1,14 @@
 import { getOrder, verifyWebhookSignature } from "@/lib/cashfree";
-import { markRedemptionPaid } from "@/lib/coupon/db";
+import { getOrderRedemption, markRedemptionPaid } from "@/lib/coupon/db";
+import { GENERAL_PASS } from "@/lib/pass";
+import { settlePassOrder } from "@/lib/pass-orders";
 
 /*
  * Cashfree's payment webhook (each order sets this as its notify_url). It confirms a payment even when the buyer closes
- * the tab before coming back to the status page. A confirmed payment is logged, and the Cashfree dashboard stays the
- * record of every pass sold; an order made with a coupon also has its coupon use made final, after asking Cashfree
- * that the order really is paid.
+ * the tab before coming back to the status page. A payment is only believed after asking Cashfree that the order really
+ * is paid, for the price it should have been (the full price, or exactly its coupon use's): then an order made with a
+ * coupon has its coupon use made final, and its pass_orders row is marked paid. These are the status page's rules, so
+ * the two always agree.
  */
 export async function POST(request: Request) {
   const raw = await request.text();
@@ -18,10 +21,21 @@ export async function POST(request: Request) {
     const order = event?.data?.order;
     const payment = event?.data?.payment;
     console.log(`[pass/webhook] ${event?.type}: ${order?.order_id} ${payment?.payment_status} ₹${order?.order_amount}`);
-    // only coupon orders have anything to settle; the order is read back from Cashfree before trusting it
-    if (payment?.payment_status === "SUCCESS" && order?.order_tags?.coupon && typeof order.order_id === "string") {
+    // the order is read back from Cashfree before trusting it
+    if (payment?.payment_status === "SUCCESS" && typeof order?.order_id === "string") {
       const confirmed = await getOrder(order.order_id).catch(() => null);
-      if (confirmed?.order_status === "PAID" && confirmed.order_tags?.coupon) await markRedemptionPaid(confirmed.order_id);
+      if (confirmed?.order_status === "PAID" && confirmed.order_tags?.pass === GENERAL_PASS.id) {
+        const coupon = confirmed.order_tags.coupon;
+        const redemption = coupon ? await getOrderRedemption(confirmed.order_id) : null;
+        const priceOk = coupon
+          ? redemption?.code === coupon && redemption.amount === confirmed.order_amount
+          : confirmed.order_amount >= GENERAL_PASS.price;
+        if (priceOk) {
+          if (coupon) await markRedemptionPaid(confirmed.order_id);
+          // the record is secondary: its failure must not undo or skip the coupon use above
+          await settlePassOrder(confirmed, "paid").catch((err) => console.error("[pass/webhook] record", err));
+        }
+      }
     }
   } catch (err) {
     // a signed but unreadable body, or the database being down (the status page settles the coupon too): acknowledge
