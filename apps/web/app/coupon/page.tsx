@@ -23,6 +23,15 @@ const ERRORS: Record<string, string> = {
   failed: "Sign-in didn't work. Please try again.",
 };
 
+/** What the signed-out card tells faculty and staff about entry and their passes */
+const STAFF_POINTS = [
+  ["Mandatory Gate Check", "Carry your valid Rishihood University staff ID card to the main gate for entry."],
+  ["Plus-One", "Get 1 free entry for an accompanying guest."],
+  ["Kids Free", "Children aged 12 and under enter free with you."],
+  ["Staff Discount", "Get 50% off up to 3 additional passes for family or friends."],
+  ["Guest ID", "All accompanying guests must carry a valid government-approved ID card."],
+] as const;
+
 const card = "w-full max-w-3xl px-6 py-7 shadow-[0_10px_24px_rgba(0,0,0,0.35)] sm:px-9 sm:py-9";
 const button =
   "inline-block bg-[#4a1424] px-5 py-3 font-yatra text-[16px] text-[#ffe6a8] shadow-[0_4px_0_#2a0812] transition hover:bg-[#5c1a2e] active:translate-y-[2px] active:shadow-[0_2px_0_#2a0812]";
@@ -50,18 +59,14 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
           <h2 className="mt-1 font-rakkas text-[clamp(30px,4.5vw,42px)] leading-none">Get your referral codes</h2>
           <p className="mt-3 text-[17px] leading-snug">Sign in with your college Google account to view your codes.</p>
           <ul className="mt-3 space-y-1.5 text-[17px] leading-snug">
-            <li className="flex gap-2.5">
-              <span aria-hidden="true" className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rotate-45 bg-[#4a1424]" />
-              <span>
-                <strong>Rishihood Faculty &amp; Staff:</strong> Up to 3 shared passes at 50% off.
-              </span>
-            </li>
-            <li className="flex gap-2.5">
-              <span aria-hidden="true" className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rotate-45 bg-[#4a1424]" />
-              <span>
-                <strong>Damru Team Members:</strong> 3 passes at 50% off.
-              </span>
-            </li>
+            {STAFF_POINTS.map(([label, text]) => (
+              <li key={label} className="flex gap-2.5">
+                <span aria-hidden="true" className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rotate-45 bg-[#4a1424]" />
+                <span>
+                  <strong>{label}:</strong> {text}
+                </span>
+              </li>
+            ))}
           </ul>
           {error && ERRORS[error] && (
             <p role="alert" className="mt-4 border-l-4 border-[#a3262a] bg-[#a3262a]/10 px-3 py-2 text-[15px] text-[#7a1418]">
