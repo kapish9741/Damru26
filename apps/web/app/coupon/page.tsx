@@ -5,7 +5,7 @@ import CopyButton from "@/components/coupon/CopyButton";
 import { ensureCoupons, getCoupons, getMember, getRedemptions, type Coupon } from "@/lib/coupon/db";
 import { COLLEGE_DOMAIN } from "@/lib/coupon/google";
 import { readSession, SESSION_COOKIE } from "@/lib/coupon/session";
-import { discountedPrice, formatRupees, GENERAL_PASS } from "@/lib/pass";
+import { discountedPrice, formatRupees, PASS_LIST, passForOrderId } from "@/lib/pass";
 
 export const metadata: Metadata = {
   title: "Referral Coupons",
@@ -37,10 +37,12 @@ const button =
   "inline-block bg-[#4a1424] px-5 py-3 font-yatra text-[16px] text-[#ffe6a8] shadow-[0_4px_0_#2a0812] transition hover:bg-[#5c1a2e] active:translate-y-[2px] active:shadow-[0_2px_0_#2a0812]";
 
 function describe(c: Coupon) {
-  const price = formatRupees(discountedPrice(c.discount_pct));
   return {
     title: c.discount_pct === 100 ? "Free pass" : `${c.discount_pct}% off`,
-    line: c.discount_pct === 100 ? "One General Pass, free" : `General Pass for ${price} instead of ${formatRupees(GENERAL_PASS.price)}`,
+    line:
+      c.discount_pct === 100
+        ? "One General Pass (any day), free"
+        : `Off any General Pass: ${PASS_LIST.map((p) => `${p.short} ${formatRupees(discountedPrice(c.discount_pct, p))} instead of ${formatRupees(p.price)}`).join(" · ")}`,
     left: c.max_uses === null ? "Unlimited uses" : `${Math.max(c.max_uses - c.used, 0)} of ${c.max_uses} ${c.max_uses === 1 ? "use" : "uses"} left`,
   };
 }
@@ -130,8 +132,9 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
         ) : (
           <ul className="mt-4 space-y-2 border-t border-[#4a1424]/30 pt-4">
             {redemptions.map((r) => (
-              <li key={`${r.code}-${r.paid_at}`} className="flex flex-wrap items-baseline gap-x-3 text-[16px]">
+              <li key={r.order_id} className="flex flex-wrap items-baseline gap-x-3 text-[16px]">
                 <span className="font-semibold">{r.buyer_name}</span>
+                <span className="font-yatra text-[14px]">{passForOrderId(r.order_id)?.short}</span>
                 <span className="font-mono text-[13px]">{r.code}</span>
                 <span className="text-[14px] italic">{new Date(r.paid_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
               </li>

@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { sql } from "@/lib/db";
+import type { PassId } from "@/lib/price";
 
 /*
  * The portal's reads and writes, server only. Custom codes live in the main site's coupons table as kind 'custom' (no
@@ -55,6 +56,8 @@ export type OrderStatus = "paid" | "pending" | "unpaid" | "failed";
 
 export interface PassOrder {
   order_id: string;
+  /** 'general' (both days; every order before the day passes), 'day1' or 'day2' */
+  pass: PassId;
   buyer_name: string;
   buyer_email: string;
   buyer_phone: string | null;
@@ -68,17 +71,17 @@ export interface PassOrder {
 }
 
 /**
- * Every General Pass order, newest first. One still 'pending' after 30 minutes was never paid (Cashfree closes an unpaid
+ * Every pass order (of one pass, or of all of them), newest first. One still 'pending' after 30 minutes was never paid (Cashfree closes an unpaid
  * order after 16; the rest covers a bank or UPI payment still settling), so it reads as 'unpaid'.
  */
-export async function listOrders(status: OrderStatus | null): Promise<PassOrder[]> {
+export async function listOrders(status: OrderStatus | null, pass: PassId | null): Promise<PassOrder[]> {
   return (await sql()`
     SELECT * FROM (
-      SELECT order_id, buyer_name, buyer_email, buyer_phone, amount, coupon, coupon_type, created_at, paid_at,
+      SELECT order_id, pass, buyer_name, buyer_email, buyer_phone, amount, coupon, coupon_type, created_at, paid_at,
              CASE WHEN status = 'pending' AND created_at < now() - interval '30 minutes' THEN 'unpaid' ELSE status END AS status
       FROM pass_orders
     ) o
-    WHERE ${status}::text IS NULL OR o.status = ${status}
+    WHERE (${status}::text IS NULL OR o.status = ${status}) AND (${pass}::text IS NULL OR o.pass = ${pass})
     ORDER BY created_at DESC
     LIMIT 2000`) as PassOrder[];
 }
@@ -93,4 +96,11 @@ export async function orderTotals() {
     FROM pass_orders`) as { paid: number; revenue: number; referral: number; portal: number; not_paid: number }[];
   // an aggregate always returns one row
   return t!;
+}
+
+/** Paid passes and the money collected, for each pass. */
+export async function totalsByPass() {
+  return (await sql()`
+    SELECT pass, count(*)::int AS paid, coalesce(sum(amount), 0)::int AS revenue
+    FROM pass_orders WHERE status = 'paid' GROUP BY pass`) as { pass: string; paid: number; revenue: number }[];
 }

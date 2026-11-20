@@ -6,7 +6,7 @@
 //   node --env-file=.env scripts/coupon-db.mjs remove <email>      remove a member and their codes
 //   node --env-file=.env scripts/coupon-db.mjs list                show members and their codes
 //   node --env-file=.env scripts/coupon-db.mjs passes              show passes bought with a code (free passes are only here)
-//   node --env-file=.env scripts/coupon-db.mjs orders              show every General Pass order and whether it was paid
+//   node --env-file=.env scripts/coupon-db.mjs orders              show every pass order and whether it was paid
 //
 // A list file has a "faculty:" and/or "team:" heading, each followed by one email per line (an optional name after a
 // comma: "someone@rishihood.edu.in, Some One"). Keep list files out of git: they hold people's emails.
@@ -73,7 +73,7 @@ if (command === "schema") {
   );
 } else if (command === "orders") {
   console.table(
-    await sql`SELECT order_id, buyer_name, buyer_email, amount, coupon, status, created_at, paid_at
+    await sql`SELECT order_id, pass, buyer_name, buyer_email, amount, coupon, status, created_at, paid_at
               FROM pass_orders ORDER BY created_at`,
   );
 } else {

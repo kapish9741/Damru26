@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { createCouponAction, type CreateState } from "@/app/actions";
 import CopyButton from "@/components/CopyButton";
-import { priceWith, rupees, PASS_PRICE } from "@/lib/price";
+import { PASSES, priceWith, rupees } from "@/lib/price";
 
 const PRESETS = [10, 20, 30, 50, 100];
 const field = "w-full rounded-md border border-plum/25 bg-white px-3 py-2 text-[16px] outline-none focus:border-plum focus:ring-2 focus:ring-plum/20";
@@ -73,8 +73,8 @@ export default function CreateCouponForm() {
       <p className="mt-3 text-[14px] text-ink/70" aria-live="polite">
         {valid
           ? pct === 100
-            ? "A free General Pass (no payment)."
-            : `The General Pass will cost ${rupees(priceWith(pct))} instead of ${rupees(PASS_PRICE)}.`
+            ? "A free General Pass, any day (no payment)."
+            : `Works on every pass: ${PASSES.map((p) => `${p.name} ${rupees(priceWith(pct, p.price))} instead of ${rupees(p.price)}`).join(" · ")}.`
           : "Enter a whole number from 1 to 100."}
       </p>
 

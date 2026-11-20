@@ -1,8 +1,8 @@
-import { formatRupees, GENERAL_PASS } from "@/lib/pass";
+import { formatRupees, PASS_LIST } from "@/lib/pass";
 import { INK, PAPER_BG } from "./PassShell";
 
 /** Everything sold on the site, with its price: shown on the General Pass page and both policy pages. */
-const PRODUCTS = [GENERAL_PASS];
+const PRODUCTS = PASS_LIST;
 
 export default function ProductList() {
   return (
