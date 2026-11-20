@@ -65,6 +65,11 @@ export interface PassOrder {
   coupon: string | null;
   /** 'referral': a faculty or team member's code; 'portal': a code made here; null: no code */
   coupon_type: "referral" | "portal" | null;
+  /** a referral code's owner (the faculty or team member who gave it out): their name, if known, and email */
+  referrer_name: string | null;
+  referrer_email: string | null;
+  /** a portal code's note on what it is for */
+  coupon_label: string | null;
   status: OrderStatus;
   created_at: string;
   paid_at: string | null;
@@ -77,9 +82,12 @@ export interface PassOrder {
 export async function listOrders(status: OrderStatus | null, pass: PassId | null): Promise<PassOrder[]> {
   return (await sql()`
     SELECT * FROM (
-      SELECT order_id, pass, buyer_name, buyer_email, buyer_phone, amount, coupon, coupon_type, created_at, paid_at,
-             CASE WHEN status = 'pending' AND created_at < now() - interval '30 minutes' THEN 'unpaid' ELSE status END AS status
-      FROM pass_orders
+      SELECT p.order_id, p.pass, p.buyer_name, p.buyer_email, p.buyer_phone, p.amount, p.coupon, p.coupon_type, p.created_at, p.paid_at,
+             m.name AS referrer_name, c.owner_email AS referrer_email, c.label AS coupon_label,
+             CASE WHEN p.status = 'pending' AND p.created_at < now() - interval '30 minutes' THEN 'unpaid' ELSE p.status END AS status
+      FROM pass_orders p
+      LEFT JOIN coupons c ON c.code = p.coupon
+      LEFT JOIN coupon_members m ON m.email = c.owner_email
     ) o
     WHERE (${status}::text IS NULL OR o.status = ${status}) AND (${pass}::text IS NULL OR o.pass = ${pass})
     ORDER BY created_at DESC

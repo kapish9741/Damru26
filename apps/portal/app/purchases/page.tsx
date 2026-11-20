@@ -132,7 +132,18 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
                     {o.coupon ? (
                       <>
                         <span className="block font-mono text-[13px]">{o.coupon}</span>
-                        <span className="text-[12px] text-ink/60">{o.coupon_type === "portal" ? "Portal code" : "Referral code"}</span>
+                        {o.coupon_type === "portal" ? (
+                          <span className="block max-w-[200px] truncate text-[12px] text-ink/60" title={o.coupon_label ?? undefined}>
+                            Portal code{o.coupon_label && ` · ${o.coupon_label}`}
+                          </span>
+                        ) : (
+                          <span className="block max-w-[220px] text-[12px] text-ink/60">
+                            Referred by{" "}
+                            <span className="font-medium text-ink/85" title={o.referrer_email ?? undefined}>
+                              {o.referrer_name ?? o.referrer_email ?? "a removed member"}
+                            </span>
+                          </span>
+                        )}
                       </>
                     ) : (
                       <span className="text-ink/40">—</span>
