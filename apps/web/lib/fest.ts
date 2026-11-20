@@ -8,6 +8,14 @@
 
 export const SITE_URL = "https://www.damrufest.in";
 
+/** The legal name and contact the passes are sold under (shown in the footer, beside the passes and in the policies). */
+export const LEGAL_ENTITY = {
+  name: "Aabir Chandan Sarkar",
+  email: "aabir.sarkar2024@nst.rishihood.edu.in",
+  phone: "+91 70460 07222",
+  tel: "+917046007222",
+} as const;
+
 export const FEST_CONFIG = {
   name: "Damru '26",
   fullName: "Damru '26 – The Royal Cultural Extravaganza",

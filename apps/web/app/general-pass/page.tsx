@@ -47,11 +47,22 @@ export default async function GeneralPass({ searchParams }: { searchParams: Prom
           </Link>
         ))}
       </nav>
-      <section aria-label={`Buy the ${pass.name}`} className="-mt-4 grid items-start gap-8 sm:-mt-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12">
-        <PassTicket name={pass.name} days={pass.days} price={formatRupees(pass.price)} was={formatRupees(pass.was)} perks={pass.perks} />
-        <PassCheckout mode={cashfreeMode()} pass={pass.id} price={formatRupees(pass.price)} />
+      {/* on a wide screen the product list sits under the ticket and the checkout runs the full height beside both; on a
+          phone they stack as ticket, checkout, products */}
+      <section
+        aria-label={`Buy the ${pass.name}`}
+        className="-mt-4 grid gap-8 sm:-mt-8 lg:grid-cols-[1.2fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-10"
+      >
+        <div className="lg:col-start-1 lg:row-start-1">
+          <PassTicket name={pass.name} days={pass.days} price={formatRupees(pass.price)} was={formatRupees(pass.was)} perks={pass.perks} />
+        </div>
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <PassCheckout mode={cashfreeMode()} pass={pass.id} price={formatRupees(pass.price)} />
+        </div>
+        <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
+          <ProductList />
+        </div>
       </section>
-      <ProductList />
     </PassShell>
   );
 }

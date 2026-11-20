@@ -1,7 +1,8 @@
+import { LEGAL_ENTITY } from "@/lib/fest";
 import { formatRupees, PASS_LIST } from "@/lib/pass";
 import { INK, PAPER_BG } from "./PassShell";
 
-/** Everything sold on the site, with its price: shown on the General Pass page and both policy pages. */
+/** Everything sold on the site, with its price and who sells it: shown on the General Pass page and both policy pages. */
 const PRODUCTS = PASS_LIST;
 
 export default function ProductList() {
@@ -21,11 +22,21 @@ export default function ProductList() {
             </div>
             <p className="mt-1.5 text-[16px] leading-snug sm:text-[17px]">{p.description}</p>
             <p className="mt-1.5 font-yatra text-[14px]">
-              Valid for {p.validity} · Admits one · Price in INR, all taxes included
+              Valid for {p.validity} · Admits one · Non-refundable · Price in INR, all taxes included
             </p>
           </li>
         ))}
       </ul>
+      <p className="mt-6 border-t border-dashed border-[#4a1424]/40 pt-4 text-[15px] leading-snug">
+        <span className="font-yatra">Legal name:</span> {LEGAL_ENTITY.name} ·{" "}
+        <a href={`mailto:${LEGAL_ENTITY.email}`} className="break-all underline underline-offset-2 hover:text-[#4a1424]">
+          {LEGAL_ENTITY.email}
+        </a>{" "}
+        ·{" "}
+        <a href={`tel:${LEGAL_ENTITY.tel}`} className="whitespace-nowrap underline underline-offset-2 hover:text-[#4a1424]">
+          {LEGAL_ENTITY.phone}
+        </a>
+      </p>
     </section>
   );
 }

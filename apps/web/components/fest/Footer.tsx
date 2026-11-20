@@ -6,7 +6,7 @@ import React from "react";
 import { useAfterFirstScreen } from "@/lib/use-after-first-screen";
 import { Mail, MapPin, Phone } from "lucide-react";
 import MapGame from "./MapGame";
-import { FEST_DATES } from "@/lib/fest";
+import { FEST_DATES, LEGAL_ENTITY } from "@/lib/fest";
 import { trackEvent } from "@/lib/analytics";
 
 function InstagramIcon({ className = "h-4 w-4" }: { className?: string }) {
@@ -297,6 +297,18 @@ export default function Footer() {
           <Star className="h-2.5 w-2.5 text-[#d4af37]/70" />
           <span className="hidden sm:block h-px w-12 bg-gradient-to-l from-transparent to-[#d4af37]/40" />
         </div>
+
+        {/* the legal name and contact the passes are sold under */}
+        <p className="text-center text-[11.5px] sm:text-xs leading-relaxed text-[#e8d7a7]/70">
+          <span className="font-cinzel tracking-wider">Legal name:</span> {LEGAL_ENTITY.name} ·{" "}
+          <a href={`mailto:${LEGAL_ENTITY.email}`} className="break-all transition-colors hover:text-[#fff5db]">
+            {LEGAL_ENTITY.email}
+          </a>{" "}
+          ·{" "}
+          <a href={`tel:${LEGAL_ENTITY.tel}`} className="whitespace-nowrap transition-colors hover:text-[#fff5db]">
+            {LEGAL_ENTITY.phone}
+          </a>
+        </p>
 
         {/* Bottom Line: Copyright & Location */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#d4af37]/20 font-cinzel text-xs text-[#e8d7a7]/65 text-center sm:text-left">
