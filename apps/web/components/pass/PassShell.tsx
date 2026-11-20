@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Footer from "@/components/fest/Footer";
 import { FEST_CONFIG } from "@/lib/fest";
+import { NON_REFUNDABLE } from "@/lib/pass";
 
 /*
  * The frame of the General Pass pages and the 404 page: the About page's look (the plum artwork fixed behind everything, gold Rakkas
@@ -46,7 +47,7 @@ export default function PassShell({ title, back, children }: { title: string; ba
   );
 }
 
-/** The pass itself as a parchment ticket: name, the days it admits, price (with the old price struck through, if given) and what it includes. */
+/** The pass itself as a parchment ticket: name, the days it admits, price, that it is non-refundable (with the old price struck through, if given) and what it includes. */
 export function PassTicket({ name, days, price, was, perks }: { name: string; days: string; price: string; was?: string; perks: readonly string[] }) {
   return (
     <div className="relative -rotate-[0.6deg] px-6 py-7 shadow-[0_10px_24px_rgba(0,0,0,0.35)] sm:px-8 sm:py-9" style={{ background: PAPER_BG, color: INK }}>
@@ -75,6 +76,7 @@ export function PassTicket({ name, days, price, was, perks }: { name: string; da
           </li>
         ))}
       </ul>
+      <p className="mt-4 border-t border-dashed border-[#4a1424]/40 pt-3 font-yatra text-[14px]">{NON_REFUNDABLE}</p>
     </div>
   );
 }

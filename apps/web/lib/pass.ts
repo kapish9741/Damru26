@@ -75,6 +75,9 @@ export const PASS_LIST: readonly Pass[] = [PASSES.day1, PASSES.day2, PASSES.gene
 /** The both-days pass (the original General Pass). */
 export const GENERAL_PASS = PASSES.general;
 
+/** Said on every pass, the checkout and both policy pages: a paid pass is not refunded (data/legal.ts has the exceptions). */
+export const NON_REFUNDABLE = "Non-refundable: the amount paid for a pass is not refunded.";
+
 /** How long an unpaid order waits for its payment before the status page closes it (every pass). */
 export const HOLD_MINUTES = 5;
 
