@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { sql } from "@/lib/db";
-import { discountedPrice } from "@/lib/pass";
+import { discountedPrice, GENERAL_PASS, type Pass } from "@/lib/pass";
 
 /*
  * The coupon portal's data (tables in scripts/coupon-schema.sql), server only. Faculty and the team get the same: a half
@@ -30,6 +30,8 @@ export interface Coupon {
 
 export interface Redemption {
   code: string;
+  /** its pass is in its prefix (passForOrderId in lib/pass.ts) */
+  order_id: string;
   buyer_name: string;
   paid_at: string;
 }
@@ -86,13 +88,13 @@ export async function getCoupons(member: Member): Promise<Coupon[]> {
 /** The passes bought with this member's codes, newest first. */
 export async function getRedemptions(email: string): Promise<Redemption[]> {
   return (await sql()`
-    SELECT r.code, r.buyer_name, r.paid_at
+    SELECT r.code, r.order_id, r.buyer_name, r.paid_at
     FROM coupon_redemptions r JOIN coupons c ON c.code = r.code
     WHERE c.owner_email = ${email} AND r.status = 'paid'
     ORDER BY r.paid_at DESC`) as Redemption[];
 }
 
-// ---- using a code on a General Pass ----
+// ---- using a code on a pass ----
 // What a faculty or team code is worth always comes from its owner's current role (ALLOWANCE), never from the stored row
 // alone; a custom code's worth is its row, while it is active. Uses are counted by coupon_uses(): paid, or reserved and
 // recent enough that the order might still be paid.
@@ -126,10 +128,11 @@ export interface ValidCoupon {
 export type CouponCheck = ({ ok: true } & ValidCoupon) | { ok: false; message: string; status: 400 | 429 };
 
 /**
- * Whether a code can be used on a pass for this buyer right now, and what the pass would cost with it. `ip` is the
- * caller's address: wrong codes from it are counted, and too many in a short time stop it checking more.
+ * Whether a code can be used on a pass for this buyer right now, and what that pass would cost with it (a code's
+ * discount comes off whichever pass is bought). `ip` is the caller's address: wrong codes from it are counted, and too
+ * many in a short time stop it checking more.
  */
-export async function checkCoupon(input: unknown, ip: string, buyerEmail?: string): Promise<CouponCheck> {
+export async function checkCoupon(input: unknown, ip: string, buyerEmail?: string, pass: Pass = GENERAL_PASS): Promise<CouponCheck> {
   const [attempts] = (await sql()`
     SELECT count(*)::int AS fails FROM coupon_failed_attempts
     WHERE ip = ${ip} AND created_at > now() - ${ATTEMPT_WINDOW}::interval`) as { fails: number }[];
@@ -175,7 +178,7 @@ export async function checkCoupon(input: unknown, ip: string, buyerEmail?: strin
     role: c.role,
     discountPct: allowance.discount_pct,
     maxUses: allowance.max_uses,
-    amount: discountedPrice(allowance.discount_pct),
+    amount: discountedPrice(allowance.discount_pct, pass),
   };
 }
 

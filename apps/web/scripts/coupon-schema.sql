@@ -76,12 +76,14 @@ CREATE TABLE IF NOT EXISTS portal_login_attempts (
 );
 CREATE INDEX IF NOT EXISTS portal_login_attempts_ip ON portal_login_attempts (ip, created_at);
 
--- Every General Pass order: recorded as 'pending' when its Cashfree order is made (a free pass straight away as
+-- Every pass order: recorded as 'pending' when its Cashfree order is made (a free pass straight away as
 -- 'paid'), then 'paid' or 'failed' once Cashfree confirms it (the webhook and the status page, lib/pass-orders.ts).
 -- A paid row is never changed back. An order still 'pending' long after Cashfree closed it was never paid: the buyer
 -- left without coming back, and the portal shows it as not paid.
 CREATE TABLE IF NOT EXISTS pass_orders (
   order_id     text PRIMARY KEY,
+  -- the pass's id in lib/pass.ts: 'general' (both days), 'day1' or 'day2'. The day passes came later, so every older
+  -- row (and the backfill below) is 'general'. Its order ID's prefix says the same (damru_gp_, damru_d1_, damru_d2_).
   pass         text NOT NULL DEFAULT 'general',
   buyer_name   text NOT NULL,
   buyer_email  text NOT NULL,

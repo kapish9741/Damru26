@@ -1,10 +1,10 @@
 import { ArrowRight } from "lucide-react";
-import { formatRupees, GENERAL_PASS } from "@/lib/pass";
+import { formatRupees, GENERAL_PASS, PASSES } from "@/lib/pass";
 import { PassTicket, TEXT_SHADOW } from "./PassShell";
 
 /*
  * The home page's General Pass section: shares the continuous maroon-to-dark background with the gallery and footer,
- * presenting the pass as a parchment ticket and a button through to /general-pass.
+ * presenting the both-days pass as a parchment ticket, the day passes beside it, and a button through to /general-pass.
  */
 export default function GeneralPassSection() {
   return (
@@ -16,7 +16,8 @@ export default function GeneralPassSection() {
             Get your General Pass
           </h2>
           <p className="mt-4 max-w-md text-[17px] italic leading-snug text-[#f6e7c1] sm:text-[18px]">
-            One pass, both days of the royal extravaganza. Book it in a minute and pay with UPI, card or net banking.
+            One pass, both days of the royal extravaganza, or just the day you want: Day 1 for {formatRupees(PASSES.day1.price)}, Day 2
+            for {formatRupees(PASSES.day2.price)}. Book it in a minute and pay with UPI, card or net banking.
           </p>
           {/* a full page load on purpose, like the navbar's About and Contact links */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
@@ -24,10 +25,10 @@ export default function GeneralPassSection() {
             href="/general-pass"
             className="mt-7 inline-flex items-center gap-2 bg-[#ffe6a8] px-6 py-3.5 font-yatra text-[17px] text-[#4a1424] shadow-[0_4px_0_#b07a2e] transition [text-shadow:none] hover:bg-[#fff1cf] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f2b84b] active:translate-y-[2px] active:shadow-[0_2px_0_#b07a2e]"
           >
-            Buy for {formatRupees(GENERAL_PASS.price)} <ArrowRight size={18} />
+            Buy from {formatRupees(PASSES.day1.price)} <ArrowRight size={18} />
           </a>
         </div>
-        <PassTicket name={GENERAL_PASS.name} price={formatRupees(GENERAL_PASS.price)} was={formatRupees(GENERAL_PASS.was)} perks={GENERAL_PASS.perks} />
+        <PassTicket name={GENERAL_PASS.name} days={GENERAL_PASS.days} price={formatRupees(GENERAL_PASS.price)} was={formatRupees(GENERAL_PASS.was)} perks={GENERAL_PASS.perks} />
       </div>
     </section>
   );

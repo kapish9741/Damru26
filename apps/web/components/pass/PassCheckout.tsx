@@ -2,14 +2,15 @@
 
 import { useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { formatRupees } from "@/lib/pass";
+import { formatRupees, type PassId } from "@/lib/pass";
 import { INK, PAPER_BG } from "./PassShell";
 
 /*
  * The buyer's details and the Pay button. The server creates the order (at its own price) and hands back a payment
  * session; Cashfree's checkout then opens in this tab and returns the buyer to /general-pass/status when they're done.
  * A coupon code is checked by the server, which shows the discounted price here; the order route checks it again and
- * charges its own price, so nothing on this page decides what is paid.
+ * charges its own price, so nothing on this page decides what is paid. A coupon's price is for the pass it was applied
+ * to: after switching passes it reads as not applied, and is checked again (for the new pass) before paying.
  */
 
 interface CashfreeSDK {
@@ -45,17 +46,19 @@ const FIELDS = [
 ] as const;
 
 interface AppliedCoupon {
+  pass: PassId;
   code: string;
   discountPct: number;
   amount: number;
 }
 
-export default function PassCheckout({ mode, price }: { mode: "sandbox" | "production"; price: string }) {
+export default function PassCheckout({ mode, pass, price }: { mode: "sandbox" | "production"; pass: PassId; price: string }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [couponInput, setCouponInput] = useState("");
-  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const [applied, setCoupon] = useState<AppliedCoupon | null>(null);
+  const coupon = applied?.pass === pass ? applied : null;
   const [couponError, setCouponError] = useState("");
   const [checking, setChecking] = useState(false);
 
@@ -68,13 +71,13 @@ export default function PassCheckout({ mode, price }: { mode: "sandbox" | "produ
       const res = await fetch("/api/pass/coupon", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: couponInput, email }),
+        body: JSON.stringify({ code: couponInput, email, pass }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Couldn't check the coupon. Please try again.");
       setCoupon(data);
       setCouponInput(data.code);
-      trackEvent("pass_coupon_applied", { pass: "general" });
+      trackEvent("pass_coupon_applied", { pass });
     } catch (err) {
       setCoupon(null);
       setCouponError(err instanceof Error ? err.message : "Couldn't check the coupon. Please try again.");
@@ -94,14 +97,14 @@ export default function PassCheckout({ mode, price }: { mode: "sandbox" | "produ
     }
     setBusy(true);
     setError("");
-    trackEvent("pass_checkout_start", { pass: "general" });
+    trackEvent("pass_checkout_start", { pass });
     try {
       const form = new FormData(e.currentTarget);
       const [res, Cashfree] = await Promise.all([
         fetch("/api/pass/order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: form.get("name"), email: form.get("email"), phone: form.get("phone"), coupon: coupon?.code }),
+          body: JSON.stringify({ pass, name: form.get("name"), email: form.get("email"), phone: form.get("phone"), coupon: coupon?.code }),
         }),
         loadCashfree(),
       ]);

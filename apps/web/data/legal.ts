@@ -1,6 +1,6 @@
 import type { LegalSection } from "@/components/legal/LegalPage";
 import { FEST_CONFIG, FEST_DATES, FEST_VENUE } from "@/lib/fest";
-import { formatRupees, GENERAL_PASS } from "@/lib/pass";
+import { formatRupees, PASS_LIST } from "@/lib/pass";
 
 /**
  * The text of the policy pages (/terms and /refund-policy). Cashfree reviews these before it activates live payments,
@@ -17,7 +17,7 @@ export const TERMS: { intro: string; sections: LegalSection[] } = {
     {
       heading: "Passes",
       paragraphs: [
-        `The ${GENERAL_PASS.name} (${GENERAL_PASS.product}) costs ${formatRupees(GENERAL_PASS.price)} and admits one person to ${FEST_CONFIG.name} on both days, ${FEST_DATES.formattedDatesFull}, with access to all fest events. Prices are in Indian Rupees and include all applicable taxes.`,
+        `${FEST_CONFIG.name} runs on ${FEST_DATES.formattedDatesFull}. ${PASS_LIST.map((p) => `The ${p.name} (${p.product}) costs ${formatRupees(p.price)} and admits one person for ${p.validity}.`).join(" ")} A one-day pass admits you only on its own day. Every pass includes access to all fest events on the days it covers. Prices are in Indian Rupees and include all applicable taxes.`,
         "A pass is personal and cannot be resold. Please carry a valid government or college photo ID; the name on it should match the name on your order.",
       ],
     },

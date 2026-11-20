@@ -4,7 +4,7 @@ import CreateCouponForm from "@/components/CreateCouponForm";
 import Shell from "@/components/Shell";
 import SignIn from "@/components/SignIn";
 import { listCoupons } from "@/lib/data";
-import { priceWith, rupees } from "@/lib/price";
+import { PASSES, priceWith, rupees } from "@/lib/price";
 import { currentAdmin } from "@/lib/session";
 
 const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
@@ -34,7 +34,9 @@ export default async function CouponsPage() {
               <thead className="border-b border-plum/15 font-label text-[13px] text-plum">
                 <tr>
                   <th className="px-4 py-3 font-normal">Code</th>
-                  <th className="px-4 py-3 font-normal">Discount</th>
+                  <th className="px-4 py-3 font-normal">
+                    Discount <span className="text-[12px] text-ink/60">({PASSES.map((p) => p.name).join(" / ")})</span>
+                  </th>
                   <th className="px-4 py-3 font-normal">Used</th>
                   <th className="px-4 py-3 font-normal">For</th>
                   <th className="px-4 py-3 font-normal">Made by</th>
@@ -56,7 +58,9 @@ export default async function CouponsPage() {
                       </td>
                       <td className="px-4 py-3">
                         <span className="font-semibold">{c.discount_pct}%</span>
-                        <span className="ml-1.5 text-ink/60">{c.discount_pct === 100 ? "free" : rupees(priceWith(c.discount_pct))}</span>
+                        <span className="ml-1.5 text-ink/60">
+                          {c.discount_pct === 100 ? "free" : PASSES.map((p) => rupees(priceWith(c.discount_pct, p.price))).join(" / ")}
+                        </span>
                       </td>
                       <td className="px-4 py-3">
                         {c.paid}

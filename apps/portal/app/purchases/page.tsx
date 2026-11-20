@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Shell from "@/components/Shell";
-import { listOrders, orderTotals, type OrderStatus } from "@/lib/data";
-import { rupees } from "@/lib/price";
+import { listOrders, orderTotals, totalsByPass, type OrderStatus } from "@/lib/data";
+import { PASSES, passName, rupees, type PassId } from "@/lib/price";
 import { currentAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Purchases" };
@@ -23,15 +23,24 @@ const BADGE: Record<OrderStatus, { label: string; className: string }> = {
   failed: { label: "Failed", className: "bg-[#a3262a]/10 text-[#a3262a]" },
 };
 
+const PASS_FILTERS: { value: PassId | null; label: string }[] = [{ value: null, label: "All passes" }, ...PASSES.map((p) => ({ value: p.id, label: p.name }))];
+
+/** The page's URL with these filters (either left out when it is "all") */
+const filtered = (status: OrderStatus | null, pass: PassId | null) => {
+  const q = new URLSearchParams({ ...(status && { status }), ...(pass && { pass }) }).toString();
+  return q ? `/purchases?${q}` : "/purchases";
+};
+
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
-export default async function PurchasesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default async function PurchasesPage({ searchParams }: { searchParams: Promise<{ status?: string; pass?: string }> }) {
   const admin = await currentAdmin();
   if (!admin) redirect("/");
-  const { status: raw } = await searchParams;
-  const status = FILTERS.find((f) => f.value === raw)?.value ?? null;
-  const [orders, totals] = await Promise.all([listOrders(status), orderTotals()]);
+  const { status: rawStatus, pass: rawPass } = await searchParams;
+  const status = FILTERS.find((f) => f.value === rawStatus)?.value ?? null;
+  const pass = PASS_FILTERS.find((f) => f.value === rawPass)?.value ?? null;
+  const [orders, totals, byPass] = await Promise.all([listOrders(status, pass), orderTotals(), totalsByPass()]);
 
   const stats = [
     ["Passes sold", totals.paid.toLocaleString("en-IN")],
@@ -42,7 +51,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
 
   return (
     <Shell admin={admin} active="/purchases">
-      <h1 className="font-display text-[34px] leading-none text-plum">General Pass purchases</h1>
+      <h1 className="font-display text-[34px] leading-none text-plum">Pass purchases</h1>
       <dl className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         {/* "Not paid" stays reachable through the filter below */}
         {stats.map(([label, value]) => (
@@ -52,12 +61,38 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
           </div>
         ))}
       </dl>
+      <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {PASSES.map((p) => {
+          const t = byPass.find((b) => b.pass === p.id);
+          return (
+            <div key={p.id} className="flex items-baseline justify-between gap-3 rounded-xl border border-plum/15 bg-paper px-4 py-2.5">
+              <dt className="font-label text-[14px] text-plum/80">{p.name}</dt>
+              <dd className="tabular-nums">
+                <span className="text-[20px] font-semibold">{(t?.paid ?? 0).toLocaleString("en-IN")}</span>
+                <span className="ml-2 text-[14px] text-ink/65">{rupees(t?.revenue ?? 0)}</span>
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
 
-      <nav className="mt-8 flex flex-wrap gap-1.5" aria-label="Filter by payment">
+      <nav className="mt-8 flex flex-wrap gap-1.5" aria-label="Filter by pass">
+        {PASS_FILTERS.map((f) => (
+          <Link
+            key={f.label}
+            href={filtered(status, f.value)}
+            aria-current={f.value === pass ? "page" : undefined}
+            className="rounded-md border border-plum/25 px-3 py-1 text-[14px] transition hover:bg-plum/10 aria-[current=page]:border-plum aria-[current=page]:bg-plum aria-[current=page]:text-gold"
+          >
+            {f.label}
+          </Link>
+        ))}
+      </nav>
+      <nav className="mt-2 flex flex-wrap gap-1.5" aria-label="Filter by payment">
         {FILTERS.map((f) => (
           <Link
             key={f.label}
-            href={f.value ? `/purchases?status=${f.value}` : "/purchases"}
+            href={filtered(f.value, pass)}
             aria-current={f.value === status ? "page" : undefined}
             className="rounded-md border border-plum/25 px-3 py-1 text-[14px] transition hover:bg-plum/10 aria-[current=page]:border-plum aria-[current=page]:bg-plum aria-[current=page]:text-gold"
           >
@@ -70,10 +105,11 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
         <p className="mt-4 rounded-lg border border-dashed border-plum/25 px-4 py-6 text-center text-[15px] text-ink/70">No orders here yet.</p>
       ) : (
         <div className="relative mt-4 overflow-x-auto rounded-xl border border-plum/15 bg-paper">
-          <table className="w-full min-w-[900px] text-left text-[14px]">
+          <table className="w-full min-w-[980px] text-left text-[14px]">
             <thead className="border-b border-plum/15 font-label text-[13px] text-plum">
               <tr>
                 <th className="px-4 py-3 font-normal">Buyer</th>
+                <th className="px-4 py-3 font-normal">Pass</th>
                 <th className="px-4 py-3 font-normal">Phone</th>
                 <th className="px-4 py-3 font-normal">Amount</th>
                 <th className="px-4 py-3 font-normal">Coupon</th>
@@ -89,6 +125,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
                     <span className="block font-medium">{o.buyer_name}</span>
                     <span className="text-[13px] text-ink/65">{o.buyer_email}</span>
                   </td>
+                  <td className="whitespace-nowrap px-4 py-3">{passName(o.pass)}</td>
                   <td className="px-4 py-3 tabular-nums">{o.buyer_phone ?? "—"}</td>
                   <td className="px-4 py-3 tabular-nums">{rupees(o.amount)}</td>
                   <td className="px-4 py-3">
