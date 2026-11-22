@@ -43,7 +43,7 @@ CREATE INDEX IF NOT EXISTS coupon_redemptions_code ON coupon_redemptions (code);
 -- custom code's own row is its rule, and it can be switched off (active = false).
 ALTER TABLE coupons ALTER COLUMN owner_email DROP NOT NULL;
 ALTER TABLE coupons DROP CONSTRAINT IF EXISTS coupons_kind_check;
-ALTER TABLE coupons ADD CONSTRAINT coupons_kind_check CHECK (kind IN ('free', 'half', 'custom'));
+ALTER TABLE coupons ADD CONSTRAINT coupons_kind_check CHECK (kind IN ('free', 'half', 'custom', 'student'));
 ALTER TABLE coupons DROP CONSTRAINT IF EXISTS coupons_owner_check;
 ALTER TABLE coupons ADD CONSTRAINT coupons_owner_check CHECK ((kind = 'custom') = (owner_email IS NULL));
 -- who made a custom code, and what it is for ("Instagram giveaway")
@@ -106,13 +106,30 @@ CREATE OR REPLACE FUNCTION coupon_type(coupon_code text) RETURNS text LANGUAGE s
   SELECT CASE WHEN kind = 'custom' THEN 'portal' ELSE 'referral' END FROM coupons WHERE code = coupon_code
 $$;
 
--- Coupon orders made before pass_orders existed (full-price ones from then are only in the Cashfree dashboard). A
+-- Coupon orders made before pass_orders existed, or whose record failed to write (full-price ones from before are only
+-- in the Cashfree dashboard); the pass comes from the order ID's prefix (lib/pass.ts). A
 -- redemption from before coupon_redemptions.amount existed has none, so it gets its code's price (800, the General
 -- Pass price, less the discount).
-INSERT INTO pass_orders (order_id, buyer_name, buyer_email, buyer_phone, amount, coupon, coupon_type, status, created_at, paid_at)
-SELECT r.order_id, r.buyer_name, r.buyer_email, r.buyer_phone, coalesce(r.amount, round(800 * (100 - c.discount_pct) / 100.0)::int),
+INSERT INTO pass_orders (order_id, pass, buyer_name, buyer_email, buyer_phone, amount, coupon, coupon_type, status, created_at, paid_at)
+SELECT r.order_id,
+       CASE left(r.order_id, 9) WHEN 'damru_d1_' THEN 'day1' WHEN 'damru_d2_' THEN 'day2' ELSE 'general' END,
+       r.buyer_name, r.buyer_email, r.buyer_phone, coalesce(r.amount, round(800 * (100 - c.discount_pct) / 100.0)::int),
        r.code, coupon_type(r.code),
        CASE r.status WHEN 'paid' THEN 'paid' WHEN 'released' THEN 'failed' ELSE 'pending' END, r.created_at, r.paid_at
 FROM coupon_redemptions r JOIN coupons c ON c.code = r.code
 ON CONFLICT (order_id) DO NOTHING;
 UPDATE pass_orders SET coupon_type = coupon_type(coupon) WHERE coupon IS NOT NULL AND coupon_type IS NULL;
+
+-- Student referrers: anyone who signs in to /coupon with a Google account that isn't on the faculty or team list joins
+-- as a 'student' and gets a 'student' code (20% off, unlimited uses). Faculty and team keep their 'half' codes.
+ALTER TABLE coupon_members DROP CONSTRAINT IF EXISTS coupon_members_role_check;
+ALTER TABLE coupon_members ADD CONSTRAINT coupon_members_role_check CHECK (role IN ('faculty', 'team', 'student'));
+-- which pass a use was for (lib/pass.ts ids; NULL for uses made before this column), and what its code's owner earns
+-- for it, in rupees: a student earns 20% of the pass's full price for each paid use (NULL for every other code). The
+-- finance portal (apps/finance) adds up the earnings; paying them out happens outside the site.
+ALTER TABLE coupon_redemptions ADD COLUMN IF NOT EXISTS pass text;
+ALTER TABLE coupon_redemptions ADD COLUMN IF NOT EXISTS reward integer;
+
+-- When the pass email went to the buyer (lib/pass-email.ts). It is sent once, when an order first becomes paid, so
+-- orders paid before emails existed have none and are never emailed; NULL on a paid order made since means sending failed.
+ALTER TABLE pass_orders ADD COLUMN IF NOT EXISTS emailed_at timestamptz;

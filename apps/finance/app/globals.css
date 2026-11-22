@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: var(--font-rakkas), Georgia, serif;
+  --font-label: var(--font-yatra), Georgia, serif;
+  --color-plum: #4a1424;
+  --color-plum-dark: #2a0812;
+  --color-gold: #ffe6a8;
+  --color-paper: #fbf3e2;
+  --color-ink: #2b1018;
+}
+
+body {
+  background: #f4ead6;
+  color: var(--color-ink);
+}

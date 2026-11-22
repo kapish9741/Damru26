@@ -1,15 +1,9 @@
 /*
- * Google sign-in for /coupon (OAuth 2.0 authorization code flow), server only. Only college accounts get through:
- * Google is asked for organisation accounts only (hd=*, since college emails live on subdomains like
- * nst.rishihood.edu.in), and the callback checks the email is on rishihood.edu.in.
+ * Google sign-in for /coupon (OAuth 2.0 authorization code flow), server only. Any Google account can sign in: faculty
+ * and team (on the list) get their 50% codes, and everyone else joins as a student (lib/coupon/db.ts).
  */
 
 import { env } from "@/lib/env";
-
-export const COLLEGE_DOMAIN = "rishihood.edu.in";
-
-/** A college email: someone@rishihood.edu.in, or on one of its subdomains. */
-export const isCollegeEmail = (email: string) => email.endsWith(`@${COLLEGE_DOMAIN}`) || email.endsWith(`.${COLLEGE_DOMAIN}`);
 
 function credentials() {
   const id = env("GOOGLE_CLIENT_ID");
@@ -27,7 +21,6 @@ export function googleAuthUrl(origin: string, state: string) {
     response_type: "code",
     scope: "openid email profile",
     state,
-    hd: "*",
     prompt: "select_account",
   });
   return `https://accounts.google.com/o/oauth2/v2/auth?${params}`;

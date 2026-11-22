@@ -1,8 +1,10 @@
 import { randomBytes } from "node:crypto";
+import { after } from "next/server";
 import { cashfree, CashfreeConfigError, cashfreeMode, type CashfreeOrder } from "@/lib/cashfree";
 import { checkCoupon, clientIp, releaseRedemption, reserveCoupon } from "@/lib/coupon/db";
 import { SITE_URL } from "@/lib/fest";
 import { GENERAL_PASS, getPass } from "@/lib/pass";
+import { sendPassEmail } from "@/lib/pass-email";
 import { recordPassOrder } from "@/lib/pass-orders";
 
 /*
@@ -52,7 +54,11 @@ export async function POST(request: Request) {
     }
     // a free pass is confirmed by its coupon use alone (stored as paid); there is nothing to pay
     if (amount === 0) {
-      await recordPassOrder({ orderId, pass: pass.id, name, email, phone, amount, coupon, status: "paid" }).catch((err) => console.error("[pass/order] record", err));
+      const recorded = await recordPassOrder({ orderId, pass: pass.id, name, email, phone, amount, coupon, status: "paid" }).catch((err) => {
+        console.error("[pass/order] record", err);
+        return false;
+      });
+      if (recorded) after(() => sendPassEmail(orderId));
       return Response.json({ orderId, free: true });
     }
   }
