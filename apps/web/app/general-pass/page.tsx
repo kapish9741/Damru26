@@ -24,7 +24,7 @@ export default async function GeneralPass({ searchParams }: { searchParams: Prom
   await connection();
   const pass = getPass((await searchParams).pass) ?? GENERAL_PASS;
   return (
-    <PassShell title="General Pass" back={{ href: "/", label: "Back to Damru" }}>
+    <PassShell checkoutOnly title="General Pass" back={{ href: "/", label: "Back to Damru" }}>
       <nav aria-label="Choose your pass" className="grid gap-3 sm:grid-cols-3">
         {PASS_LIST.map((p) => (
           <Link
@@ -47,20 +47,20 @@ export default async function GeneralPass({ searchParams }: { searchParams: Prom
           </Link>
         ))}
       </nav>
-      {/* on a wide screen the product list sits under the ticket and the checkout runs the full height beside both; on a
+      {/* on a wide screen the product list sits under the ticket and the checkout keeps its natural height beside both; on a
           phone they stack as ticket, checkout, products */}
       <section
         aria-label={`Buy the ${pass.name}`}
-        className="-mt-4 grid gap-8 sm:-mt-8 lg:grid-cols-[1.2fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-10"
+        className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-10"
       >
-        <div className="lg:col-start-1 lg:row-start-1">
+        <div className="single-day-ticket lg:col-start-1 lg:row-start-1">
           <PassTicket name={pass.name} days={pass.days} price={formatRupees(pass.price)} was={formatRupees(pass.was)} perks={pass.perks} />
         </div>
-        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
           <PassCheckout mode={cashfreeMode()} pass={pass.id} price={formatRupees(pass.price)} />
         </div>
         <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
-          <ProductList />
+          <ProductList selectedPass={pass.id} />
         </div>
       </section>
     </PassShell>

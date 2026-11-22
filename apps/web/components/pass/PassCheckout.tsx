@@ -124,7 +124,7 @@ export default function PassCheckout({ mode, pass, price }: { mode: "sandbox" | 
   }
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} className="p-6 shadow-[0_10px_24px_rgba(0,0,0,0.35)] sm:p-8 lg:h-full lg:rotate-[0.8deg]" style={{ background: PAPER_BG, color: INK }}>
+    <form ref={formRef} onSubmit={onSubmit} className="p-6 shadow-[0_10px_24px_rgba(0,0,0,0.35)] sm:p-8 lg:rotate-[0.8deg]" style={{ background: PAPER_BG, color: INK }}>
       <h2 className="font-rakkas text-[26px] leading-none">Your details</h2>
       {mode === "sandbox" && (
         <p className="mt-3 inline-block bg-[#4a1424]/10 px-2 py-0.5 font-yatra text-[12px] tracking-wide">Test mode: no real money is charged</p>

@@ -564,3 +564,23 @@ html[data-no-game] [role="dialog"][aria-label^="Damru '26 Fest Ride"] {
     background-image: image-set(var(--card-avif) type("image/avif"), var(--card-webp) type("image/webp"));
   }
 }
+
+/* Hide only the checkout document scrollbar; retain native scrolling and nested scrollbars. */
+html:has([data-checkout-page]),
+body:has([data-checkout-page]) { scrollbar-width: none; }
+html:has([data-checkout-page])::-webkit-scrollbar,
+body:has([data-checkout-page])::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+.product-pages { min-height: 0; padding-top: 20px; padding-bottom: 20px; }
+.product-pages ul { margin-top: 14px; padding-top: 14px; }
+.product-pages h3 { font-size: 21px; }
+.product-pages li > p { font-size: 15px; }
+.product-pages > div > p { margin-top: 14px; padding-top: 10px; font-size: 13px; }
+.product-pages > p:last-child { margin-top: 8px; }
+/* Compact the longer day-pass tickets without changing checkout or product panels. */
+.single-day-ticket > div { padding: 22px 28px; }
+.single-day-ticket h2 { font-size: clamp(28px, 3.1vw, 34px); }
+.single-day-ticket > div > div { padding-bottom: 10px; }
+.single-day-ticket ul { margin-top: 12px; font-size: 16px; }
+.single-day-ticket ul > li { margin-top: 6px; }
+.single-day-ticket > div > p:last-child { margin-top: 12px; padding-top: 8px; }
