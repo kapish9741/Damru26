@@ -38,3 +38,6 @@ next-env.d.ts
 
 # coupon portal member lists (people's emails): load them with scripts/coupon-db.mjs, never commit them
 coupon-members*.txt
+# competition registrant lists (people's emails): load them with scripts/coupon-db.mjs students, never commit them
+competition*.csv
+competition*.txt

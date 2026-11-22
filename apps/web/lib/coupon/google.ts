@@ -1,9 +1,15 @@
 /*
- * Google sign-in for /coupon (OAuth 2.0 authorization code flow), server only. Any Google account can sign in: faculty
- * and team (on the list) get their 50% codes, and everyone else joins as a student (lib/coupon/db.ts).
+ * Google sign-in for /coupon (OAuth 2.0 authorization code flow), server only. Google lets any account through; the
+ * callback lets in only people on a list (faculty, team, competition registrants) and anyone with a college email, who
+ * joins as a student (lib/coupon/db.ts).
  */
 
 import { env } from "@/lib/env";
+
+export const COLLEGE_DOMAIN = "rishihood.edu.in";
+
+/** A college email: someone@rishihood.edu.in, or on one of its subdomains (nst.rishihood.edu.in). */
+export const isCollegeEmail = (email: string) => email.endsWith(`@${COLLEGE_DOMAIN}`) || email.endsWith(`.${COLLEGE_DOMAIN}`);
 
 function credentials() {
   const id = env("GOOGLE_CLIENT_ID");

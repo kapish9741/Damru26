@@ -1,11 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getMember, joinAsStudent, rememberName } from "@/lib/coupon/db";
-import { exchangeCode } from "@/lib/coupon/google";
+import { exchangeCode, isCollegeEmail } from "@/lib/coupon/google";
 import { createSession, SESSION_COOKIE, SESSION_DAYS, STATE_COOKIE } from "@/lib/coupon/session";
 
 /*
- * Where Google sends the visitor back. Signs them in if the state matches the one we set: someone on the faculty or
- * team list as themselves, anyone else as a student referrer (made on their first sign-in).
+ * Where Google sends the visitor back. Signs them in if the state matches the one we set and they are eligible: someone
+ * on a list (faculty, team, competition registrants) as themselves, or anyone with a college email, who joins as a
+ * student on their first sign-in. Anyone else is turned away.
  */
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
@@ -24,7 +25,8 @@ export async function GET(request: NextRequest) {
     const { email, name } = await exchangeCode(origin, code);
     const member = await getMember(email);
     if (member) await rememberName(email, name);
-    else await joinAsStudent(email, name);
+    else if (isCollegeEmail(email)) await joinAsStudent(email, name);
+    else return back("not_eligible");
 
     const res = back();
     res.cookies.set(SESSION_COOKIE, createSession(email), {

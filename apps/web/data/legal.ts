@@ -3,11 +3,11 @@ import { FEST_CONFIG, FEST_DATES, FEST_VENUE, LEGAL_ENTITY } from "@/lib/fest";
 import { formatRupees, NON_REFUNDABLE, PASS_LIST } from "@/lib/pass";
 
 /**
- * The text of the policy pages (/terms and /refund-policy). Cashfree reviews these before it activates live payments,
+ * The text of the policy pages (/terms, /refund-policy and /privacy). Cashfree reviews these before it activates live payments,
  * so keep them in step with how passes are actually sold and refunded.
  */
 
-export const LEGAL_UPDATED = "20 November 2026";
+export const LEGAL_UPDATED = "22 November 2026";
 
 const CONTACT = "damru@rishihood.edu.in or +91 90584 07811 (Monday to Saturday, 10:00 AM to 6:00 PM IST)";
 const LEGAL = `Passes are sold under the legal name ${LEGAL_ENTITY.name} (${LEGAL_ENTITY.email}, ${LEGAL_ENTITY.phone}).`;
@@ -108,6 +108,67 @@ export const REFUNDS: { intro: string; sections: LegalSection[] } = {
     {
       heading: "Contact",
       paragraphs: [`For anything about a payment or a refund, write to us at ${CONTACT}.`, LEGAL],
+    },
+  ],
+};
+
+export const PRIVACY: { intro: string; sections: LegalSection[] } = {
+  intro: `This policy explains what personal information ${FEST_CONFIG.domain} collects, how it is used and who it is shared with. The website is run for ${FEST_CONFIG.name}, the cultural festival of ${FEST_VENUE.name}. ${LEGAL}`,
+  sections: [
+    {
+      heading: "What we collect",
+      paragraphs: [
+        "When you buy a pass: your name, email address and mobile number, the pass you chose, any coupon code you used, and your order's payment status. Your card, UPI or bank details go straight to Cashfree Payments; we never see or store them.",
+        "When you sign in with Google to get a referral code: your name, email address and whether Google has verified that email. We ask Google for nothing else (only the openid, email and profile permissions): not your contacts, files, calendar or anything in your Google account.",
+        "For referral codes: your code, the passes bought with it (the buyer's name, the pass and the date) and, for cashback referrers, what you have earned from them.",
+        "Basic, anonymous usage statistics through Google Analytics (pages visited, device and browser type), to help us improve the website.",
+      ],
+    },
+    {
+      heading: "How we use it",
+      paragraphs: [
+        "To book your pass, confirm the payment, email your pass to you, check it at the entry desk and contact you about your order or the festival.",
+        "To sign you in, make your referral code, show you who used it and, for cashback referrers, work out and pay what you have earned.",
+        "We do not sell, rent or trade your information, do not use it for advertising, and do not use it to train any AI or machine-learning model.",
+      ],
+    },
+    {
+      heading: "Google user data",
+      paragraphs: [
+        "Information we get from Google sign-in (your name and email address) is used only to sign you in and to run your referral code as described above. It is not shared with anyone except as needed to run the website (the services listed below), and is not transferred or sold to any third party. Our use of it follows the Google API Services User Data Policy, including its Limited Use requirements.",
+      ],
+    },
+    {
+      heading: "Who we share it with",
+      paragraphs: [
+        "Only the services that run the website for us, each for its own part: Cashfree Payments (payments), Google (sign-in, sending your pass email and analytics), Vercel (hosting and anonymous visit counts) and Neon (our database). The festival's organising, finance and entry teams see what they need to run sales, pay referrers and check passes. We share information with authorities only when the law requires it.",
+      ],
+    },
+    {
+      heading: "Cookies",
+      paragraphs: [
+        "We set a cookie only to keep you signed in (it holds your email and an expiry, and is signed so it can't be altered) and, during Google sign-in, a short-lived cookie that protects the sign-in from forgery. Google Analytics sets its own cookies for usage statistics.",
+      ],
+    },
+    {
+      heading: "How long we keep it",
+      paragraphs: [
+        "Order and payment records are kept for as long as accounting and tax rules require. Referral accounts and codes are kept until the festival's accounts are settled, then deleted on request.",
+      ],
+    },
+    {
+      heading: "Your choices",
+      paragraphs: [
+        `You can ask us to show you, correct or delete the information we hold about you, or to delete your referral account, by writing to ${CONTACT}. You can also remove this website's access to your Google account at any time from your Google Account's security settings (Third-party apps and services).`,
+      ],
+    },
+    {
+      heading: "Security",
+      paragraphs: ["Information is sent over encrypted connections (HTTPS) and stored in access-controlled systems. Only people who need it to run the festival can see it."],
+    },
+    {
+      heading: "Contact",
+      paragraphs: [`For any question about this policy or your information, write to us at ${CONTACT}.`, LEGAL],
     },
   ],
 };

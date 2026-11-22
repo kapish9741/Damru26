@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { FinanceUser } from "@/lib/session";
 
 const TABS = [
-  { href: "/", label: "Student referrals" },
+  { href: "/", label: "Cashback referrals" },
   { href: "/purchases", label: "Purchases" },
 ] as const;
 
@@ -28,7 +28,7 @@ export default function Shell({ user, active, children }: { user: FinanceUser; a
             ))}
           </nav>
           <form action="/api/auth/logout" method="post" className="ml-auto flex items-center gap-3 text-[14px]">
-            <span className="hidden max-w-[260px] truncate text-gold/75 sm:inline">{user.name ?? user.email}</span>
+            <span className="hidden max-w-[260px] truncate text-gold/75 sm:inline">{user.name}</span>
             <button type="submit" className="rounded-md border border-gold/40 px-3 py-1.5 transition hover:bg-white/10">
               Sign out
             </button>

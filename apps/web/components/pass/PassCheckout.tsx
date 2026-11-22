@@ -228,10 +228,14 @@ export default function PassCheckout({ mode, pass, price }: { mode: "sandbox" | 
         By paying, you agree to our{" "}
         <a href="/terms" className="underline underline-offset-2 hover:text-[#4a1424]">
           Terms and Conditions
-        </a>{" "}
-        and{" "}
+        </a>
+        ,{" "}
         <a href="/refund-policy" className="underline underline-offset-2 hover:text-[#4a1424]">
           Refunds and Cancellations Policy
+        </a>{" "}
+        and{" "}
+        <a href="/privacy" className="underline underline-offset-2 hover:text-[#4a1424]">
+          Privacy Policy
         </a>
         .
       </p>
