@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import PassShell, { INK, PAPER_BG } from "@/components/pass/PassShell";
 import CopyButton from "@/components/coupon/CopyButton";
-import { ensureCoupons, getCoupons, getMember, getRedemptions, type Coupon } from "@/lib/coupon/db";
-import { COLLEGE_DOMAIN } from "@/lib/coupon/google";
+import { ensureCoupons, getCoupons, getEarnings, getMember, getRedemptions, STUDENT_REWARD_PCT, type Coupon, type Role } from "@/lib/coupon/db";
 import { readSession, SESSION_COOKIE } from "@/lib/coupon/session";
 import { discountedPrice, formatRupees, PASS_LIST, passForOrderId } from "@/lib/pass";
 
@@ -13,15 +12,16 @@ export const metadata: Metadata = {
 };
 
 /*
- * The referral coupon dashboard for Rishihood faculty and the Damru team. Sign in with a college Google account; anyone
- * on the faculty or team list gets their codes here (made on their first visit) and sees how many uses are left.
+ * The referral coupon dashboard. Anyone can sign in with Google: faculty and the Damru team (on the list) get their 50%
+ * codes, and everyone else gets a student referral code (20% off, unlimited uses) and sees what they have earned from it.
+ * Codes are made on the first visit.
  */
 
 const ERRORS: Record<string, string> = {
-  not_college: `Please sign in with your @${COLLEGE_DOMAIN} college account.`,
-  not_listed: "This account isn't on the faculty or Damru team list. If you think it should be, contact the Damru team. Mail at fest@rishihood.edu.in",
   failed: "Sign-in didn't work. Please try again.",
 };
+
+const ROLE_LABEL: Record<Role, string> = { faculty: "Rishihood faculty", team: "Damru team", student: "Student referrer" };
 
 /** What the signed-out card tells faculty and staff about entry and their passes */
 const STAFF_POINTS = [
@@ -57,9 +57,15 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
     return (
       <PassShell title="Referral Coupons" back={{ href: "/", label: "Back to Damru" }}>
         <section className={`${card} -rotate-[0.4deg]`} style={{ background: PAPER_BG, color: INK }}>
-          <p className="font-yatra text-[13px] tracking-[0.18em]">Faculty and Damru team</p>
-          <h2 className="mt-1 font-rakkas text-[clamp(30px,4.5vw,42px)] leading-none">Get your referral codes</h2>
-          <p className="mt-3 text-[17px] leading-snug">Sign in with your college Google account to view your codes.</p>
+          <p className="font-yatra text-[13px] tracking-[0.18em]">Students, faculty and Damru team</p>
+          <h2 className="mt-1 font-rakkas text-[clamp(30px,4.5vw,42px)] leading-none">Get your referral code</h2>
+          <p className="mt-3 text-[17px] leading-snug">Sign in with your Google account to get your code.</p>
+          <h3 className="mt-5 font-rakkas text-[21px] leading-tight">Students</h3>
+          <p className="mt-1 text-[17px] leading-snug">
+            Share your code with friends: they get {STUDENT_REWARD_PCT}% off any General Pass, as many times as it is used, and you earn{" "}
+            {STUDENT_REWARD_PCT}% of the pass&apos;s full price for every pass bought with it.
+          </p>
+          <h3 className="mt-5 font-rakkas text-[21px] leading-tight">Faculty and staff</h3>
           <ul className="mt-3 space-y-1.5 text-[17px] leading-snug">
             {STAFF_POINTS.map(([label, text]) => (
               <li key={label} className="flex gap-2.5">
@@ -86,14 +92,19 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
 
   // ---- signed in ----
   await ensureCoupons(member);
-  const [coupons, redemptions] = await Promise.all([getCoupons(member), getRedemptions(member.email)]);
+  const student = member.role === "student";
+  const [coupons, redemptions, earned] = await Promise.all([
+    getCoupons(member),
+    getRedemptions(member.email),
+    student ? getEarnings(member.email) : Promise.resolve(0),
+  ]);
 
   return (
     <PassShell title="Referral Coupons" back={{ href: "/", label: "Back to Damru" }}>
       <section className={`${card} -rotate-[0.4deg]`} style={{ background: PAPER_BG, color: INK }}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="font-yatra text-[13px] tracking-[0.18em]">{member.role === "faculty" ? "Rishihood faculty" : "Damru team"}</p>
+            <p className="font-yatra text-[13px] tracking-[0.18em]">{ROLE_LABEL[member.role]}</p>
             <h2 className="mt-1 font-rakkas text-[clamp(28px,4vw,40px)] leading-none">Namaste{member.name ? `, ${member.name.split(" ")[0]}` : ""}</h2>
             <p className="mt-1 text-[15px] italic">{member.email}</p>
           </div>
@@ -123,6 +134,21 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
           })}
         </ul>
         <p className="mt-4 text-[14px] italic">Share a code with someone buying a General Pass. A code can&apos;t be used on your own pass.</p>
+        {student && (
+          <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-dashed border-[#4a1424]/40 pt-4">
+            <p className="text-[16px] leading-snug">
+              You earn {STUDENT_REWARD_PCT}% of the full price of every pass bought with your code
+              <span className="block text-[14px] italic">({PASS_LIST.map((p) => `${p.short}: ${formatRupees(Math.round((p.price * STUDENT_REWARD_PCT) / 100))}`).join(" · ")}). The Damru finance team pays it out.</span>
+            </p>
+            <p className="font-rakkas text-[30px] leading-none">
+              <span className="sr-only">Earned so far: </span>
+              {formatRupees(earned)}
+              <span className="ml-1.5 align-middle font-yatra text-[13px]" aria-hidden="true">
+                earned
+              </span>
+            </p>
+          </div>
+        )}
       </section>
 
       <section className={card} style={{ background: PAPER_BG, color: INK }}>
@@ -137,6 +163,7 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
                 <span className="font-yatra text-[14px]">{passForOrderId(r.order_id)?.short}</span>
                 <span className="font-mono text-[13px]">{r.code}</span>
                 <span className="text-[14px] italic">{new Date(r.paid_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                {r.reward !== null && <span className="ml-auto font-semibold">+{formatRupees(r.reward)}</span>}
               </li>
             ))}
           </ul>

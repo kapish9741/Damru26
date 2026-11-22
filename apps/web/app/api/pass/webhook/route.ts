@@ -1,6 +1,8 @@
+import { after } from "next/server";
 import { getOrder, verifyWebhookSignature } from "@/lib/cashfree";
 import { getOrderRedemption, markRedemptionPaid } from "@/lib/coupon/db";
 import { getPass, passForOrderId } from "@/lib/pass";
+import { sendPassEmail } from "@/lib/pass-email";
 import { settlePassOrder } from "@/lib/pass-orders";
 
 /*
@@ -8,7 +10,8 @@ import { settlePassOrder } from "@/lib/pass-orders";
  * the tab before coming back to the status page. A payment is only believed after asking Cashfree that the order really
  * is paid, for one of our passes (its tag and its order ID agreeing on which), for the price it should have been (that
  * pass's full price, or exactly its coupon use's): then an order made with a coupon has its coupon use made final, and
- * its pass_orders row is marked paid. These are the status page's rules, so the two always agree.
+ * its pass_orders row is marked paid (and, if that made it paid, the pass email is sent). These are the status page's
+ * rules, so the two always agree.
  */
 export async function POST(request: Request) {
   const raw = await request.text();
@@ -34,7 +37,11 @@ export async function POST(request: Request) {
         if (priceOk) {
           if (coupon) await markRedemptionPaid(confirmed.order_id);
           // the record is secondary: its failure must not undo or skip the coupon use above
-          await settlePassOrder(confirmed, "paid").catch((err) => console.error("[pass/webhook] record", err));
+          const justPaid = await settlePassOrder(confirmed, "paid").catch((err) => {
+            console.error("[pass/webhook] record", err);
+            return false;
+          });
+          if (justPaid) after(() => sendPassEmail(confirmed.order_id));
         }
       }
     }

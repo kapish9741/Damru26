@@ -1,16 +1,20 @@
 import { randomInt } from "node:crypto";
 import { sql } from "@/lib/db";
-import { discountedPrice, GENERAL_PASS, type Pass } from "@/lib/pass";
+import { discountedPrice, GENERAL_PASS, type Pass, type PassId } from "@/lib/pass";
 
 /*
  * The coupon portal's data (tables in scripts/coupon-schema.sql), server only. Faculty and the team get the same: a half
  * code (50% off, 3 uses). Faculty used to also get a free code (100% off, 1 use) and unlimited half uses; a free code
  * made then stays in the table for its history but can no longer be seen or used. The core team also makes custom
  * codes in the portal (apps/portal): no owner, any discount, an optional cap, and their own row is their rule.
+ *
+ * Anyone else who signs in (any Google account not on the faculty or team list) joins as a student: a 20% code with
+ * unlimited uses, and for each paid use they earn 20% of that pass's full price (STUDENT_REWARD_PCT), which the finance
+ * portal (apps/finance) adds up.
  */
 
-export type Role = "faculty" | "team";
-export type CouponKind = "free" | "half" | "custom";
+export type Role = "faculty" | "team" | "student";
+export type CouponKind = "free" | "half" | "custom" | "student";
 
 export interface Member {
   email: string;
@@ -30,6 +34,8 @@ export interface Coupon {
 
 export interface Redemption {
   code: string;
+  /** what the code's owner earned for it, in rupees (students only), or null */
+  reward: number | null;
   /** its pass is in its prefix (passForOrderId in lib/pass.ts) */
   order_id: string;
   buyer_name: string;
@@ -39,11 +45,33 @@ export interface Redemption {
 export const ALLOWANCE: Record<Role, { kind: CouponKind; discount_pct: number; max_uses: number | null }[]> = {
   faculty: [{ kind: "half", discount_pct: 50, max_uses: 3 }],
   team: [{ kind: "half", discount_pct: 50, max_uses: 3 }],
+  student: [{ kind: "student", discount_pct: 20, max_uses: null }],
 };
+
+/** A student earns this share of a pass's full price for every paid pass bought with their code. */
+export const STUDENT_REWARD_PCT = 20;
+
+/** What a code's owner earns for one use on this pass: students only. */
+const rewardFor = (role: Role | null, pass: Pass) => (role === "student" ? Math.round((pass.price * STUDENT_REWARD_PCT) / 100) : null);
 
 export async function getMember(email: string): Promise<Member | null> {
   const rows = (await sql()`SELECT email, role, name FROM coupon_members WHERE email = ${email}`) as Member[];
   return rows[0] ?? null;
+}
+
+/** Someone not on the faculty or team list signing in: they join as a student (a no-op if they already have). */
+export async function joinAsStudent(email: string, name: string | null): Promise<Member> {
+  await sql()`INSERT INTO coupon_members (email, role, name) VALUES (${email}, 'student', ${name}) ON CONFLICT (email) DO NOTHING`;
+  return (await getMember(email))!;
+}
+
+/** A student's earnings so far, in rupees: paid uses only. */
+export async function getEarnings(email: string): Promise<number> {
+  const [row] = (await sql()`
+    SELECT coalesce(sum(r.reward), 0)::int AS earned
+    FROM coupon_redemptions r JOIN coupons c ON c.code = r.code
+    WHERE c.owner_email = ${email} AND r.status = 'paid'`) as { earned: number }[];
+  return row?.earned ?? 0;
 }
 
 /** Keeps the name Google gives us, for the dashboard's greeting, unless the list already had one. */
@@ -88,7 +116,7 @@ export async function getCoupons(member: Member): Promise<Coupon[]> {
 /** The passes bought with this member's codes, newest first. */
 export async function getRedemptions(email: string): Promise<Redemption[]> {
   return (await sql()`
-    SELECT r.code, r.order_id, r.buyer_name, r.paid_at
+    SELECT r.code, r.order_id, r.buyer_name, r.reward, r.paid_at
     FROM coupon_redemptions r JOIN coupons c ON c.code = r.code
     WHERE c.owner_email = ${email} AND r.status = 'paid'
     ORDER BY r.paid_at DESC`) as Redemption[];
@@ -123,7 +151,11 @@ export interface ValidCoupon {
   role: Role | null;
   discountPct: number;
   maxUses: number | null;
+  /** the pass it is being used on, and what it costs with the code */
+  pass: PassId;
   amount: number;
+  /** what the code's owner earns once this use is paid (students only) */
+  reward: number | null;
 }
 export type CouponCheck = ({ ok: true } & ValidCoupon) | { ok: false; message: string; status: 400 | 429 };
 
@@ -178,7 +210,9 @@ export async function checkCoupon(input: unknown, ip: string, buyerEmail?: strin
     role: c.role,
     discountPct: allowance.discount_pct,
     maxUses: allowance.max_uses,
+    pass: pass.id,
     amount: discountedPrice(allowance.discount_pct, pass),
+    reward: rewardFor(c.role, pass),
   };
 }
 
@@ -194,8 +228,9 @@ export async function reserveCoupon(
   const status = coupon.amount === 0 ? "paid" : "reserved";
   const [, inserted] = await sql().transaction((db) => [
     db`SELECT pg_advisory_xact_lock(hashtext(${coupon.code}))`,
-    db`INSERT INTO coupon_redemptions (code, order_id, buyer_name, buyer_email, buyer_phone, amount, status, paid_at)
-       SELECT c.code, ${r.orderId}, ${r.name}, ${r.email}, ${r.phone}, ${coupon.amount}, ${status}, CASE WHEN ${status} = 'paid' THEN now() END
+    db`INSERT INTO coupon_redemptions (code, order_id, buyer_name, buyer_email, buyer_phone, pass, amount, reward, status, paid_at)
+       SELECT c.code, ${r.orderId}, ${r.name}, ${r.email}, ${r.phone}, ${coupon.pass}, ${coupon.amount}, ${coupon.reward}, ${status},
+              CASE WHEN ${status} = 'paid' THEN now() END
        FROM coupons c LEFT JOIN coupon_members m ON m.email = c.owner_email
        WHERE c.code = ${coupon.code} AND c.owner_email IS DISTINCT FROM ${r.email}
          AND CASE WHEN c.kind = 'custom'
