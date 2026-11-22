@@ -12,16 +12,16 @@ export const PAPER_BG = "#f1e2bf url(/assets/events-card-paper.webp) center / co
 export const INK = "#4a1424";
 export const TEXT_SHADOW = "[text-shadow:0_1px_3px_rgba(20,4,12,0.95),0_0_14px_rgba(20,4,12,0.8)]";
 
-export default function PassShell({ title, back, children }: { title: string; back: { href: string; label: string }; children: React.ReactNode }) {
+export default function PassShell({ title, back, children, checkoutOnly = false }: { checkoutOnly?: boolean; title: string; back: { href: string; label: string }; children: React.ReactNode }) {
   return (
-    <main className="relative min-h-screen overflow-x-clip bg-[#140505] font-serif text-[#fcedcf]">
+    <main data-checkout-page={checkoutOnly ? "" : undefined} className="relative min-h-screen overflow-x-clip bg-[#140505] font-serif text-[#fcedcf]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[100lvh]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/assets/events-page-bg.webp?v=3" alt="" width={1920} height={1080} className="h-full w-full object-cover" draggable={false} />
         <div className="absolute inset-0 bg-gradient-to-b from-[#140505]/55 via-[#140505]/10 to-[#140505]/60" />
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1100px] flex-col gap-10 px-4 pb-16 pt-5 sm:gap-14 sm:px-6 sm:pb-20 lg:pt-8">
+      <div className={`relative z-10 mx-auto flex w-full max-w-[1100px] flex-col px-4 sm:px-6 ${checkoutOnly ? "gap-6 pt-3 pb-2 sm:gap-8 lg:pt-3" : "gap-10 pt-5 pb-16 sm:gap-14 sm:pb-20 lg:pt-8"}`}>
         <header className={TEXT_SHADOW}>
           {/* a full page load on purpose, like the About page: the home page opens on the game and its intro scripts */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
@@ -31,7 +31,7 @@ export default function PassShell({ title, back, children }: { title: string; ba
           >
             <ArrowLeft size={16} /> {back.label}
           </a>
-          <p className="mt-8 font-yatra text-[13px] tracking-[0.18em] text-[#f0d6a0] sm:text-[14px]">
+          <p className={`${checkoutOnly ? "mt-3" : "mt-8"} font-yatra text-[13px] tracking-[0.18em] text-[#f0d6a0] sm:text-[14px]`}>
             {FEST_CONFIG.name} · {FEST_CONFIG.tagline}
           </p>
           <h1 className="mt-2 font-rakkas text-[clamp(48px,8.5vw,96px)] leading-[0.95] text-[#ffe6a8]">{title}</h1>
@@ -39,10 +39,10 @@ export default function PassShell({ title, back, children }: { title: string; ba
         {children}
       </div>
 
-      <div aria-hidden="true" className="relative z-10 h-32 bg-gradient-to-b from-transparent to-[#260610] sm:h-44" />
+      {!checkoutOnly && <><div aria-hidden="true" className="relative z-10 h-32 bg-gradient-to-b from-transparent to-[#260610] sm:h-44" />
       <div className="relative z-10" style={{ background: "linear-gradient(to bottom, #260610 0%, #200510 45%, #170410 100%)" }}>
         <Footer />
-      </div>
+      </div></>}
     </main>
   );
 }
