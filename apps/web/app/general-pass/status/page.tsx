@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
 import PassShell, { INK, PAPER_BG } from "@/components/pass/PassShell";
 import AutoRefresh from "@/components/pass/AutoRefresh";
 import { getOrder, hasPendingPayment, terminateOrder } from "@/lib/cashfree";
 import { getOrderRedemption, markRedemptionPaid, releaseRedemption } from "@/lib/coupon/db";
 import { formatRupees, getPass, HOLD_MINUTES, passForOrderId } from "@/lib/pass";
+import { sendPassEmail } from "@/lib/pass-email";
 import { recordPassOrder, settlePassOrder } from "@/lib/pass-orders";
 
 export const metadata: Metadata = {
@@ -16,7 +18,8 @@ export const metadata: Metadata = {
  * calls it a pass when the order is one of our pass orders (its pass tag and its order ID agreeing on which pass), paid,
  * for that pass's full price, or for exactly the price of the coupon use our database holds for that order. A free pass
  * (100% coupon) has no Cashfree order: its paid coupon use in the database is the pass. It also settles the order's
- * record (pass_orders) and its coupon use: final once paid, given back once the order is closed.
+ * record (pass_orders) and its coupon use: final once paid, given back once the order is closed. If this visit is what
+ * made the order paid, it also sends the pass email.
  */
 
 const STATES = {
@@ -80,8 +83,11 @@ export default async function PassStatus({ searchParams }: { searchParams: Promi
           : "failed";
   const s = STATES[state];
 
-  const logRecord = (err: unknown) => console.error("[pass/status] record", err);
-  await Promise.all([
+  const logRecord = (err: unknown) => {
+    console.error("[pass/status] record", err);
+    return false;
+  };
+  const [settledPaid, recordedFree] = await Promise.all([
     order && isPass && couponOk && (state === "paid" || state === "failed") && settlePassOrder(order, state).catch(logRecord),
     // a free pass's record is written when it is made; this fills it in if that write failed (a no-op otherwise)
     freePass &&
@@ -103,6 +109,7 @@ export default async function PassStatus({ searchParams }: { searchParams: Promi
         ? markRedemptionPaid(order.order_id).catch(() => {})
         : state === "failed" && redemption.status === "reserved" && releaseRedemption(order.order_id).catch(() => {})),
   ]);
+  if ((state === "paid" && settledPaid === true) || recordedFree === true) after(() => sendPassEmail(order?.order_id ?? redemption!.order_id));
 
   const details: [string, string][] = freePass
     ? [

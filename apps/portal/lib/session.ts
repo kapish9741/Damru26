@@ -12,8 +12,9 @@ import { env } from "@/lib/env";
  *
  * A signed-in browser holds one httpOnly, SameSite=Strict cookie with the admin ID (shown on the codes it makes) and an
  * expiry, signed with HMAC-SHA256 so it can't be edited or forged. The signature also covers a fingerprint
- * of the password hash, so setting a new password signs every browser out. Wrong passwords are counted per IP in the
- * database, and an IP with too many is refused for a while, so the password can't be guessed by script. A wrong ID
+ * of the password hash, so setting a new password signs every browser out. Every sign-in attempt is counted per IP in
+ * the database before the password is checked, and an IP with too many is refused for a while, so the password can't
+ * be guessed by script, even with attempts sent all at once. A wrong ID
  * counts as a wrong password, and the reply never says which of the two was wrong.
  */
 
@@ -67,18 +68,19 @@ export type LoginResult = { ok: true; session: string } | { ok: false; message: 
 
 export async function logIn(id: string, password: string): Promise<LoginResult> {
   const ip = await clientIp();
-  const [attempts] = (await sql()`
-    SELECT count(*)::int AS fails FROM portal_login_attempts
-    WHERE ip = ${ip} AND created_at > now() - ${ATTEMPT_WINDOW}::interval`) as { fails: number }[];
-  if ((attempts?.fails ?? 0) >= ATTEMPT_LIMIT) return { ok: false, message: "Too many wrong passwords. Please wait 15 minutes and try again." };
+  // the attempt is recorded before it is counted, under a per-IP lock, so attempts sent at the same moment are counted
+  // one after another instead of all reading the same count
+  const [, , [attempts]] = (await sql().transaction((db) => [
+    db`SELECT pg_advisory_xact_lock(hashtext(${ip}))`,
+    db`INSERT INTO portal_login_attempts (ip) VALUES (${ip})`,
+    db`SELECT count(*)::int AS tries FROM portal_login_attempts WHERE ip = ${ip} AND created_at > now() - ${ATTEMPT_WINDOW}::interval`,
+  ])) as [unknown, unknown, { tries: number }[]];
+  if ((attempts?.tries ?? 0) > ATTEMPT_LIMIT) return { ok: false, message: "Too many wrong passwords. Please wait 15 minutes and try again." };
 
   // the password is always checked, even for a wrong ID, so both take the same time
   const passwordOk = await passwordMatches(password);
   if (!sameId(id) || !passwordOk) {
-    await sql().transaction((db) => [
-      db`INSERT INTO portal_login_attempts (ip) VALUES (${ip})`,
-      db`DELETE FROM portal_login_attempts WHERE created_at < now() - interval '1 day'`,
-    ]);
+    await sql()`DELETE FROM portal_login_attempts WHERE created_at < now() - interval '1 day'`;
     return { ok: false, message: "That ID or password isn't right." };
   }
   await sql()`DELETE FROM portal_login_attempts WHERE ip = ${ip}`;

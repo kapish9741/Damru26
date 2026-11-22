@@ -322,6 +322,10 @@ export default function Footer() {
             <a href="/refund-policy" className="transition-colors hover:text-[#fff5db]">
               Refunds &amp; Cancellations
             </a>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/privacy" className="transition-colors hover:text-[#fff5db]">
+              Privacy Policy
+            </a>
           </nav>
           <span className="text-[#e8d7a7]/50 tracking-wider">Sonipat, Delhi NCR, India</span>
         </div>

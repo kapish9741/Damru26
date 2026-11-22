@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import PassShell, { INK, PAPER_BG } from "@/components/pass/PassShell";
 import CopyButton from "@/components/coupon/CopyButton";
-import { ensureCoupons, getCoupons, getMember, getRedemptions, type Coupon } from "@/lib/coupon/db";
+import { ensureCoupons, getCoupons, getMember, getRedemptions, STUDENT_REWARD_PCT, type Coupon, type Role } from "@/lib/coupon/db";
 import { COLLEGE_DOMAIN } from "@/lib/coupon/google";
 import { readSession, SESSION_COOKIE } from "@/lib/coupon/session";
 import { discountedPrice, formatRupees, PASS_LIST, passForOrderId } from "@/lib/pass";
@@ -13,15 +13,18 @@ export const metadata: Metadata = {
 };
 
 /*
- * The referral coupon dashboard for Rishihood faculty and the Damru team. Sign in with a college Google account; anyone
- * on the faculty or team list gets their codes here (made on their first visit) and sees how many uses are left.
+ * The referral coupon dashboard. Sign in with Google: faculty get a 50% code; the Damru team get a 50% code and a
+ * cashback code; students (competition registrants, and anyone with a college email) get a cashback code: 20% off,
+ * unlimited uses, and the owner earns 20% of each pass's full price, shown here. Anyone else is turned away. Codes are
+ * made on the first visit.
  */
 
 const ERRORS: Record<string, string> = {
-  not_college: `Please sign in with your @${COLLEGE_DOMAIN} college account.`,
-  not_listed: "This account isn't on the faculty or Damru team list. If you think it should be, contact the Damru team. Mail at fest@rishihood.edu.in",
   failed: "Sign-in didn't work. Please try again.",
+  not_eligible: `Referral codes are for Rishihood students and staff (an @${COLLEGE_DOMAIN} email) and for everyone registered for a Damru competition. Sign in with the email you registered with, or write to fest@rishihood.edu.in if you think this is a mistake.`,
 };
+
+const ROLE_LABEL: Record<Role, string> = { faculty: "Rishihood faculty", team: "Damru team", student: "Student referrer" };
 
 /** What the signed-out card tells faculty and staff about entry and their passes */
 const STAFF_POINTS = [
@@ -38,7 +41,7 @@ const button =
 
 function describe(c: Coupon) {
   return {
-    title: c.discount_pct === 100 ? "Free pass" : `${c.discount_pct}% off`,
+    title: c.discount_pct === 100 ? "Free pass" : c.kind === "student" ? `${c.discount_pct}% off + ${STUDENT_REWARD_PCT}% cashback for you` : `${c.discount_pct}% off`,
     line:
       c.discount_pct === 100
         ? "One General Pass (any day), free"
@@ -57,9 +60,17 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
     return (
       <PassShell title="Referral Coupons" back={{ href: "/", label: "Back to Damru" }}>
         <section className={`${card} -rotate-[0.4deg]`} style={{ background: PAPER_BG, color: INK }}>
-          <p className="font-yatra text-[13px] tracking-[0.18em]">Faculty and Damru team</p>
-          <h2 className="mt-1 font-rakkas text-[clamp(30px,4.5vw,42px)] leading-none">Get your referral codes</h2>
-          <p className="mt-3 text-[17px] leading-snug">Sign in with your college Google account to view your codes.</p>
+          <p className="font-yatra text-[13px] tracking-[0.18em]">Students, faculty and Damru team</p>
+          <h2 className="mt-1 font-rakkas text-[clamp(30px,4.5vw,42px)] leading-none">Get your referral code</h2>
+          <p className="mt-3 text-[17px] leading-snug">
+            Sign in with your Google account to get your code: your @{COLLEGE_DOMAIN} college email, or the email you registered for a Damru competition with.
+          </p>
+          <h3 className="mt-5 font-rakkas text-[21px] leading-tight">Students and competition participants</h3>
+          <p className="mt-1 text-[17px] leading-snug">
+            Share your code with friends: they get {STUDENT_REWARD_PCT}% off any General Pass, as many times as it is used, and you earn{" "}
+            {STUDENT_REWARD_PCT}% of the pass&apos;s full price for every pass bought with it.
+          </p>
+          <h3 className="mt-5 font-rakkas text-[21px] leading-tight">Faculty and staff</h3>
           <ul className="mt-3 space-y-1.5 text-[17px] leading-snug">
             {STAFF_POINTS.map(([label, text]) => (
               <li key={label} className="flex gap-2.5">
@@ -79,6 +90,13 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
           <a href="/api/coupon/auth/login" className={`${button} mt-6`}>
             Sign in with Google
           </a>
+          <p className="mt-3 text-[14px] italic">
+            We only get your name and email from Google, to make your code and show you who used it. See our{" "}
+            <a href="/privacy" className="underline underline-offset-2">
+              Privacy Policy
+            </a>
+            .
+          </p>
         </section>
       </PassShell>
     );
@@ -87,13 +105,17 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
   // ---- signed in ----
   await ensureCoupons(member);
   const [coupons, redemptions] = await Promise.all([getCoupons(member), getRedemptions(member.email)]);
+  // anyone holding a cashback code (students, and the team's second code) sees what they have earned: the rewards on
+  // the paid uses of their codes (only cashback codes carry one)
+  const cashback = coupons.some((c) => c.kind === "student");
+  const earned = redemptions.reduce((n, r) => n + (r.reward ?? 0), 0);
 
   return (
     <PassShell title="Referral Coupons" back={{ href: "/", label: "Back to Damru" }}>
       <section className={`${card} -rotate-[0.4deg]`} style={{ background: PAPER_BG, color: INK }}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="font-yatra text-[13px] tracking-[0.18em]">{member.role === "faculty" ? "Rishihood faculty" : "Damru team"}</p>
+            <p className="font-yatra text-[13px] tracking-[0.18em]">{ROLE_LABEL[member.role]}</p>
             <h2 className="mt-1 font-rakkas text-[clamp(28px,4vw,40px)] leading-none">Namaste{member.name ? `, ${member.name.split(" ")[0]}` : ""}</h2>
             <p className="mt-1 text-[15px] italic">{member.email}</p>
           </div>
@@ -123,6 +145,21 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
           })}
         </ul>
         <p className="mt-4 text-[14px] italic">Share a code with someone buying a General Pass. A code can&apos;t be used on your own pass.</p>
+        {cashback && (
+          <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-dashed border-[#4a1424]/40 pt-4">
+            <p className="text-[16px] leading-snug">
+              You earn {STUDENT_REWARD_PCT}% of the full price of every pass bought with your {STUDENT_REWARD_PCT}% code
+              <span className="block text-[14px] italic">({PASS_LIST.map((p) => `${p.short}: ${formatRupees(Math.round((p.price * STUDENT_REWARD_PCT) / 100))}`).join(" · ")}). The Damru finance team pays it out.</span>
+            </p>
+            <p className="font-rakkas text-[30px] leading-none">
+              <span className="sr-only">Earned so far: </span>
+              {formatRupees(earned)}
+              <span className="ml-1.5 align-middle font-yatra text-[13px]" aria-hidden="true">
+                earned
+              </span>
+            </p>
+          </div>
+        )}
       </section>
 
       <section className={card} style={{ background: PAPER_BG, color: INK }}>
@@ -137,6 +174,7 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
                 <span className="font-yatra text-[14px]">{passForOrderId(r.order_id)?.short}</span>
                 <span className="font-mono text-[13px]">{r.code}</span>
                 <span className="text-[14px] italic">{new Date(r.paid_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                {r.reward !== null && <span className="ml-auto font-semibold">+{formatRupees(r.reward)}</span>}
               </li>
             ))}
           </ul>
