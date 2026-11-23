@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import PassShell, { INK, PAPER_BG } from "@/components/pass/PassShell";
 import CopyButton from "@/components/coupon/CopyButton";
-import { ensureCoupons, getCoupons, getEarnings, getMember, getRedemptions, STUDENT_REWARD_PCT, type Coupon, type Role } from "@/lib/coupon/db";
+import { ensureCoupons, getCoupons, getMember, getRedemptions, STUDENT_REWARD_PCT, type Coupon, type Role } from "@/lib/coupon/db";
+import { COLLEGE_DOMAIN } from "@/lib/coupon/google";
 import { readSession, SESSION_COOKIE } from "@/lib/coupon/session";
 import { discountedPrice, formatRupees, PASS_LIST, passForOrderId } from "@/lib/pass";
 
@@ -12,13 +13,15 @@ export const metadata: Metadata = {
 };
 
 /*
- * The referral coupon dashboard. Anyone can sign in with Google: faculty and the Damru team (on the list) get their 50%
- * codes, and everyone else gets a student referral code (20% off, unlimited uses) and sees what they have earned from it.
- * Codes are made on the first visit.
+ * The referral coupon dashboard. Sign in with Google: faculty get a 50% code; the Damru team get a 50% code and a
+ * cashback code; students (competition registrants, and anyone with a college email) get a cashback code: 20% off,
+ * unlimited uses, and the owner earns 20% of each pass's full price, shown here. Anyone else is turned away. Codes are
+ * made on the first visit.
  */
 
 const ERRORS: Record<string, string> = {
   failed: "Sign-in didn't work. Please try again.",
+  not_eligible: `Referral codes are for Rishihood students and staff (an @${COLLEGE_DOMAIN} email) and for everyone registered for a Damru competition. Sign in with the email you registered with, or write to fest@rishihood.edu.in if you think this is a mistake.`,
 };
 
 const ROLE_LABEL: Record<Role, string> = { faculty: "Rishihood faculty", team: "Damru team", student: "Student referrer" };
@@ -38,7 +41,7 @@ const button =
 
 function describe(c: Coupon) {
   return {
-    title: c.discount_pct === 100 ? "Free pass" : `${c.discount_pct}% off`,
+    title: c.discount_pct === 100 ? "Free pass" : c.kind === "student" ? `${c.discount_pct}% off + ${STUDENT_REWARD_PCT}% cashback for you` : `${c.discount_pct}% off`,
     line:
       c.discount_pct === 100
         ? "One General Pass (any day), free"
@@ -59,8 +62,10 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
         <section className={`${card} -rotate-[0.4deg]`} style={{ background: PAPER_BG, color: INK }}>
           <p className="font-yatra text-[13px] tracking-[0.18em]">Students, faculty and Damru team</p>
           <h2 className="mt-1 font-rakkas text-[clamp(30px,4.5vw,42px)] leading-none">Get your referral code</h2>
-          <p className="mt-3 text-[17px] leading-snug">Sign in with your Google account to get your code.</p>
-          <h3 className="mt-5 font-rakkas text-[21px] leading-tight">Students</h3>
+          <p className="mt-3 text-[17px] leading-snug">
+            Sign in with your Google account to get your code: your @{COLLEGE_DOMAIN} college email, or the email you registered for a Damru competition with.
+          </p>
+          <h3 className="mt-5 font-rakkas text-[21px] leading-tight">Students and competition participants</h3>
           <p className="mt-1 text-[17px] leading-snug">
             Share your code with friends: they get {STUDENT_REWARD_PCT}% off any General Pass, as many times as it is used, and you earn{" "}
             {STUDENT_REWARD_PCT}% of the pass&apos;s full price for every pass bought with it.
@@ -85,6 +90,13 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
           <a href="/api/coupon/auth/login" className={`${button} mt-6`}>
             Sign in with Google
           </a>
+          <p className="mt-3 text-[14px] italic">
+            We only get your name and email from Google, to make your code and show you who used it. See our{" "}
+            <a href="/privacy" className="underline underline-offset-2">
+              Privacy Policy
+            </a>
+            .
+          </p>
         </section>
       </PassShell>
     );
@@ -92,12 +104,11 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
 
   // ---- signed in ----
   await ensureCoupons(member);
-  const student = member.role === "student";
-  const [coupons, redemptions, earned] = await Promise.all([
-    getCoupons(member),
-    getRedemptions(member.email),
-    student ? getEarnings(member.email) : Promise.resolve(0),
-  ]);
+  const [coupons, redemptions] = await Promise.all([getCoupons(member), getRedemptions(member.email)]);
+  // anyone holding a cashback code (students, and the team's second code) sees what they have earned: the rewards on
+  // the paid uses of their codes (only cashback codes carry one)
+  const cashback = coupons.some((c) => c.kind === "student");
+  const earned = redemptions.reduce((n, r) => n + (r.reward ?? 0), 0);
 
   return (
     <PassShell title="Referral Coupons" back={{ href: "/", label: "Back to Damru" }}>
@@ -134,10 +145,10 @@ export default async function CouponPage({ searchParams }: { searchParams: Promi
           })}
         </ul>
         <p className="mt-4 text-[14px] italic">Share a code with someone buying a General Pass. A code can&apos;t be used on your own pass.</p>
-        {student && (
+        {cashback && (
           <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-dashed border-[#4a1424]/40 pt-4">
             <p className="text-[16px] leading-snug">
-              You earn {STUDENT_REWARD_PCT}% of the full price of every pass bought with your code
+              You earn {STUDENT_REWARD_PCT}% of the full price of every pass bought with your {STUDENT_REWARD_PCT}% code
               <span className="block text-[14px] italic">({PASS_LIST.map((p) => `${p.short}: ${formatRupees(Math.round((p.price * STUDENT_REWARD_PCT) / 100))}`).join(" · ")}). The Damru finance team pays it out.</span>
             </p>
             <p className="font-rakkas text-[30px] leading-none">

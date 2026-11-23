@@ -8,9 +8,10 @@ import { discountedPrice, GENERAL_PASS, type Pass, type PassId } from "@/lib/pas
  * made then stays in the table for its history but can no longer be seen or used. The core team also makes custom
  * codes in the portal (apps/portal): no owner, any discount, an optional cap, and their own row is their rule.
  *
- * Anyone else who signs in (any Google account not on the faculty or team list) joins as a student: a 20% code with
- * unlimited uses, and for each paid use they earn 20% of that pass's full price (STUDENT_REWARD_PCT), which the finance
- * portal (apps/finance) adds up.
+ * Referral codes with cashback ('student' kind: 20% off, unlimited uses, and for each paid use the owner earns 20% of
+ * that pass's full price, STUDENT_REWARD_PCT, which the finance portal (apps/finance) adds up) go to the core team (as
+ * their second code) and to students: competition registrants, loaded from their list (scripts/coupon-db.mjs students),
+ * and anyone signing in with a college email, who joins on their first sign-in. No one else can sign in.
  */
 
 export type Role = "faculty" | "team" | "student";
@@ -34,7 +35,7 @@ export interface Coupon {
 
 export interface Redemption {
   code: string;
-  /** what the code's owner earned for it, in rupees (students only), or null */
+  /** what the code's owner earned for it, in rupees ('student' codes only), or null */
   reward: number | null;
   /** its pass is in its prefix (passForOrderId in lib/pass.ts) */
   order_id: string;
@@ -44,34 +45,28 @@ export interface Redemption {
 
 export const ALLOWANCE: Record<Role, { kind: CouponKind; discount_pct: number; max_uses: number | null }[]> = {
   faculty: [{ kind: "half", discount_pct: 50, max_uses: 3 }],
-  team: [{ kind: "half", discount_pct: 50, max_uses: 3 }],
+  team: [
+    { kind: "half", discount_pct: 50, max_uses: 3 },
+    { kind: "student", discount_pct: 20, max_uses: null },
+  ],
   student: [{ kind: "student", discount_pct: 20, max_uses: null }],
 };
 
-/** A student earns this share of a pass's full price for every paid pass bought with their code. */
+/** A 'student' code's owner (a student or a team member) earns this share of a pass's full price for every paid pass bought with it. */
 export const STUDENT_REWARD_PCT = 20;
 
-/** What a code's owner earns for one use on this pass: students only. */
-const rewardFor = (role: Role | null, pass: Pass) => (role === "student" ? Math.round((pass.price * STUDENT_REWARD_PCT) / 100) : null);
+/** What a code's owner earns for one use on this pass: 'student' codes only. */
+const rewardFor = (kind: CouponKind, pass: Pass) => (kind === "student" ? Math.round((pass.price * STUDENT_REWARD_PCT) / 100) : null);
 
 export async function getMember(email: string): Promise<Member | null> {
   const rows = (await sql()`SELECT email, role, name FROM coupon_members WHERE email = ${email}`) as Member[];
   return rows[0] ?? null;
 }
 
-/** Someone not on the faculty or team list signing in: they join as a student (a no-op if they already have). */
+/** Someone with a college email, not on any list, signing in: they join as a student (a no-op if they already have). */
 export async function joinAsStudent(email: string, name: string | null): Promise<Member> {
   await sql()`INSERT INTO coupon_members (email, role, name) VALUES (${email}, 'student', ${name}) ON CONFLICT (email) DO NOTHING`;
   return (await getMember(email))!;
-}
-
-/** A student's earnings so far, in rupees: paid uses only. */
-export async function getEarnings(email: string): Promise<number> {
-  const [row] = (await sql()`
-    SELECT coalesce(sum(r.reward), 0)::int AS earned
-    FROM coupon_redemptions r JOIN coupons c ON c.code = r.code
-    WHERE c.owner_email = ${email} AND r.status = 'paid'`) as { earned: number }[];
-  return row?.earned ?? 0;
 }
 
 /** Keeps the name Google gives us, for the dashboard's greeting, unless the list already had one. */
@@ -154,7 +149,7 @@ export interface ValidCoupon {
   /** the pass it is being used on, and what it costs with the code */
   pass: PassId;
   amount: number;
-  /** what the code's owner earns once this use is paid (students only) */
+  /** what the code's owner earns once this use is paid ('student' codes only) */
   reward: number | null;
 }
 export type CouponCheck = ({ ok: true } & ValidCoupon) | { ok: false; message: string; status: 400 | 429 };
@@ -212,7 +207,7 @@ export async function checkCoupon(input: unknown, ip: string, buyerEmail?: strin
     maxUses: allowance.max_uses,
     pass: pass.id,
     amount: discountedPrice(allowance.discount_pct, pass),
-    reward: rewardFor(c.role, pass),
+    reward: rewardFor(c.kind, pass),
   };
 }
 

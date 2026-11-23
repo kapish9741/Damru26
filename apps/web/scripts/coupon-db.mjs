@@ -3,6 +3,8 @@
 // The coupon portal's database chores, run from apps/web with DATABASE_URL in .env:
 //   node --env-file=.env scripts/coupon-db.mjs schema              create the tables (safe to run again)
 //   node --env-file=.env scripts/coupon-db.mjs members <file>      add or update members from a list file
+//   node --env-file=.env scripts/coupon-db.mjs students <file>     add competition registrants as students (any file:
+//                                                                  every email address in it is taken, e.g. a CSV export)
 //   node --env-file=.env scripts/coupon-db.mjs remove <email>      remove a member and their codes
 //   node --env-file=.env scripts/coupon-db.mjs list                show members and their codes
 //   node --env-file=.env scripts/coupon-db.mjs passes              show passes bought with a code (free passes are only here)
@@ -51,6 +53,15 @@ if (command === "schema") {
   }
   const count = (role) => rows.filter((r) => r.role === role).length;
   console.log(`Saved ${rows.length} members (${count("faculty")} faculty, ${count("team")} team).`);
+} else if (command === "students" && arg) {
+  // competition registrants get a student's cashback code when they sign in to /coupon. Someone already on the faculty or
+  // team list keeps that role (ON CONFLICT DO NOTHING), so loading this list never takes a team member's codes away.
+  const emails = [...new Set((readFileSync(arg, "utf8").match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) ?? []).map((e) => e.toLowerCase()))];
+  // one statement for the whole list, so a long list loads in one go (or not at all)
+  const added = (
+    await sql`INSERT INTO coupon_members (email, role) SELECT unnest(${emails}::text[]), 'student' ON CONFLICT (email) DO NOTHING RETURNING email`
+  ).length;
+  console.log(`Found ${emails.length} emails: ${added} added as students, ${emails.length - added} were already members (role kept).`);
 } else if (command === "remove" && arg) {
   const removed = await sql`DELETE FROM coupon_members WHERE email = ${arg.toLowerCase()} RETURNING email`;
   console.log(removed.length ? `Removed ${arg} and their codes.` : `${arg} is not a member.`);
@@ -78,7 +89,7 @@ if (command === "schema") {
   );
 } else {
   console.error(
-    "Usage: node --env-file=.env scripts/coupon-db.mjs schema | members <file> | remove <email> | list | passes | orders",
+    "Usage: node --env-file=.env scripts/coupon-db.mjs schema | members <file> | students <file> | remove <email> | list | passes | orders",
   );
   process.exit(1);
 }

@@ -120,12 +120,13 @@ FROM coupon_redemptions r JOIN coupons c ON c.code = r.code
 ON CONFLICT (order_id) DO NOTHING;
 UPDATE pass_orders SET coupon_type = coupon_type(coupon) WHERE coupon IS NOT NULL AND coupon_type IS NULL;
 
--- Student referrers: anyone who signs in to /coupon with a Google account that isn't on the faculty or team list joins
--- as a 'student' and gets a 'student' code (20% off, unlimited uses). Faculty and team keep their 'half' codes.
+-- Cashback referral codes ('student' kind: 20% off, unlimited uses, the owner earns 20% of each pass's full price) go
+-- to students (role 'student': competition registrants, loaded with scripts/coupon-db.mjs students, and anyone who
+-- signs in to /coupon with a college email) and to the core team as their second code. Faculty keep their 'half' code.
 ALTER TABLE coupon_members DROP CONSTRAINT IF EXISTS coupon_members_role_check;
 ALTER TABLE coupon_members ADD CONSTRAINT coupon_members_role_check CHECK (role IN ('faculty', 'team', 'student'));
 -- which pass a use was for (lib/pass.ts ids; NULL for uses made before this column), and what its code's owner earns
--- for it, in rupees: a student earns 20% of the pass's full price for each paid use (NULL for every other code). The
+-- for it, in rupees: a 'student' code's owner earns 20% of the pass's full price per paid use (NULL for other codes). The
 -- finance portal (apps/finance) adds up the earnings; paying them out happens outside the site.
 ALTER TABLE coupon_redemptions ADD COLUMN IF NOT EXISTS pass text;
 ALTER TABLE coupon_redemptions ADD COLUMN IF NOT EXISTS reward integer;

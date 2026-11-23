@@ -3,9 +3,9 @@ import type { PassId } from "@/lib/price";
 
 /*
  * The finance portal's reads, server only (it never writes). Everything comes from the main site's tables
- * (apps/web/scripts/coupon-schema.sql): pass_orders for every order, and for student referrers coupon_members (role
- * 'student'), their 'student' code and its coupon_redemptions, where each paid use carries what the student earned
- * (reward: 20% of the pass's full price). Paying students out happens outside the site.
+ * (apps/web/scripts/coupon-schema.sql): pass_orders for every order, and for cashback referrers (students and core team
+ * members, each with a 'student' code) that code and its coupon_redemptions, where each paid use carries what the owner
+ * earned (reward: 20% of the pass's full price). Paying them out happens outside the site.
  */
 
 export type OrderStatus = "paid" | "pending" | "unpaid" | "failed";
@@ -74,6 +74,8 @@ export async function totalsByPass() {
 export interface Student {
   email: string;
   name: string | null;
+  /** 'student' (a competition registrant or a college email) or 'team' (the core team's second code) */
+  role: "student" | "team";
   joined: string;
   code: string | null;
   /** paid passes bought with their code, and what those buyers paid */
@@ -83,18 +85,22 @@ export interface Student {
   earned: number;
 }
 
-/** Every student referrer, the ones who have earned the most first. */
+/**
+ * Everyone who has a cashback code, the ones who have earned the most first: students (once they have signed in and
+ * their code was made) and core team members.
+ */
 export async function listStudents(): Promise<Student[]> {
   return (await sql()`
-    SELECT m.email, m.name, m.created_at AS joined, c.code,
+    SELECT m.email, m.name, m.role, c.created_at AS joined, c.code,
            count(r.id) FILTER (WHERE r.status = 'paid')::int AS passes,
            coalesce(sum(r.amount) FILTER (WHERE r.status = 'paid'), 0)::int AS sales,
            coalesce(sum(r.reward) FILTER (WHERE r.status = 'paid'), 0)::int AS earned
-    FROM coupon_members m
-    LEFT JOIN coupons c ON c.owner_email = m.email AND c.kind = 'student'
+    FROM coupons c
+    JOIN coupon_members m ON m.email = c.owner_email
     LEFT JOIN coupon_redemptions r ON r.code = c.code
-    WHERE m.role = 'student'
-    GROUP BY m.email, m.name, m.created_at, c.code
-    ORDER BY earned DESC, passes DESC, m.created_at DESC
+    -- a team member later re-listed as faculty keeps their old cashback code in the table, but it no longer works
+    WHERE c.kind = 'student' AND m.role IN ('student', 'team')
+    GROUP BY m.email, m.name, m.role, c.created_at, c.code
+    ORDER BY earned DESC, passes DESC, c.created_at DESC
     LIMIT 5000`) as Student[];
 }
