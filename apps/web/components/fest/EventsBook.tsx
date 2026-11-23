@@ -544,13 +544,13 @@ export default function EventsBook() {
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // Have every poster in the cache, so a page never turns onto a blank picture. These are the very files the pages
-  // show (next/image's resized copies, picked by the same sizes; the full-size originals used to be fetched here,
-  // which the pages never use), and only once the book comes into view (the page it opens on loads its own poster),
-  // so a visit that never reaches the events (or a search engine's crawl) does not download them.
+  // The touch card stack already loads the current poster and the next two. Warming the entire book there
+  // competes with the images being revealed during the scroll from the hero.
+  // Keep warming the resized posters when the desktop book comes into view so its pages can turn immediately.
   useEffect(() => {
     const root = rootRef.current;
     if (!mode || !root) return;
+    if (mode === "mobile" && window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
     const sizes = mode === "spread" ? SPREAD_POSTER_SIZES : MOBILE_POSTER_SIZES;
     let idle = 0;
     let timer = 0;

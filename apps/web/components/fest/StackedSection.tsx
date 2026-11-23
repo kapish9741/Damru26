@@ -20,7 +20,7 @@ interface Stacked {
   /** the top it sticks at on screen (null when it is not pinned) */
   stickTop: number | null;
   /** re-reads this page's own sizes (viewport, navbar, height) and sets its sticky top */
-  measure: () => void;
+  measure: (viewportHeight: number) => void;
   /** applies the scroll-scrubbed transition for scroll offset y */
   update: (y: number) => void;
 }
@@ -78,10 +78,13 @@ function restingTops(list: Stacked[]) {
   return tops;
 }
 
+let smallViewport: HTMLElement | null = null;
+
 /** measures every page's resting place: lets the sticky ones sit in the flow for a moment, reads, puts them back */
 function measureAll() {
   const list = [...stacked.values()];
-  list.forEach((s) => s.measure());
+  const viewportHeight = smallViewport?.offsetHeight ?? window.innerHeight;
+  list.forEach((s) => s.measure(viewportHeight));
   const fast = restingTops(list);
   if (fast) {
     list.forEach((s, i) => (s.natTop = fast[i] as number));
@@ -127,10 +130,7 @@ function resumeAfterScroll() {
 
 function remeasureSoon() {
   if (remeasureFrame || remeasureTimer) return;
-  // A phone's address bar sliding away changes the viewport height on every frame of the first scroll. Measuring
-  // sets every pinned page back into the flow and reads their positions, which re-lays out the whole document, so
-  // doing it mid-scroll is what made scrolling from the landing page stutter. While the page is being scrolled the
-  // measuring waits for the scroll to settle (the pages are only a few pixels off in the meantime).
+  // Measuring sticky positions can force layout. Let active scrolling settle before reading the new geometry.
   const sinceScroll = performance.now() - lastScrollAt;
   if (sinceScroll < SETTLE_MS) {
     remeasureTimer = window.setTimeout(() => {
@@ -141,7 +141,9 @@ function remeasureSoon() {
   }
   remeasureFrame = requestAnimationFrame(() => {
     remeasureFrame = 0;
-    measureAll();
+    // Scrolling can begin after a resize has already queued a measurement.
+    if (smallViewport && performance.now() - lastScrollAt < SETTLE_MS) remeasureSoon();
+    else measureAll();
   });
 }
 
@@ -173,9 +175,18 @@ const layoutWatch = {
 function addStacked(s: Stacked) {
   if (stacked.size === 0) {
     window.addEventListener("scroll", onNativeScroll, { passive: true });
-    window.addEventListener("resize", remeasureSoon);
     // a page's height changing (images, fonts, the book) moves every page after it
     layoutWatch.ro = new ResizeObserver(remeasureSoon);
+    if (window.matchMedia("(hover: none) and (pointer: coarse)").matches && CSS.supports("height", "100svh")) {
+      // Match the viewport unit used by the sections. Expanding or collapsing the browser toolbar
+      // leaves this size alone, while rotating the screen or resizing the window still updates it.
+      smallViewport = document.createElement("div");
+      smallViewport.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100svh;visibility:hidden;pointer-events:none";
+      document.body.append(smallViewport);
+      layoutWatch.ro.observe(smallViewport);
+    } else {
+      window.addEventListener("resize", remeasureSoon);
+    }
     // the navbar publishes its height as --nav-h on <html>, and it settles after the pages have mounted
     layoutWatch.mo = new MutationObserver(() => {
       const h = document.documentElement.style.getPropertyValue("--nav-h");
@@ -199,6 +210,8 @@ function addStacked(s: Stacked) {
       layoutWatch.ro?.disconnect();
       layoutWatch.mo?.disconnect();
       layoutWatch.ro = layoutWatch.mo = null;
+      smallViewport?.remove();
+      smallViewport = null;
       unhook?.();
       unhook = null;
       hooked = null;
@@ -272,16 +285,15 @@ export default function StackedSection({
 
     let cachedVh = window.innerHeight;
     let cachedNavH = 0;
-    let cachedHeight = el.offsetHeight;
+    let cachedHeight = 0;
 
     let stickTop: number | null = null;
 
-    const measureLayout = () => {
-      cachedVh = window.innerHeight;
+    const measureLayout = (viewportHeight: number) => {
+      cachedVh = viewportHeight;
       cachedNavH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
       cachedHeight = el.offsetHeight;
     };
-    measureLayout();
 
     const applyTop = () => {
       const stick = belowNav ? cachedNavH : 0;
@@ -364,8 +376,8 @@ export default function StackedSection({
       el,
       natTop: 0,
       stickTop: null,
-      measure: () => {
-        measureLayout();
+      measure: (viewportHeight) => {
+        measureLayout(viewportHeight);
         if (pin) applyTop();
         self.stickTop = pin ? stickTop : null;
       },

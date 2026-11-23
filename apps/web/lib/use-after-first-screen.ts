@@ -4,10 +4,8 @@ import { useEffect, useState } from "react";
 
 /**
  * False on the server and the first render everywhere (so the server HTML and the first client render agree), then:
- * true straight away on a computer; on a phone, true once the intro loader has left and a short beat has passed (or the
- * visitor starts scrolling, or 12s have gone). Heavy pictures far below the first screen use it to hold back their `src`,
- * because the pinned page stack makes the browser think they are near the screen and fetch them at once, competing with
- * the first screen on a phone's connection.
+ * true straight away on a computer. On a phone, wait until the intro loader and any active scroll have cleared.
+ * Heavy pictures below the first screen use this to avoid competing with the first screen or the first swipe.
  */
 export function useAfterFirstScreen(): boolean {
   const [ok, setOk] = useState(false);
@@ -18,25 +16,33 @@ export function useAfterFirstScreen(): boolean {
     }
     const html = document.documentElement;
     let beat = 0;
-    const timers: number[] = [];
+    let scrolled = false;
+    let loaderTimedOut = false;
     const go = () => {
+      if (html.hasAttribute("data-touch-scrolling")) return;
       cleanup();
       setOk(true);
     };
     const check = () => {
-      if (html.hasAttribute("data-loader")) return;
       window.clearTimeout(beat);
-      beat = window.setTimeout(go, 1200);
+      if (html.hasAttribute("data-touch-scrolling")) {
+        scrolled = true;
+        return;
+      }
+      if (html.hasAttribute("data-loader") && !loaderTimedOut) return;
+      // Leave room for a second swipe before starting the lower sections' image work.
+      beat = window.setTimeout(go, scrolled ? 450 : 1200);
     };
     const obs = new MutationObserver(check);
-    obs.observe(html, { attributes: true, attributeFilter: ["data-loader"] });
-    window.addEventListener("scroll", go, { passive: true, once: true });
-    timers.push(window.setTimeout(go, 12000));
+    obs.observe(html, { attributeFilter: ["data-loader", "data-touch-scrolling"] });
+    const loaderTimeout = window.setTimeout(() => {
+      loaderTimedOut = true;
+      check();
+    }, 12000);
     function cleanup() {
       obs.disconnect();
       window.clearTimeout(beat);
-      timers.forEach(window.clearTimeout);
-      window.removeEventListener("scroll", go);
+      window.clearTimeout(loaderTimeout);
     }
     check();
     return cleanup;
