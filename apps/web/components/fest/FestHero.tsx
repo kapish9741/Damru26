@@ -96,7 +96,7 @@ export default function FestHero() {
           className="absolute flex flex-col items-end z-10 bottom-[8%] min-[400px]:bottom-[11%] sm:bottom-[14%] left-[0.5%] w-[clamp(84px,23.5vw,126px)] md:bottom-[9.5%] md:left-[5%] md:w-[clamp(136px,14vw,238px)] transition-all duration-300"
         >
           <div className="w-full">
-            <Puppet id={1} src={r2("/assets/puppet-1.webp")} srcSet={`${r2("/assets/puppet-1-320.webp")} 320w, ${r2("/assets/puppet-1.webp")} 414w`} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Drummer" delay={0} />
+            <Puppet id={1} src="/assets/puppet-1.webp" smallSrc="/assets/puppet-1-320.webp" width={414} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Drummer" delay={0} />
           </div>
         </div>
 
@@ -105,7 +105,7 @@ export default function FestHero() {
           className="absolute flex flex-col items-end z-20 bottom-[6.5%] min-[400px]:bottom-[9%] sm:bottom-[11.5%] left-[17.5%] w-[clamp(92px,25.5vw,138px)] md:bottom-[9%] md:left-[17.5%] md:w-[clamp(165px,17.5vw,298px)] transition-all duration-300"
         >
           <div className="w-full">
-            <Puppet id={2} src={r2("/assets/puppet-2.webp")} srcSet={`${r2("/assets/puppet-2-320.webp")} 320w, ${r2("/assets/puppet-2.webp")} 581w`} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Dancer" delay={1} />
+            <Puppet id={2} src="/assets/puppet-2.webp" smallSrc="/assets/puppet-2-320.webp" width={581} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Dancer" delay={1} />
           </div>
         </div>
 
@@ -114,7 +114,7 @@ export default function FestHero() {
           className="absolute flex flex-col items-end z-20 bottom-[6.5%] min-[400px]:bottom-[9%] sm:bottom-[11.5%] right-[17.5%] w-[clamp(92px,25.5vw,138px)] md:bottom-[9%] md:right-[17.5%] md:w-[clamp(165px,17.5vw,298px)] transition-all duration-300"
         >
           <div className="w-full">
-            <Puppet id={3} src={r2("/assets/puppet-4.webp")} srcSet={`${r2("/assets/puppet-4-320.webp")} 320w, ${r2("/assets/puppet-4.webp")} 581w`} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Dancer" delay={2} />
+            <Puppet id={3} src="/assets/puppet-4.webp" smallSrc="/assets/puppet-4-320.webp" width={581} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Dancer" delay={2} />
           </div>
         </div>
 
@@ -123,7 +123,7 @@ export default function FestHero() {
           className="absolute flex flex-col items-end z-10 bottom-[8%] min-[400px]:bottom-[11%] sm:bottom-[14%] right-[0.5%] w-[clamp(84px,23.5vw,126px)] md:bottom-[9.5%] md:right-[5%] md:w-[clamp(136px,14vw,238px)] transition-all duration-300"
         >
           <div className="w-full">
-            <Puppet id={4} src={r2("/assets/puppet-3.webp")} srcSet={`${r2("/assets/puppet-3-320.webp")} 320w, ${r2("/assets/puppet-3.webp")} 406w`} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Drummer" delay={3} mirrored={true} />
+            <Puppet id={4} src="/assets/puppet-3.webp" smallSrc="/assets/puppet-3-320.webp" width={406} sizes={PUPPET_SIZES} alt="Rajasthani Puppet Drummer" delay={3} mirrored={true} />
           </div>
         </div>
       </div>

@@ -38,7 +38,8 @@ export default function SmoothScroll() {
     });
     setLenis(lenis);
 
-    lenis.on("scroll", ScrollTrigger.update);
+    // ScrollTrigger already listens to native touch scrolling.
+    if (!touchOnly) lenis.on("scroll", ScrollTrigger.update);
 
     const updateTicker = (time: number) => {
       lenis.raf(time * 1000);

@@ -78,7 +78,7 @@ function TicketLink({ label, shortLabel, href }: { label: string; shortLabel: st
 function NavLink({ label, href, mobileHide = false, ticket = false }: { label: string; href: string; mobileHide?: boolean; ticket?: boolean }) {
   if (ticket) return <TicketLink label={label} shortLabel="Pass" href={href} />;
   const className =
-    `group relative min-h-[36px] sm:min-h-0 flex items-center px-1.5 py-1 sm:px-3 sm:py-1 rounded-full font-semibold whitespace-nowrap text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]` +
+    `group relative min-h-[36px] sm:min-h-0 flex items-center px-0.5 py-1 sm:px-1 md:px-1.5 xl:px-3 rounded-full font-semibold whitespace-nowrap text-[#e8d7a7] transition-all duration-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.9),0_2px_8px_rgba(0,0,0,0.7)] hover:text-[#fff5db] hover:bg-white/[0.07] hover:shadow-[inset_0_1px_0_rgba(245,215,127,0.3),0_0_12px_rgba(212,175,55,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d7a7]` +
     (mobileHide ? " hidden sm:flex" : "");
   // next.js route — client-side navigation
   if (href.startsWith("/") && !href.endsWith(".html")) {
@@ -171,8 +171,8 @@ export default function Navbar() {
 
   const compact = vw < 768;
   const navH = compact ? 54 : 68; // bar height; sleek, balanced height
-  const endW = compact ? 48 : 84;
-  const slotW = compact ? 68 : 120; // width of the gap the links open for the logo
+  const endW = vw < 360 ? 40 : compact ? 48 : 84;
+  const slotW = compact ? endW + 4 : vw < 1024 ? 92 : 120; // width of the gap the links open for the logo
 
   // Publish the bar height so stacked pages can stop at its bottom edge (see StackedSection).
   useEffect(() => {
@@ -230,11 +230,10 @@ export default function Navbar() {
     },
   };
 
-  // Phones: the gap is already as wide as it will get. Opening it was a JavaScript write of `width` (a layout change) and
-  // of the star's opacity on every scroll frame, running behind the browser's own scrolling, which showed as jitter all
-  // the way from the landing page to the Events page. The bar is still hidden while the first scroll starts and fades in
-  // with the links in place; the logo's glide into the gap is untouched.
-  const gapWidth = useTransform(progress, (e) => (touch ? slotW : lerp(compact ? 8 : 12, slotW, e)));
+  // Keep the logo slot fixed. Moving the link groups by half the old width change preserves the glide
+  // without rebuilding the navbar grid on every scroll frame.
+  const leftShift = useTransform(progress, (e) => (touch ? 0 : ((slotW - (compact ? 8 : 12)) * (1 - e)) / 2));
+  const rightShift = useTransform(leftShift, (x) => -x);
   const gapStar = useTransform(progress, (e) => (touch ? 0 : lerp(1, 0, clamp01(e / 0.35))));
 
   const startW = rect?.w ?? 300;
@@ -282,16 +281,14 @@ export default function Navbar() {
         style={{ height: navH }}
       >
         {navFadeCss && <style>{navFadeCss}</style>}
-        {/* the bar: frosted glass with a rich royal maroon tone, specular light sheen, and golden rim */}
+        {/* The shaded maroon bar can composite over moving scenes without sampling them through a live blur. */}
         <motion.div
           {...(scrollDriven ? { initial: "hidden", animate: "visible", variants: barVariants } : {})}
           style={{
             ...(scrollDriven ? {} : { opacity: barFade, y: barY, visibility: barVisibility, willChange: "opacity, transform" }),
             height: navH,
             background:
-              "linear-gradient(180deg, rgba(255,235,190,0.12) 0%, rgba(255,255,255,0.02) 45%, transparent 100%), radial-gradient(ellipse 70% 130% at 50% 0%, rgba(139,26,46,0.45) 0%, rgba(90,8,20,0.32) 50%, transparent 85%), linear-gradient(180deg, rgba(46,8,16,0.72) 0%, rgba(20,3,7,0.86) 100%)",
-            backdropFilter: "blur(20px) saturate(190%) contrast(105%)",
-            WebkitBackdropFilter: "blur(20px) saturate(190%) contrast(105%)",
+              "linear-gradient(180deg, rgba(255,235,190,0.12) 0%, rgba(255,255,255,0.02) 45%, transparent 100%), radial-gradient(ellipse 70% 130% at 50% 0%, rgba(139,26,46,0.45) 0%, rgba(90,8,20,0.32) 50%, transparent 85%), linear-gradient(180deg, rgba(46,8,16,0.94) 0%, rgba(20,3,7,0.97) 100%)",
             boxShadow:
               "inset 0 1px 0 rgba(245,215,127,0.35), inset 0 -1px 0 rgba(212,175,55,0.20), 0 8px 32px -4px rgba(10,1,3,0.65), 0 2px 10px rgba(0,0,0,0.4)",
           }}
@@ -304,31 +301,31 @@ export default function Navbar() {
           aria-label="Festival Navigation"
         >
           {/* three columns: the middle one (the logo's gap) is always exactly centred, however long the words are */}
-          <div className="pointer-events-none grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-x-1 min-[360px]:gap-x-1.5 sm:gap-x-3.5 md:gap-x-4 px-1.5 min-[360px]:px-2.5 sm:px-6 text-[10px] min-[360px]:text-[11px] tracking-[0.02em] sm:text-[15px] sm:tracking-[0.04em] md:text-[16.5px]">
-            <div className="pointer-events-auto flex items-center justify-end gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
+          <div className="pointer-events-none grid h-full w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 sm:gap-x-3 md:gap-x-4 px-1.5 min-[360px]:px-2.5 lg:px-6 text-[9px] min-[360px]:text-[10px] sm:text-[11.5px] md:text-[13px] lg:text-[15px] xl:text-[16.5px] tracking-[0.02em] sm:tracking-[0.04em]">
+            <motion.div style={{ x: leftShift }} className="pointer-events-auto flex items-center justify-end gap-0.5 min-[360px]:gap-1 lg:gap-2 xl:gap-4">
               {LEFT.map((link, idx) => (
                 <React.Fragment key={link.label}>
-                  {idx > 0 && <Star className="opacity-80 scale-90 hidden sm:block sm:scale-100 sm:opacity-100" />}
+                  {idx > 0 && <Star className="hidden xl:block" />}
                   <NavLink {...link} />
                 </React.Fragment>
               ))}
-            </div>
+            </motion.div>
 
             {/* the gap that opens for the logo; the middle star fades out as it widens */}
-            <motion.div style={{ width: gapWidth }} className="flex h-6 items-center justify-center overflow-visible">
+            <div style={{ width: slotW }} className="flex h-6 items-center justify-center overflow-visible">
               <motion.span style={{ opacity: gapStar }} className="flex items-center justify-center">
                 <Star />
               </motion.span>
-            </motion.div>
+            </div>
 
-            <div className="pointer-events-auto flex items-center justify-start gap-1 min-[360px]:gap-1.5 sm:gap-3.5 md:gap-4">
+            <motion.div style={{ x: rightShift }} className="pointer-events-auto flex items-center justify-start gap-1 min-[360px]:gap-1.5 sm:gap-2 lg:gap-3.5 xl:gap-4">
               {RIGHT.map((link, idx) => (
                 <React.Fragment key={link.label}>
-                  {idx > 0 && <Star className="opacity-80 scale-90 hidden sm:block sm:scale-100 sm:opacity-100" />}
+                  {idx > 0 && <Star className="hidden xl:block" />}
                   <NavLink {...link} />
                 </React.Fragment>
               ))}
-            </div>
+            </motion.div>
           </div>
         </nav>
       </header>

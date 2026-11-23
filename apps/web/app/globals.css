@@ -475,6 +475,17 @@ html.lenis body {
   animation-play-state: paused !important;
 }
 
+[data-stack-transitioning] #hero :is(
+  .animate-cloud-drift-right,
+  .animate-river-flow,
+  .animate-river-flow-slow,
+  .animate-river-glimmer,
+  .animate-flame-smooth,
+  .animate-ember-pulse
+) {
+  animation-play-state: paused;
+}
+
 /* While a game covers the whole screen (GameIntro, or the footer's campus map) the page under it sleeps: hidden, so its
    animation loops skip their frames (lib/visibility), and its CSS animations paused. It kept animating and painting
    under the game before, and on phones the page's layers next to the game's 3D scene took enough memory for the browser

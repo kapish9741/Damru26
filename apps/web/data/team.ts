@@ -27,6 +27,7 @@ const photo = (n: number) => `/team/p${((n - 1) % 8) + 1}.webp`;
 /** Everyone with a photo. Theirs is public/pics/v1/<slug of the name>.webp (600x750) plus a -400.webp (400x500). */
 /** People whose photo was replaced after v1, and the folder the new one is in. */
 const PHOTO_FOLDER: Record<string, string> = {
+  "Aadarsh": "v2",
   "Pratham Nirwal": "v2",
   "Harshita Panwar": "v2",
   "Vaibhav Rajput": "v2",

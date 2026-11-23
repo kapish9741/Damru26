@@ -1,16 +1,17 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { shownChecker } from "@/lib/visibility";
 import { ambientGate } from "@/lib/ambient";
+import { r2 } from "@/lib/r2";
 
 interface PuppetProps {
   id: number;
   src: string;
-  /** optional smaller versions of `src` for small screens (an <img> srcset), picked through `sizes` */
-  srcSet?: string;
-  sizes?: string;
+  smallSrc: string;
+  width: number;
+  sizes: string;
   alt: string;
   className?: string;
   delay?: number;
@@ -26,7 +27,8 @@ interface StringConfig {
 export default function Puppet({
   id,
   src,
-  srcSet,
+  smallSrc,
+  width,
   sizes,
   alt,
   className = "",
@@ -38,6 +40,20 @@ export default function Puppet({
   const shadowRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
+  const [useLocalImage, setUseLocalImage] = useState(false);
+  const fullUrl = useLocalImage ? src : r2(src);
+  const smallUrl = useLocalImage ? smallSrc : r2(smallSrc);
+  const hasRemoteImage = fullUrl !== src || smallUrl !== smallSrc;
+
+  useEffect(() => {
+    if (!hasRemoteImage) return;
+    const image = imageRef.current;
+    // The browser can finish a failed request before React attaches the error handler.
+    if (image?.complete && image.currentSrc && !image.naturalWidth) {
+      const frame = requestAnimationFrame(() => setUseLocalImage(true));
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [hasRemoteImage]);
 
   // References to the 4 SVG string paths
   const pathRef0 = useRef<SVGPathElement>(null);
@@ -414,11 +430,12 @@ export default function Puppet({
         <img
           ref={imageRef}
           loading="lazy"
-          src={src}
-          srcSet={srcSet}
+          src={fullUrl}
+          srcSet={`${smallUrl} 320w, ${fullUrl} ${width}w`}
           sizes={sizes}
+          onError={hasRemoteImage ? () => setUseLocalImage(true) : undefined}
           alt={alt}
-          width={id === 1 ? 414 : id === 2 ? 581 : id === 3 ? 406 : 581}
+          width={width}
           height={773}
           className={`w-full h-auto object-contain filter contrast-[1.08] brightness-[1.03] ${mirrored ? "-scale-x-100" : ""
             }`}

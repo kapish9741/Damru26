@@ -580,21 +580,31 @@ export default function EventsBook() {
     };
   }, [mode]);
 
-  // page-flip redraws on every animation frame for as long as it lives. Only let it draw while the book
-  // is on screen, and stop it (and its window listeners) when this book goes away.
+  // A pinned book still intersects the viewport when another section covers it.
   useEffect(() => {
-    if (!flip || !frameRef.current) return;
+    const frame = frameRef.current;
+    if (!flip || !frame) return;
     const render = flip.getRender();
     const draw = render.drawFrame.bind(render);
+    const pause = () => {};
+    const stack = frame.closest("[data-below-nav]");
+    let inView = false;
+    const syncDrawing = () => {
+      render.drawFrame = inView && !stack?.hasAttribute("data-stack-hidden") ? draw : pause;
+    };
     const io = new IntersectionObserver(([entry]) => {
-      render.drawFrame = entry?.isIntersecting ? draw : () => {};
+      inView = entry?.isIntersecting ?? false;
+      syncDrawing();
     });
-    io.observe(frameRef.current);
+    io.observe(frame);
+    const coverObserver = new MutationObserver(syncDrawing);
+    if (stack) coverObserver.observe(stack, { attributeFilter: ["data-stack-hidden"] });
     return () => {
       io.disconnect();
+      coverObserver.disconnect();
       flip.getUI().removeHandlers?.();
-      render.drawFrame = () => {};
-      render.render = () => {};
+      render.drawFrame = pause;
+      render.render = pause;
     };
   }, [flip]);
 
