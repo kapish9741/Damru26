@@ -17,8 +17,9 @@ import { scrollToTarget } from "@/lib/smooth-scroll";
 
 const LEFT = [
   { label: "Events", href: "/events", mobileHide: false },
+  { label: "Timeline", href: "/timeline", mobileHide: false },
   { label: "Sponsors", href: "#sponsors", mobileHide: true },
-  { label: "Gallery", href: "#gallery", mobileHide: false },
+  { label: "Gallery", href: "#gallery", mobileHide: true },
 ];
 const RIGHT = [
   { label: "Contact", href: "/contact", mobileHide: true },

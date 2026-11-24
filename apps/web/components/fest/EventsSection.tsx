@@ -5,6 +5,7 @@ import React from "react";
 import Link from "next/link";
 import EventsBook from "./EventsBook";
 import SkyLife from "./SkyLife";
+import HourglassIcon from "@/components/timeline/HourglassIcon";
 
 // Fixed positions so server and client render identically (no Math.random).
 const SPARKLES = [
@@ -126,10 +127,10 @@ export default function EventsSection() {
         </div>
 
         {/* every event, searchable and sorted by category, on its own page: right under the book */}
-        <div className="relative z-40 flex shrink-0 justify-center px-4 pb-[8vh] pt-1 md:pb-[11vh]">
+        <div className="relative z-40 flex flex-wrap items-center justify-center gap-3 px-4 pb-[8vh] pt-1 md:pb-[11vh]">
           <Link
             href="/events"
-            className="group relative left-2.5 inline-flex items-center gap-2.5 rounded-full px-7 py-2.5 font-cinzel text-[13px] font-bold uppercase tracking-[0.2em] text-[#2a0a14] shadow-[0_10px_30px_rgba(20,5,5,0.55)] transition-transform duration-200 hover:scale-[1.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fff5db] md:left-5 md:px-9 md:py-3 md:text-[15px]"
+            className="group relative inline-flex items-center gap-2.5 rounded-full px-6 py-2.5 font-cinzel text-[12.5px] font-bold uppercase tracking-[0.18em] text-[#2a0a14] shadow-[0_10px_30px_rgba(20,5,5,0.55)] transition-transform duration-200 hover:scale-[1.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fff5db] md:px-8 md:py-3 md:text-[14.5px]"
           >
             {/* a glow that breathes around the button, and a sheen that sweeps across it */}
             <span aria-hidden="true" className="pointer-events-none absolute -inset-2 -z-10 animate-pulse rounded-full bg-[#f6c453]/55 blur-xl" />
@@ -144,6 +145,17 @@ export default function EventsSection() {
             </span>
             <span className="relative">View all events</span>
             <span aria-hidden="true" className="relative text-[1.2em] leading-none transition-transform duration-200 group-hover:translate-x-1">
+              →
+            </span>
+          </Link>
+
+          <Link
+            href="/timeline"
+            className="group relative inline-flex items-center gap-2 rounded-full border border-[#f5d77f]/50 bg-[#2b0819]/85 px-5 py-2.5 font-cinzel text-[12px] font-bold uppercase tracking-[0.16em] text-[#ffe6a8] shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md transition-all duration-200 hover:border-[#f5d77f] hover:bg-[#3d0d24] hover:scale-[1.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f5d77f] md:px-7 md:py-3 md:text-[13.5px]"
+          >
+            <HourglassIcon size={16} className="text-[#f5d77f]" />
+            <span>Sands of Time · Timeline</span>
+            <span aria-hidden="true" className="relative text-[1.1em] leading-none transition-transform duration-200 group-hover:translate-x-1">
               →
             </span>
           </Link>

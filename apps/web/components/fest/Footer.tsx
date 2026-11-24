@@ -277,13 +277,23 @@ export default function Footer() {
               traditions, royal grandeur, performing arts, and creative youth spirit of Rajasthan.
             </p>
             {/* a full page load on purpose, like the Events link: the home page's intro scripts only run on a real load */}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a
-              href="/about"
-              className="mt-1 inline-flex items-center gap-1.5 self-center font-cinzel text-xs font-bold tracking-[0.2em] text-[#d4af37] uppercase transition-colors hover:text-[#fff5db] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d4af37] md:self-start"
-            >
-              About Damru &amp; the team <span aria-hidden="true">→</span>
-            </a>
+            <div className="mt-1 flex flex-wrap items-center justify-center md:justify-start gap-4">
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a
+                href="/about"
+                className="inline-flex items-center gap-1.5 font-cinzel text-xs font-bold tracking-[0.2em] text-[#d4af37] uppercase transition-colors hover:text-[#fff5db] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d4af37]"
+              >
+                About Damru &amp; the team <span aria-hidden="true">→</span>
+              </a>
+              <span className="text-[#d4af37]/40 hidden sm:inline">•</span>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a
+                href="/timeline"
+                className="inline-flex items-center gap-1.5 font-cinzel text-xs font-bold tracking-[0.2em] text-[#f5d77f] uppercase transition-colors hover:text-[#fff5db] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d4af37]"
+              >
+                Sands of Time · Timeline <span aria-hidden="true">→</span>
+              </a>
+            </div>
           </div>
         </div>
 

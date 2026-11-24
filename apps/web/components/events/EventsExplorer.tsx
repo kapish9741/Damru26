@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowLeft, Search, X } from "lucide-react";
+import HourglassIcon from "@/components/timeline/HourglassIcon";
 import { EVENTS, EVENT_CATEGORIES, registerLink, type EventCategory, type FestEvent } from "@/lib/events";
 import { trackEvent } from "@/lib/analytics";
 
@@ -215,6 +217,27 @@ export default function EventsExplorer() {
               );
             })}
           </nav>
+
+          {/* Sands of Time Timeline Banner for Mobile */}
+          <Link
+            href="/timeline"
+            className="mt-3 flex items-center justify-between rounded-xl border border-[#d4af37]/40 bg-gradient-to-r from-[#2e0915] via-[#431024] to-[#2e0915] p-3 text-[#fcedcf] shadow-[0_4px_16px_rgba(0,0,0,0.5)] transition-all hover:border-[#f5d77f]"
+          >
+            <div className="flex items-center gap-2">
+              <HourglassIcon size={16} className="text-[#f5d77f] shrink-0" />
+              <div>
+                <span className="font-cinzel text-[12px] font-bold text-[#ffe6a8] block">
+                  Sands of Time Timeline
+                </span>
+                <span className="font-serif text-[11px] italic text-[#fcedcf]/80 block">
+                  Hour-by-hour schedule · 28–29 Nov
+                </span>
+              </div>
+            </div>
+            <span className="text-[#f5d77f] font-cinzel text-[11.5px] font-bold">
+              View →
+            </span>
+          </Link>
         </div>
 
         {/* ── Desktop sidebar (hidden on mobile) ── */}
@@ -272,6 +295,26 @@ export default function EventsExplorer() {
               );
             })}
           </nav>
+
+          {/* Sands of Time Timeline Desktop Sidebar Promo */}
+          <Link
+            href="/timeline"
+            className="group mt-8 block rounded-xl border border-[#d4af37]/40 bg-gradient-to-b from-[#2e0915] to-[#1e050e] p-3.5 text-[#fcedcf] shadow-[0_4px_16px_rgba(0,0,0,0.5)] transition-all hover:border-[#f5d77f] hover:shadow-[0_4px_20px_rgba(245,215,127,0.25)]"
+          >
+            <div className="flex items-center gap-2 mb-1.5">
+              <HourglassIcon size={16} className="text-[#f5d77f]" />
+              <span className="font-cinzel text-[12px] font-bold tracking-wider text-[#ffe6a8]">
+                Sands of Time
+              </span>
+            </div>
+            <p className="font-serif text-[12px] italic text-[#fcedcf]/80 leading-snug">
+              Every moment has its hour. Explore the interactive festival timeline.
+            </p>
+            <div className="mt-2.5 flex items-center gap-1 font-cinzel text-[11.5px] font-bold text-[#f5d77f] group-hover:translate-x-0.5 transition-transform">
+              <span>View Timeline</span>
+              <span>→</span>
+            </div>
+          </Link>
         </aside>
 
         {/* category rows in responsive grid */}
