@@ -22,24 +22,17 @@ function Waveform({ mirrored = false }: { mirrored?: boolean }) {
 }
 
 function NamePanel({ surname = false }: { surname?: boolean }) {
+  const name = surname ? "ahuja" : "navjot";
   return (
     <div className={styles.namePanel} data-surname={surname || undefined} aria-hidden="true">
       <ArtistImage
         pictureClassName={styles.nameArt}
-        src={`${ART}/delivery/heading.webp`}
+        src={`${ART}/delivery/heading-${name}.webp`}
         alt=""
-        width={2121}
-        height={741}
+        width={816}
+        height={surname ? 392 : 351}
         fetchPriority="high"
-        sources={[
-          {
-            sizes: "(max-width: 720px) 96vw, 820px",
-            files: [
-              { path: `${ART}/delivery/heading-640.avif`, width: 640 },
-              { path: `${ART}/delivery/heading-1080.avif`, width: 1080 },
-            ],
-          },
-        ]}
+        sources={[{ files: [{ path: `${ART}/delivery/heading-${name}.avif` }] }]}
       />
       <Waveform mirrored={surname} />
     </div>
