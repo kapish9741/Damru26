@@ -31,6 +31,7 @@ const PHOTO_FOLDER: Record<string, string> = {
   "Pratham Nirwal": "v2",
   "Harshita Panwar": "v2",
   "Vaibhav Rajput": "v2",
+  "Aagam Jain": "v2",
 };
 
 const HAS_PHOTO = new Set([
@@ -131,6 +132,7 @@ const HAS_PHOTO = new Set([
   "Dia Chowdhary",
   "Anshika Kasodhan",
   "Abhinav Sukhwal",
+  "Aagam Jain",
   "Abhradeep Saha",
   "Thanniru Sairam",
   "Devanshi Kumari",
@@ -242,7 +244,7 @@ const SOCIALS: Record<string, { instagram?: string; linkedin?: string }> = {
   "Rushil Sinha": { instagram: "https://www.instagram.com/couldvebeen.rush/", linkedin: "https://www.linkedin.com/in/rushil-sinha-291485419" },
   "Anshika Kasodhan": { instagram: "https://www.instagram.com/kasodhananshika/", linkedin: "https://www.linkedin.com/in/anshika-kasodhan-5a8591357" },
   "Abhinav Sukhwal": { instagram: "https://www.instagram.com/abhinav_sukhwal7/" },
-  "Aagam Jain": { linkedin: "https://www.linkedin.com/in/aagam-jain-b28a67376" },
+  "Aagam Jain": { instagram: "https://www.instagram.com/aagamjain_5?bqrl=ZGFpdWpsN3QwcG53", linkedin: "https://www.linkedin.com/in/aagam-jain-b28a67376" },
   "Abhradeep Saha": { instagram: "https://www.instagram.com/abhradeep.saha_/" },
   "Thanniru Sairam": { linkedin: "https://www.linkedin.com/in/sairam-thanniru-570109374" },
   "Devanshi Kumari": { instagram: "https://www.instagram.com/devanshi.hereee/", linkedin: "https://www.linkedin.com/in/devanshi-kumari-a4a88736a" },
@@ -396,7 +398,6 @@ export const TEAM_GROUPS: TeamGroup[] = [
       member("Siddhi Modi", "Member"),
       member("Chahat", "Member"),
       member("Shubh Mehrotra", "Member"),
-      member("Aagam Jain", "Member"),
       member("Abhradeep Saha", "Member"),
       member("Devanshi Kumari", "Member"),
       member("Aliyah Anand", "Member"),
@@ -444,6 +445,7 @@ export const TEAM_GROUPS: TeamGroup[] = [
       member("Ishan Bansal", "Member"),
       member("Ankit Jakhar", "Member"),
       member("Yashvardhan Mundhra", "Member"),
+      member("Aagam Jain", "Member"),
     ],
   },
 ];

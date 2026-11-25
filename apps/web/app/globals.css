@@ -485,8 +485,11 @@ html[data-game-open] main > :not(#damru-game-intro) *::after {
 html[data-loader] {
   overflow: hidden;
   scrollbar-gutter: stable;
-  /* CSS fallback: if JS fails to execute, unlock scrolling after the loader overlay's CSS autoHide (6.5s + 400ms) */
-  animation: damruUnlockScroll 1ms linear 6.9s forwards;
+  /* Match the CSS fallback fade in SiteLoader.module.css. */
+  animation: damruUnlockScroll 1ms linear 5.8s forwards;
+}
+html[data-loader][data-game-wait] {
+  animation-delay: 13.8s;
 }
 @keyframes damruUnlockScroll {
   to {

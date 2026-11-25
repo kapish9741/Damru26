@@ -46,6 +46,14 @@ export default function GameIntro() {
     // visitor already left the game in this tab
     if (window.__damruSkipGame) setSiteOnly(true);
     if (m === "off" || window.__damruSkipGame) setActive(false);
+    const root = document.documentElement;
+    const checkStartup = () => {
+      if (root.hasAttribute("data-no-game")) setActive(false);
+    };
+    const watch = new MutationObserver(checkStartup);
+    watch.observe(root, { attributeFilter: ["data-no-game"] });
+    checkStartup();
+    return () => watch.disconnect();
   }, []);
 
   // start the download: on a computer the inline script has normally done it already (this covers a client-side render)
