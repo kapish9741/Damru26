@@ -31,7 +31,7 @@ const PHOTO_FOLDER: Record<string, string> = {
   "Pratham Nirwal": "v2",
   "Harshita Panwar": "v2",
   "Vaibhav Rajput": "v2",
-  "Aagam Jain": "v2",
+  "Aagam Jain": "v4",
   "Khushi Singh": "v3",
   "Akanksha Samantray": "v2",
 };
