@@ -26,6 +26,7 @@ export const PHOTO = { width: 600, height: 750 } as const;
 /** Everyone with a photo. Theirs is public/pics/v1/<slug of the name>.webp (600x750) plus a -400.webp (400x500). */
 /** People whose photo was replaced after v1, and the folder the new one is in. */
 const PHOTO_FOLDER: Record<string, string> = {
+  "Chahat": "v6",
   "Namya Pathry": "v5",
   "Aadarsh": "v4",
   "Pratham Nirwal": "v2",
@@ -313,11 +314,11 @@ export const TEAM_GROUPS: TeamGroup[] = [
     blurb: "The art, the posters and the look of the festival.",
     members: [
       member("Praveen Kumar", "Member"),
-      member("Keshar Soni", "Member", 8),
-      member("Chaliki Chinmay Sai", "Member"),
       member("Iman Sarkar", "Member"),
       member("Girish Kumar", "Member"),
-      member("Armaan Dhaka", "Member"),
+      member("Armaan Dhaka", "Member"),      member("Keshar Soni", "Member", 8),
+      member("Chaliki Chinmay Sai", "Member"),
+
     ],
   },
   {
@@ -331,14 +332,14 @@ export const TEAM_GROUPS: TeamGroup[] = [
       member("Jagrati jain", "Member"),
       member("Vaishnavi Srishti", "Member"),
       member("Khushi Singh", "Member"),
-      member("Prakhar Yadav", "Member", 3),
       member("Hansika Singh", "Member"),
       member("Namya Pathry", "Member", 6),
       member("Akanksha Samantray", "Member"),
       member("Kanika Prajapati", "Member"),
       member("Vaishnavi Gupta", "Member"),
       member("Dia Chowdhary", "Member"),
-      member("Anshika Kasodhan", "Member"),
+      member("Anshika Kasodhan", "Member"),      member("Prakhar Yadav", "Member", 3),
+
     ],
   },
   {
@@ -357,11 +358,11 @@ export const TEAM_GROUPS: TeamGroup[] = [
       member("Deeksha Agrawal", "Member"),
       member("Vedaant Chopra", "Member"),
       member("Nikunj Pujara", "Member"),
-      member("Rushil Sinha", "Member", 7),
       member("Yatin Sharma", "Member"),
       member("Pratham Madaan", "Member"),
       member("Stuti Vivek Jain", "Member"),
-      member("Yasti Chhabra", "Member"),
+      member("Yasti Chhabra", "Member"),      member("Rushil Sinha", "Member", 7),
+
     ],
   },
   {
@@ -369,11 +370,9 @@ export const TEAM_GROUPS: TeamGroup[] = [
     title: "Marketing Team",
     blurb: "How the world hears about Damru.",
     members: [
-      member("Aryan Mudgal", "Member", 4),
       member("Varshith Reddy Bobba", "Member"),
       member("Pakhi Arora", "Member"),
       member("Lakshay Chaudhary", "Member"),
-      member("Chandrasekhar Panda", "Member", 8),
       member("Abhradip Ghosal", "Member"),
       member("Ayesha Khan", "Member"),
       member("Harsh Raja", "Member"),
@@ -382,7 +381,9 @@ export const TEAM_GROUPS: TeamGroup[] = [
       member("Thanniru Sairam", "Member"),
       member("Yukti Singhal", "Member"),
       member("Gargi Sarkar", "Member"),
-      member("Saransh Singh Tomar", "Member"),
+      member("Saransh Singh Tomar", "Member"),      member("Aryan Mudgal", "Member", 4),
+      member("Chandrasekhar Panda", "Member", 8),
+
     ],
   },
   {
@@ -390,11 +391,9 @@ export const TEAM_GROUPS: TeamGroup[] = [
     title: "Outreach Team",
     blurb: "The people who bring other campuses and communities in.",
     members: [
-      member("Aagam Jain", "Member"),
       member("Saumya Verma", "Member"),
       member("Siddhi Modi", "Member"),
       member("Chahat", "Member"),
-      member("Shubh Mehrotra", "Member"),
       member("Abhradeep Saha", "Member"),
       member("Devanshi Kumari", "Member"),
       member("Aliyah Anand", "Member"),
@@ -406,19 +405,8 @@ export const TEAM_GROUPS: TeamGroup[] = [
     title: "Sponsorship Team",
     blurb: "The partners who make the festival possible.",
     members: [
-      member("Kapish Garg", "Member"),
-      member("Vansh Singh", "Member"),
-      member("Aditya Dhanraj Singh", "Member"),
-      member("Sneha Bhardwaj", "Member"),
       member("Aadii Tanwar", "Member"),
-      member("Aarav Jain", "Member"),
       member("Vedika Hooda", "Member"),
-      member("Sujay Barui", "Member"),
-      member("Tamanpreet Kaur", "Member"),
-      member("Dikshika", "Member"),
-      member("Fenil Sata", "Member"),
-      member("Nitanshu Goyal", "Member"),
-      member("Poorak Pandey", "Member"),
       member("Anshika Srivastava", "Member"),
       member("Rudransh Singh", "Member"),
       member("Kshitiz Surana", "Member"),
@@ -443,6 +431,7 @@ export const TEAM_GROUPS: TeamGroup[] = [
       member("Ishan Bansal", "Member"),
       member("Ankit Jakhar", "Member"),
       member("Yashvardhan Mundhra", "Member"),
+      member("Aagam Jain", "Member"),
     ],
   },
 ];
