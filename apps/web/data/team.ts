@@ -22,7 +22,6 @@ export interface TeamGroup {
 }
 
 export const PHOTO = { width: 600, height: 750 } as const;
-const photo = (n: number) => `/team/p${((n - 1) % 8) + 1}.webp`;
 
 /** Everyone with a photo. Theirs is public/pics/v1/<slug of the name>.webp (600x750) plus a -400.webp (400x500). */
 /** People whose photo was replaced after v1, and the folder the new one is in. */
@@ -32,6 +31,8 @@ const PHOTO_FOLDER: Record<string, string> = {
   "Harshita Panwar": "v2",
   "Vaibhav Rajput": "v2",
   "Aagam Jain": "v2",
+  "Khushi Singh": "v2",
+  "Akanksha Samantray": "v2",
 };
 
 const HAS_PHOTO = new Set([
@@ -44,10 +45,10 @@ const HAS_PHOTO = new Set([
   "Praveen Kumar",
   "Iman Sarkar",
   "Himi Tyagi",
-  "Jagrati Jain",
+  "Jagrati jain",
+  "Khushi Singh",
   "Japinder Kaur",
   "Hansika Singh",
-  "Adrika Ghosh",
   "Mukund Hari Mittal",
   "Raj Khatri",
   "Saksham Kejriwal",
@@ -108,7 +109,6 @@ const HAS_PHOTO = new Set([
   "Miraya Chauhan",
   "Aniket Kumar",
   "Vaishnavi Srishti",
-  "Ayush Kashyap",
   "Vansh Jain",
   "Arnav Jindal",
   "Aden Malik",
@@ -170,11 +170,10 @@ const SOCIALS: Record<string, { instagram?: string; linkedin?: string }> = {
   "Himi Tyagi": { instagram: "https://www.instagram.com/himiiiii.10/", linkedin: "https://www.linkedin.com/in/himi-tyagi-9101bb417" },
   "Miraya Chauhan": { instagram: "https://www.instagram.com/miraya_1702/", linkedin: "https://www.linkedin.com/in/miraya-chauhan-b9a9b042a" },
   "Aniket Kumar": { instagram: "https://www.instagram.com/ya.itz.ani/", linkedin: "https://www.linkedin.com/in/aniket-kumar-213308357" },
-  "Jagrati Jain": { instagram: "https://www.instagram.com/jagratijain._.22/", linkedin: "https://www.linkedin.com/in/jagrati-jain-29789441b" },
+  "Jagrati jain": { instagram: "https://www.instagram.com/jagratijain._.22/", linkedin: "https://www.linkedin.com/in/jagrati-jain-29789441b" },
   "Vaishnavi Srishti": { instagram: "https://www.instagram.com/vaishnaviverse__/", linkedin: "https://www.linkedin.com/in/vaishnavisrishti" },
   "Japinder Kaur": { instagram: "https://www.instagram.com/zzapinder/", linkedin: "https://www.linkedin.com/in/japinder-kaur-408353396" },
   "Khushi Singh": { linkedin: "https://www.linkedin.com/in/khushi-singh-596942321" },
-  "Ayush Kashyap": { instagram: "https://www.instagram.com/jaxz.arts/" },
   "Praveen Kumar": { instagram: "https://www.instagram.com/boy_who_does_arts/", linkedin: "https://www.linkedin.com/in/praveen-kumar-12999641b" },
   "Raj Khatri": { instagram: "https://www.instagram.com/raajjj010/", linkedin: "https://www.linkedin.com/in/raj-khatri777" },
   "Vansh Jain": { instagram: "https://www.instagram.com/vanshhh_jainnnn/", linkedin: "https://www.linkedin.com/in/vansh-jain-939a5b349" },
@@ -216,7 +215,6 @@ const SOCIALS: Record<string, { instagram?: string; linkedin?: string }> = {
   "Raghav Singhal": { instagram: "https://www.instagram.com/raghav_singhal_18/", linkedin: "https://www.linkedin.com/in/raghav-singhal18" },
   "Shresth Juyal": { instagram: "https://www.instagram.com/shr3s1h/", linkedin: "https://www.linkedin.com/in/shresth-juyal-12915b358" },
   "Hansika Singh": { linkedin: "https://www.linkedin.com/in/hansika-singh-291953449" },
-  "Adrika Ghosh": { instagram: "https://www.instagram.com/iwouldratherlivein/" },
   "Keshar Soni": { instagram: "https://www.instagram.com/kesar_soni_design/", linkedin: "https://www.linkedin.com/in/kesarsoni" },
   "Chaliki Chinmay Sai": { instagram: "https://www.instagram.com/chinmaysaichaliki/", linkedin: "https://www.linkedin.com/in/chinmay-sai-chaliki-1695a1416" },
   "Harsh Raja": { instagram: "https://www.instagram.com/ha.rsh_07_/", linkedin: "https://www.linkedin.com/in/harsh-raja-15baba354" },
@@ -251,10 +249,8 @@ const SOCIALS: Record<string, { instagram?: string; linkedin?: string }> = {
   "Yukti Singhal": { instagram: "https://www.instagram.com/yuktii_ys/" },
 };
 
-let counter = 0;
-const member = (name: string, role: string): TeamMember => {
-  counter += 1;
-  if (!HAS_PHOTO.has(name)) return { name, role, photo: photo(counter), ...SOCIALS[name] };
+const member = (name: string, role: string, placeholder = 1): TeamMember => {
+  if (!HAS_PHOTO.has(name)) return { name, role, photo: `/team/p${placeholder}.webp`, ...SOCIALS[name] };
   const base = `/pics/${PHOTO_FOLDER[name] ?? "v1"}/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
   return { name, role, photo: `${base}.webp`, srcSet: `${base}-400.webp 400w, ${base}.webp 600w`, ...SOCIALS[name] };
 };
@@ -266,8 +262,8 @@ export const LX_TEAM: TeamGroup = {
   blurb: "The faculty leads who stand behind the festival.",
   members: [
     member("Sandeep Sarmah", "Faculty Lead"),
-    member("Mehek Mittal", "Faculty Lead"),
-    member("Navya Naveli", "Faculty Lead"),
+    member("Mehek Mittal", "Faculty Lead", 2),
+    member("Navya Naveli", "Faculty Lead", 3),
   ],
 };
 
@@ -316,7 +312,7 @@ export const TEAM_GROUPS: TeamGroup[] = [
     blurb: "The art, the posters and the look of the festival.",
     members: [
       member("Praveen Kumar", "Member"),
-      member("Keshar Soni", "Member"),
+      member("Keshar Soni", "Member", 8),
       member("Chaliki Chinmay Sai", "Member"),
       member("Iman Sarkar", "Member"),
       member("Girish Kumar", "Member"),
@@ -331,13 +327,12 @@ export const TEAM_GROUPS: TeamGroup[] = [
       member("Himi Tyagi", "Member"),
       member("Miraya Chauhan", "Member"),
       member("Aniket Kumar", "Member"),
-      member("Jagrati Jain", "Member"),
+      member("Jagrati jain", "Member"),
       member("Vaishnavi Srishti", "Member"),
       member("Khushi Singh", "Member"),
-      member("Ayush Kashyap", "Member"),
+      member("Prakhar Yadav", "Member", 3),
       member("Hansika Singh", "Member"),
-      member("Adrika Ghosh", "Member"),
-      member("Namya Pathry", "Member"),
+      member("Namya Pathry", "Member", 6),
       member("Akanksha Samantray", "Member"),
       member("Kanika Prajapati", "Member"),
       member("Vaishnavi Gupta", "Member"),
@@ -361,7 +356,7 @@ export const TEAM_GROUPS: TeamGroup[] = [
       member("Deeksha Agrawal", "Member"),
       member("Vedaant Chopra", "Member"),
       member("Nikunj Pujara", "Member"),
-      member("Rushil Sinha", "Member"),
+      member("Rushil Sinha", "Member", 7),
       member("Yatin Sharma", "Member"),
       member("Pratham Madaan", "Member"),
       member("Stuti Vivek Jain", "Member"),
@@ -373,11 +368,11 @@ export const TEAM_GROUPS: TeamGroup[] = [
     title: "Marketing Team",
     blurb: "How the world hears about Damru.",
     members: [
-      member("Aryan Mudgal", "Member"),
+      member("Aryan Mudgal", "Member", 4),
       member("Varshith Reddy Bobba", "Member"),
       member("Pakhi Arora", "Member"),
       member("Lakshay Chaudhary", "Member"),
-      member("Chandrasekhar Panda", "Member"),
+      member("Chandrasekhar Panda", "Member", 8),
       member("Abhradip Ghosal", "Member"),
       member("Ayesha Khan", "Member"),
       member("Harsh Raja", "Member"),
@@ -424,6 +419,7 @@ export const TEAM_GROUPS: TeamGroup[] = [
       member("Poorak Pandey", "Member"),
       member("Anshika Srivastava", "Member"),
       member("Rudransh Singh", "Member"),
+      member("Kshitiz Surana", "Member"),
     ],
   },
   {

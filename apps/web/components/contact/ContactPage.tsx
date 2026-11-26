@@ -3,6 +3,7 @@
 import { ArrowLeft, Clock, Mail, Phone } from "lucide-react";
 import { r2BgStyle, R2_AVIF_BG } from "@/lib/r2";
 import { trackEvent } from "@/lib/analytics";
+import { FEST_CONTACT } from "@/lib/fest";
 import styles from "./ContactPage.module.css";
 
 /*
@@ -71,12 +72,11 @@ export default function ContactPage() {
               </span>
               <div className={styles.text}>
                 <span className={`${styles.label} font-yatra`}>Email</span>
-                <a href="mailto:damru@rishihood.edu.in" onClick={() => trackEvent("contact_click", { method: "email" })} className={styles.value}>
-                  damru@rishihood.edu.in
-                </a>
-                <a href="mailto:support@rishihood.edu.in" onClick={() => trackEvent("contact_click", { method: "email" })} className={styles.value}>
-                  support@rishihood.edu.in
-                </a>
+                {Object.values(FEST_CONTACT).map((email) => (
+                  <a key={email} href={`mailto:${email}`} onClick={() => trackEvent("contact_click", { method: "email" })} className={styles.value}>
+                    {email}
+                  </a>
+                ))}
               </div>
             </div>
 

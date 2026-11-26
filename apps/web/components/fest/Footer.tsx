@@ -6,7 +6,7 @@ import React from "react";
 import { useAfterFirstScreen } from "@/lib/use-after-first-screen";
 import { Mail, MapPin, Phone } from "lucide-react";
 import MapGame from "./MapGame";
-import { FEST_DATES, LEGAL_ENTITY } from "@/lib/fest";
+import { FEST_CONTACT, FEST_DATES, LEGAL_ENTITY } from "@/lib/fest";
 import { trackEvent } from "@/lib/analytics";
 
 function InstagramIcon({ className = "h-4 w-4" }: { className?: string }) {
@@ -127,20 +127,16 @@ export default function Footer() {
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className={DETAIL_LABEL}>Email</span>
-                  <a
-                    href="mailto:damru@rishihood.edu.in"
-                    onClick={() => trackEvent("contact_click", { method: "email" })}
-                    className={DETAIL_LINK}
-                  >
-                    damru@rishihood.edu.in
-                  </a>
-                  <a
-                    href="mailto:support@rishihood.edu.in"
-                    onClick={() => trackEvent("contact_click", { method: "email" })}
-                    className={DETAIL_LINK}
-                  >
-                    support@rishihood.edu.in
-                  </a>
+                  {Object.values(FEST_CONTACT).map((email) => (
+                    <a
+                      key={email}
+                      href={`mailto:${email}`}
+                      onClick={() => trackEvent("contact_click", { method: "email" })}
+                      className={DETAIL_LINK}
+                    >
+                      {email}
+                    </a>
+                  ))}
                 </div>
               </div>
 
