@@ -302,7 +302,6 @@ export const TECH_TEAM: TeamGroup = {
     member("Arpit Tripathi", "Member"),
     member("Shresth Juyal", "Member"),
     member("Raghav Singhal", "Member"),
-    member("Preet", "Member"),
   ],
 };
 
@@ -347,12 +346,12 @@ export const TEAM_GROUPS: TeamGroup[] = [
     title: "Events Team",
     blurb: "Every stage, every competition and every performance.",
     members: [
+      member("Yashaswi Gusain", "Member"),
+      member("Devishi Grover", "Member"),
       member("Raj Khatri", "Member"),
       member("Vansh Jain", "Member"),
       member("Saksham Kejriwal", "Member"),
       member("Arnav Jindal", "Member"),
-      member("Yashaswi Gusain", "Member"),
-      member("Devishi Grover", "Member"),
       member("Yashwinder Singh", "Member"),
       member("Ankur Agarwal", "Member"),
       member("Deeksha Agrawal", "Member"),
