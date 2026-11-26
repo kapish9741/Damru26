@@ -26,7 +26,7 @@ export const PHOTO = { width: 600, height: 750 } as const;
 /** Everyone with a photo. Theirs is public/pics/v1/<slug of the name>.webp (600x750) plus a -400.webp (400x500). */
 /** People whose photo was replaced after v1, and the folder the new one is in. */
 const PHOTO_FOLDER: Record<string, string> = {
-  "Aadarsh": "v2",
+  "Aadarsh": "v4",
   "Pratham Nirwal": "v2",
   "Harshita Panwar": "v2",
   "Vaibhav Rajput": "v2",
