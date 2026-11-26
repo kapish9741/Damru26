@@ -391,6 +391,7 @@ export const TEAM_GROUPS: TeamGroup[] = [
     title: "Outreach Team",
     blurb: "The people who bring other campuses and communities in.",
     members: [
+      member("Aagam Jain", "Member"),
       member("Saumya Verma", "Member"),
       member("Siddhi Modi", "Member"),
       member("Chahat", "Member"),
@@ -443,7 +444,6 @@ export const TEAM_GROUPS: TeamGroup[] = [
       member("Ishan Bansal", "Member"),
       member("Ankit Jakhar", "Member"),
       member("Yashvardhan Mundhra", "Member"),
-      member("Aagam Jain", "Member"),
     ],
   },
 ];
