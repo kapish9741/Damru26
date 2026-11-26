@@ -371,7 +371,6 @@ export const TEAM_GROUPS: TeamGroup[] = [
     blurb: "How the world hears about Damru.",
     members: [
       member("Varshith Reddy Bobba", "Member"),
-      member("Pakhi Arora", "Member"),
       member("Lakshay Chaudhary", "Member"),
       member("Abhradip Ghosal", "Member"),
       member("Ayesha Khan", "Member"),
@@ -381,9 +380,10 @@ export const TEAM_GROUPS: TeamGroup[] = [
       member("Thanniru Sairam", "Member"),
       member("Yukti Singhal", "Member"),
       member("Gargi Sarkar", "Member"),
-      member("Saransh Singh Tomar", "Member"),      member("Aryan Mudgal", "Member", 4),
+      member("Saransh Singh Tomar", "Member"),
+      member("Pakhi Arora", "Member"),
+      member("Aryan Mudgal", "Member", 4),
       member("Chandrasekhar Panda", "Member", 8),
-
     ],
   },
   {
