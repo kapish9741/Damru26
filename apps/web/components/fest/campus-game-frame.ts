@@ -66,7 +66,7 @@ const MOBILE_HUD = `
 export const START_LOGO = "/assets/Group%201.svg";
 
 
-function prepareStartScreen(doc: Document) {
+function prepareStartScreen(doc: Document, reserveTopActions: boolean) {
   if (!doc.getElementById("damru-start-trim")) {
     const font = doc.createElement("link");
     font.rel = "stylesheet";
@@ -75,6 +75,9 @@ function prepareStartScreen(doc: Document) {
     const style = doc.createElement("style");
     style.id = "damru-start-trim";
     style.textContent = START_SCREEN_TRIM + MOBILE_HUD;
+    if (reserveTopActions) {
+      style.textContent += "#intro.panel-screen { padding-top: calc(64px + var(--st, 0px)); }";
+    }
     doc.head.appendChild(style);
   }
 
@@ -98,6 +101,7 @@ export function watchCampusGame(
   onProgress: (progress: number) => void,
   onReady: () => void,
   fallbackMs: number,
+  { reserveTopActions = false }: { reserveTopActions?: boolean } = {},
 ) {
   let frame = 0;
   let revealFrame = 0;
@@ -117,7 +121,7 @@ export function watchCampusGame(
   const watch = () => {
     const doc = iframe.contentDocument;
     if (doc?.location?.pathname === GAME_SRC && doc.head) {
-      prepareStartScreen(doc);
+      prepareStartScreen(doc, reserveTopActions);
       const fill = parseFloat(doc.getElementById("loadfill")?.style.width ?? "");
       if (fill > 0) {
         const next = Math.min(1, fill / 100);

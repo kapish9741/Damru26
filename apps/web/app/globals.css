@@ -127,15 +127,7 @@ html {
   width: clamp(135px, 36vw, 165px);
 }
 
-/* Responsive Hero Logo and Countdown positioning */
-.hero-logo-countdown {
-  top: 24%;
-}
-
 @media (min-width: 640px) {
-  .hero-logo-countdown {
-    top: 11.5%;
-  }
   .puppet-outer-drummer {
     width: clamp(160px, 16.5vw, 280px);
   }
@@ -512,28 +504,6 @@ html[data-no-game] [role="dialog"][aria-label^="Damru '26 Fest Ride"] {
 @supports (background-image: image-set(url("x.avif") type("image/avif"))) {
   .r2-avif-bg {
     background-image: var(--r2-avif-bg) !important;
-  }
-}
-
-/* The landing page's countdown fades away as you scroll off the hero. It is tied to the scroll position by the browser
-   itself (a scroll-driven animation: opacity only, runs on the compositor, no JavaScript and no scroll listener), and it
-   ends hidden so nothing is painted once it is gone. Browsers without scroll-driven animations just keep the old
-   behaviour (the page that slides over the hero covers it). */
-@supports (animation-timeline: scroll()) {
-  .hero-timer-fade {
-    animation: hero-timer-fade linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0px 28vh;
-  }
-  @keyframes hero-timer-fade {
-    from {
-      opacity: 1;
-      visibility: visible;
-    }
-    to {
-      opacity: 0;
-      visibility: hidden;
-    }
   }
 }
 
