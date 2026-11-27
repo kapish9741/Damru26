@@ -1,5 +1,5 @@
 import type { LegalSection } from "@/components/legal/LegalPage";
-import { FEST_CONFIG, FEST_DATES, FEST_VENUE, LEGAL_ENTITY } from "@/lib/fest";
+import { FEST_CONFIG, FEST_CONTACT, FEST_DATES, FEST_VENUE, LEGAL_ENTITY } from "@/lib/fest";
 import { formatRupees, NON_REFUNDABLE, PASS_LIST } from "@/lib/pass";
 
 /**
@@ -9,7 +9,7 @@ import { formatRupees, NON_REFUNDABLE, PASS_LIST } from "@/lib/pass";
 
 export const LEGAL_UPDATED = "22 November 2026";
 
-const CONTACT = "damru@rishihood.edu.in or +91 90584 07811 (Monday to Saturday, 10:00 AM to 6:00 PM IST)";
+const CONTACT = `${FEST_CONTACT.general} or +91 90584 07811 (Monday to Saturday, 10:00 AM to 6:00 PM IST)`;
 const LEGAL = `Passes are sold under the legal name ${LEGAL_ENTITY.name} (${LEGAL_ENTITY.email}, ${LEGAL_ENTITY.phone}).`;
 
 export const TERMS: { intro: string; sections: LegalSection[] } = {

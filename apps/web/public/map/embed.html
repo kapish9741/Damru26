@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Damru '26 Fest Ride</title>
+
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0b0a; color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .poster { position: relative; height: 100%; min-height: 220px; overflow: hidden; display: grid; place-items: center; text-align: center;
+    background: #1a1310 url('assets/poster.webp') center / cover no-repeat; }
+  .poster::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13, 11, 10, 0.25), rgba(13, 11, 10, 0.75)); }
+  .card { position: relative; padding: 16px; max-width: 520px; }
+  .kicker { font-size: 12px; letter-spacing: 0.14em; font-weight: 700; color: #ffb030; }
+  h1 { margin: 6px 0 8px; font-size: clamp(22px, 4.5vw, 38px); line-height: 1.1; }
+  p { margin: 0 0 18px; font-size: 15px; line-height: 1.45; color: #f1e9e2; }
+  .play { display: inline-block; background: #ff9f2e; color: #1a120c; font-weight: 800; font-size: 17px; text-decoration: none;
+    border-radius: 999px; padding: 12px 34px; border: 0; cursor: pointer; }
+  .play:hover { background: #ffb24f; }
+  .play:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .small { font-size: 12px; color: #cbbfb5; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="card">
+    <div class="kicker">DAMRU '26 · RISHIHOOD</div>
+    <h1>Ride around the fest in 3D</h1>
+    <p>Walk the campus, ride the camel, race the go-karts and catch the concert.</p>
+    <a class="play" id="play" href="./" target="_blank" rel="noopener">Play</a>
+    <div class="small">Opens in a new tab, so this website stays fast. About 20 MB, loaded only when you press Play.</div>
+  </div>
+</div>
+<script src="js/embed-3224dde6e8.js"></script>
+</body>
+</html>

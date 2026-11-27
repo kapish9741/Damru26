@@ -9,12 +9,28 @@
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
+import { exit } from "node:process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MAP = join(dirname(fileURLToPath(import.meta.url)), "../public/map");
 const OUT = join(MAP, "js/game.js");
 const HTML = join(MAP, "index.html");
+const html = readFileSync(HTML, "utf8");
+
+// Upstream map releases are built before being copied into public/map.
+if (/<script type="module" src="js\/app-[a-f0-9]{10}\.js"><\/script>/.test(html)) {
+  for (const page of [html, readFileSync(join(MAP, "embed.html"), "utf8")]) {
+    const assets = [...page.matchAll(/(?:src|href)="((?:js|css)\/[^"]+-([a-f0-9]{10})\.(?:js|css))"/g)];
+    if (!assets.length) throw new Error("map: missing hashed runtime files");
+    for (const [, path, expected] of assets) {
+      const hash = createHash("sha256").update(readFileSync(join(MAP, path))).digest("hex").slice(0, 10);
+      if (hash !== expected) throw new Error(`map: content hash does not match ${path}`);
+    }
+  }
+  console.log("map: verified upstream runtime files");
+  exit(0);
+}
 
 await build({
   entryPoints: [join(MAP, "js/main.js")],
@@ -39,7 +55,6 @@ await build({
 });
 
 const hash = createHash("sha256").update(readFileSync(OUT)).digest("hex").slice(0, 10);
-const html = readFileSync(HTML, "utf8");
 const withScript = html.replace(/<script type="module" src="js\/game\.js(\?v=\w+)?"><\/script>/, `<script type="module" src="js/game.js?v=${hash}"></script>`);
 if (withScript === html && !html.includes(`game.js?v=${hash}`)) throw new Error("index.html has no <script type=\"module\" src=\"js/game.js\"> tag to update");
 // the stylesheet is kept by browsers for an hour (and reused for a day while it is re-checked, next.config.js), but index.html

@@ -1,5 +1,7 @@
 import Navbar from "@/components/fest/Navbar";
 import FestHero from "@/components/fest/FestHero";
+import FestivalBackdrop from "@/components/fest/FestivalBackdrop";
+import ArtistSection from "@/components/artists/ArtistSection";
 import EventsSection from "@/components/fest/EventsSection";
 import SponsorsSection from "@/components/sponsors/SponsorsSection";
 import PostcardGallery from "@/components/past-gallery/PostcardGallery";
@@ -10,10 +12,12 @@ import JsonLd from "@/components/seo/JsonLd";
 import SectionTracker from "@/components/analytics/SectionTracker";
 import GeneralPassSection from "@/components/pass/GeneralPassSection";
 import { MODE_SCRIPT } from "@/lib/game-mode";
+import { artistCDN } from "@/lib/r2";
 
 export default function Home() {
   return (
     <main className="w-full min-h-screen overflow-x-clip bg-[#140505]">
+      {artistCDN && !process.env.NEXT_PUBLIC_R2_PUBLIC_URL && <link rel="preconnect" href={artistCDN} />}
       {/* Schema.org structured data */}
       <JsonLd />
       {/* Track 50% visibility for key sections */}
@@ -26,29 +30,20 @@ export default function Home() {
       {/* fixed navbar: the Damru logo shrinks into it as you scroll away from the hero */}
       <Navbar />
       {/* each page carries a base colour of its own, so nothing ever shows the near-black page behind while art loads */}
-      {/* the hero is pinned and the events page slides up over it; from the events page on, everything scrolls normally */}
-      <StackedSection z={1} pin spacer="20vh" bg="linear-gradient(to bottom, #2b1030, #7a3326 60%, #b85a2a)">
+      {/* Each of the opening sections holds while the next one scrolls over it. */}
+      <StackedSection z={1} pin quietTransition spacer="20vh" bg="linear-gradient(to bottom, #2b1030, #7a3326 60%, #b85a2a)">
         <FestHero />
       </StackedSection>
-      <StackedSection z={2} belowNav bg="linear-gradient(to bottom, #2b1030, #5b2230 55%, #a24a2a)">
+      <StackedSection z={2} pin tall belowNav spacer="8svh" bg="linear-gradient(to bottom, #2b1030, #5b2230 55%, #a24a2a)">
         <EventsSection />
+      </StackedSection>
+      <StackedSection z={3} pin tall belowNav quietTransition spacer="8svh" bg="var(--damru-night)">
+        <ArtistSection />
       </StackedSection>
       {/* Sponsors, General Pass and the gallery share the About and Events pages' artwork, held still behind them
           while they scroll; the footer keeps its own colour, which the artwork fades into (as on the About page) */}
-      <StackedSection z={3} belowNav bg="#140505">
-        <div aria-hidden="true" className="pointer-events-none sticky top-0 -mb-[100lvh] h-[100lvh] w-full overflow-hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/events-page-bg.webp?v=3"
-            alt=""
-            width={1920}
-            height={1080}
-            decoding="async"
-            draggable={false}
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#140505]/55 via-[#140505]/10 to-[#140505]/60" />
-        </div>
+      <StackedSection z={4} belowNav bg="#140505">
+        <FestivalBackdrop />
         <div className="relative z-10">
           <SponsorsSection />
           <GeneralPassSection />

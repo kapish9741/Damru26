@@ -363,29 +363,11 @@ html {
 }
 .animate-cloud-line { animation: cloudLine 9s ease-in-out infinite alternate; }
 
-/* Phones: the decorative motion (clouds, river, petals, embers, kites, birds...) holds still while a finger scrolls the
-   page and carries on when it settles (see SmoothScroll); each running animation costs a style update every frame,
-   which is what made phone scrolling stutter */
-html[data-touch-scrolling] .animate-cloud-drift-right,
+/* Pause the decorative animations that still run on phones during a swipe. Static layers below
+   do not need to be restyled when the scroll state changes. */
 html[data-touch-scrolling] .animate-river-flow,
 html[data-touch-scrolling] .animate-river-flow-slow,
-html[data-touch-scrolling] .animate-river-glimmer,
-html[data-touch-scrolling] .animate-flame-smooth,
-html[data-touch-scrolling] .animate-ember-pulse,
-html[data-touch-scrolling] .animate-twinkle,
-html[data-touch-scrolling] .animate-kite-travel,
-html[data-touch-scrolling] .animate-kite-bob,
-html[data-touch-scrolling] .animate-flock-travel,
-html[data-touch-scrolling] .animate-wing,
-html[data-touch-scrolling] .animate-sway,
-html[data-touch-scrolling] .animate-kite-hover,
-html[data-touch-scrolling] .animate-flutter,
-html[data-touch-scrolling] .animate-petal-fall,
-html[data-touch-scrolling] .animate-petal-sway,
-html[data-touch-scrolling] .animate-ember-rise,
-html[data-touch-scrolling] .animate-glint,
-html[data-touch-scrolling] .animate-sheen,
-html[data-touch-scrolling] .animate-cloud-line {
+html[data-touch-scrolling] #events :is(.animate-pulse, .events-sheen) {
   animation-play-state: paused;
 }
 
@@ -475,6 +457,17 @@ html.lenis body {
   animation-play-state: paused !important;
 }
 
+[data-stack-transitioning] #hero :is(
+  .animate-cloud-drift-right,
+  .animate-river-flow,
+  .animate-river-flow-slow,
+  .animate-river-glimmer,
+  .animate-flame-smooth,
+  .animate-ember-pulse
+) {
+  animation-play-state: paused;
+}
+
 /* While a game covers the whole screen (GameIntro, or the footer's campus map) the page under it sleeps: hidden, so its
    animation loops skip their frames (lib/visibility), and its CSS animations paused. It kept animating and painting
    under the game before, and on phones the page's layers next to the game's 3D scene took enough memory for the browser
@@ -492,8 +485,11 @@ html[data-game-open] main > :not(#damru-game-intro) *::after {
 html[data-loader] {
   overflow: hidden;
   scrollbar-gutter: stable;
-  /* CSS fallback: if JS fails to execute, unlock scrolling after the loader overlay's CSS autoHide (6.5s + 400ms) */
-  animation: damruUnlockScroll 1ms linear 6.9s forwards;
+  /* Match the CSS fallback fade in SiteLoader.module.css. */
+  animation: damruUnlockScroll 1ms linear 5.8s forwards;
+}
+html[data-loader][data-game-wait] {
+  animation-delay: 13.8s;
 }
 @keyframes damruUnlockScroll {
   to {

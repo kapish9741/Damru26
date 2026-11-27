@@ -1468,5 +1468,400 @@
       "size": 105299,
       "type": "image/avif"
     }
+  },
+  "/assets/artists/navjot-ahuja/wall/blue-stage.webp": {
+    "key": "damru/general/artists/navjot-ahuja/wall/blue-stage.d9e3fb159180.webp",
+    "size": 14436,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/wall/library-portrait.webp": {
+    "key": "damru/general/artists/navjot-ahuja/wall/library-portrait.6e705255bd78.webp",
+    "size": 56092,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/wall/live-microphone.webp": {
+    "key": "damru/general/artists/navjot-ahuja/wall/live-microphone.30e398c8c4fd.webp",
+    "size": 9070,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/wall/management-portrait.webp": {
+    "key": "damru/general/artists/navjot-ahuja/wall/management-portrait.78b672cbd861.webp",
+    "size": 23086,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/wall/spotlight-live.webp": {
+    "key": "damru/general/artists/navjot-ahuja/wall/spotlight-live.968c75ec10e9.webp",
+    "size": 15168,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/wall/stage-ensemble.webp": {
+    "key": "damru/general/artists/navjot-ahuja/wall/stage-ensemble.15ba2027d929.webp",
+    "size": 26130,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/amber-stage-288.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/amber-stage-288.6cee25500a0c.avif",
+    "size": 4717,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/amber-stage-480.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/amber-stage-480.b9010bc89fba.avif",
+    "size": 8398,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/blue-stage-288.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/blue-stage-288.a4bc3a656074.avif",
+    "size": 4794,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/blue-stage-480.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/blue-stage-480.236a9167b7ba.avif",
+    "size": 8558,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/guitar-portrait-288.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/guitar-portrait-288.c32a440ea2a9.avif",
+    "size": 2547,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/guitar-portrait-448.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/guitar-portrait-448.4deb361b1c85.avif",
+    "size": 4688,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/library-portrait-288.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/library-portrait-288.f241a976330a.avif",
+    "size": 9841,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/library-portrait-480.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/library-portrait-480.58ae9be22ad7.avif",
+    "size": 20325,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/live-microphone-288.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/live-microphone-288.52ab5375948a.avif",
+    "size": 3503,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/live-microphone-480.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/live-microphone-480.2e308ec06ff8.avif",
+    "size": 6004,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/management-portrait-288.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/management-portrait-288.e7f570d67934.avif",
+    "size": 4394,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/management-portrait-480.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/management-portrait-480.0b4171d0a235.avif",
+    "size": 7620,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/monochrome-rehearsal-288.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/monochrome-rehearsal-288.15c2ef35c584.avif",
+    "size": 4452,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/monochrome-rehearsal-448.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/monochrome-rehearsal-448.ca41c9580d01.avif",
+    "size": 15259,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/palace-portrait-288.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/palace-portrait-288.73fed7a90e9c.avif",
+    "size": 6666,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/palace-portrait-448.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/palace-portrait-448.50c4e83f2784.avif",
+    "size": 14775,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/performance-288.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/performance-288.0080fc5d6b73.avif",
+    "size": 4975,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/performance-480.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/performance-480.b54c102b26b4.avif",
+    "size": 9604,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/spotlight-live-288.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/spotlight-live-288.7c969a9925bf.avif",
+    "size": 3880,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/spotlight-live-480.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/spotlight-live-480.1ebfd021bdd8.avif",
+    "size": 7171,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/stage-ensemble-288.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/stage-ensemble-288.df723dfd685b.avif",
+    "size": 5172,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/stage-ensemble-480.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/stage-ensemble-480.451027318f51.avif",
+    "size": 9503,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/violet-stage-288.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/violet-stage-288.9a317cea61ec.avif",
+    "size": 6164,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/wall/responsive/violet-stage-480.avif": {
+    "key": "damru/general/artists/navjot-ahuja/wall/responsive/violet-stage-480.4be25edf8b2d.avif",
+    "size": 10570,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/performance.jpg": {
+    "key": "damru/general/artists/navjot-ahuja/performance.3f8451697153.jpg",
+    "size": 68203,
+    "type": "image/jpeg"
+  },
+  "/assets/artists/navjot-ahuja/aankhein.webp": {
+    "key": "damru/general/artists/navjot-ahuja/aankhein.495368648544.webp",
+    "size": 11532,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/bayaan.webp": {
+    "key": "damru/general/artists/navjot-ahuja/bayaan.99f8d2a71967.webp",
+    "size": 12930,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/intezaar.webp": {
+    "key": "damru/general/artists/navjot-ahuja/intezaar.9e126623f2bd.webp",
+    "size": 34414,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/khat.webp": {
+    "key": "damru/general/artists/navjot-ahuja/khat.425139dde2fe.webp",
+    "size": 12784,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/sukoon.webp": {
+    "key": "damru/general/artists/navjot-ahuja/sukoon.ae2e6e63e8a5.webp",
+    "size": 44188,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/wall/amber-stage.webp": {
+    "key": "damru/general/artists/navjot-ahuja/wall/amber-stage.b94e058fac06.webp",
+    "size": 21824,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/wall/guitar-portrait.webp": {
+    "key": "damru/general/artists/navjot-ahuja/wall/guitar-portrait.ea0903f02a4d.webp",
+    "size": 8862,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/wall/monochrome-rehearsal.webp": {
+    "key": "damru/general/artists/navjot-ahuja/wall/monochrome-rehearsal.90715bb7c3f0.webp",
+    "size": 38090,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/wall/palace-portrait.webp": {
+    "key": "damru/general/artists/navjot-ahuja/wall/palace-portrait.9be74ec95ae4.webp",
+    "size": 33292,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/wall/violet-stage.webp": {
+    "key": "damru/general/artists/navjot-ahuja/wall/violet-stage.4dab23049463.webp",
+    "size": 28414,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/mobile/heading-384.avif": {
+    "key": "damru/general/artists/navjot-ahuja/mobile/heading-384.ebae1364510f.avif",
+    "size": 6958,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/mobile/heading-704.avif": {
+    "key": "damru/general/artists/navjot-ahuja/mobile/heading-704.6dd11d6e84c9.avif",
+    "size": 13353,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/mobile/performance-432.avif": {
+    "key": "damru/general/artists/navjot-ahuja/mobile/performance-432.39e7e2c996dc.avif",
+    "size": 5299,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/mobile/performance-768.avif": {
+    "key": "damru/general/artists/navjot-ahuja/mobile/performance-768.0ac46a0bc90e.avif",
+    "size": 10532,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/aankhein-256.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/aankhein-256.39080a6a2faf.avif",
+    "size": 3085,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/aankhein-384.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/aankhein-384.c1bdc80919b6.avif",
+    "size": 4545,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/bayaan-256.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/bayaan-256.e86dcf63720c.avif",
+    "size": 2206,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/bayaan-384.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/bayaan-384.427ec6988e42.avif",
+    "size": 3624,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/heading-1080.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/heading-1080.e9935b881aa8.avif",
+    "size": 21506,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/heading-640.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/heading-640.69c25b24d263.avif",
+    "size": 12256,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/heading.webp": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/heading.014845506387.webp",
+    "size": 59202,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/delivery/intezaar-256.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/intezaar-256.9b599ef2bb5e.avif",
+    "size": 6174,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/intezaar-384.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/intezaar-384.dd79ee241b89.avif",
+    "size": 11257,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/khat-256.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/khat-256.f7c4b32eaa73.avif",
+    "size": 3140,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/khat-384.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/khat-384.4f5319894493.avif",
+    "size": 5254,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/performance-1080.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/performance-1080.326315644990.avif",
+    "size": 18707,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/sukoon-256.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/sukoon-256.201f873ed942.avif",
+    "size": 4591,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/sukoon-384.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/sukoon-384.7d0b6b630775.avif",
+    "size": 9568,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/heritage-backdrop.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/heritage-backdrop.a35dbcdb0348.avif",
+    "size": 32131,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/heritage-backdrop.webp": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/heritage-backdrop.694bf6f7319f.webp",
+    "size": 42404,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/dhun.webp": {
+    "key": "damru/general/artists/navjot-ahuja/dhun.0d13f7cf39bd.webp",
+    "size": 55776,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/delivery/dhun-256.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/dhun-256.26dad2ab438b.avif",
+    "size": 12801,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/dhun-384.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/dhun-384.f3f8b3fdfb5b.avif",
+    "size": 27088,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/ye-waadiyan.webp": {
+    "key": "damru/general/artists/navjot-ahuja/ye-waadiyan.c9f8f421ddd4.webp",
+    "size": 22780,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/delivery/ye-waadiyan-256.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/ye-waadiyan-256.f7f3bee2e057.avif",
+    "size": 7374,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/ye-waadiyan-384.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/ye-waadiyan-384.cf10f5f62491.avif",
+    "size": 14161,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/khwaish.webp": {
+    "key": "damru/general/artists/navjot-ahuja/khwaish.52dbfcfce2ee.webp",
+    "size": 6262,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/delivery/khwaish-256.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/khwaish-256.92b4682396bf.avif",
+    "size": 2809,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/khwaish-384.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/khwaish-384.9feb1de0fea1.avif",
+    "size": 4622,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/tu-hi-hoon.webp": {
+    "key": "damru/general/artists/navjot-ahuja/tu-hi-hoon.3367fe5b5dd7.webp",
+    "size": 6712,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/delivery/tu-hi-hoon-256.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/tu-hi-hoon-256.7cf6c1accf48.avif",
+    "size": 2871,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/tu-hi-hoon-384.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/tu-hi-hoon-384.3fcd5b665729.avif",
+    "size": 4152,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/rut.webp": {
+    "key": "damru/general/artists/navjot-ahuja/rut.70944bb081c7.webp",
+    "size": 19602,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/delivery/rut-256.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/rut-256.eda051e23d7a.avif",
+    "size": 5784,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/rut-384.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/rut-384.1e4b3277f0cc.avif",
+    "size": 12450,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/khud-se-mohabbat.webp": {
+    "key": "damru/general/artists/navjot-ahuja/khud-se-mohabbat.2a1517f61cf1.webp",
+    "size": 46318,
+    "type": "image/webp"
+  },
+  "/assets/artists/navjot-ahuja/delivery/khud-se-mohabbat-256.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/khud-se-mohabbat-256.8f9e54c39e78.avif",
+    "size": 7874,
+    "type": "image/avif"
+  },
+  "/assets/artists/navjot-ahuja/delivery/khud-se-mohabbat-384.avif": {
+    "key": "damru/general/artists/navjot-ahuja/delivery/khud-se-mohabbat-384.81899b6d3f4e.avif",
+    "size": 22507,
+    "type": "image/avif"
   }
 }

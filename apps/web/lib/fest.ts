@@ -8,6 +8,11 @@
 
 export const SITE_URL = "https://www.damrufest.in";
 
+export const FEST_CONTACT = {
+  general: "fest@rishihood.edu.in",
+  publicRelations: "publicrelations@damru.rishihood.edu.in",
+} as const;
+
 /** The legal name and contact the passes are sold under (shown in the footer, beside the passes and in the policies). */
 export const LEGAL_ENTITY = {
   name: "Aabir Chandan Sarkar",
@@ -33,6 +38,7 @@ export const FEST_DATES = {
   /** ISO 8601 with IST (+05:30) offset for schema and programmatic date parsing */
   startDate: "2026-11-28T10:00:00+05:30",
   endDate: "2026-11-29T22:00:00+05:30",
+  countdownDeadline: "2026-11-28T00:00:00+05:30",
   /** Compact human-readable dates */
   formattedDates: "28–29 Nov 2026",
   /** Full human-readable dates */

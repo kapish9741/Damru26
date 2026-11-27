@@ -108,7 +108,7 @@ export const EVENTS: FestEvent[] = [
   {
     id: "take-over",
     title: "Take Over: Group Dance",
-    register: "https://unstop.com/p/takeover-group-dance-damru26-rishihood-university-1774421",
+    register: "https://unstop.com/events/takeover-group-dance-damru26-rishihood-university-1796341",
     category: "Dance",
     blurb: "Crews take the stage with synchronised choreography, explosive energy, and jaw-dropping formations.",
     venue: "Main Auditorium",

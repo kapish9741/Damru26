@@ -279,17 +279,32 @@ export const SKYLINE_D = buildSkyline();
 
 /* ------------------------------------------------------------------ inline script (runs before React) */
 
+export const SITE_LOADER_LIMIT_MS = 4000;
+export const GAME_LOADER_LIMIT_MS = 12000;
+export const LOADER_EXIT_MS = 1050;
+
 /**
- * Runs as soon as the loader's markup is parsed, independent of React:
- *  - records t = 0 for the timeline;
- *  - holds only the greeting if its font isn't ready: the greeting's animations stay paused, and release the moment the
- *    font loads, at most 1s after the 0.8s mark; the delay is recorded so the exit waits for it;
- *  - drives the arch from the page's real load progress: stages (HTML parsed, fonts, everything loaded, then the app's
- *    go-ahead) set a target that creeps on within each stage; the arch's own animations (which run on the compositor, and so keep moving while the main thread is busy) are set
- *    to chase it; each is also capped at its stage's ceiling, so a long freeze can't carry the arch past the real progress;
- *    it chases at an eased, capped speed, so the lining keeps moving evenly even while the main thread is busy; it is forced to finish a second before the cap. Once complete it plays the burst and sheen and
- *    fires 'damru:done';
- *  - the failsafe (the loader has no time limit; this is only for a connection that never finishes): at 60s, if the loader is still up, it runs the same doorway exit by itself (CSS only), so the cap holds even
- *    when React's JavaScript is still downloading; a last-resort release of the page and scrolling follows at 62s.
+ * Before React hydrates, this script starts the arch timeline and gives the greeting font a brief head start.
+ * The arch finishes when the app is ready or its animation reaches the deadline. The independent watchdog
+ * removes the overlay and releases scrolling if the app's exit never runs.
  */
-export const LOADER_SCRIPT = `(function(){var w=window,d=document,h=d.documentElement,el=d.getElementById('damru-loader');w.__damruT0=performance.now();setTimeout(function(){var l=d.getElementById('damru-loader');if(!l||l.getAttribute('data-phase')!=='intro'||h.hasAttribute('data-game-wait'))return;var a=l.querySelector('[class*="arch"]'),aw=a?a.getBoundingClientRect().width:300;l.style.setProperty('--exit-scale',String(Math.min(60,Math.max(2,Math.hypot(w.innerWidth,w.innerHeight)*1.6/Math.max(aw,1)))));h.setAttribute('data-force-exit','');setTimeout(function(){l.style.display='none';h.removeAttribute('data-loader')},1050);},60000);setTimeout(function(){if(h.hasAttribute('data-game-wait'))return;h.removeAttribute('data-loader');},62000);if(el){var rm=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches,drv=[],ply=[],P=0,ST=0,SA=0,LT=performance.now(),dn=false,RT=-1,CE=-1,DL=0,FL=[.1,.3,.5,.85,1];function col(){var a=el.getAnimations?el.getAnimations({subtree:true}):[];a.forEach(function(x){var n=x.animationName||'';if(/^damru(Wedge|Spark)/.test(n)){x.pause();if(drv.indexOf(x)<0)drv.push(x)}else if(n==='damruSheen'||/burst/.test(n)){x.pause();if(ply.indexOf(x)<0)ply.push(x)}})}function stg(){var r=d.readyState;if(r==='complete')return w.__damruFinish?4:3;if(r==='interactive')return d.fonts&&d.fonts.status==='loaded'?2:1;return 0}function tick(n){if(dn)return;requestAnimationFrame(tick);var dt=Math.min(.1,(n-LT)/1e3);LT=n;var t=n-w.__damruT0;if(drv.length<4)col();var s=stg();if(s!==ST){ST=s;SA=n}var ce=s>=4?1:Math.min(.97,FL[s+1]);if(drv.length&&(ce!==CE||drv.length!==DL)){CE=ce;DL=drv.length;drv.forEach(function(x){x.effect.updateTiming({iterations:ce});if(x.playState==='finished'&&(+x.currentTime||0)/1e3<ce-.001)x.play()})}var f=FL[s],nx=FL[Math.min(4,s+1)],g=s>=4?1:f+(nx-f)*.7*(1-Math.exp(-(n-SA)/2500)),sp=.5;if(t>=(w.__damruForceAt||4e3)){g=1;sp=1.6}if(rm){g=1;sp=9}var cur=drv.length?(+drv[0].currentTime||0)/1e3:P,u=Math.max(0,Math.min((g-cur)*1.6,sp));if(rm)P=1;else if(drv.length){P=cur;if(g>=1&&1-P<.006)P=1;else if(Math.abs(u-RT)>.015){RT=u;drv.forEach(function(x){x.playbackRate=Math.max(u,.001);if(x.playState==='paused')x.play()})}}w.__damruP=P;if(P>=1&&g>=1){dn=true;drv.forEach(function(x){x.effect.updateTiming({iterations:1});x.pause();x.currentTime=1e3});w.__damruDone=n-w.__damruT0;ply.forEach(function(x){x.play()});w.dispatchEvent(new Event('damru:done'))}}requestAnimationFrame(tick)}if(!el||!d.fonts)return;var n=el.querySelector('[data-greet]'),F=(n&&getComputedStyle(n).fontFamily)||'"Rozha One", serif';if(F.indexOf('1em')!==0)F='1em '+F;var T='\\u0916\\u092E\\u094D\\u092E\\u093E \\u0918\\u0923\\u0940',t0=w.__damruT0,ok=function(){try{return d.fonts.check(F,T)}catch(e){return true}};if(ok())return;h.setAttribute('data-font-wait','');var done=false;function release(){if(done)return;done=true;var e=performance.now()-t0;h.removeAttribute('data-font-wait');h.setAttribute('data-greet-shift',String(Math.max(0,Math.round(e-800))));if(n&&n.getAnimations){n.getAnimations({subtree:true}).forEach(function(a){try{a.currentTime=Math.min(e,800)}catch(x){}})}}d.fonts.load(F,T).then(release,release);setTimeout(release,1800);})();`;
+export const LOADER_SCRIPT = `(function(){var w=window,d=document,h=d.documentElement,el=d.getElementById('damru-loader');var startedAt=w.__damruT0=performance.now();
+function unlock(){
+  if(w.__damruT0!==startedAt||!h.hasAttribute('data-loader'))return;
+  var deadline=(w.__damruLoaderLimit||${SITE_LOADER_LIMIT_MS})+${LOADER_EXIT_MS}+250;
+  var remaining=deadline-(performance.now()-startedAt);
+  if(remaining>0){setTimeout(unlock,remaining);return}
+  var loader=d.getElementById('damru-loader');
+  h.setAttribute('data-force-exit','');
+  if(loader)loader.style.display='none';
+  if(!h.hasAttribute('data-game-ready')){
+    if(d.querySelector('[data-game-intro]'))h.setAttribute('data-no-game','');
+    if(h.hasAttribute('data-game-open')){h.style.overflow='';h.style.scrollbarGutter=''}
+    h.removeAttribute('data-game-open');
+  }
+  if(!h.hasAttribute('data-game-open'))h.classList.remove('lenis-stopped');
+  h.removeAttribute('data-loader');
+  h.removeAttribute('data-game-wait');
+}
+setTimeout(unlock,${SITE_LOADER_LIMIT_MS + LOADER_EXIT_MS + 250});
+if(el){var rm=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches,drv=[],ply=[],P=0,ST=0,SA=0,dn=false,RT=-1,CE=-1,DL=0,FL=[.1,.3,.5,.85,1];function col(){var a=el.getAnimations?el.getAnimations({subtree:true}):[];a.forEach(function(x){var n=x.animationName||'';if(/^damru(Wedge|Spark)/.test(n)){x.pause();if(drv.indexOf(x)<0)drv.push(x)}else if(n==='damruSheen'||/burst/.test(n)){x.pause();if(ply.indexOf(x)<0)ply.push(x)}})}function stg(){if(w.__damruFinish)return 4;var r=d.readyState;if(r==='complete')return 3;if(r==='interactive')return d.fonts&&d.fonts.status==='loaded'?2:1;return 0}function tick(n){if(dn||w.__damruT0!==startedAt||!el.isConnected||!h.hasAttribute('data-loader'))return;requestAnimationFrame(tick);var t=n-w.__damruT0;if(drv.length<4)col();var forced=t>=(w.__damruForceAt||${SITE_LOADER_LIMIT_MS - 1500}),s=forced?4:stg();if(s!==ST){ST=s;SA=n}var ce=s>=4?1:Math.min(.97,FL[s+1]);if(drv.length&&(ce!==CE||drv.length!==DL)){CE=ce;DL=drv.length;drv.forEach(function(x){x.effect.updateTiming({iterations:ce});if(x.playState==='finished'&&(+x.currentTime||0)/1e3<ce-.001)x.play()})}var f=FL[s],nx=FL[Math.min(4,s+1)],g=s>=4?1:f+(nx-f)*.7*(1-Math.exp(-(n-SA)/2500)),sp=.5;if(forced)sp=1.6;if(rm){g=1;sp=9}var cur=drv.length?(+drv[0].currentTime||0)/1e3:P,u=Math.max(s>=4?.85:0,Math.min((g-cur)*1.6,sp));if(rm||(!drv.length&&s>=4))P=1;else if(drv.length){P=cur;if(g>=1&&1-P<.006)P=1;else if(Math.abs(u-RT)>.015){RT=u;drv.forEach(function(x){x.playbackRate=Math.max(u,.001);if(x.playState==='paused')x.play()})}}w.__damruP=P;if(P>=1&&g>=1){dn=true;drv.forEach(function(x){x.effect.updateTiming({iterations:1});x.pause();x.currentTime=1e3});w.__damruDone=n-w.__damruT0;ply.forEach(function(x){x.play()});w.dispatchEvent(new Event('damru:done'))}}requestAnimationFrame(tick)}if(!el||!d.fonts)return;var n=el.querySelector('[data-greet]'),F=(n&&getComputedStyle(n).fontFamily)||'"Rozha One", serif';if(F.indexOf('1em')!==0)F='1em '+F;var T='\\u0916\\u092E\\u094D\\u092E\\u093E \\u0918\\u0923\\u0940',t0=w.__damruT0,ok=function(){try{return d.fonts.check(F,T)}catch(e){return true}};if(ok())return;h.setAttribute('data-font-wait','');var done=false;function release(){if(done)return;done=true;var e=performance.now()-t0;h.removeAttribute('data-font-wait');h.setAttribute('data-greet-shift',String(Math.max(0,Math.round(e-800))));if(n&&n.getAnimations){n.getAnimations({subtree:true}).forEach(function(a){try{a.currentTime=Math.min(e,800)}catch(x){}})}}d.fonts.load(F,T).then(release,release);setTimeout(release,1800);})();`;
