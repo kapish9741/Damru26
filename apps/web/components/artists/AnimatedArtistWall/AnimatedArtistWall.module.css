@@ -1,0 +1,130 @@
+.wall {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  contain: paint;
+  container-type: size;
+  pointer-events: none;
+}
+
+.wall::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #210811c4, transparent 24%, transparent 61%, #37101fe6),
+    radial-gradient(ellipse 45% 63% at 50% 46%, #260a17e0 0%, #341022a8 44%, transparent 94%),
+    linear-gradient(90deg, #360e1e40, transparent 22% 78%, #360e1e40),
+    #3a101d24;
+  content: "";
+}
+
+.columns {
+  --card-height: 11rem;
+  --card-fraction: 38cqh;
+  display: grid;
+  grid-template-columns: minmax(0, 18rem) repeat(2, minmax(0, 16.5rem)) minmax(0, 18rem);
+  justify-content: space-between;
+  width: min(100%, 104rem);
+  margin-inline: auto;
+  gap: clamp(1rem, 2.2vw, 2rem);
+  padding-inline: clamp(0.5rem, 1.2vw, 1.4rem);
+}
+
+.column {
+  min-width: 0;
+  min-height: 0;
+}
+
+.track {
+  will-change: transform;
+  animation: rise var(--track-duration) linear var(--track-delay) infinite;
+}
+
+.track[data-direction="down"] {
+  animation-direction: reverse;
+}
+
+/* Including the trailing gap makes each half of the track identical at the seam. */
+.sequence {
+  display: grid;
+  gap: var(--track-gap);
+  padding-bottom: var(--track-gap);
+}
+
+.card {
+  position: relative;
+  height: calc(max(var(--card-height), var(--card-fraction)) * var(--photo-scale));
+  overflow: hidden;
+  border: 1px solid #ead8c318;
+  border-radius: clamp(0.65rem, 1.25vw, 1rem);
+  background: #341321;
+  box-shadow: 0 7px 21px #17060da8;
+}
+
+.card img {
+  object-fit: cover;
+}
+
+.card::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, #35101b1c, #23061040);
+  content: "";
+}
+
+@keyframes rise {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -50%, 0); }
+}
+
+@media (max-width: 1050px) {
+  .columns {
+    --card-height: 10rem;
+    grid-template-columns: repeat(3, minmax(0, 15.5rem));
+    gap: clamp(1rem, 3vw, 1.75rem);
+  }
+
+  .column[data-column="right"] { display: none; }
+}
+
+@media (max-width: 700px) {
+  .columns {
+    --card-height: 8rem;
+    --card-fraction: 37cqh;
+    grid-template-columns: repeat(2, minmax(0, 14rem));
+    gap: 0.75rem;
+    width: calc(100% + 1.75rem);
+    margin-inline: -0.875rem;
+    padding-inline: 0;
+  }
+
+  .column[data-column="inner-left"],
+  .column[data-column="inner-right"] { display: none; }
+
+  .column[data-column="right"] { display: block; }
+
+  .sequence {
+    gap: min(18px, var(--track-gap));
+    padding-bottom: min(18px, var(--track-gap));
+  }
+
+  .card { border-radius: 9px; }
+
+  .wall::after {
+    background:
+      linear-gradient(180deg, #2108119c, transparent 29%, #37101fe6),
+      radial-gradient(ellipse at 50% 43%, #260a17db 0%, #34102285 64%, transparent 100%),
+      #3a101d38;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+    will-change: auto;
+    transform: translate3d(0, var(--still-offset), 0);
+  }
+
+  .sequence[data-repeat="true"] { display: none; }
+}

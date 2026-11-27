@@ -19,7 +19,7 @@
   place-items: center;
   overflow: hidden;
   /* if scripts never run, the loader still gets out of the way (JS normally removes it well before this) */
-  animation: autoHide 400ms ease 63s forwards; /* far-off failsafe only: the loader has no time limit */
+  animation: autoHide 400ms ease 5.4s forwards;
 }
 @keyframes autoHide {
   to {
@@ -28,15 +28,14 @@
     pointer-events: none;
   }
 }
-/* ...but while the loader's script is running and waiting for the campus game (SiteLoader), the script decides when it
-   leaves: on a slow connection this fallback used to fade the loader out at 6.5s while the page stayed locked behind it */
+/* The automatic campus game gets a separate, longer startup window. */
 :global(html[data-game-wait]) .root {
-  animation: none;
+  animation-delay: 13.4s;
 }
 
 /* played again over the page (Skip to Website): fades in over the game instead of popping in */
-:global(html[data-game-wait]) .root.replay {
-  animation: replayIn 300ms ease backwards;
+.root.replay {
+  animation: replayIn 300ms ease backwards, autoHide 400ms ease 5.4s forwards;
 }
 @keyframes replayIn {
   from {

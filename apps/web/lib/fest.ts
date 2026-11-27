@@ -8,6 +8,11 @@
 
 export const SITE_URL = "https://www.damrufest.in";
 
+export const FEST_CONTACT = {
+  general: "fest@rishihood.edu.in",
+  publicRelations: "publicrelations@damru.rishihood.edu.in",
+} as const;
+
 /** The legal name and contact the passes are sold under (shown in the footer, beside the passes and in the policies). */
 export const LEGAL_ENTITY = {
   name: "Aabir Chandan Sarkar",

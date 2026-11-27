@@ -3,78 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Ticket } from "lucide-react";
 import { scrollToTarget, setSmoothScrollPaused } from "@/lib/smooth-scroll";
-import { r2 } from "@/lib/r2";
 import AvifImage from "@/components/ui/AvifImage";
+import CampusGameLoader from "./CampusGameLoader";
+import { START_LOGO, watchCampusGame } from "./campus-game-frame";
 import { GAME_SRC, LEFT_GAME_KEY, type GameMode } from "@/lib/game-mode";
 
 
 /** Where "Register Now" goes: the events, where every registration lives. Swap in a registration URL here if one exists. */
 const REGISTER_TARGET = "#events";
-
-/** The game's start screen, trimmed from the outside: only its Start button and the controls are kept. */
-const START_SCREEN_TRIM = `
-  #intro .intro-logo, #intro .kicker, #intro h1, #intro .lede,
-  #intro #loadbar, #intro #loadtext, #intro .quality { display: none !important; }
-  #intro .intro-controls { margin-top: 18px; }
-  #intro #damru-start-logo {
-    display: block; width: min(300px, 64vw); max-height: 26vh; height: auto; object-fit: contain;
-    margin: 0 auto 28px; pointer-events: none; user-select: none;
-    filter: drop-shadow(0 6px 26px rgba(0, 0, 0, 0.6)) drop-shadow(0 1px 8px rgba(254, 230, 182, 0.32));
-    animation: damru-start-logo-in 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  @keyframes damru-start-logo-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
-  /* a deeper backdrop on the start screen only, so the logo and Start read clearly; the game still shows faintly
-     behind it, and once play starts (this screen is hidden) it is fully visible */
-  #intro.panel-screen {
-    background: radial-gradient(ellipse at 50% 42%, rgba(52, 12, 28, 0.84), rgba(14, 4, 9, 0.95) 72%);
-  }
-  /* Start, in the site's gold: a gradient pill in Cinzel with a soft glow that breathes */
-  #intro #startbtn {
-    font-family: "Cinzel", Georgia, serif; font-weight: 700; font-size: 16px; letter-spacing: 0.24em;
-    text-transform: uppercase; color: #2a0716; padding: 15px 50px; border-radius: 999px;
-    border: 1px solid rgba(255, 236, 190, 0.7);
-    background: linear-gradient(180deg, #f6dc8c 0%, #d4af37 52%, #b38a24 100%);
-    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.14), 0 10px 32px rgba(212, 175, 55, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
-  }
-  #intro #startbtn:not(:disabled) { cursor: pointer; animation: damru-start-glow 2.8s ease-in-out infinite; }
-  #intro #startbtn:not(:disabled):hover {
-    transform: translateY(-2px); filter: brightness(1.06); animation: none;
-    box-shadow: 0 0 0 6px rgba(212, 175, 55, 0.2), 0 14px 40px rgba(212, 175, 55, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  }
-  #intro #startbtn:not(:disabled):active { transform: translateY(0) scale(0.98); }
-  #intro #startbtn:focus-visible { outline: 2px solid #fcedcf; outline-offset: 4px; }
-  @keyframes damru-start-glow {
-    50% { box-shadow: 0 0 0 7px rgba(212, 175, 55, 0.08), 0 12px 38px rgba(212, 175, 55, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
-  }
-`;
-
-/**
- * Phones only: the game's "New place" card (#card) and "Fest mission" box (#mission) are made more compact (the card
- * starts below the game's status box and stops short of its Map / Sound buttons, which it used to cover) and its
- * joystick (#stick) smaller, from outside like the trim above (the game's own phone rules are at max-width 640px). The
- * joystick is scaled from its bottom-left corner: the game takes the stick's centre from its on-screen box, so steering
- * stays exact.
- */
-const MOBILE_HUD = `
-  @media (max-width: 640px) {
-    #card { top: calc(91px + var(--st, 0px)); width: min(230px, calc(100% - 191px)); padding: 5px 8px; }
-    #card .card-tag { font-size: 8.5px; }
-    #card .card-title { font-size: 13px; margin: 0 0 2px; }
-    #card .card-body { font-size: 10.5px; line-height: 1.32; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-    #mission { width: min(240px, calc(100% - 150px)); padding: 5px 8px; bottom: calc(150px + var(--sb, 0px)); }
-    #mission .m-tag { font-size: 9px; }
-    #mtext { font-size: 11px; line-height: 1.35; margin-top: 2px; }
-    #mtimer { font-size: 17px; margin-top: 2px; }
-    #stick { transform: scale(0.78); transform-origin: left bottom; }
-    /* the "Tap E ..." pill (the game marks the key with <kbd>); its other status lines still show */
-    #prompt:has(kbd) { display: none !important; }
-  }
-`;
-
-/** The Damru logo shown above the game's Start button (added to its start screen from outside, like the trim). */
-const START_LOGO = r2("/assets/Group 1.svg");
-
 
 /** If the game never reports ready (a stalled download), it is shown anyway after this long. */
 const READY_FALLBACK_MS = 45000;
@@ -110,6 +46,14 @@ export default function GameIntro() {
     // visitor already left the game in this tab
     if (window.__damruSkipGame) setSiteOnly(true);
     if (m === "off" || window.__damruSkipGame) setActive(false);
+    const root = document.documentElement;
+    const checkStartup = () => {
+      if (root.hasAttribute("data-no-game")) setActive(false);
+    };
+    const watch = new MutationObserver(checkStartup);
+    watch.observe(root, { attributeFilter: ["data-no-game"] });
+    checkStartup();
+    return () => watch.disconnect();
   }, []);
 
   // start the download: on a computer the inline script has normally done it already (this covers a client-side render)
@@ -149,77 +93,10 @@ export default function GameIntro() {
     return () => root.removeAttribute("data-game-open");
   }, [active, leaving]);
 
-  // Watch the game's document: trim its start screen as soon as it exists, and know when it is ready to be seen.
   useEffect(() => {
-    if (!active || !loading) return;
-    let raf = 0;
-    let done = false;
-    const reveal = (doc: Document) => {
-      if (done) return;
-      done = true;
-      const win = doc.defaultView;
-      // The game raises its resolution in steps once play starts, and each step resizes its canvas right after a frame
-      // is drawn, which showed as a black flash. Reporting a pixel density no higher than its starting resolution means
-      // it never steps up (its starting resolution and its slow-device step-down are unchanged).
-      if (win) {
-        try {
-          const real = win.devicePixelRatio || 1;
-          Object.defineProperty(win, "devicePixelRatio", { configurable: true, get: () => Math.min(real, 1.5) });
-        } catch {
-          // a browser that will not allow it simply keeps the game's own behaviour
-        }
-        win.requestAnimationFrame(() => win.requestAnimationFrame(() => setReady(true)));
-      } else setReady(true);
-    };
-    const watch = () => {
-      const doc = frameRef.current?.contentDocument;
-      if (doc && doc.location.pathname === GAME_SRC && doc.head) {
-        if (!doc.getElementById("damru-start-trim")) {
-          // the site's Cinzel, for the Start button
-          const font = doc.createElement("link");
-          font.rel = "stylesheet";
-          font.href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap";
-          doc.head.appendChild(font);
-          const style = doc.createElement("style");
-          style.id = "damru-start-trim";
-          style.textContent = START_SCREEN_TRIM + MOBILE_HUD;
-          doc.head.appendChild(style);
-        }
-        // its loading bar, shown on the site's own "preparing" screen while the game is still hidden
-        const fill = parseFloat(doc.getElementById("loadfill")?.style.width ?? "");
-        if (fill > 0) setProgress(Math.min(1, fill / 100));
-        // ready: Start is enabled (or the game has replaced "Loading…" with a message worth showing)
-        const start = doc.getElementById("startbtn") as HTMLButtonElement | null;
-        // the Damru logo, right above the Start button (it goes away with the start screen when play begins)
-        if (start && !doc.getElementById("damru-start-logo")) {
-          const logo = doc.createElement("img");
-          logo.id = "damru-start-logo";
-          logo.src = START_LOGO;
-          logo.alt = "Damru '26";
-          logo.width = 4968;
-          logo.height = 2701;
-          logo.decoding = "async";
-          logo.draggable = false;
-          start.before(logo);
-        }
-        if (start && (!start.disabled || !/^loading/i.test(start.textContent?.trim() ?? ""))) {
-          reveal(doc);
-          return;
-        }
-      }
-      raf = requestAnimationFrame(watch);
-    };
-    raf = requestAnimationFrame(watch);
-    const fallback = window.setTimeout(() => {
-      if (!done) {
-        done = true;
-        setReady(true);
-      }
-    }, READY_FALLBACK_MS);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(fallback);
-    };
+    const frame = frameRef.current;
+    if (!active || !loading || !frame) return;
+    return watchCampusGame(frame, setProgress, () => setReady(true), READY_FALLBACK_MS);
   }, [active, loading]);
 
   const leave = (target?: string) => {
@@ -438,19 +315,7 @@ export default function GameIntro() {
       )}
 
       {/* while the game is still building its world (on a computer, only if the loader finished first) */}
-      {loading && !ready && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4" aria-live="polite">
-          <p className="animate-pulse font-cinzel text-[13px] font-bold tracking-[0.3em] text-[#d4af37]/85 uppercase">
-            Preparing the campus…
-          </p>
-          <div className="h-[3px] w-[min(220px,60vw)] overflow-hidden rounded-full bg-[#d4af37]/15">
-            <div
-              className="h-full rounded-full bg-[#d4af37] transition-[width] duration-300 ease-out"
-              style={{ width: `${Math.round(progress * 100)}%` }}
-            />
-          </div>
-        </div>
-      )}
+      {loading && <CampusGameLoader progress={progress} ready={ready} />}
 
       {/* always at the top: centred below the game's hint line on wider screens; on phones, on the right under the
           game's own Map / Sound / Full screen buttons, where its HUD leaves room */}

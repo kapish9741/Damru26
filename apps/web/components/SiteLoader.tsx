@@ -1,48 +1,22 @@
 "use client";
 
-import { r2 } from "@/lib/r2";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { setSmoothScrollPaused } from "@/lib/smooth-scroll";
 import { FEST_DATES } from "@/lib/fest";
 import {
   ARCH_H,
   ARCH_W,
+  GAME_LOADER_LIMIT_MS,
   HOLE_D,
   KEYFRAMES_CSS,
   LEFT_D,
+  LOADER_EXIT_MS,
   PIVOT_Y_PCT,
   RIGHT_D,
+  SITE_LOADER_LIMIT_MS,
   solveExitScale,
 } from "./loaderGeometry";
-import { decodeImage } from "@/lib/decode-image";
-import { avifSupported, backdropUrl } from "@/lib/avif";
-import { FRAMES, POSTCARDS } from "@/data/pastGallery";
-import { SPONSOR_TIERS } from "@/data/sponsors";
 import styles from "./SiteLoader.module.css";
-
-// every page's backdrop below the first screen: the loader holds until each is fetched AND decoded, so no
-// page is ever reached with a blank or black background (the replayed loader after "Skip to Website" waits on the same list)
-// (the gallery postcards' small photos too, 25-95KB each: a frame with no photo in it reads as a black hole)
-const POSTCARD_PHOTOS = [...new Set(POSTCARDS.flatMap((c) => (c.photo?.src ? [c.photo.src] : [])))];
-// the sponsor logos (about 20, ~470KB in all): fetched here so the sponsor stickers are already in when the page scrolls in
-const SPONSOR_LOGOS = [...new Set(SPONSOR_TIERS.flatMap((t) => t.sponsors.flatMap((sp) => (sp.logo ? [sp.logo] : []))))];
-// the postcard frames (~1.9MB): fetched in the background from the moment the first screen and the backdrops are in, but
-// the loader never waits for them; this just gives them the rest of the intro as a head start
-const FRAME_ART = [...new Set(POSTCARDS.map((c) => FRAMES[c.frame]))]; // (only the frames a postcard really uses)
-// the frame file this browser will actually load (see the <source>s in PostcardArt): phone-sized on narrow screens
-const frameUrl = (f: (typeof FRAME_ART)[number]) => {
-  const phone = typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
-  if (phone && f.smAvif && f.smWebp) return avifSupported() ? f.smAvif : f.smWebp;
-  return f.avif && avifSupported() ? f.avif : f.src;
-};
-const BACKGROUNDS = [
-  "/assets/events-card-bg.webp", // Events
-  "/pinkcity-sun.webp",
-  "/assets/events-page-bg.webp?v=3", // the home page's backdrop behind Sponsors, General Pass and the gallery
-  "/assets/past_sponsors_heading.webp",
-  "/sponsors/sticker-bg.webp", // the phone sponsor stickers' hand-cut edge
-  "/assets/SUNSETFOOTER.webp", // Footer
-];
 
 declare global {
   interface Window {
@@ -54,28 +28,17 @@ declare global {
     __damruFinish?: boolean;
     /** when the inline script forces the arch to complete, ms from first paint */
     __damruForceAt?: number;
+    /** deadline for starting the current loader exit. */
+    __damruLoaderLimit?: number;
   }
 }
 
 // exit timing (ms from first paint)
 const MIN_EXIT_MS = 2200; // the intro has played out
-// No time limit on the loader: it stays until the site has really loaded (the page's images are waited for, see heroReady).
-// Only a far-off failsafe, for a connection that never finishes, stops it from sitting there for good.
-const MAX_MS = 60000;
-// When the page opens on the campus game (components/fest/GameIntro), the loader keeps looping until the game is ready,
-// then lets its intro finish and opens onto it.
-const GAME_MAX_MS = MAX_MS;
-// ...and while the game is building its 3D world (8-10s live on many devices) the loader keeps playing, so the visitor
-// lands on the playable game. Only when it takes far longer than that does the loader give up on it: once the page is
-// ready it opens straight onto the website and the game is left out (never onto a waiting screen). A fast device still
-// opens onto the game as soon as it is ready.
-const GAME_WAIT_MS = 12000;
-// the longest the loader waits for the landing page's images, counted from the start (see heroReady)
-const HERO_MAX_MS = 10000;
+const HERO_MAX_MS = 1800; // brief head start for visible hero images
 const SKIP_AFTER_MS = 800; // a click, tap or key press after this skips straight to the exit
 const REDUCED_MIN_MS = 600;
 const HOLD_MS = 500; // after the arch completes: its burst and sheen play, then the doorway opens
-const EXIT_MS = 1050;
 const EXIT_REDUCED_MS = 300;
 
 /** Dispatched on window to play the loader again over the page (the game's Skip to Website). */
@@ -101,8 +64,7 @@ const MOTES = [
  * Full-screen intro loader. The markup and its CSS keyframes are in the server HTML, so the intro starts on the first
  * paint and keeps running while the page's JavaScript loads; this component only decides when to leave.
  *
- * The arch is drawn by the page's real load progress (see LOADER_SCRIPT). Exit: through the jharokha, once the arch is
- * complete and no earlier than 2.2s (later if the greeting's font made it late), with no time limit while the site is still loading; a click, tap or key press after 0.8s skips to it.
+ * The arch follows the page's load progress until the site can open or the startup deadline expires.
  */
 export default function SiteLoader() {
   // "Skip to Website" on the campus game plays the loader again (components/fest/GameIntro): a fresh run, keyed
@@ -132,51 +94,44 @@ function LoaderRun({ replay }: { replay: boolean }) {
     const t0 = window.__damruT0 ?? performance.now();
     const now = () => performance.now() - t0;
 
-    // On a very slow device the script can start after the loader's no-script fallbacks have already taken it away
-    // (the inline failsafe at 60s, the CSS fade at 63s). It must not come back or lock the page again.
-    // (On the home page the game is waited for from the first moment, see GameIntro, so those fallbacks stand down and a
-    // late script still runs the loader as usual.)
-    const gameIntro = !!document.querySelector("[data-game-intro]") && !html.hasAttribute("data-no-game");
-    if (html.hasAttribute("data-force-exit") || (now() > MAX_MS + 1000 && !gameIntro)) {
-      // and a game that is still building is left out, so no "waiting" screen shows (see exit below)
-      if (document.querySelector("[data-game-intro]") && !html.hasAttribute("data-game-ready")) {
-        html.setAttribute("data-no-game", "");
-      }
-      html.removeAttribute("data-loader");
+    // The inline watchdog may have already opened the site before this component hydrated.
+    if (html.hasAttribute("data-force-exit")) {
       setPhase("done");
       return;
     }
 
+    const gameMode = !replay && Boolean(document.querySelector("[data-game-intro]")) &&
+      window.__damruGame !== "off" && !window.__damruSkipGame && !html.hasAttribute("data-no-game");
+    const maxMs = gameMode && window.__damruGame === "auto" ? GAME_LOADER_LIMIT_MS : SITE_LOADER_LIMIT_MS;
+    window.__damruLoaderLimit = maxMs;
+    window.__damruForceAt = maxMs - 1500;
     html.setAttribute("data-loader", ""); // locks scrolling (see globals.css)
+    if (maxMs === GAME_LOADER_LIMIT_MS) html.setAttribute("data-game-wait", "");
+    const timers: number[] = [];
     if (replay && rootRef.current) {
       // the replayed loader's arch is drawn by the clock (the page is already loaded): the inline script drove the first one
       const root = rootRef.current;
-      const anims = root.getAnimations({ subtree: true });
+      const anims = root.getAnimations?.({ subtree: true }) ?? [];
       anims.forEach((a) => {
         const n = (a as CSSAnimation).animationName ?? "";
         if (/^damru(Wedge|Spark)/.test(n)) a.play();
       });
-      window.setTimeout(() => {
-        root.getAnimations({ subtree: true }).forEach((a) => {
+      timers.push(window.setTimeout(() => {
+        (root.getAnimations?.({ subtree: true }) ?? []).forEach((a) => {
           const n = (a as CSSAnimation).animationName ?? "";
           if (n === "damruSheen" || /burst/.test(n)) a.play();
         });
         window.__damruDone = now();
         window.dispatchEvent(new Event("damru:done"));
-      }, 1000);
+      }, 1000));
     }
     setSmoothScrollPaused(true);
 
-    const timers: number[] = [];
     let exiting = false;
-    let loadedAt: number | null = null;
+    let readyToOpen = false;
+    let gameWatch: MutationObserver | null = null;
     const shift = () => Number(html.getAttribute("data-greet-shift")) || 0;
     const minExit = () => (reduce ? REDUCED_MIN_MS : MIN_EXIT_MS + shift());
-
-    // the home page opens on the campus game: wait for it (see GAME_MAX_MS), and no skipping half way
-    const gameMode = !replay && gameIntro; // no game on iOS, and none on the replayed loader
-    const maxMs = gameMode ? GAME_MAX_MS : MAX_MS;
-    html.setAttribute("data-game-wait", ""); // the script decides when the loader leaves: tells the inline safety nets to stand down (maxMs still caps it)
 
     const onSkip = () => {
       if (!gameMode && now() >= SKIP_AFTER_MS) exit();
@@ -206,138 +161,54 @@ function LoaderRun({ replay }: { replay: boolean }) {
             setSmoothScrollPaused(false);
             setPhase("done");
           },
-          reduce ? EXIT_REDUCED_MS : EXIT_MS,
+          reduce ? EXIT_REDUCED_MS : LOADER_EXIT_MS,
         ),
       );
     };
-    // Phones: while the loader still covers the page, visit each lower page once (events, sponsors, gallery, footer), so the
-    // browser has built, decoded and painted its backgrounds before the visitor scrolls there, instead of while they arrive.
-    // The page goes back to where it was; the loader does not leave until this is done (the 8s cap still applies).
-    let warming = false;
-    let warmed = false;
-    const warmPages = async () => {
-      if (warmed || reduce || gameMode || exiting) return; // (not once the loader is already leaving)
-      if (!window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
-      warmed = true;
-      warming = true;
-      const y0 = window.scrollY;
-      html.setAttribute("data-warming", ""); // (analytics ignores sections "seen" during this, see SectionTracker)
-      const frame = () =>
-        new Promise<void>((resolve) => {
-          let done = false;
-          const f = () => {
-            if (!done) {
-              done = true;
-              resolve();
-            }
-          };
-          requestAnimationFrame(f);
-          window.setTimeout(f, 90); // a frame never comes in a hidden tab
-        });
-      try {
-        for (const sel of ["#events", "#sponsors", "#gallery", "footer"]) {
-          if (exiting) break;
-          const el = document.querySelector(sel);
-          if (!el) continue;
-          window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 60));
-          await frame();
-          await frame();
-          await frame();
-        }
-      } finally {
-        window.scrollTo(0, y0);
-        await frame();
-        html.removeAttribute("data-warming");
-        warming = false;
-      }
-    };
     const attempt = () => {
-      if (exiting) return;
-      const elapsed = now();
-      if (elapsed >= maxMs) return exit();
-      if (warming) {
-        timers.push(window.setTimeout(attempt, 100));
-        return;
-      }
-      if (loadedAt === null) return;
-      const doneAt = window.__damruDone; // the arch is fully drawn (the script's "damru:done" event calls this again)
+      if (exiting || !readyToOpen) return;
+      const doneAt = window.__damruDone;
       if (doneAt === undefined) return;
       const target = Math.min(maxMs, Math.max(minExit(), doneAt + HOLD_MS));
-      if (elapsed >= target) return exit();
-      timers.push(window.setTimeout(attempt, target - elapsed)); // re-checked then, in case the greeting ran late
+      const remaining = target - now();
+      if (remaining <= 0) exit();
+      else timers.push(window.setTimeout(attempt, remaining));
     };
-    const onLoad = () => {
-      if (!gameMode && !heroReady) return; // the images are not in yet: heroReady calls this again
-      if (loadedAt !== null) return;
-      loadedAt = now();
-      window.__damruFinish = true; // the arch's progress can now run on to 100%
+
+    let heroReady = false;
+    const checkReady = () => {
+      if (exiting || readyToOpen || !heroReady) return;
+      if (gameMode && !html.hasAttribute("data-game-ready")) return;
+      readyToOpen = true;
+      window.__damruFinish = true;
       attempt();
     };
-
-    // the landing page behind the game is ready too: every image in the hero has loaded and is decoded, ready to paint,
-    // and the fonts are in, so skipping the game (or finishing it) never opens onto a half-drawn page. A broken image
-    // counts as done, and the caps above (maxMs) still apply whatever happens.
-    let heroReady = false;
-    const hero = document.getElementById("home") ?? document.body; // other routes: the images near the top of the page
-    if (hero) {
-      const imgDone = (img: HTMLImageElement) =>
-        new Promise<void>((resolve) => {
-          const decode = () => {
-            if (img.naturalWidth > 0) img.decode().then(resolve, () => resolve());
-            else resolve();
-          };
-          if (img.complete) decode();
-          else {
-            img.addEventListener("load", decode, { once: true });
-            img.addEventListener("error", () => resolve(), { once: true });
-          }
-        });
-      // (a lazy image that is not laid out, hidden on this screen size, would never load, so it is not waited for)
-      const imgs = Array.from(hero.querySelectorAll("img")).filter(
-        (img) =>
-          (img.loading !== "lazy" || img.getClientRects().length > 0) &&
-          (hero.id === "home" || img.getBoundingClientRect().top < window.innerHeight * 2),
-      );
-      // the backdrops, logos, postcards and warm-up below belong to the home page's lower pages: on any other route (About,
-      // Events) they would only be downloads nobody sees, so only the images near the top of that page are waited for
-      const isHome = hero.id === "home";
-      const ready = () => {
-        if (heroReady) return;
-        heroReady = true;
-        if (isHome) void warmPages();
-        if (isHome && !conn?.saveData) FRAME_ART.reduce((chain, f) => chain.then(() => decodeImage(frameUrl(f))), Promise.resolve()); // one at a time, in order
-        if (gameMode) checkGame();
-        else if (document.readyState === "complete") onLoad();
-      };
-      const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-      const backgrounds = conn?.saveData || !isHome
-        ? Promise.resolve()
-        : Promise.all([...BACKGROUNDS.map((url) => decodeImage(backdropUrl(url))), ...POSTCARD_PHOTOS.map((url) => decodeImage(url)), ...SPONSOR_LOGOS.map((url) => decodeImage(url))]); // all requested at once: one slow or stalled decode cannot hold back the other fetches
-      void Promise.all([...imgs.map(imgDone), document.fonts?.ready, backgrounds]).then(ready, ready);
-      timers.push(window.setTimeout(ready, HERO_MAX_MS)); // a slow image never holds the loader for long
-    } else heroReady = true;
-
-    // ready to leave: the page has loaded, or on the home page, the campus game is ready to play (and the landing page
-    // behind it, see heroReady)
-    let gameWatch: MutationObserver | null = null;
-    const checkGame = () => {
-      if (loadedAt === null && heroReady && (html.hasAttribute("data-game-ready") || now() >= GAME_WAIT_MS)) onLoad();
-    };
     if (gameMode) {
-      const check = checkGame;
-      gameWatch = new MutationObserver(check);
-      gameWatch.observe(html, { attributes: true, attributeFilter: ["data-game-ready"] });
-      check();
-      timers.push(window.setTimeout(check, Math.max(0, GAME_WAIT_MS - now()))); // stop waiting for the game (see GAME_WAIT_MS)
-    } else window.addEventListener("load", onLoad, { once: true }); // (or, if already loaded, heroReady calls onLoad)
-    window.__damruForceAt = maxMs - 1000; // the arch is forced complete a second before the failsafe
+      gameWatch = new MutationObserver(checkReady);
+      gameWatch.observe(html, { attributeFilter: ["data-game-ready"] });
+    }
+
+    // Give the landing artwork a head start. Fonts, the loader mascot and every offscreen
+    // request can finish independently. A failed decode is also safe to reveal.
+    const hero = document.getElementById("hero");
+    const images = Array.from(hero?.querySelectorAll("img") ?? []).filter(
+      (img) => img.loading !== "lazy" && img.getClientRects().length > 0,
+    );
+    const markHeroReady = () => {
+      if (exiting || heroReady) return;
+      heroReady = true;
+      checkReady();
+    };
+    void Promise.allSettled(images.map((img) => img.decode?.())).then(markHeroReady);
+    timers.push(window.setTimeout(markHeroReady, Math.max(0, HERO_MAX_MS - now())));
+
     window.addEventListener("damru:done", attempt);
     window.addEventListener("pointerdown", onSkip);
     window.addEventListener("keydown", onSkip);
     timers.push(window.setTimeout(exit, Math.max(0, maxMs - now())));
 
     return () => {
-      window.removeEventListener("load", onLoad);
+      exiting = true;
       window.removeEventListener("damru:done", attempt);
       window.removeEventListener("pointerdown", onSkip);
       window.removeEventListener("keydown", onSkip);
@@ -405,7 +276,7 @@ function LoaderRun({ replay }: { replay: boolean }) {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       className={styles.mascot}
-                      src={r2("/assets/loader-mascot.webp")}
+                      src="/assets/loader-mascot.webp"
                       width={560}
                       height={408}
                       alt=""

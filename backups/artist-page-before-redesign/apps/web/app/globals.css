@@ -1,0 +1,597 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Philippine';
+  src: url('/fonts/Philippine-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Philippine';
+  src: url('/fonts/Philippine-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Philippine';
+  src: url('/fonts/Philippine-Light.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-yatra: var(--font-yatra), 'Yatra One', cursive, system-ui, sans-serif;
+  --font-cinzel: var(--font-cinzel), 'Cinzel', serif;
+  --font-cinzel-decorative: var(--font-cinzel-decorative), 'Cinzel Decorative', 'Cinzel', serif;
+  --font-rozha: var(--font-rozha), 'Rozha One', serif;
+  --font-rakkas: var(--font-rakkas), 'Rakkas', serif;
+  --font-bungee: var(--font-bungee), 'Bungee', sans-serif;
+  --font-bungee-shade: var(--font-bungee-shade), 'Bungee Shade', 'Bungee', sans-serif;
+  --font-philippine: var(--font-philippine), 'Philippine', 'Rozha One', serif;
+  --color-royal-gold: #d4af37;
+  --color-royal-gold-light: #f5d77f;
+  --color-royal-gold-dark: #8c7322;
+  --color-royal-maroon: #5a0808;
+  --color-royal-maroon-dark: #360202;
+  --color-royal-crimson: #8b001a;
+}
+
+:root {
+  /* shared festival palette, sampled from the landing page's palace-at-dusk art (/assets/new_bg.png) */
+  --damru-night: #140505;
+  --damru-plum: #4b2542;
+  --damru-crimson: #9b3437;
+  --damru-orange: #ef582c;
+  --damru-rose: #ed5c6c;
+  --damru-maroon: #650b10;
+  --damru-gold: #d4af37;
+  --damru-cream: #fcedcf;
+  --background: #140505;
+  --foreground: #fcedcf;
+}
+
+html,
+body {
+  max-width: 100vw;
+  /* clip (not hidden) on body so position: sticky keeps working in the events section */
+  overflow-x: clip;
+  background-color: #140505;
+  color: #fcedcf;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+/* Philippine font specifically for the Book component headings */
+.font-philippine {
+  font-family: 'Philippine', var(--font-philippine), 'Rozha One', serif;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.font-yatra {
+  font-family: var(--font-yatra), 'Yatra One', cursive, system-ui, sans-serif;
+}
+
+.font-rozha {
+  font-family: var(--font-rozha), 'Rozha One', serif;
+}
+
+.font-rakkas {
+  font-family: var(--font-rakkas), 'Rakkas', serif;
+}
+
+.font-cinzel {
+  font-family: var(--font-cinzel), 'Cinzel', serif;
+}
+
+.font-cinzel-decorative {
+  font-family: var(--font-cinzel-decorative), 'Cinzel Decorative', 'Cinzel', serif;
+}
+
+.navbar {
+  font-family: "Cinzel", serif;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  color: #c8b37e;
+}
+
+/* Custom scrollbar matching royal theme */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #250202;
+}
+::-webkit-scrollbar-thumb {
+  background: #a27b20;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #cba239;
+}
+
+/* Responsive Puppet Sizing for FestHero */
+.puppet-outer-drummer {
+  width: clamp(105px, 28vw, 130px);
+}
+.puppet-inner-dancer {
+  width: clamp(135px, 36vw, 165px);
+}
+
+/* Responsive Hero Logo and Countdown positioning */
+.hero-logo-countdown {
+  top: 24%;
+}
+
+@media (min-width: 640px) {
+  .hero-logo-countdown {
+    top: 11.5%;
+  }
+  .puppet-outer-drummer {
+    width: clamp(160px, 16.5vw, 280px);
+  }
+  .puppet-inner-dancer {
+    width: clamp(195px, 20.5vw, 350px);
+  }
+}
+
+@keyframes cloudDriftRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.animate-cloud-drift-right {
+  animation: cloudDriftRight 60s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cloud-drift-right {
+    animation: none !important;
+  }
+}
+
+/* Subtle River Water Surface Flow Animations (Pure translation by exact tile width 640px, zero seams or bars) */
+@keyframes riverFlowRight {
+  0% {
+    transform: translate3d(-640px, 0, 0);
+  }
+  100% {
+    transform: translate3d(0px, 0, 0);
+  }
+}
+
+.animate-river-flow {
+  animation: riverFlowRight 14s linear infinite;
+  will-change: transform;
+}
+
+.animate-river-flow-slow {
+  animation: riverFlowRight 20s linear infinite;
+  will-change: transform;
+}
+
+.animate-river-glimmer {
+  animation: riverGlimmer 4.5s ease-in-out infinite;
+}
+
+/* Realistic, Minimal Campfire Flame Animation (Smooth horizontal waver, zero vertical jumping) */
+@keyframes flameSmooth {
+  0% {
+    transform: skewX(0deg);
+    filter: brightness(1);
+  }
+  25% {
+    transform: skewX(1.3deg);
+    filter: brightness(1.04);
+  }
+  50% {
+    transform: skewX(-0.9deg);
+    filter: brightness(0.97);
+  }
+  75% {
+    transform: skewX(0.8deg);
+    filter: brightness(1.03);
+  }
+  100% {
+    transform: skewX(0deg);
+    filter: brightness(1);
+  }
+}
+
+@keyframes emberPulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.03);
+  }
+}
+
+.animate-flame-smooth {
+  animation: flameSmooth 3.2s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+.animate-ember-pulse {
+  animation: emberPulse 3.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-river-flow,
+  .animate-river-flow-slow,
+  .animate-river-glimmer,
+  .animate-flame-smooth,
+  .animate-ember-pulse,
+  .animate-twinkle,
+  .animate-cloud-drift-right,
+  .animate-cloud-line,
+  .animate-kite-hover,
+  .animate-flutter,
+  .animate-petal-fall,
+  .animate-petal-sway,
+  .animate-ember-rise,
+  .animate-glint,
+  .animate-sheen,
+  .animate-kite-travel,
+  .animate-kite-bob,
+  .animate-flock-travel,
+  .animate-wing,
+  .animate-sway {
+    animation: none !important;
+  }
+}
+
+
+
+/* Events section: jali (stone lattice) pattern and twinkling stars */
+.jali {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 2l4 8 8 4-8 4-4 8-4-8-8-4 8-4z' fill='none' stroke='%23d4af37' stroke-width='1' stroke-opacity='.45'/%3E%3Ccircle cx='14' cy='14' r='1.4' fill='%23d4af37' fill-opacity='.5'/%3E%3C/svg%3E");
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+.animate-twinkle {
+  animation: twinkle 3.4s ease-in-out infinite;
+}
+
+/* Events backdrop: kites, pigeons and the hanging-card sway */
+@keyframes kiteTravel {
+  from { transform: translate3d(-12vw, 0, 0); }
+  to { transform: translate3d(110vw, 0, 0); }
+}
+@keyframes kiteBob {
+  0%, 100% { transform: translateY(0) rotate(-9deg); }
+  50% { transform: translateY(-26px) rotate(8deg); }
+}
+@keyframes flockTravel {
+  from { transform: translate3d(112vw, 0, 0); }
+  to { transform: translate3d(-22vw, 0, 0); }
+}
+@keyframes wing {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.3); }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-0.7deg); }
+  50% { transform: rotate(0.7deg); }
+}
+
+.animate-kite-travel { animation: kiteTravel linear infinite; will-change: transform; }
+.animate-kite-bob { animation: kiteBob ease-in-out infinite; transform-origin: top center; }
+.animate-flock-travel { animation: flockTravel linear infinite; will-change: transform; }
+.animate-wing { animation: wing 0.5s ease-in-out infinite alternate; }
+.animate-sway { animation: sway 7s ease-in-out infinite; transform-origin: 50% 0; }
+
+/* Stained-glass windows, flying kite and pennant, drifting petals and embers */
+@keyframes kiteHover {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 14deg)); }
+  50% { transform: translateY(-12px) rotate(calc(var(--tilt, 14deg) * 0.35)); }
+}
+@keyframes flutter {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg) skewX(-1.5deg); }
+  50% { transform: translateY(-5px) rotate(1.5deg) skewX(1.5deg); }
+}
+@keyframes petalFall {
+  from { transform: translate3d(0, -8cqh, 0) rotate(0deg); }
+  to { transform: translate3d(0, 108cqh, 0) rotate(480deg); }
+}
+@keyframes petalSway {
+  0%, 100% { transform: translateX(-26px); }
+  50% { transform: translateX(26px); }
+}
+@keyframes emberRise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: 0.95; }
+  100% { transform: translate3d(0, -55vh, 0); opacity: 0; }
+}
+@keyframes glint {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.45; }
+}
+
+.animate-kite-hover { animation: kiteHover 6s ease-in-out infinite; transform-origin: 50% 80%; }
+.animate-flutter { animation: flutter 4.5s ease-in-out infinite; }
+.animate-petal-fall { animation: petalFall linear infinite; will-change: transform; }
+.animate-petal-sway { animation: petalSway ease-in-out infinite; }
+/* the ember's sideways drift is a slight tilt of its (round) body, so the rise itself stays a plain move the GPU runs */
+.animate-ember-rise { animation: emberRise ease-out infinite; rotate: atan2(var(--dx, 20px), 55vh); }
+.animate-glint { animation: glint 5s ease-in-out infinite; opacity: 0; }
+
+
+@keyframes sheen {
+  from { transform: translateX(-160px); }
+  to { transform: translateX(520px); }
+}
+.animate-sheen { animation: sheen 9s ease-in-out infinite; }
+
+/* Events: postage-stamp board */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.tape {
+  clip-path: polygon(0 0, 5% 14%, 0 28%, 5% 42%, 0 56%, 5% 70%, 0 84%, 3% 100%, 100% 100%, 95% 86%, 100% 72%, 95% 58%, 100% 44%, 95% 30%, 100% 16%, 97% 0);
+  background-image: repeating-linear-gradient(115deg, rgba(255,255,255,0.18) 0 6px, transparent 6px 12px);
+}
+
+@keyframes cloudLine {
+  from { transform: translateX(-14px); }
+  to { transform: translateX(14px); }
+}
+.animate-cloud-line { animation: cloudLine 9s ease-in-out infinite alternate; }
+
+/* Phones: the decorative motion (clouds, river, petals, embers, kites, birds...) holds still while a finger scrolls the
+   page and carries on when it settles (see SmoothScroll); each running animation costs a style update every frame,
+   which is what made phone scrolling stutter */
+html[data-touch-scrolling] .animate-cloud-drift-right,
+html[data-touch-scrolling] .animate-river-flow,
+html[data-touch-scrolling] .animate-river-flow-slow,
+html[data-touch-scrolling] .animate-river-glimmer,
+html[data-touch-scrolling] .animate-flame-smooth,
+html[data-touch-scrolling] .animate-ember-pulse,
+html[data-touch-scrolling] .animate-twinkle,
+html[data-touch-scrolling] .animate-kite-travel,
+html[data-touch-scrolling] .animate-kite-bob,
+html[data-touch-scrolling] .animate-flock-travel,
+html[data-touch-scrolling] .animate-wing,
+html[data-touch-scrolling] .animate-sway,
+html[data-touch-scrolling] .animate-kite-hover,
+html[data-touch-scrolling] .animate-flutter,
+html[data-touch-scrolling] .animate-petal-fall,
+html[data-touch-scrolling] .animate-petal-sway,
+html[data-touch-scrolling] .animate-ember-rise,
+html[data-touch-scrolling] .animate-glint,
+html[data-touch-scrolling] .animate-sheen,
+html[data-touch-scrolling] .animate-cloud-line {
+  animation-play-state: paused;
+}
+
+/* Phones (touch-only): the ambient particle and drift layers are removed, not just paused. Each running animation is a
+   style update every frame, and with the clouds, petals, embers, sparkles and birds together that was the stutter and
+   the flicker during scrolling. Desktop is untouched. Scenes stay recognisable: clouds, birds and kites hold their
+   place as static art; falling petals, embers, sparkles and glints (loose particles with nothing to hold still) go. */
+@media (hover: none) and (pointer: coarse) {
+  .animate-cloud-drift-right,
+  .animate-cloud-line,
+  .animate-ember-pulse,
+  .animate-flame-smooth,
+  .animate-river-glimmer,
+  .animate-kite-travel,
+  .animate-kite-bob,
+  .animate-kite-hover,
+  .animate-flock-travel,
+  .animate-wing,
+  .animate-sway,
+  .animate-flutter,
+  .animate-sheen {
+    animation: none !important;
+    will-change: auto !important;
+  }
+  .animate-petal-fall,
+  .animate-petal-sway,
+  .animate-ember-rise,
+  .animate-twinkle,
+  .animate-glint {
+    display: none !important;
+  }
+}
+
+/* Events book: page-turn arrows breathe a soft gold glow so readers know where to click */
+.page-arrow__glow {
+  box-shadow: 0 0 0 0 rgba(215, 172, 104, 0.55);
+  animation: pageArrowGlow 2.8s ease-out infinite;
+}
+
+.page-arrow:hover .page-arrow__glow {
+  animation: none;
+  box-shadow: 0 0 14px 3px rgba(215, 172, 104, 0.55);
+}
+
+@keyframes pageArrowGlow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(215, 172, 104, 0.5);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px rgba(215, 172, 104, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-arrow__glow {
+    animation: none;
+  }
+}
+
+/* Lenis smooth scroll (base styles) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Stacked pages: while a page is fully covered (and hidden) by the next one, or has not reached the screen yet, its
+   CSS animations pause, so they stop costing a style recalculation every frame; they resume the moment it shows */
+[data-stack-hidden] *,
+[data-stack-hidden] *::before,
+[data-stack-hidden] *::after,
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
+[data-stack-transitioning] #hero :is(
+  .animate-cloud-drift-right,
+  .animate-river-flow,
+  .animate-river-flow-slow,
+  .animate-river-glimmer,
+  .animate-flame-smooth,
+  .animate-ember-pulse
+) {
+  animation-play-state: paused;
+}
+
+/* While a game covers the whole screen (GameIntro, or the footer's campus map) the page under it sleeps: hidden, so its
+   animation loops skip their frames (lib/visibility), and its CSS animations paused. It kept animating and painting
+   under the game before, and on phones the page's layers next to the game's 3D scene took enough memory for the browser
+   to drop the game's WebGL context, which shows as a black screen. */
+html[data-game-open] main > :not(#damru-game-intro) {
+  visibility: hidden;
+}
+html[data-game-open] main > :not(#damru-game-intro) *,
+html[data-game-open] main > :not(#damru-game-intro) *::before,
+html[data-game-open] main > :not(#damru-game-intro) *::after {
+  animation-play-state: paused !important;
+}
+
+/* scrolling is locked while the loader is up; the reserved gutter means nothing shifts when the scrollbar returns */
+html[data-loader] {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  /* CSS fallback: if JS fails to execute, unlock scrolling after the loader overlay's CSS autoHide (6.5s + 400ms) */
+  animation: damruUnlockScroll 1ms linear 6.9s forwards;
+}
+@keyframes damruUnlockScroll {
+  to {
+    overflow: visible;
+  }
+}
+@media (scripting: none) {
+  html[data-loader] {
+    overflow: visible;
+  }
+}
+
+/* iOS only (set by GameIntro's inline script): the campus game is not loaded there, so its layer never shows */
+html[data-no-game] [role="dialog"][aria-label^="Damru '26 Fest Ride"] {
+  display: none !important;
+}
+
+/* R2 background images with an AVIF copy (lib/r2.ts, r2BgStyle): browsers that understand image-set(... type()) pick
+   the AVIF (or the WebP, if they cannot show AVIF); every other browser keeps the inline WebP background */
+@supports (background-image: image-set(url("x.avif") type("image/avif"))) {
+  .r2-avif-bg {
+    background-image: var(--r2-avif-bg) !important;
+  }
+}
+
+/* The landing page's countdown fades away as you scroll off the hero. It is tied to the scroll position by the browser
+   itself (a scroll-driven animation: opacity only, runs on the compositor, no JavaScript and no scroll listener), and it
+   ends hidden so nothing is painted once it is gone. Browsers without scroll-driven animations just keep the old
+   behaviour (the page that slides over the hero covers it). */
+@supports (animation-timeline: scroll()) {
+  .hero-timer-fade {
+    animation: hero-timer-fade linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 28vh;
+  }
+  @keyframes hero-timer-fade {
+    from {
+      opacity: 1;
+      visibility: visible;
+    }
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+}
+
+/* Phones: no navbar at the top of the page. The bar and the links are hidden, and fade in with the logo's glide on the
+   page's scroll, ONLY while components/fest/Navbar.tsx has switched that on (it sets data-nav-fade on <html> together
+   with the fade animation it injects). So the links can never be left hidden without an animation to bring them back:
+   switching a window between desktop and phone modes, or a browser without scroll-driven animations, keeps the normal
+   navbar. The loader covers the page while this is being set up. */
+@supports (animation-timeline: scroll()) and (animation-range: 0px 100px) and (animation-timing-function: linear(0, 1)) {
+  html[data-nav-fade] .nav-phone-bar,
+  html[data-nav-fade] .nav-phone-links {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* The mobile event card's paper: WebP everywhere, the lighter AVIF copy where the browser can pick by type (image-set).
+   The two URLs come in as --card-webp / --card-avif from components/fest/MobileEventsStack.tsx. */
+.events-card-face {
+  background-image: var(--card-webp);
+}
+@supports (background-image: image-set(url("a.avif") type("image/avif"))) {
+  .events-card-face {
+    background-image: image-set(var(--card-avif) type("image/avif"), var(--card-webp) type("image/webp"));
+  }
+}
+
+/* Hide only the checkout document scrollbar; retain native scrolling and nested scrollbars. */
+html:has([data-checkout-page]),
+body:has([data-checkout-page]) { scrollbar-width: none; }
+html:has([data-checkout-page])::-webkit-scrollbar,
+body:has([data-checkout-page])::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+.product-pages { min-height: 0; padding-top: 20px; padding-bottom: 20px; }
+.product-pages ul { margin-top: 14px; padding-top: 14px; }
+.product-pages h3 { font-size: 21px; }
+.product-pages li > p { font-size: 15px; }
+.product-pages > div > p { margin-top: 14px; padding-top: 10px; font-size: 13px; }
+.product-pages > p:last-child { margin-top: 8px; }
+/* Compact the longer day-pass tickets without changing checkout or product panels. */
+.single-day-ticket > div { padding: 22px 28px; }
+.single-day-ticket h2 { font-size: clamp(28px, 3.1vw, 34px); }
+.single-day-ticket > div > div { padding-bottom: 10px; }
+.single-day-ticket ul { margin-top: 12px; font-size: 16px; }
+.single-day-ticket ul > li { margin-top: 6px; }
+.single-day-ticket > div > p:last-child { margin-top: 12px; padding-top: 8px; }

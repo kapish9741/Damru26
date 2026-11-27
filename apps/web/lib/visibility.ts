@@ -4,9 +4,11 @@
  * skip their work while hidden. The check is cached for a short moment so calling it every frame stays cheap.
  */
 export function shownChecker(el: Element | null, everyMs = 150) {
+  const stack = el?.closest("[data-stack-layer]");
   let last = -Infinity;
   let shown = true;
   return (now: number) => {
+    if (stack?.hasAttribute("data-stack-transitioning") || stack?.hasAttribute("data-stack-hidden")) return false;
     if (!el || typeof el.checkVisibility !== "function") return true;
     if (now - last >= everyMs) {
       last = now;

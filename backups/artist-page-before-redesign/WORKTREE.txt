@@ -1,0 +1,88 @@
+ M apps/web/app/globals.css
+ M apps/web/app/page.tsx
+ M apps/web/components/SmoothScroll.tsx
+ M apps/web/components/fest/EventsBook.tsx
+ M apps/web/components/fest/FestHero.tsx
+ M apps/web/components/fest/Navbar.tsx
+ M apps/web/components/fest/Puppet.tsx
+ M apps/web/components/fest/StackedSection.tsx
+ M apps/web/data/r2-manifest.json
+ M apps/web/lib/events.ts
+ M apps/web/lib/r2.ts
+ M apps/web/lib/visibility.ts
+ M apps/web/map
+ M apps/web/public/llms.txt
+?? apps/web/components/artists/AnimatedArtistWall/AnimatedArtistWall.module.css
+?? apps/web/components/artists/AnimatedArtistWall/AnimatedArtistWall.tsx
+?? apps/web/components/artists/AnimatedArtistWall/ArtistPhotoColumn.tsx
+?? apps/web/components/artists/AnimatedArtistWall/artistPhotos.ts
+?? apps/web/components/artists/ArtistImage.tsx
+?? apps/web/components/artists/ArtistMusic.tsx
+?? apps/web/components/artists/ArtistSection.module.css
+?? apps/web/components/artists/ArtistSection.tsx
+?? apps/web/components/fest/FestivalBackdrop.tsx
+?? "apps/web/public/assets/artists/navjot-ahuja/Big stage. Bigger vibes. Let\342\200\231s make a night to remember! \360\237\216\244\342\234\250DAMRU 3.0 presents our concert headl.mp4"
+?? apps/web/public/assets/artists/navjot-ahuja/aankhein.webp
+?? apps/web/public/assets/artists/navjot-ahuja/bayaan.webp
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/aankhein-256.avif
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/aankhein-384.avif
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/bayaan-256.avif
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/bayaan-384.avif
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/heading-1080.avif
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/heading-640.avif
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/heading.webp
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/intezaar-256.avif
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/intezaar-384.avif
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/khat-256.avif
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/khat-384.avif
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/performance-1080.avif
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/sukoon-256.avif
+?? apps/web/public/assets/artists/navjot-ahuja/delivery/sukoon-384.avif
+?? apps/web/public/assets/artists/navjot-ahuja/intezaar.webp
+?? apps/web/public/assets/artists/navjot-ahuja/khat.webp
+?? apps/web/public/assets/artists/navjot-ahuja/mobile/heading-384.avif
+?? apps/web/public/assets/artists/navjot-ahuja/mobile/heading-704.avif
+?? apps/web/public/assets/artists/navjot-ahuja/mobile/performance-432.avif
+?? apps/web/public/assets/artists/navjot-ahuja/mobile/performance-768.avif
+?? apps/web/public/assets/artists/navjot-ahuja/performance.jpg
+?? apps/web/public/assets/artists/navjot-ahuja/stage-backdrop.webp
+?? apps/web/public/assets/artists/navjot-ahuja/sukoon.webp
+?? apps/web/public/assets/artists/navjot-ahuja/wall/amber-stage.webp
+?? apps/web/public/assets/artists/navjot-ahuja/wall/blue-stage.webp
+?? apps/web/public/assets/artists/navjot-ahuja/wall/guitar-portrait.webp
+?? apps/web/public/assets/artists/navjot-ahuja/wall/library-portrait.webp
+?? apps/web/public/assets/artists/navjot-ahuja/wall/live-microphone.webp
+?? apps/web/public/assets/artists/navjot-ahuja/wall/management-portrait.webp
+?? apps/web/public/assets/artists/navjot-ahuja/wall/monochrome-rehearsal.webp
+?? apps/web/public/assets/artists/navjot-ahuja/wall/palace-portrait.webp
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/amber-stage-288.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/amber-stage-480.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/blue-stage-288.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/blue-stage-480.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/guitar-portrait-288.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/guitar-portrait-448.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/library-portrait-288.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/library-portrait-480.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/live-microphone-288.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/live-microphone-480.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/management-portrait-288.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/management-portrait-480.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/monochrome-rehearsal-288.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/monochrome-rehearsal-448.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/palace-portrait-288.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/palace-portrait-448.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/performance-288.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/performance-480.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/spotlight-live-288.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/spotlight-live-480.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/stage-ensemble-288.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/stage-ensemble-480.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/violet-stage-288.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/responsive/violet-stage-480.avif
+?? apps/web/public/assets/artists/navjot-ahuja/wall/spotlight-live.webp
+?? apps/web/public/assets/artists/navjot-ahuja/wall/stage-ensemble.webp
+?? apps/web/public/assets/artists/navjot-ahuja/wall/violet-stage.webp
+?? "apps/web/public/assets/image copy 10.png"
+?? "apps/web/public/assets/image copy 7.png"
+?? "apps/web/public/assets/image copy 8.png"
+?? "apps/web/public/assets/image copy 9.png"
