@@ -96,7 +96,7 @@ export default function GameIntro() {
   useEffect(() => {
     const frame = frameRef.current;
     if (!active || !loading || !frame) return;
-    return watchCampusGame(frame, setProgress, () => setReady(true), READY_FALLBACK_MS);
+    return watchCampusGame(frame, setProgress, () => setReady(true), READY_FALLBACK_MS, { reserveTopActions: true });
   }, [active, loading]);
 
   const leave = (target?: string) => {
@@ -191,10 +191,8 @@ export default function GameIntro() {
     };
   }, [active]);
 
-  // Phones: on the game's start screen the buttons' usual spot (178px down, clear of the in-game map and buttons, which
-  // the start screen does not show) ran into the Damru logo, so while the start screen is up they sit in the top corner.
-  // The game hides its start screen (#intro) by its `hidden` attribute; it is only watched.
-  const [onStartScreen, setOnStartScreen] = useState(false);
+  // Keep the actions above the opening logo until the game hides its start screen.
+  const [onStartScreen, setOnStartScreen] = useState(true);
   useEffect(() => {
     if (!active || !ready) return;
     const intro = frameRef.current?.contentDocument?.getElementById("intro");
@@ -205,14 +203,9 @@ export default function GameIntro() {
     update();
     return () => {
       watch.disconnect();
-      setOnStartScreen(false);
     };
   }, [active, ready]);
-  // (the site's own Explore / preparing screens leave the top corner free in the same way)
-  const startScreenTop =
-    (onStartScreen || (mode !== null && !ready)) && typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches
-      ? "calc(12px + env(safe-area-inset-top, 0px))"
-      : undefined;
+  const opening = !ready || onStartScreen;
 
   // tell the intro loader the game is ready, so it can finish its animation and open onto it (see SiteLoader); on a
   // phone it opens onto the Explore screen, and without WebGL 2 onto the website, without waiting for anything
@@ -265,7 +258,7 @@ export default function GameIntro() {
 
       {/* phones: the game only loads when asked for, so the doorway opens on this light screen first */}
       {mode === "tap" && !requested && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden px-6 text-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden px-6 text-center [@media(max-height:480px)]:pt-[calc(64px+env(safe-area-inset-top,0px))]">
           {/* the hero's backdrop (already loaded for the page behind), dimmed like the game's own start screen */}
           <AvifImage
             src="/assets/new_bg-fx.webp"
@@ -315,13 +308,14 @@ export default function GameIntro() {
       )}
 
       {/* while the game is still building its world (on a computer, only if the loader finished first) */}
-      {loading && <CampusGameLoader progress={progress} ready={ready} />}
+      {loading && <CampusGameLoader progress={progress} ready={ready} reserveTopActions />}
 
-      {/* always at the top: centred below the game's hint line on wider screens; on phones, on the right under the
-          game's own Map / Sound / Full screen buttons, where its HUD leaves room */}
+      {/* During play, leave room for the game's on-screen controls. */}
       <div
-        style={startScreenTop === undefined ? undefined : { top: startScreenTop }}
-        className="absolute left-1/2 top-[72px] z-10 flex -translate-x-1/2 items-center gap-2.5 max-sm:left-auto max-sm:right-2.5 max-sm:top-[178px] max-sm:translate-x-0 max-sm:flex-col max-sm:items-end max-sm:gap-2">
+        className={`absolute z-10 flex items-center gap-2.5 ${opening
+          ? "inset-x-2 top-[calc(12px+env(safe-area-inset-top,0px))] justify-center max-sm:gap-2"
+          : "left-1/2 top-[72px] -translate-x-1/2 max-sm:left-auto max-sm:right-2.5 max-sm:top-[178px] max-sm:translate-x-0 max-sm:flex-col max-sm:items-end max-sm:gap-2"}`}
+      >
         <button
           type="button"
           onClick={() => leave(REGISTER_TARGET)}

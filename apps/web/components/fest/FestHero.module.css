@@ -1,0 +1,105 @@
+.logoSlot {
+  width: clamp(170px, 53vw, 240px);
+  max-width: 76vw;
+  height: auto;
+}
+
+@media (min-width: 640px) {
+  .logoSlot {
+    width: clamp(240px, 35vw, 370px);
+    max-width: 68svh;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .tagline {
+    animation: taglineFade linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 28vh;
+  }
+}
+
+@keyframes taglineFade {
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
+}
+
+.firecrackers span {
+  position: absolute;
+  top: var(--burst-y);
+  left: var(--burst-x);
+}
+
+.firecrackers span::before,
+.firecrackers span::after {
+  position: absolute;
+  inset: 0 auto auto 0;
+  content: "";
+  opacity: 0;
+  animation-duration: 8s;
+  animation-delay: var(--burst-delay);
+  animation-iteration-count: infinite;
+}
+
+.firecrackers span::before {
+  width: 3px;
+  height: 29px;
+  border-radius: 50%;
+  background: linear-gradient(#fff7d8, var(--spark-color) 30%, transparent);
+  box-shadow: 0 -3px 9px #ffdb84;
+  transform-origin: top center;
+  animation-name: firecrackerTrail;
+}
+
+.firecrackers span::after {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fffbea;
+  color: var(--spark-color);
+  box-shadow:
+    0 0 11px 4px #ffe09c,
+    0 -28px 1px -0.5px #fff6db, 8px -22px 0 -1px, 18px -18px 2px,
+    27px -7px 0 -1px #fff6db, 25px 6px 2px, 17px 17px 0 -0.5px #fff6db,
+    7px 25px 2px, -7px 23px 0 -1px #fff6db, -18px 16px 2px,
+    -26px 4px 0 -0.5px #fff6db, -23px -10px 2px, -14px -23px 0 -1px,
+    -9px -9px 1px -1px #fff6db, 12px -4px 1px -1px,
+    4px 10px 1px -1px #fff6db, -12px 7px 1px -1px;
+  animation-name: firecrackerBloom;
+}
+
+.firecrackers {
+  --burst-scale: 1.02;
+}
+
+@media (min-width: 640px) {
+  .firecrackers { --burst-scale: 1.35; }
+}
+
+.firecrackers span:nth-child(1) { --burst-x: 13%; --burst-y: 26%; --burst-delay: -7.6s; --trail-angle: -12deg; --spark-color: #ffc267; }
+.firecrackers span:nth-child(2) { --burst-x: 85%; --burst-y: 19%; --burst-delay: -6.0s; --trail-angle: 11deg; --spark-color: #ffdd8b; }
+.firecrackers span:nth-child(3) { --burst-x: 23%; --burst-y: 43%; --burst-delay: -4.3s; --trail-angle: -9deg; --spark-color: #f5a271; }
+.firecrackers span:nth-child(4) { --burst-x: 76%; --burst-y: 47%; --burst-delay: -2.8s; --trail-angle: 15deg; --spark-color: #ffc267; }
+.firecrackers span:nth-child(5) { --burst-x: 87%; --burst-y: 34%; --burst-delay: -1.1s; --trail-angle: -16deg; --spark-color: #f8b888; }
+
+@keyframes firecrackerTrail {
+  0% { opacity: 0; transform: rotate(var(--trail-angle)) translateY(60px) scaleY(0.4); }
+  4% { opacity: 1; }
+  10%, 100% { opacity: 0; transform: rotate(var(--trail-angle)) translateY(0) scaleY(0.15); }
+}
+
+@keyframes firecrackerBloom {
+  0%, 8% { opacity: 0; transform: scale(0.16); }
+  12% { opacity: 1; transform: scale(calc(var(--burst-scale) * 0.64)); }
+  23% { opacity: 0.78; }
+  39%, 100% { opacity: 0; transform: translateY(10px) rotate(16deg) scale(var(--burst-scale)); }
+}
+
+:global([data-stack-transitioning]) .firecrackers span::before,
+:global([data-stack-transitioning]) .firecrackers span::after {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .firecrackers { display: none; }
+}

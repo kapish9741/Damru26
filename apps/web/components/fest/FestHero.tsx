@@ -1,26 +1,17 @@
 "use client";
 
 import { r2, r2Avif } from "@/lib/r2";
-import React from "react";
 import { motion } from "framer-motion";
 import Puppet from "./Puppet";
 import AvifImage from "@/components/ui/AvifImage";
-import Countdown from "./Countdown";
 import CloudsLayerWeb from "./CloudsLayerWeb";
 import RiverLayer from "./RiverLayer";
 import Campfire from "./Campfire";
+import { FEST_VENUE } from "@/lib/fest";
+import styles from "./FestHero.module.css";
 
 // the puppets are at most ~102px wide on phones and ~298px from md up (see their wrappers below)
 const PUPPET_SIZES = "(min-width: 768px) 298px, 138px";
-
-/**
- * MOVE THE LOGO + TIMER ON PHONES (below 640px): change these two numbers, save, and reload the page.
- *  - HERO_BLOCK_UP: moves the logo AND the timer together. Positive = up, negative = down (e.g. "8vh" or "-6vh").
- *  - HERO_LOGO_UP: moves only the logo relative to the timer. Positive = up, negative = down (e.g. "20px" or "-12px").
- * Larger screens use the percentages on the wrapper below (sm:top / md:top / lg:top).
- */
-const HERO_BLOCK_UP = "20vh";
-const HERO_LOGO_UP = "25px";
 
 export default function FestHero() {
   return (
@@ -59,16 +50,23 @@ export default function FestHero() {
         />
       </div>
 
-      {/* Central Content: Damru Logo slot + Countdown (z-40: shifted into open sky). The visible logo is the fixed one in Navbar, which shrinks into the nav on scroll. */}
-      <div className="absolute inset-0 z-40 pointer-events-none select-none flex flex-col items-center">
+      <div aria-hidden="true" className={`${styles.firecrackers} absolute inset-0 z-[9] pointer-events-none`}>
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
+
+      {/* Navbar measures this slot and glides the visible logo into the navigation on scroll. */}
+      <div className="absolute inset-0 z-40 pointer-events-none select-none">
         <motion.div
           initial={{ opacity: 0, y: -20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.9, delay: 0.2, ease: "easeOut" }}
-          style={{ "--hero-up": HERO_BLOCK_UP, "--logo-up": HERO_LOGO_UP } as React.CSSProperties}
-          className="absolute max-sm:top-0 max-sm:bottom-[calc(var(--hero-up)*2)] max-sm:justify-center sm:top-[1.5%] md:top-[10%] lg:top-[11%] left-0 right-0 mx-auto flex flex-col items-center gap-1.5 sm:gap-3 md:gap-4 pointer-events-auto z-40 w-full px-2 sm:px-4 max-w-2xl"
+          className="absolute inset-x-0 top-[20%] sm:top-[12%] lg:top-[15%] mx-auto flex max-w-2xl flex-col items-center gap-2 px-4 sm:gap-3"
         >
-          <h1 className="flex flex-col items-center max-sm:-translate-y-[var(--logo-up)]">
+          <h1 className="flex flex-col items-center">
             <span className="sr-only">Damru &apos;26 — The Royal Cultural Extravaganza at Rishihood University, Sonipat</span>
             <img
               id="hero-logo-slot"
@@ -76,12 +74,16 @@ export default function FestHero() {
               width={4968}
               height={2701}
               alt="Damru '26 logo"
-              className="invisible w-[45vw] min-w-[140px] max-w-[195px] sm:w-56 md:w-[280px] lg:w-[305px] xl:w-[340px] md:max-w-[55vw] aspect-[4968/2701] object-contain filter drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] drop-shadow-[0_1px_8px_rgba(254,230,182,0.35)] translate-x-[2%]"
+              className={`${styles.logoSlot} invisible aspect-[4968/2701] object-contain translate-x-[2%]`}
               draggable={false}
             />
           </h1>
-          <div className="hero-timer-fade">
-            <Countdown />
+          <div className={`${styles.tagline} flex items-center justify-center gap-2`}>
+            <span aria-hidden="true" className="h-px w-4 shrink-0 bg-gradient-to-r from-transparent to-[#d4af37]/70 sm:w-8" />
+            <p className="font-cinzel text-center text-balance text-[10px] font-semibold uppercase tracking-widest text-[#f5d77f] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] sm:text-xs md:text-sm">
+              {FEST_VENUE.heroTagline}
+            </p>
+            <span aria-hidden="true" className="h-px w-4 shrink-0 bg-gradient-to-l from-transparent to-[#d4af37]/70 sm:w-8" />
           </div>
         </motion.div>
       </div>

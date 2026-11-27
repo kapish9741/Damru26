@@ -1,11 +1,15 @@
 import { START_LOGO } from "./campus-game-frame";
 
-export default function CampusGameLoader({ progress, ready }: { progress: number; ready: boolean }) {
+export default function CampusGameLoader({ progress, ready, reserveTopActions = false }: {
+  progress: number;
+  ready: boolean;
+  reserveTopActions?: boolean;
+}) {
   const percent = Math.round(progress * 100);
   return (
     <div
       aria-hidden={ready}
-      className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[radial-gradient(ellipse_at_50%_42%,#340c1c,#0e0409_72%)] transition-opacity duration-300 motion-reduce:transition-none"
+      className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[radial-gradient(ellipse_at_50%_42%,#340c1c,#0e0409_72%)] transition-opacity duration-300 motion-reduce:transition-none ${reserveTopActions ? "[@media(max-height:480px)]:pt-[calc(64px+env(safe-area-inset-top,0px))]" : ""}`}
       style={{ opacity: ready ? 0 : 1 }}
     >
       <img
