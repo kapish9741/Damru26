@@ -59,17 +59,22 @@ export default function AnimatedNumberCountdown({
       const el = rootRef.current;
       return !!el && typeof el.checkVisibility === "function" && !el.checkVisibility({ visibilityProperty: true });
     };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const deadline = endDate.getTime();
     const calculateTimeLeft = (first = false) => {
-      if (!first && skip()) return;
-      const start = startDate ? new Date(startDate) : new Date();
-      const end = new Date(endDate);
-      const difference = end.getTime() - start.getTime();
+      const difference = deadline - (startDate?.getTime() ?? Date.now());
 
       if (difference > 0) {
-        const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
-        const minutes = Math.floor((difference / 1000 / 60) % 60);
-        const seconds = Math.floor((difference / 1000) % 60);
+        if (!startDate) {
+          timer = setTimeout(calculateTimeLeft, difference % 1000 || 1000);
+        }
+        if (!first && skip()) return;
+
+        const totalSeconds = Math.ceil(difference / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor(totalSeconds / 3600) % 24;
+        const minutes = Math.floor(totalSeconds / 60) % 60;
+        const seconds = totalSeconds % 60;
 
         setTimeLeft({ days, hours, minutes, seconds });
       } else {
@@ -84,9 +89,7 @@ export default function AnimatedNumberCountdown({
 
     calculateTimeLeft(true);
 
-    const timer = setInterval(calculateTimeLeft, 1000);
-
-    return () => clearInterval(timer);
+    return () => clearTimeout(timer);
   }, [endDate, startDate]);
 
   return (

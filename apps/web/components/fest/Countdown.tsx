@@ -14,7 +14,7 @@ export default function Countdown({
   targetDate,
   className = "",
 }: CountdownWrapperProps) {
-  const resolvedTargetDate = targetDate ?? new Date(FEST_DATES.startDate);
+  const resolvedTargetDate = targetDate ?? new Date(FEST_DATES.countdownDeadline);
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95, y: 15 }}

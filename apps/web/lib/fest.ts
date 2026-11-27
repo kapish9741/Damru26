@@ -33,6 +33,7 @@ export const FEST_DATES = {
   /** ISO 8601 with IST (+05:30) offset for schema and programmatic date parsing */
   startDate: "2026-11-28T10:00:00+05:30",
   endDate: "2026-11-29T22:00:00+05:30",
+  countdownDeadline: "2026-11-28T00:00:00+05:30",
   /** Compact human-readable dates */
   formattedDates: "28–29 Nov 2026",
   /** Full human-readable dates */
